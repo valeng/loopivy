@@ -101,7 +101,8 @@ developer verification. For anything else pick the sensible default, say which, 
 - SemVer: minor = a finished feature or a library-format change, patch = fixes. A release has a signed APK, its
   SHA-256 and short notes, and ships only after the owner confirms the TV check.
 - After a push that changes the app, put the APK, `Install on TV.bat` and a short checklist in the owner's Google
-  Drive, `Claude/Loopivy`. The Drive connector works when the PC is off.
+  Drive, `Claude/Loopivy`. The Drive connector works when the PC is off, but takes files up to about 7.5 MB; the debug
+  APK is 9.8 MB.
 
 ## Working here
 
