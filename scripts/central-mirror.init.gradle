@@ -1,0 +1,13 @@
+// Reads Maven Central through Google's mirror. Only for a machine that Maven Central is rate-limiting (429):
+// cp scripts/central-mirror.init.gradle ~/.gradle/init.d/
+// The hashes in gradle/verification-metadata.xml still apply.
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+def useMirror = { repos -> repos.withType(MavenArtifactRepository).configureEach { if (it.url.host == 'repo1.maven.org') it.url = uri(mirror) } }
+beforeSettings { s ->
+    useMirror(s.pluginManagement.repositories)
+    useMirror(s.dependencyResolutionManagement.repositories)
+}
+allprojects { tasks.withType(Test).configureEach {
+    systemProperty 'robolectric.dependency.repo.url', mirror
+    systemProperty 'robolectric.dependency.repo.id', 'central-mirror'
+} }

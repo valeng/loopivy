@@ -1,0 +1,9 @@
+# Only the differences from detekt's defaults.
+complexity:
+  CyclomaticComplexMethod:
+    active: true
+    # Reported at this value and above, so every function stays under 10.
+    allowedComplexity: 9
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']

@@ -1,0 +1,26 @@
+Loopivy 0.1.0 (debug) - what to try
+
+This build cannot add or play clips yet. It checks that the app installs and that Projectivy finds it.
+
+Install
+1. On the TV: Settings > System > About, press OK on "Android TV OS build" seven times.
+   Then Settings > System > Developer options, turn on USB debugging (or Network debugging).
+   Fire TV: Settings > My Fire TV > About, press OK on the device name seven times,
+   then Developer options > ADB debugging.
+2. Find the TV's IP address in its network settings.
+3. On the PC, run "Install on TV.bat" and type the address.
+
+Try
+1. Open "Loopivy (debug)" from the TV's app list. Is the banner sharp?
+2. Can you read the setup steps from the sofa? Is anything cut off at the edges?
+3. Is "Close" highlighted when the screen opens? Does OK close it? Does Back close it?
+4. Projectivy is installed, so step 1 should NOT be "Install Projectivy Launcher".
+5. In Projectivy: Settings > Appearance > Wallpaper > Launcher wallpaper.
+   Is "Loopivy (debug)" in the list? Is that menu path right?
+6. Choose it. The wallpaper should stay as it was, with no crash.
+7. Open Loopivy's settings from Projectivy. The setup screen should appear.
+
+Report back
+- TV model and Android version (Settings > System > About)
+- Projectivy version
+- Which numbers failed, and what you saw
