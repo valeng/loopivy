@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A development build is its own plugin, so it can sit next to the released app. -->
+    <string name="provider_name" translatable="false">Loopivy (debug)</string>
+    <string name="provider_uuid" translatable="false">b954e4b9-3e9f-4d38-8953-84f2f41331ad</string>
+</resources>

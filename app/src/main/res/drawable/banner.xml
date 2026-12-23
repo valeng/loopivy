@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 320 x 180, the size Android TV asks for. The name is drawn as outlines, so no font is shipped.
+     Lint warns about large vectors in lists; the launcher draws this one once. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180"
+    tools:ignore="VectorRaster">
+    <path
+        android:fillColor="#0B1020"
+        android:pathData="M0,0h320v180h-320z" />
+    <group
+        android:translateX="24"
+        android:translateY="50">
+        <path
+            android:pathData="M40,40 C32,28 26,26 22,26 a14,14 0 1,0 0,28 C26,54 32,52 40,40 C48,28 54,26 58,26 a14,14 0 1,1 0,28 C54,54 48,52 40,40"
+            android:strokeWidth="7"
+            android:strokeColor="#5BE0A6"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+    <path
+        android:fillColor="#F2F5FA"
+        android:pathData="M115.2 104H135.1V99.2H121V72H115.2ZM150.3 104.5C157.3 104.5 161.8 99.5 161.8 92.1C161.8 84.6 157.3 79.7 150.3 79.7C143.3 79.7 138.8 84.6 138.8 92.1C138.8 99.5 143.3 104.5 150.3 104.5ZM150.3 100C146.4 100 144.5 96.5 144.5 92.1C144.5 87.7 146.4 84.2 150.3 84.2C154.2 84.2 156.1 87.7 156.1 92.1C156.1 96.5 154.2 100 150.3 100ZM177.1 104.5C184.1 104.5 188.5 99.5 188.5 92.1C188.5 84.6 184.1 79.7 177.1 79.7C170.1 79.7 165.6 84.6 165.6 92.1C165.6 99.5 170.1 104.5 177.1 104.5ZM177.1 100C173.2 100 171.3 96.5 171.3 92.1C171.3 87.7 173.2 84.2 177.1 84.2C181 84.2 182.9 87.7 182.9 92.1C182.9 96.5 181 100 177.1 100ZM193.4 113H199V100.2H199.2C200.1 101.9 202 104.4 206.1 104.4C211.8 104.4 216 99.9 216 92C216 84 211.7 79.7 206.1 79.7C201.8 79.7 200.1 82.3 199.2 84H198.9V80H193.4ZM204.6 99.8C200.9 99.8 198.9 96.7 198.9 92C198.9 87.3 200.9 84.3 204.6 84.3C208.4 84.3 210.3 87.5 210.3 92C210.3 96.5 208.3 99.8 204.6 99.8ZM220.9 104H226.5V80H220.9ZM223.7 76.6C225.5 76.6 226.9 75.2 226.9 73.5C226.9 71.8 225.5 70.5 223.7 70.5C221.9 70.5 220.4 71.8 220.4 73.5C220.4 75.2 221.9 76.6 223.7 76.6ZM239.2 104H245.5L254.4 80H248.5L244.2 93C243.4 95.2 242.9 97.3 242.4 99.5C241.9 97.3 241.3 95.2 240.6 93L236.2 80H230.3ZM258 112.6C258.7 112.9 260.1 113.2 261.7 113.2C266.1 113.2 268.5 110.9 270 107.1L280.3 80H274.4L269.9 93C269.2 95.1 268.6 97.2 268.1 99.3C267.6 97.2 267.1 95.1 266.5 93L262.1 80H256.1L265.2 104.1L264.8 105.6C264.2 108.4 262.5 109 260 108.4L259.3 108.2Z" />
+</vector>

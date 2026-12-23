@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">Set up Loopivy</string>
+    <string name="setup_install_projectivy">Install Projectivy Launcher on this TV. Loopivy only works with it.</string>
+    <string name="setup_confirm_premium">Check that Projectivy Premium is active. Other wallpaper sources need it, and Loopivy cannot check it for you.</string>
+    <string name="setup_choose_loopivy">In Projectivy, open Settings → Appearance → Wallpaper → Launcher wallpaper, and choose Loopivy.</string>
+    <string name="setup_step_number">%1$d.</string>
+    <string name="setup_done">Close</string>
+    <string name="setup_unofficial">Loopivy is an unofficial app and is not affiliated with Projectivy.</string>
+</resources>
