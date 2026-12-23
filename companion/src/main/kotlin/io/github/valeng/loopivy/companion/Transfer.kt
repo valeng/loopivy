@@ -1,0 +1,37 @@
+package io.github.valeng.loopivy.companion
+
+import java.io.IOException
+import org.json.JSONObject
+
+/** The clip that is on its way from the phone, or the last one. */
+sealed interface Transfer {
+    val name: String
+
+    data class Receiving(override val name: String, val percent: Int) : Transfer
+
+    /** Everything has arrived. The TV is looking at whether it can play the clip. */
+    data class Checking(override val name: String) : Transfer
+
+    data class Added(override val name: String) : Transfer
+
+    /** Nothing was added. [reason] says why and what to do, for the user. */
+    data class Failed(override val name: String, val reason: String) : Transfer
+}
+
+val Transfer?.isRunning: Boolean get() = this is Transfer.Receiving || this is Transfer.Checking
+
+/** The first bytes are not those of a video. */
+class NotAVideoException : IOException("The file does not start like a video")
+
+/** What `page.js` reads. */
+internal fun Transfer?.toResponse(): HttpResponse {
+    val status = when (this) {
+        is Transfer.Receiving, is Transfer.Checking -> "running"
+        is Transfer.Added -> "added"
+        is Transfer.Failed -> "failed"
+        null -> "none"
+    }
+    val reason = (this as? Transfer.Failed)?.reason.orEmpty()
+    val json = JSONObject().put("status", status).put("reason", reason)
+    return HttpResponse(OK, "application/json", json.toString().toByteArray())
+}

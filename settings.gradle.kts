@@ -17,7 +17,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "loopivy"
 
-include(":core", ":media", ":provider", ":app")
+include(":core", ":media", ":companion", ":provider", ":app")
 
 // Third-party source, vendored unchanged. scripts/quality_gates.sh checks its hashes.
 include(":projectivy-api")

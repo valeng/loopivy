@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="{{language}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>{{title}} – Loopivy</title>
+<link rel="stylesheet" href="page.css">
+</head>
+<body
+  data-code-wrong="{{code_wrong}}"
+  data-waiting="{{waiting}}"
+  data-sending="{{sending}}"
+  data-checking="{{checking}}"
+  data-added="{{added}}"
+  data-cancelled="{{cancelled}}"
+  data-busy="{{busy}}"
+  data-gone="{{gone}}">
+<main>
+  <h1>{{title}}</h1>
+  <p id="message" role="alert" hidden></p>
+
+  <form id="connect" hidden>
+    <label for="code">{{code_label}}</label>
+    <input id="code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+    <button>{{code_button}}</button>
+  </form>
+
+  <section id="add" hidden>
+    <label id="pick" class="button">{{pick}}<input id="files" type="file" accept="video/*,.mkv,.webm,.ts" multiple></label>
+    <p class="hint">{{pick_hint}}</p>
+    <div id="running" hidden>
+      <p class="hint">{{stay}}</p>
+      <button id="cancel" type="button">{{cancel}}</button>
+    </div>
+    <ul id="clips" aria-live="polite"></ul>
+  </section>
+</main>
+<script src="page.js"></script>
+</body>
+</html>

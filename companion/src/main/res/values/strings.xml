@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The language code of the texts below, such as "en" or "fi". -->
+    <string name="page_language">en</string>
+    <string name="page_title">Add clips to your TV</string>
+    <string name="page_code_label">Type the code that the TV shows</string>
+    <string name="page_code_button">Connect</string>
+    <string name="page_code_wrong">That code does not work. Each code works once. Check the TV: if it shows no code, press “Connect another phone” there.</string>
+    <string name="page_pick">Choose videos</string>
+    <string name="page_pick_hint">MP4 files play on almost every TV. Nothing leaves your home network.</string>
+    <string name="page_stay">Keep this page open and the phone awake until the videos are on the TV.</string>
+    <string name="page_cancel">Cancel</string>
+    <string name="page_waiting">Waiting</string>
+    <string name="page_sending">Sending</string>
+    <string name="page_checking">The TV is checking the clip</string>
+    <string name="page_added">On the TV</string>
+    <string name="page_cancelled">Cancelled. Nothing was added.</string>
+    <string name="page_busy">The TV is still busy with another clip. Wait a moment, then choose the video again.</string>
+    <string name="page_gone">This page is no longer connected to the TV. Open “Add from phone” on the TV and scan the new code.</string>
+    <string name="transfer_cancelled">Cancelled on the TV. Nothing was added.</string>
+    <string name="transfer_unnamed">Clip</string>
+</resources>
