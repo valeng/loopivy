@@ -7,11 +7,10 @@ when its tests pass **and** the TV check is confirmed.
 
 | Decision | Needed before | Recommendation |
 |---|---|---|
-| Loopivy's own licence | 0.4 (YouTube), or the repo going public | GPL-3.0, because the maintained YouTube library is GPL-3.0 |
 | Making the repo public | 0.2 (updater) | Public. The updater cannot read releases from a private repo without a secret inside the app |
 | Permission to install apps (`REQUEST_INSTALL_PACKAGES`) | 0.2 (updater) | Yes. An updater cannot work without it |
 | Internet and local network permissions | 0.1 (phone page) | Yes. The phone page needs them |
-| Android developer verification | The first public APK | Register. See below |
+| Android developer verification | The first public APK | Full account, $25. See below |
 
 ## 0.0 Skeleton (now)
 
@@ -93,15 +92,31 @@ Add new ones here first; they move up when they get a version.
 - Loopivy's own dimming or colour filter for text that is hard to read over a clip
 - More languages
 
+## Decided
+
+- 2026-12-23: application id `io.github.valeng.loopivy`.
+- 2026-12-23: licence GPL-3.0-only, so the maintained YouTube library can be used.
+
 ## Android developer verification
 
-Checked 2026-12-23 at <https://developer.android.com/developer-verification>.
+Checked 2026-12-23 at <https://developer.android.com/developer-verification>. Check again before the first public APK.
 
 - The worldwide rollout starts in January 2027 and reaches all install sources on Google-certified devices over the
-  following months. Google's page does not mention Android TV by name.
-- Installing with ADB stays as it is, so the owner's test installs are not affected.
-- Installing an APK on the TV itself, which the in-app updater does, is affected: the app must be registered, or
-  the user goes through a longer "advanced" install.
-- Registering ties the application id to the signing key, so settle the key first.
-- A limited account is free and needs no identity document, but reaches at most 50 devices. A public app needs the
-  full account, with an identity check.
+  following months.
+- **TVs are not settled.** For the first countries, Google says it enforces the rule on phones and tablets only, and it
+  advises registering apps for every kind of device. No date is given for TVs.
+- Installing with ADB stays as it is.
+- Where the rule applies, an unregistered app installs or updates only through ADB or a longer "advanced" install. That
+  would also stop the in-app updater.
+- Registering ties the application id to the signing key. Losing the key means losing the registration.
+
+| Account | Cost | Needs | Reach |
+|---|---|---|---|
+| Limited | Free | No identity document | 50 devices |
+| **Full** | $25 | Legal name and address with a government identity document, an email address and a phone number confirmed by code | Unlimited |
+
+A limited account can become a full one, not the other way round. Google's guide for full accounts also mentions proof
+of address.
+
+Order: create the release key and back it up, open the account, then register `io.github.valeng.loopivy` with an APK
+signed by that key. The owner does the account steps.

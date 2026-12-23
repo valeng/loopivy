@@ -39,5 +39,9 @@ No analytics, no accounts, no developer server. Clips stay on the TV.
 - The idea was inspired by [projectivy-video-wallpaper](https://github.com/VideoWallpaperPL/projectivy-video-wallpaper).
   Loopivy shares no code with it.
 
+## Licence
+
+Loopivy is free software under the [GNU GPL, version 3 only](LICENSE).
+
 Loopivy is an unofficial app. It is not affiliated with or endorsed by Projectivy, Google or YouTube.
 Other libraries and their licences are listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

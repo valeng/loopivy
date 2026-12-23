@@ -52,6 +52,11 @@ page), `source-youtube` (optional; the app must build and be useful without it).
 - Never bypass YouTube's sign-in, age, region or access limits, and never ask for YouTube credentials.
 - Never say it "works on the TV" from JVM tests. Say "passes the tests, TV check pending".
 
+## Licence
+
+Loopivy is GPL-3.0-only (`LICENSE`). A new dependency must be GPL-3.0 compatible: Apache-2.0, MIT, BSD and
+GPL-3.0-or-later are fine.
+
 ## Ask the owner first
 
 A new permission, the library format, a dependency with a new kind of licence, a higher minSdk, copying GPL code,
@@ -66,7 +71,8 @@ developer verification. For anything else pick the sensible default, say which, 
 - Check the caller in every service method. Serve clips as `content://` with read permission for
   `com.spocky.projengmenu` only.
 - After a library or selection change, send `WALLPAPER_PROVIDER_UPDATED` with our UUID.
-- Debug builds have their own id, name and UUID, so they can sit next to a release.
+- Debug builds have their own id, name and UUID, so they can sit next to a release. They are shrunk and not
+  debuggable, so the TV test runs what users get.
 
 ## Code
 
@@ -101,8 +107,7 @@ developer verification. For anything else pick the sensible default, say which, 
 - SemVer: minor = a finished feature or a library-format change, patch = fixes. A release has a signed APK, its
   SHA-256 and short notes, and ships only after the owner confirms the TV check.
 - After a push that changes the app, put the APK, `Install on TV.bat` and a short checklist in the owner's Google
-  Drive, `Claude/Loopivy`. The Drive connector works when the PC is off, but takes files up to about 7.5 MB; the debug
-  APK is 9.8 MB.
+  Drive, `Claude/Loopivy`. The Drive connector works when the PC is off, and takes files up to about 7.5 MB.
 
 ## Working here
 
