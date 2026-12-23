@@ -9,7 +9,7 @@ This file is the source of truth. If the claude.ai project instructions disagree
 - For everyone with Projectivy **Premium**, on any device Projectivy runs on: Android TV, Google TV, Fire OS 6+,
   Android projectors and boxes. If Projectivy runs on a device, Loopivy must install and work there.
 - minSdk 23, the same as Projectivy 4.74. Check Projectivy's current minimum before each release.
-- Not for other launchers, Projectivy without Premium, or Vega OS. TV-only: no phone or tablet layouts.
+- Not for other launchers, Projectivy without Premium, or Vega OS. The TV app has no phone or tablet layouts.
 - Declare `android.software.leanback` and `android.hardware.touchscreen` as not required, so that boxes and projectors
   which do not report them can still install the app.
 - On first start, check that Projectivy is installed, say that Premium is needed, and show the steps to choose Loopivy
@@ -19,7 +19,9 @@ This file is the source of truth. If the claude.ai project instructions disagree
 - State that the app is unofficial. Clips stay on the device.
 - Assume 1 GB of RAM, little storage, a 32-bit processor and H.264 only. Offer more only where the device reports it.
 - Do not depend on Google Play services, the Play Store, the system file picker or one brand's features.
-- Out of scope: screensaver, phone app, accounts, cloud, a wallpaper store, analytics, a developer server.
+- Clips stored on the TV are the normal way to use Loopivy, and everything except streaming works without a phone app.
+  The phone app is a small, optional extra that only shares chosen loops with the TV.
+- Out of scope: screensaver, accounts, cloud, a wallpaper store, analytics, a developer server.
 - Encoding rules: `docs/ENCODING.md`. Language choice: `docs/LANGUAGE.md`. Tested devices: `docs/DEVICES.md`.
 
 ## What "better" means
@@ -29,9 +31,9 @@ In priority order. The reference's behaviour is in brackets.
 1. **Never lose a clip.** No silent deletion. When storage runs low, ask the user what to remove. [Adding a 13th clip
    deletes the oldest without a warning, even one in use.]
 2. **Add from the phone.** The TV shows a QR code; it opens a page on the home network to paste a link, upload a video
-   and trim by touch. Nothing is installed on the phone. [Everything is typed with the remote.]
+   and trim by touch. This needs no app on the phone. [Everything is typed with the remote.]
 3. **Own videos come first.** Import from phone, USB and network folders, and add direct video links. As an option,
-   stream loops from the phone over Wi-Fi, up to 4K, once the user has set it up: one or several, in order or at random.
+   stream loops over Wi-Fi from the small phone app, up to 4K: one or several, in order or at random.
    [v0.8 dropped local import.]
 4. **Playlists and schedules.** By time of day, weekday and season; and by Projectivy event (idle, now playing, focused
    app). [One selection; Projectivy picks at random.]
@@ -80,7 +82,8 @@ Kotlin, Compose for TV, Media3. Ship 32-bit and 64-bit ARM and x86 whenever nati
 | `vendor/projectivy-api` | Third-party API, commit `60ec7b4306ab16dac83ea10ed9b81f5670b51ee3` | — |
 
 Create these when their first code lands, not before: `media` (import, trim, decoder checks), `companion` (the phone
-page), `source-youtube` (optional; the app must build and be useful without it).
+page), `source-youtube` (optional; the app must build and be useful without it), `phone` (the optional phone app, a
+separate APK; the TV app must build and be useful without it).
 
 ## Skills
 

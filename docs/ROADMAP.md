@@ -10,7 +10,9 @@ when its tests pass **and** the TV check is confirmed.
 | Making the repo public | 0.2 (updater) | Public. The updater cannot read releases from a private repo without a secret inside the app |
 | Permission to install apps (`REQUEST_INSTALL_PACKAGES`) | 0.2 (updater) | Yes. An updater cannot work without it |
 | Android developer verification | The first public APK | Full account, $25. See below |
-| What shares the clips on the phone | 0.5 (streaming) | An existing file-sharing app. See "Streaming from the phone" below |
+| Phone app: its permanent application id | 0.5 (streaming) | `io.github.valeng.loopivy.phone` |
+| Phone app: its permissions | 0.5 (streaming) | Local network, reading the chosen videos, a background service with its notification |
+| Phone app: Android only, or iPhone too | 0.5 (streaming) | Android first. An iPhone app is a separate project that needs a Mac and a paid Apple account |
 
 ## 0.0 Skeleton (now)
 
@@ -56,7 +58,8 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
 
 - [ ] USB drives, without the system file picker
 - [ ] Network folders
-- [ ] **Stream from the phone over Wi-Fi**, up to 4K. Off until the user sets it up
+- [ ] **Stream from the phone over Wi-Fi**, up to 4K, with a small optional phone app. Off until the user sets it up
+  - [ ] Phone app: choose loops, share them in the background, show when sharing is on, stop with one press
   - [ ] Set up once: pair the phone and choose the loops to share. "Forget this phone" undoes it
   - [ ] Select several loops and play them in order or at random, then start again. Random plays every loop once before
         any repeats. The rule lives in `core`, and the playlists in 0.6 reuse it
@@ -104,6 +107,7 @@ Add new ones here first; they move up when they get a version.
 
 ## Decided
 
+- 2026-12-24: a small optional phone app for streaming. This replaces the earlier "no phone app" rule.
 - 2026-12-23: application id `io.github.valeng.loopivy`.
 - 2026-12-23: licence GPL-3.0-only, so the maintained YouTube library can be used.
 - 2026-12-23: permissions for the phone page: `INTERNET` and, on Android 17 and newer, `ACCESS_LOCAL_NETWORK`. Android
@@ -111,20 +115,14 @@ Add new ones here first; they move up when they get a version.
 
 ## Streaming from the phone
 
-Asked for on 2026-12-24. It builds on network folders: to the TV, the phone is a folder that comes and goes.
+Asked for on 2026-12-24, and decided the same day: **a small, optional Loopivy phone app** shares the loops. Clips
+stored on the TV stay the normal way to use Loopivy.
 
-**A web page cannot do this alone.** A page can send a video while it is open, but it cannot wait in the background and
-answer the TV. The browser features that would help, service workers and the screen wake lock, need HTTPS, and a page
-served by the TV on the home network has none. So something on the phone has to share the files:
-
-| Option | Automatic detection | Cost |
-|---|---|---|
-| **An existing file-sharing app** (recommended) | Yes, while that app runs | The user installs and sets up someone else's app. Nothing new for us to build |
-| A small Loopivy phone app | Yes, and the easiest to set up | Changes the rule "no phone app". A second app to build, sign, update and support |
-| Keep the phone page open | No. It stops when the page closes or the phone locks | Nothing to install |
-
-iPhones limit what apps do in the background, so expect automatic detection to be less reliable there with any option.
-The TV side is the same for the first two, so a phone app can still be added later.
+- The phone app does one job: pair with the TV, choose loops, share them. No library, editing or playback in it.
+- Adding clips to the TV still goes through the web page and needs no app.
+- A web page cannot share in the background, and other people's file-sharing apps are too much to set up.
+- It is a separate APK with its own version check against the TV app, so an old phone app gets a clear message.
+- Google's developer verification applies to phones first (see below). Settle it before the phone app is published.
 
 What is known and what is not:
 
