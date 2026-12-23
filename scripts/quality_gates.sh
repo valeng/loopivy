@@ -7,7 +7,7 @@ fail() { echo "GATE FAILED: $1" >&2; exit 1; }
 
 # Tracked and new files, without build output or vendored code. The filter is not a ':!vendor' pathspec,
 # because git ls-files prints nothing when that is combined with a single tracked path.
-files() { git ls-files --cached --others --exclude-standard -- "$@" | { grep -v '^vendor/' || true; }; }
+files() { git ls-files --cached --others --exclude-standard -- "$@" | { grep -vE '^(vendor|\.claude/skills)/' || true; }; }
 # Prints matches and succeeds when there are any.
 found() {
   local pattern="$1" list
@@ -16,10 +16,17 @@ found() {
   [ "${#list[@]}" -gt 0 ] && grep -nE "$pattern" "${list[@]}"
 }
 
-echo "== vendored Projectivy API is unchanged"
-(cd vendor && sha256sum --quiet -c projectivy-api.sha256) || fail "vendor/projectivy-api was edited"
-(cd vendor && find projectivy-api -path '*/build' -prune -o -type f -print | LC_ALL=C sort) |
-  diff - <(awk '{print $2}' vendor/projectivy-api.sha256) || fail "files were added to or removed from vendor/projectivy-api"
+# Files copied from others must match their recorded hashes, with none added or removed.
+unchanged() {
+  local dir="$1" tree="$2" sums="$3"
+  (cd "$dir" && sha256sum --quiet -c "$sums") || fail "$dir/$tree was edited"
+  (cd "$dir" && find "$tree" -path '*/build' -prune -o -type f -print | LC_ALL=C sort) |
+    diff - <(awk '{print $2}' "$dir/$sums") || fail "files were added to or removed from $dir/$tree"
+}
+
+echo "== vendored Projectivy API and Claude skills are unchanged"
+unchanged vendor projectivy-api projectivy-api.sha256
+unchanged .claude skills skills.sha256
 
 echo "== no skipped tests, no lint baseline, no signing material"
 if found '@Ignore\b|@Disabled\b|\bassume(True|False|That|NoException)\(' '*.kt' '*.java'; then

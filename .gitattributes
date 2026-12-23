@@ -3,4 +3,5 @@
 *.jar binary
 *.png binary
 vendor/** -text
+.claude/skills/** -text
 *.keystore binary

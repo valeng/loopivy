@@ -28,4 +28,13 @@ is not in the app.
 | Robolectric | MIT |
 | AndroidX Test | Apache-2.0 |
 
+## Only read by Claude while developing
+
+Skills copied unchanged into `.claude/skills`, each with its licence file. They are not in the app.
+
+| Skill | Source and commit | Licence |
+|---|---|---|
+| `leanback-to-compose-tv-migration`, `android-permissions-security`, `android-intent-security`, `jetpack-compose-performance` | [android/skills](https://github.com/android/skills), by Google, `8e780adf75c24cefcd8d0f239c4b9cd0a4227724` | Apache-2.0 |
+| `systematic-debugging`, `verification-before-completion` | [obra/superpowers](https://github.com/obra/superpowers), by Jesse Vincent, `522986dabe61efd8bee711a6ffe30df679cf6195` | MIT |
+
 The Android SDK has its own [terms](https://developer.android.com/studio/terms). It is not in this repository.

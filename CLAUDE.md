@@ -81,10 +81,33 @@ Kotlin, Compose for TV, Media3. Ship 32-bit and 64-bit ARM and x86 whenever nati
 Create these when their first code lands, not before: `media` (import, trim, decoder checks), `companion` (the phone
 page), `source-youtube` (optional; the app must build and be useful without it).
 
+## Skills
+
+Copied into `.claude/skills`, so every session that opens this repo has them. Use the one that fits the step:
+
+| Skill | Use it when |
+|---|---|
+| `systematic-debugging` | A bug, failed test or failed build, before any fix |
+| `verification-before-completion` | Before saying done, fixed or passing, and before a commit or push |
+| `leanback-to-compose-tv-migration` | Building or changing a TV screen: focus, Back, lists, overscan, `PlayerSurface` |
+| `android-permissions-security` | The provider service, `content://` grants, a new permission, the phone page's permission request |
+| `android-intent-security` | Exported components, broadcasts, `PendingIntent`, the in-app updater |
+| `jetpack-compose-performance` | A screen with a list or thumbnails, or a slow screen |
+
+- **This file wins over a skill.** A skill never justifies a new dependency, a changed pin, a higher minSdk, a new
+  permission, a skipped test or a subagent.
+- Known conflicts: in the TV skill, ignore the old version numbers, Jetifier, Coil, and the advice to check with
+  `assembleDebug` instead of Robolectric. In the security skills, "signature" permissions do not fit Projectivy, which
+  is signed by someone else: check the caller as the contract below says. Anything for Compose 1.13 does not apply.
+- Open only the skill the step needs, and only the reference file it points to.
+- Add or update a skill in its own commit: from a named commit of a known publisher, passed by all three audits on
+  skills.sh, after checking every file for hidden text, commands and outside links. Update `THIRD_PARTY_LICENSES.md` and
+  `.claude/skills.sha256` in the same commit. Never use `npx skills update`, which takes whatever is newest.
+
 ## Never
 
-- Never edit `vendor/` or generated files, and keep the vendored API's licence (Apache-2.0). `quality_gates.sh` checks
-  the hashes.
+- Never edit `vendor/`, `.claude/skills/` or generated files, and keep their licences. `quality_gates.sh` checks the
+  hashes.
 - Never change `applicationId` (`io.github.valeng.loopivy`), the plugin UUIDs or the release signing key.
 - Never commit, print or upload the release signing key or its password. `app/debug.keystore` is only for `.debug` builds.
 - Never skip a test, add a lint or detekt baseline, or lower a threshold to get green.
