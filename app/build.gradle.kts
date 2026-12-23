@@ -40,6 +40,12 @@ android {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
+            // Built like a release, so TV tests run what users get, at the speed they get it.
+            // Names stay readable for crash reports.
+            isDebuggable = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-debug.pro")
         }
         release {
             isMinifyEnabled = true
@@ -73,9 +79,6 @@ dependencies {
     implementation(libs.tv.material)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.runtime)
-
-    debugImplementation(platform(libs.compose.bom))
-    debugImplementation(libs.compose.ui.test.manifest)
 
     testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test.junit4)

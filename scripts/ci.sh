@@ -13,6 +13,9 @@ esac
 
 scripts/quality_gates.sh
 
+# Packaging over an old APK leaves its unused space in the file, so always package from scratch.
+rm -rf app/build/outputs/apk
+
 echo "== unit and screen tests, Android lint, debug APK"
 ./gradlew --quiet :core:test :provider:testDebugUnitTest :app:testDebugUnitTest \
   :provider:lintDebug :app:lintDebug :app:assembleDebug
