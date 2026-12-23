@@ -9,10 +9,7 @@ when its tests pass **and** the TV check is confirmed.
 |---|---|---|
 | Making the repo public | 0.2 (updater) | Public. The updater cannot read releases from a private repo without a secret inside the app |
 | Permission to install apps (`REQUEST_INSTALL_PACKAGES`) | 0.2 (updater) | Yes. An updater cannot work without it |
-| Android developer verification | The first public APK | Full account, $25. See below |
-| Phone app: its permanent application id | 0.5 (streaming) | `io.github.valeng.loopivy.phone` |
-| Phone app: its permissions | 0.5 (streaming) | Local network, reading the chosen videos, a background service with its notification |
-| Phone app: Android only, or iPhone too | 0.5 (streaming) | Android first. An iPhone app is a separate project that needs a Mac and a paid Apple account |
+| Android developer verification (on hold since 2026-12-24) | The first public APK | Full account, $25. See below |
 
 ## 0.0 Skeleton (now)
 
@@ -108,6 +105,10 @@ Add new ones here first; they move up when they get a version.
 ## Decided
 
 - 2026-12-24: a small optional phone app for streaming. This replaces the earlier "no phone app" rule.
+  Android only. Its permanent application id is `io.github.valeng.loopivy.phone`.
+- 2026-12-24: permissions for the phone app: local network access, reading the videos the user picks, and a background
+  service with its notification.
+- 2026-12-24: developer verification waits. Nothing before the first public APK depends on it.
 - 2026-12-23: application id `io.github.valeng.loopivy`.
 - 2026-12-23: licence GPL-3.0-only, so the maintained YouTube library can be used.
 - 2026-12-23: permissions for the phone page: `INTERNET` and, on Android 17 and newer, `ACCESS_LOCAL_NETWORK`. Android

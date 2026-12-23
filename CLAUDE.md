@@ -82,8 +82,8 @@ Kotlin, Compose for TV, Media3. Ship 32-bit and 64-bit ARM and x86 whenever nati
 | `vendor/projectivy-api` | Third-party API, commit `60ec7b4306ab16dac83ea10ed9b81f5670b51ee3` | — |
 
 Create these when their first code lands, not before: `media` (import, trim, decoder checks), `companion` (the phone
-page), `source-youtube` (optional; the app must build and be useful without it), `phone` (the optional phone app, a
-separate APK; the TV app must build and be useful without it).
+page), `source-youtube` (optional; the app must build and be useful without it), `phone` (the optional Android phone
+app, a separate APK; the TV app must build and be useful without it).
 
 ## Skills
 
@@ -112,7 +112,8 @@ Copied into `.claude/skills`, so every session that opens this repo has them. Us
 
 - Never edit `vendor/`, `.claude/skills/` or generated files, and keep their licences. `quality_gates.sh` checks the
   hashes.
-- Never change `applicationId` (`io.github.valeng.loopivy`), the plugin UUIDs or the release signing key.
+- Never change `applicationId` (`io.github.valeng.loopivy`, and `io.github.valeng.loopivy.phone` for the phone app), the
+  plugin UUIDs or the release signing key.
 - Never commit, print or upload the release signing key or its password. `app/debug.keystore` is only for `.debug` builds.
 - Never skip a test, add a lint or detekt baseline, or lower a threshold to get green.
 - Never copy code, artwork or text from VideoWallpaperPL/projectivy-video-wallpaper (GPL-3.0). Ideas only.
