@@ -10,6 +10,7 @@ when its tests pass **and** the TV check is confirmed.
 | Making the repo public | 0.2 (updater) | Public. The updater cannot read releases from a private repo without a secret inside the app |
 | Permission to install apps (`REQUEST_INSTALL_PACKAGES`) | 0.2 (updater) | Yes. An updater cannot work without it |
 | Android developer verification | The first public APK | Full account, $25. See below |
+| What shares the clips on the phone | 0.5 (streaming) | An existing file-sharing app. See "Streaming from the phone" below |
 
 ## 0.0 Skeleton (now)
 
@@ -55,6 +56,13 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
 
 - [ ] USB drives, without the system file picker
 - [ ] Network folders
+- [ ] **Stream from the phone over Wi-Fi**, up to 4K. Off until the user sets it up
+  - [ ] Set up once: pair the phone and choose the loops to share. "Forget this phone" undoes it
+  - [ ] Notice by itself when the paired phone joins or leaves the TV's network, and switch without a press
+  - [ ] Phone away, asleep or too slow: play a clip stored on the TV. Never a frozen or empty wallpaper
+  - [ ] Offer 4K only where the TV decodes it in hardware and the measured Wi-Fi speed is enough for the clip
+  - [ ] Read a loop once, repeat it from a temporary copy with a size limit, so the phone's battery is spared
+  - [ ] TV check: a 4K loop for an hour, then the phone leaves and comes back
 
 ## 0.6 Playlists and schedules
 
@@ -97,6 +105,30 @@ Add new ones here first; they move up when they get a version.
 - 2026-12-23: licence GPL-3.0-only, so the maintained YouTube library can be used.
 - 2026-12-23: permissions for the phone page: `INTERNET` and, on Android 17 and newer, `ACCESS_LOCAL_NETWORK`. Android
   asks the user for the second one, so request it when the phone page opens, and explain what to do after a refusal.
+
+## Streaming from the phone
+
+Asked for on 2026-12-24. It builds on network folders: to the TV, the phone is a folder that comes and goes.
+
+**A web page cannot do this alone.** A page can send a video while it is open, but it cannot wait in the background and
+answer the TV. The browser features that would help, service workers and the screen wake lock, need HTTPS, and a page
+served by the TV on the home network has none. So something on the phone has to share the files:
+
+| Option | Automatic detection | Cost |
+|---|---|---|
+| **An existing file-sharing app** (recommended) | Yes, while that app runs | The user installs and sets up someone else's app. Nothing new for us to build |
+| A small Loopivy phone app | Yes, and the easiest to set up | Changes the rule "no phone app". A second app to build, sign, update and support |
+| Keep the phone page open | No. It stops when the page closes or the phone locks | Nothing to install |
+
+iPhones limit what apps do in the background, so expect automatic detection to be less reliable there with any option.
+The TV side is the same for the first two, so a phone app can still be added later.
+
+What is known and what is not:
+
+- The Overflight plugin gives Projectivy web addresses of 4K HEVC videos, so playing from the network is possible.
+- To test on a TV: whether Projectivy may open an address on the home network under Android 17's local network rule, or
+  Loopivy has to fetch the clip and pass it on as `content://`.
+- Finding the phone falls under the same Android 17 rule. Ask for `ACCESS_LOCAL_NETWORK` during set-up, not before.
 
 ## Android developer verification
 

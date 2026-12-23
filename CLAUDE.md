@@ -30,8 +30,8 @@ In priority order. The reference's behaviour is in brackets.
    deletes the oldest without a warning, even one in use.]
 2. **Add from the phone.** The TV shows a QR code; it opens a page on the home network to paste a link, upload a video
    and trim by touch. Nothing is installed on the phone. [Everything is typed with the remote.]
-3. **Own videos come first.** Import from phone, USB and network folders, and add direct video links. [v0.8 dropped
-   local import.]
+3. **Own videos come first.** Import from phone, USB and network folders, and add direct video links. As an option,
+   stream loops from the phone over Wi-Fi, up to 4K, once the user has set it up. [v0.8 dropped local import.]
 4. **Playlists and schedules.** By time of day, weekday and season; and by Projectivy event (idle, now playing, focused
    app). [One selection; Projectivy picks at random.]
 5. **Clean loops.** Help find a loop point, preview the seam, optional crossfade. [Plain cut.]
@@ -152,6 +152,10 @@ developer verification. For anything else pick the sensible default, say which, 
 - Copy streams by default. Re-encode only when the user picks something that needs it.
 - The phone page runs only while its screen is open, on the local network, with a one-time code in
   the QR link. Validate every upload's type and size.
+- Streaming from the phone is off until set up. The TV notices by itself when the paired phone joins or leaves the
+  network. `getWallpapers()` never waits for the phone: it reads a stored "phone is here" state, and without the phone it
+  returns a clip stored on the TV. Home network only, paired phone only, read-only, and only the loops the user chose.
+  The temporary copy has a size limit and never pushes out a library clip.
 - A fix for one TV must not change playback on others: make it conditional on what the device reports. List tested
   devices, and who tested them, in `docs/DEVICES.md`. Before 1.0, get at least one report each from an Android TV or
   Google TV, a Fire TV, and a projector or box.
