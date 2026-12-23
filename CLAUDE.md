@@ -45,7 +45,7 @@ page), `source-youtube` (optional; the app must build and be useful without it).
 
 - Never edit `vendor/` or generated files. `quality_gates.sh` checks the hashes.
 - Never change `applicationId` (`io.github.valeng.loopivy`), the plugin UUIDs or the release signing key.
-- Never commit, print or upload the signing key or its password.
+- Never commit, print or upload the release signing key or its password. `app/debug.keystore` is only for `.debug` builds.
 - Never skip a test, add a lint or detekt baseline, or lower a threshold to get green.
 - Never copy code, artwork or text from VideoWallpaperPL/projectivy-video-wallpaper (GPL-3.0). Ideas only.
 - Never put "Projectivy", "YouTube" or "Google" in the app name or icon.

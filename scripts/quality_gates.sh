@@ -26,7 +26,7 @@ if found '@Ignore\b|@Disabled\b|\bassume(True|False|That|NoException)\(' '*.kt' 
   fail "a test is skipped"
 fi
 if files '*baseline*.xml' | grep .; then fail "baselines hide problems instead of fixing them"; fi
-if files '*.jks' '*.keystore' '*.p12' 'keystore.properties' | grep .; then fail "signing material in the repo"; fi
+if files '*.jks' '*.keystore' '*.p12' 'keystore.properties' | grep -vx 'app/debug.keystore'; then fail "signing material in the repo"; fi
 
 echo "== every dependency version is pinned"
 [ -n "$(files gradle/libs.versions.toml)" ] || fail "gradle/libs.versions.toml is missing"

@@ -26,6 +26,17 @@ android {
         versionName = "0.1.0"
     }
 
+    signingConfigs {
+        // Shared on purpose, so a build from any session can update the last one on the TV.
+        // It signs only the .debug app. The release key is never in this repository.
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
