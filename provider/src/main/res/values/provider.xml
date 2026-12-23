@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="provider_name" translatable="false">Loopivy</string>
+    <!-- Projectivy identifies the plugin by this id. Never change it. -->
+    <string name="provider_uuid" translatable="false">37380784-43d8-4bee-b33d-80276b489797</string>
+</resources>

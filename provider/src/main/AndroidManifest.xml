@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <queries>
+        <package android:name="com.spocky.projengmenu" />
+    </queries>
+
+    <application>
+        <!-- Exported because Projectivy binds to it; the service itself rejects every other caller. -->
+        <service
+            android:name=".LoopivyWallpaperService"
+            android:exported="true"
+            android:label="@string/provider_name"
+            tools:ignore="ExportedService">
+            <intent-filter>
+                <action android:name="tv.projectivy.plugin.WALLPAPER_PROVIDER" />
+            </intent-filter>
+
+            <meta-data android:name="apiVersion" android:value="1" />
+            <meta-data android:name="uuid" android:value="@string/provider_uuid" />
+            <meta-data android:name="name" android:value="@string/provider_name" />
+            <meta-data android:name="settingsActivity" android:value="io.github.valeng.loopivy.MainActivity" />
+            <!-- One hour. A library or selection change is announced by broadcast, not by waiting. -->
+            <meta-data android:name="itemsCacheDurationMillis" android:value="3600000" />
+            <!-- TIME_ELAPSED only: other modes are requested when a feature uses them. -->
+            <meta-data android:name="updateMode" android:value="1" />
+        </service>
+    </application>
+</manifest>
