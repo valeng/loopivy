@@ -31,7 +31,8 @@ In priority order. The reference's behaviour is in brackets.
 2. **Add from the phone.** The TV shows a QR code; it opens a page on the home network to paste a link, upload a video
    and trim by touch. Nothing is installed on the phone. [Everything is typed with the remote.]
 3. **Own videos come first.** Import from phone, USB and network folders, and add direct video links. As an option,
-   stream loops from the phone over Wi-Fi, up to 4K, once the user has set it up. [v0.8 dropped local import.]
+   stream loops from the phone over Wi-Fi, up to 4K, once the user has set it up: one or several, in order or at random.
+   [v0.8 dropped local import.]
 4. **Playlists and schedules.** By time of day, weekday and season; and by Projectivy event (idle, now playing, focused
    app). [One selection; Projectivy picks at random.]
 5. **Clean loops.** Help find a loop point, preview the seam, optional crossfade. [Plain cut.]

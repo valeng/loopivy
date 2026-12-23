@@ -58,6 +58,9 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
 - [ ] Network folders
 - [ ] **Stream from the phone over Wi-Fi**, up to 4K. Off until the user sets it up
   - [ ] Set up once: pair the phone and choose the loops to share. "Forget this phone" undoes it
+  - [ ] Select several loops and play them in order or at random, then start again. Random plays every loop once before
+        any repeats. The rule lives in `core`, and the playlists in 0.6 reuse it
+  - [ ] Fetch the next loop before it is needed, and carry on with the list when the phone comes back
   - [ ] Notice by itself when the paired phone joins or leaves the TV's network, and switch without a press
   - [ ] Phone away, asleep or too slow: play a clip stored on the TV. Never a frozen or empty wallpaper
   - [ ] Offer 4K only where the TV decodes it in hardware and the measured Wi-Fi speed is enough for the clip
@@ -66,7 +69,7 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
 
 ## 0.6 Playlists and schedules
 
-- [ ] Several clips, in order or shuffled
+- [ ] Several stored clips, in order or at random, with the rule built for streaming in 0.5
 - [ ] By time of day, weekday and season
 - [ ] By Projectivy event: idle, now playing, focused app
 
