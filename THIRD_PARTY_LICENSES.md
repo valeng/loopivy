@@ -7,10 +7,11 @@ Update this file in the same commit that adds or removes a dependency.
 | Library | Licence |
 |---|---|
 | Projectivy wallpaper provider API, by spocky, vendored unchanged in `vendor/projectivy-api` | [Apache-2.0](vendor/projectivy-api/LICENSE) |
-| AndroidX: Activity, Annotation, Compose, TV Material and the AndroidX libraries they bring in | Apache-2.0 |
+| AndroidX: Activity, Annotation, Core, Compose, TV Material and the AndroidX libraries they bring in | Apache-2.0 |
 | Kotlin standard library, kotlinx.coroutines, kotlinx.serialization, JetBrains annotations | Apache-2.0 |
 | Guava ListenableFuture | Apache-2.0 |
 | JSpecify | Apache-2.0 |
+| ZXing core, draws the QR code | Apache-2.0 |
 
 The word "Loopivy" in the TV banner is drawn with the Inter typeface (SIL Open Font License 1.1). The font itself
 is not in the app.
