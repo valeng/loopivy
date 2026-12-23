@@ -48,6 +48,7 @@ public class LibraryStore private constructor(
 
     /**
      * Copies, verifies and only then adds the clip. Whatever goes wrong, the library stays as it was.
+     * It plays at once when nothing else is chosen.
      *
      * [onProgress] gets the bytes received so far. Throw from it to cancel.
      * [verify] gets the whole file. Throw from it to refuse the clip.
@@ -90,7 +91,7 @@ public class LibraryStore private constructor(
         val file = fileOf(clip)
         incoming.moveTo(file)
         try {
-            save(library.copy(clips = library.clips + clip))
+            save(Library(library.clips + clip, library.chosenClipId ?: clip.id))
         } catch (e: IOException) {
             file.delete()
             throw e

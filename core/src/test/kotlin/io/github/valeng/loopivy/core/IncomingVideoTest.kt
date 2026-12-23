@@ -1,0 +1,75 @@
+package io.github.valeng.loopivy.core
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class IncomingVideoTest {
+    @Test
+    fun `MP4 and QuickTime files are recognised by their first box`() {
+        for (box in listOf("ftyp", "moov", "mdat", "wide", "free", "skip")) {
+            assertTrue(box, startsLikeVideo(byteArrayOf(0, 0, 0, 24) + box.toByteArray()))
+        }
+    }
+
+    @Test
+    fun `Matroska and WebM files are recognised`() {
+        assertTrue(startsLikeVideo(byteArrayOf(0x1A, 0x45, 0xDF.toByte(), 0xA3.toByte(), 1)))
+    }
+
+    @Test
+    fun `a transport stream needs a marker at the start of two packets`() {
+        val stream = ByteArray(VIDEO_START_BYTES)
+        assertFalse(startsLikeVideo(stream))
+
+        stream[0] = 0x47
+        assertFalse(startsLikeVideo(stream))
+        assertFalse(startsLikeVideo(byteArrayOf(0x47)))
+
+        stream[188] = 0x47
+        assertTrue(startsLikeVideo(stream))
+
+        stream[0] = 0
+        assertFalse(startsLikeVideo(stream))
+    }
+
+    @Test
+    fun `pictures, web pages, installers and nothing at all are refused`() {
+        val pngStart = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A)
+        assertFalse(startsLikeVideo(pngStart))
+        assertFalse(startsLikeVideo("<!DOCTYPE html>".toByteArray()))
+        assertFalse(startsLikeVideo(byteArrayOf(0x50, 0x4B, 3, 4, 0, 0, 0, 0)))
+        assertFalse(startsLikeVideo("ftyp".toByteArray()))
+        assertFalse(startsLikeVideo(ByteArray(0)))
+    }
+
+    @Test
+    fun `a clip is named after its file, without the folder and the ending`() {
+        assertEquals("beach", clipNameOf("beach.mp4"))
+        assertEquals("beach.day 2", clipNameOf("beach.day 2.mov"))
+        assertEquals("beach", clipNameOf("C:\\videos\\beach.mp4"))
+        assertEquals("beach", clipNameOf("/sdcard/beach.mp4"))
+        assertEquals("ranta-aalto 🌊", clipNameOf("ranta-aalto 🌊.mp4"))
+        assertEquals("beach", clipNameOf("beach"))
+    }
+
+    @Test
+    fun `characters that would break the list are dropped`() {
+        assertEquals("two lines", clipNameOf(" two\n lines\u0000 .mp4"))
+    }
+
+    @Test
+    fun `a long name is cut without splitting a character`() {
+        assertEquals("a".repeat(100), clipNameOf("a".repeat(300) + ".mp4"))
+        assertEquals("a".repeat(99), clipNameOf("a".repeat(99) + "🌊.mp4"))
+        assertEquals("a".repeat(98) + "🌊", clipNameOf("a".repeat(98) + "🌊.mp4"))
+    }
+
+    @Test
+    fun `nothing is made up for a file without a name`() {
+        assertEquals("", clipNameOf(""))
+        assertEquals("", clipNameOf("videos/"))
+        assertEquals(".mp4", clipNameOf("\u0007.mp4"))
+    }
+}

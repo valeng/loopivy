@@ -195,11 +195,20 @@ class LibraryStoreTest {
     }
 
     @Test
+    fun `the first clip plays without having to be chosen`() {
+        val store = open()
+        val first = store.import(source(byteArrayOf(1)), {}) {}
+
+        assertEquals(first, store.library.chosenClip)
+        assertEquals(first, open().library.chosenClip)
+    }
+
+    @Test
     fun `the chosen clip is remembered`() {
         val store = open()
-        store.import(source(byteArrayOf(1)), {}) {}
+        val first = store.import(source(byteArrayOf(1)), {}) {}
         val second = store.import(source(byteArrayOf(2)), {}) {}
-        assertNull("importing does not change what plays", store.library.chosenClip)
+        assertEquals("another import does not change what plays", first, store.library.chosenClip)
 
         store.choose(second.id)
         assertEquals(second, store.library.chosenClip)
@@ -319,8 +328,8 @@ class LibraryStoreTest {
         val store = open(freeBytes)
 
         val error = assertThrows(expected) { import(store) }
-        assertEquals(Library(listOf(kept)), store.library)
-        assertEquals(Library(listOf(kept)), open().library)
+        assertEquals(Library(listOf(kept), kept.id), store.library)
+        assertEquals(Library(listOf(kept), kept.id), open().library)
         assertNoLeftovers(clips = 1)
         return error
     }
