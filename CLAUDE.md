@@ -1,18 +1,43 @@
 # Loopivy
 
 A TV app that turns short videos into moving wallpapers for Projectivy Launcher. Path to 1.0: `docs/ROADMAP.md`.
+Inspired by VideoWallpaperPL/projectivy-video-wallpaper ("the reference", studied at v0.8). A new app, not a fork.
 This file is the source of truth. If the claude.ai project instructions disagree, follow this file and say so.
 
 ## Product rules
 
 - For everyone with Projectivy **Premium**, on any device Projectivy runs on: Android TV, Google TV, Fire OS 6+,
-  Android projectors and boxes. minSdk 23. Not for other launchers, phones, tablets or Vega OS.
+  Android projectors and boxes. If Projectivy runs on a device, Loopivy must install and work there.
+- minSdk 23, the same as Projectivy 4.74. Check Projectivy's current minimum before each release.
+- Not for other launchers, Projectivy without Premium, or Vega OS. TV-only: no phone or tablet layouts.
+- Declare `android.software.leanback` and `android.hardware.touchscreen` as not required, so that boxes and projectors
+  which do not report them can still install the app.
+- On first start, check that Projectivy is installed, say that Premium is needed, and show the steps to choose Loopivy
+  as the wallpaper source. If Premium cannot be detected, say so plainly instead of guessing.
+- State the requirements (Projectivy, Premium, minimum Android version) at the top of the README and in the release
+  notes, with install steps for Android TV and for Fire TV.
+- State that the app is unofficial. Clips stay on the device.
 - Assume 1 GB of RAM, little storage, a 32-bit processor and H.264 only. Offer more only where the device reports it.
 - Do not depend on Google Play services, the Play Store, the system file picker or one brand's features.
-- Priorities, in order: 1 never lose a clip · 2 add from the phone · 3 own videos first · 4 playlists and schedules ·
-  5 clean loops · 6 quality that fits the TV · 7 backup and restore.
 - Out of scope: screensaver, phone app, accounts, cloud, a wallpaper store, analytics, a developer server.
 - Encoding rules: `docs/ENCODING.md`. Language choice: `docs/LANGUAGE.md`. Tested devices: `docs/DEVICES.md`.
+
+## What "better" means
+
+In priority order. The reference's behaviour is in brackets.
+
+1. **Never lose a clip.** No silent deletion. When storage runs low, ask the user what to remove. [Adding a 13th clip
+   deletes the oldest without a warning, even one in use.]
+2. **Add from the phone.** The TV shows a QR code; it opens a page on the home network to paste a link, upload a video
+   and trim by touch. Nothing is installed on the phone. [Everything is typed with the remote.]
+3. **Own videos come first.** Import from phone, USB and network folders, and add direct video links. [v0.8 dropped
+   local import.]
+4. **Playlists and schedules.** By time of day, weekday and season; and by Projectivy event (idle, now playing, focused
+   app). [One selection; Projectivy picks at random.]
+5. **Clean loops.** Help find a loop point, preview the seam, optional crossfade. [Plain cut.]
+6. **Quality that fits the TV.** Check the TV's decoders, then offer 1080p, 4K and HEVC only where they play. [H.264 at
+   720p or 1080p.]
+7. **Backup and restore** of the whole library to one file.
 
 ## Commands
 
@@ -23,13 +48,28 @@ This file is the source of truth. If the claude.ai project instructions disagree
 | Every push | `scripts/ci.sh` |
 | Release, version bump, build-tool change | `scripts/ci.sh --full` |
 
+`--full` adds mutation tests on `core`, the release build and an upgrade test from the last released library format.
+Push only if the script passes. A tool that fails or is missing counts as not passed.
+
 One test: `./gradlew :core:test --tests '*SetupStepTest'` (Android modules: `testDebugUnitTest`).
 
 If Maven Central answers 429, this address is over its limit, sometimes for hours. Do not retry in a loop. Run
 `cp scripts/central-mirror.init.gradle ~/.gradle/init.d/`, which reads the same files from Google's mirror (the owner
 allowed `maven-central.storage-download.googleapis.com` on 2026-12-23).
 
+## Where work happens
+
+- In the cloud session: clone, build and test there, not on the owner's laptop. Work keeps going when it is off.
+- First action of a task session: `add_repo` with push access. If push is not granted, attach read-only, ask in chat, keep
+  working, and hold every push until the owner answers.
+- Hosts that must be reachable: `dl.google.com`, `maven.google.com`, `repo1.maven.org`, `services.gradle.org`,
+  `plugins.gradle.org`, and any host they redirect to. If one is blocked, say which, and do not work around it.
+- There is no KVM, so do not count on an Android emulator. Test screens on the JVM (Robolectric, screenshot tests); real
+  playback is tested on the owner's TV.
+
 ## Modules
+
+Kotlin, Compose for TV, Media3. Ship 32-bit and 64-bit ARM and x86 whenever native code is included.
 
 | Module | Holds | May use |
 |---|---|---|
@@ -43,13 +83,15 @@ page), `source-youtube` (optional; the app must build and be useful without it).
 
 ## Never
 
-- Never edit `vendor/` or generated files. `quality_gates.sh` checks the hashes.
+- Never edit `vendor/` or generated files, and keep the vendored API's licence (Apache-2.0). `quality_gates.sh` checks
+  the hashes.
 - Never change `applicationId` (`io.github.valeng.loopivy`), the plugin UUIDs or the release signing key.
 - Never commit, print or upload the release signing key or its password. `app/debug.keystore` is only for `.debug` builds.
 - Never skip a test, add a lint or detekt baseline, or lower a threshold to get green.
 - Never copy code, artwork or text from VideoWallpaperPL/projectivy-video-wallpaper (GPL-3.0). Ideas only.
 - Never put "Projectivy", "YouTube" or "Google" in the app name or icon.
 - Never bypass YouTube's sign-in, age, region or access limits, and never ask for YouTube credentials.
+  A download starts only on the user's press, after a one-time notice about rights.
 - Never say it "works on the TV" from JVM tests. Say "passes the tests, TV check pending".
 
 ## Licence
@@ -64,10 +106,11 @@ developer verification. For anything else pick the sensible default, say which, 
 
 ## Projectivy contract
 
-- `getWallpapers()` reads local state only. An empty list keeps the current wallpaper.
+- `getWallpapers()` must be light: local state only, no network, no video work. An empty list keeps the current wallpaper.
 - On its timer Projectivy caches the list for `itemsCacheDurationMillis` and picks at random. When order matters,
   return only the clip that should play now.
-- Request only the update modes in use. Card focus can fire about once a second.
+- Event calls (idle, now playing, card focus) are not cached. Request only the update modes in use: card focus
+  can fire about once a second.
 - Check the caller in every service method. Serve clips as `content://` with read permission for
   `com.spocky.projengmenu` only.
 - After a library or selection change, send `WALLPAPER_PROVIDER_UPDATED` with our UUID.
@@ -77,13 +120,18 @@ developer verification. For anything else pick the sensible default, say which, 
 ## Code
 
 - TDD: see the test fail for the expected reason, then the smallest change that passes. Test behaviour.
-- Fix root causes. One small, verifiable unit at a time. Subtract before you add. No god activity.
+- Fix root causes. A guard that only hides a crash is not a fix.
+- Finish one small, verifiable unit before the next. Subtract before you add. Delete dead code. No god activity.
+- Before creating a file, check that the path does not already exist.
 - Cyclomatic complexity under 10, no duplicated blocks, no new warnings, no unexplained surviving mutants in `core`.
 - Import writes to a temporary file, verifies, then renames. A failed or cancelled import changes nothing.
 - The library store is versioned, with tested migrations. An update never loses clips or selections.
 - Copy streams by default. Re-encode only when the user picks something that needs it.
-- The phone page runs only while its screen is open, on the local network, with a one-time code. Validate each upload.
-- A fix for one TV must not change playback on others: make it conditional on what the device reports.
+- The phone page runs only while its screen is open, on the local network, with a one-time code in
+  the QR link. Validate every upload's type and size.
+- A fix for one TV must not change playback on others: make it conditional on what the device reports. List tested
+  devices, and who tested them, in `docs/DEVICES.md`. Before 1.0, get at least one report each from an Android TV or
+  Google TV, a Fire TV, and a projector or box.
 
 ## Screens
 
@@ -104,7 +152,9 @@ developer verification. For anything else pick the sensible default, say which, 
 - Small, ordered commits straight to `main`. Types: `feat fix perf refactor test docs build ci`. Say why, what
   changed and how it was proved. A `feat` or `fix` adds its `CHANGELOG.md` line in the same commit.
 - GitHub is for commits, not CI. Workflows run by hand, except `release.yml` on a pushed `release: X.Y.Z` commit.
-- SemVer: minor = a finished feature or a library-format change, patch = fixes. A release has a signed APK, its
+  The cloud session cannot push tags, so `release.yml` makes the tag and the GitHub release.
+- SemVer: minor = a finished feature or a library-format change, patch = fixes only, 1.0.0 = the first
+  stable release. Every release uses the same key, or TVs cannot update in place. A release has a signed APK, its
   SHA-256 and short notes, and ships only after the owner confirms the TV check.
 - After a push that changes the app, put the APK, `Install on TV.bat` and a short checklist in the owner's Google
   Drive, `Claude/Loopivy`. The Drive connector works when the PC is off, and takes files up to about 7.5 MB.
@@ -112,6 +162,13 @@ developer verification. For anything else pick the sensible default, say which, 
 ## Working here
 
 - One task per session. Past about 100k tokens, say so and offer a fresh session with a short summary.
-- Skip generated files, lockfiles, licence texts and `verification-metadata.xml`. Cap command output.
+- In long docs, list the headings first, then read only the section you need. In long code files, search for the symbol
+  first.
+- Skip generated files, lockfiles, licence texts, images, video and `verification-metadata.xml`. Cap command output and
+  never print whole logs.
+- Minimal diffs. No subagents unless the owner asks.
+- When the owner must do something on the TV or PC, give numbered steps with the links in them.
+- Never remove, shorten or weaken one of the owner's rules, here or in the project instructions, without saying exactly
+  which one and why.
 - In every report, say whether the claude.ai project instructions need an update, and give the exact text to change.
 - Report briefly: what changed, commits, test and gate results, the push, the TV check, open decisions.
