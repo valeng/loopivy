@@ -21,7 +21,8 @@ when its tests pass **and** the TV check is confirmed.
 
 ## 0.1 A clip plays
 
-- [ ] Library: versioned store, safe import (temporary file, verify, rename), never delete without asking
+- [x] Library: versioned store, safe import (temporary file, verify, rename), nothing deleted by itself. The question
+      before a delete comes with the library screen
 - [ ] Check the TV's decoders at import and say plainly when a clip cannot play
 - [ ] Phone page: QR code with a one-time code, upload a video, progress and cancel
 - [ ] Library screen: see clips, choose one, delete with a question
@@ -104,6 +105,8 @@ Add new ones here first; they move up when they get a version.
 
 ## Decided
 
+- 2026-12-24: the library is one JSON file with a format number, next to the videos. Any change to its fields after 0.1.0
+  needs the next number, a migration and a sample.
 - 2026-12-24: a small optional phone app for streaming. This replaces the earlier "no phone app" rule.
   Android only. Its permanent application id is `io.github.valeng.loopivy.phone`.
 - 2026-12-24: permissions for the phone app: local network access, reading the videos the user picks, and a background

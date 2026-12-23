@@ -1,0 +1,148 @@
+package io.github.valeng.loopivy.core
+
+import java.io.File
+import java.io.FileOutputStream
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
+import java.util.UUID
+
+/** A video on its way into the library. The caller closes [stream]. */
+public class ClipSource(
+    /** What the user sees. */
+    public val name: String,
+    public val sizeBytes: Long,
+    public val stream: InputStream,
+)
+
+/**
+ * The clips on this TV. Everything is in one directory:
+ * - `library.json`: the list of clips and the choice
+ * - `clips/<id>`: the videos
+ * - `incoming/<id>`: imports that are not finished
+ *
+ * The list is saved before memory changes, so a failed write leaves both as they were. Open one store per process.
+ * Files go through `java.io`, because the newer Java file API needs Android 8.
+ */
+public class LibraryStore private constructor(
+    private val directory: File,
+    private val freeBytes: () -> Long,
+    private val now: () -> Long,
+) {
+    private val clipsDirectory = File(directory, "clips")
+    private val incomingDirectory = File(directory, "incoming")
+    private val libraryFile = File(directory, "library.json")
+
+    @Volatile
+    public var library: Library = read()
+        private set
+
+    init {
+        incomingDirectory.deleteRecursively()
+        incomingDirectory.mkdirs()
+        clipsDirectory.mkdirs()
+        if (!libraryFile.exists()) save(library)
+    }
+
+    public fun fileOf(clip: Clip): File = File(clipsDirectory, clip.id)
+
+    /**
+     * Copies, verifies and only then adds the clip. Whatever goes wrong, the library stays as it was.
+     *
+     * [onProgress] gets the bytes received so far. Throw from it to cancel.
+     * [verify] gets the whole file. Throw from it to refuse the clip.
+     */
+    public fun import(source: ClipSource, onProgress: (Long) -> Unit, verify: (File) -> Unit): Clip {
+        val neededBytes = source.sizeBytes + RESERVED_BYTES
+        val free = freeBytes()
+        if (neededBytes > free) throw NotEnoughSpaceException(neededBytes, free)
+
+        val clip = Clip(UUID.randomUUID().toString(), source.name, source.sizeBytes, now())
+        val incoming = File(incomingDirectory, clip.id)
+        try {
+            incoming.writeSynced { copy(source, it, onProgress) }
+            verify(incoming)
+            add(clip, incoming)
+        } finally {
+            incoming.delete()
+        }
+        return clip
+    }
+
+    @Synchronized
+    public fun choose(clipId: String) {
+        requireNotNull(find(clipId)) { "No clip $clipId in the library" }
+        save(library.copy(chosenClipId = clipId))
+    }
+
+    /** Ask the user first. This cannot be undone. */
+    @Synchronized
+    public fun delete(clipId: String) {
+        val clip = find(clipId) ?: return
+        save(Library(library.clips - clip, library.chosenClipId.takeIf { it != clipId }))
+        fileOf(clip).delete()
+    }
+
+    private fun find(clipId: String): Clip? = library.clips.find { it.id == clipId }
+
+    @Synchronized
+    private fun add(clip: Clip, incoming: File) {
+        val file = fileOf(clip)
+        incoming.moveTo(file)
+        try {
+            save(library.copy(clips = library.clips + clip))
+        } catch (e: IOException) {
+            file.delete()
+            throw e
+        }
+    }
+
+    private fun save(changed: Library) {
+        val temporary = File(directory, "library.json.tmp")
+        temporary.writeSynced { it.write(encodeLibrary(changed).toByteArray()) }
+        temporary.moveTo(libraryFile)
+        library = changed
+    }
+
+    private fun read(): Library = when {
+        libraryFile.exists() -> decodeLibrary(libraryFile.readText())
+        clipsDirectory.list().isNullOrEmpty() -> Library()
+        else -> throw LibraryUnreadableException(LibraryUnreadableException.Reason.DAMAGED)
+    }
+
+    public companion object {
+        /** Kept free, because a full TV misbehaves and Projectivy needs room too. */
+        private const val RESERVED_BYTES = 100L * 1024 * 1024
+
+        /** @throws LibraryUnreadableException when there is a library this app must not touch. */
+        public fun open(
+            directory: File,
+            freeBytes: () -> Long = directory::getUsableSpace,
+            now: () -> Long = System::currentTimeMillis,
+        ): LibraryStore = LibraryStore(directory, freeBytes, now)
+    }
+}
+
+private fun copy(source: ClipSource, output: OutputStream, onProgress: (Long) -> Unit) {
+    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+    var received = 0L
+    while (received <= source.sizeBytes) {
+        val count = source.stream.read(buffer)
+        if (count == -1) break
+        output.write(buffer, 0, count)
+        received += count
+        onProgress(received)
+    }
+    if (received != source.sizeBytes) throw WrongSizeException(source.sizeBytes, received)
+}
+
+/** On the disk before it returns, so losing power cannot leave a half-written file under its final name. */
+private inline fun File.writeSynced(write: (OutputStream) -> Unit) = FileOutputStream(this).use {
+    write(it)
+    it.fd.sync()
+}
+
+/** Replaces [target] in one step. */
+private fun File.moveTo(target: File) {
+    if (!renameTo(target)) throw IOException("Could not move $this to $target")
+}

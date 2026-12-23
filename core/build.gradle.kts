@@ -29,7 +29,15 @@ dependencies {
 pitest {
     pitestVersion = libs.versions.pitest
     targetClasses = setOf("io.github.valeng.loopivy.core.*")
-    avoidCallsTo = setOf("kotlin.jvm.internal")
+    // Written by the serialization compiler plugin, not by us. The format samples test what it reads and writes.
+    excludedClasses = setOf("*${'$'}${'$'}serializer")
+    avoidCallsTo = setOf(
+        "kotlin.jvm.internal",
+        // Forcing data to the disk shows only when the power fails, which no test can do.
+        "java.io.FileDescriptor",
+        // The close in `use`. Without it a file handle leaks, and Java offers no way to see that.
+        "kotlin.io.CloseableKt",
+    )
     outputFormats = setOf("XML", "HTML")
     timestampedReports = false
     // An explained survivor needs a code change or an exclusion with its reason, not a lower bar.
