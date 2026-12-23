@@ -23,8 +23,8 @@ when its tests pass **and** the TV check is confirmed.
 
 - [x] Library: versioned store, safe import (temporary file, verify, rename), nothing deleted by itself. The question
       before a delete comes with the library screen
-- [x] Check the TV's decoders at import and say plainly when a clip cannot play. The phone page runs the check and shows
-      the message; the first TV check of it comes with that page
+- [ ] Check the TV's decoders at import and say plainly when a clip cannot play. Built and tested; the TV check comes
+      with the phone page, which runs it and shows the message
 - [ ] Phone page: QR code with a one-time code, upload a video, progress and cancel
 - [ ] Library screen: see clips, choose one, delete with a question
 - [ ] Serve the chosen clip to Projectivy and announce changes
@@ -41,6 +41,9 @@ when its tests pass **and** the TV check is confirmed.
 ## 0.3 Smaller and better video
 
 - [ ] Choose the best codec per TV from the table in [ENCODING.md](ENCODING.md)
+- [ ] HDR clips, once the owner's TV test shows that Projectivy displays them well (Overflight's HDR formats can show it
+      before Loopivy does). Accept one only when the hardware decoder and the screen (`Display.getHdrCapabilities()`)
+      both report that kind of HDR. Everywhere else keep refusing it with a clear message
 - [ ] Offer to shrink a clip that is too big or cannot play, and show the size before and after
 - [ ] Storage screen: what each clip takes, and what to remove when space is low
 
@@ -106,6 +109,7 @@ Add new ones here first; they move up when they get a version.
 
 ## Decided
 
+- 2026-12-24: HDR comes in 0.3, after a TV test by the owner. Until then HDR clips are refused.
 - 2026-12-24: the library is one JSON file with a format number, next to the videos. Any change to its fields after 0.1.0
   needs the next number, a migration and a sample.
 - 2026-12-24: a small optional phone app for streaming. This replaces the earlier "no phone app" rule.

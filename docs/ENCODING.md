@@ -33,7 +33,7 @@ The rates are starting targets, to be tuned on real TVs. Loops are sized as rate
 - **24 or 30 fps.** 60 fps costs more and adds little to slow scenes. Never change a clip's frame rate: that
   causes judder.
 - **10-bit** matters for skies, fog and water, even from an 8-bit source. See the test below.
-- **HDR**: keep out until a TV test shows that Projectivy displays it correctly.
+- **HDR**: keep out until a TV test shows that Projectivy displays it correctly. Planned for 0.3.
 - **File layout**: MP4 with the index at the front (fast start), a first frame that is a keyframe, and a
   closed group of pictures so the loop restarts cleanly.
 
@@ -90,3 +90,5 @@ ffmpeg -ss 5 -t 20 -i in.mp4 -an -vf "scale=-2:1080" -c:v libx264 -preset slower
 - Which codecs Projectivy plays as a wallpaper on an Android TV, a Fire TV and a projector or box.
 - Whether the restart at the loop point is visible, and whether a longer loop hides it.
 - How good each TV's encoder chip is, and how fast.
+- HDR: whether colours look right, menus stay readable, and the TV goes black or changes brightness when the home
+  screen opens.
