@@ -9,7 +9,6 @@ when its tests pass **and** the TV check is confirmed.
 |---|---|---|
 | Making the repo public | 0.2 (updater) | Public. The updater cannot read releases from a private repo without a secret inside the app |
 | Permission to install apps (`REQUEST_INSTALL_PACKAGES`) | 0.2 (updater) | Yes. An updater cannot work without it |
-| Internet and local network permissions | 0.1 (phone page) | Yes. The phone page needs them |
 | Android developer verification | The first public APK | Full account, $25. See below |
 
 ## 0.0 Skeleton (now)
@@ -96,6 +95,8 @@ Add new ones here first; they move up when they get a version.
 
 - 2026-12-23: application id `io.github.valeng.loopivy`.
 - 2026-12-23: licence GPL-3.0-only, so the maintained YouTube library can be used.
+- 2026-12-23: permissions for the phone page: `INTERNET` and, on Android 17 and newer, `ACCESS_LOCAL_NETWORK`. Android
+  asks the user for the second one, so request it when the phone page opens, and explain what to do after a refusal.
 
 ## Android developer verification
 
