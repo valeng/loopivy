@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="clip_no_video">This TV cannot find a video in this file. Try an MP4 file.</string>
+    <string name="clip_hdr">This clip is in HDR, which Loopivy does not support yet. Try a version without HDR.</string>
+    <string name="clip_codec">This TV cannot play %1$s video smoothly. Try an H.264 version, which plays on almost every TV.</string>
+    <string name="clip_profile">This clip uses a form of %1$s that this TV cannot play. Try a standard 8-bit version.</string>
+    <string name="clip_size">The picture size of this clip, %1$d × %2$d, is more than this TV can play. Try a smaller version.</string>
+    <string name="clip_frame_rate">The frame rate of this clip, %3$d, is too high for this TV at %1$d × %2$d. Try a lower frame rate or a smaller version.</string>
+</resources>

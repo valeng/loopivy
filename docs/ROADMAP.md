@@ -23,7 +23,8 @@ when its tests pass **and** the TV check is confirmed.
 
 - [x] Library: versioned store, safe import (temporary file, verify, rename), nothing deleted by itself. The question
       before a delete comes with the library screen
-- [ ] Check the TV's decoders at import and say plainly when a clip cannot play
+- [x] Check the TV's decoders at import and say plainly when a clip cannot play. The phone page runs the check and shows
+      the message; the first TV check of it comes with that page
 - [ ] Phone page: QR code with a one-time code, upload a video, progress and cancel
 - [ ] Library screen: see clips, choose one, delete with a question
 - [ ] Serve the chosen clip to Projectivy and announce changes

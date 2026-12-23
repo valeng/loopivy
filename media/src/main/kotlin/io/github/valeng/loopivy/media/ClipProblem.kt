@@ -1,0 +1,37 @@
+package io.github.valeng.loopivy.media
+
+import android.content.res.Resources
+import java.io.IOException
+
+/** Why this TV cannot show a clip as a wallpaper. */
+sealed interface ClipProblem {
+    /** Not a video, or damaged. */
+    data object NoVideo : ClipProblem
+
+    /** Kept out until a TV test shows that Projectivy displays it correctly. */
+    data object Hdr : ClipProblem
+
+    /** Nothing in the TV's hardware decodes it. */
+    data class Codec(val codec: String) : ClipProblem
+
+    /** The hardware decodes this codec, but not this form of it, such as 10-bit colour. */
+    data class Profile(val codec: String) : ClipProblem
+
+    data class Size(val width: Int, val height: Int) : ClipProblem
+
+    /** The size is fine, but not at this speed. */
+    data class FrameRate(val width: Int, val height: Int, val framesPerSecond: Int) : ClipProblem
+}
+
+/** What happened and what to do next, for the user. */
+fun ClipProblem.describe(resources: Resources): String = when (this) {
+    ClipProblem.NoVideo -> resources.getString(R.string.clip_no_video)
+    ClipProblem.Hdr -> resources.getString(R.string.clip_hdr)
+    is ClipProblem.Codec -> resources.getString(R.string.clip_codec, codec)
+    is ClipProblem.Profile -> resources.getString(R.string.clip_profile, codec)
+    is ClipProblem.Size -> resources.getString(R.string.clip_size, width, height)
+    is ClipProblem.FrameRate -> resources.getString(R.string.clip_frame_rate, width, height, framesPerSecond)
+}
+
+class ClipCannotPlayException(val problem: ClipProblem, cause: Throwable? = null) :
+    IOException("The clip cannot play on this TV: $problem", cause)

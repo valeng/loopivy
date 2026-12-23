@@ -17,8 +17,8 @@ scripts/quality_gates.sh
 rm -rf app/build/outputs/apk
 
 echo "== unit and screen tests, Android lint, debug APK"
-./gradlew --quiet :core:test :provider:testDebugUnitTest :app:testDebugUnitTest \
-  :provider:lintDebug :app:lintDebug :app:assembleDebug
+./gradlew --quiet :core:test :media:testDebugUnitTest :provider:testDebugUnitTest :app:testDebugUnitTest \
+  :media:lintDebug :provider:lintDebug :app:lintDebug :app:assembleDebug
 
 if [ "$full" = 1 ]; then
   echo "== mutation tests on core, release build"
