@@ -21,13 +21,13 @@ when its tests pass **and** the TV check is confirmed.
 
 ## 0.1 A clip plays
 
-- [x] Library: versioned store, safe import (temporary file, verify, rename), nothing deleted by itself. The question
-      before a delete comes with the library screen
-- [ ] Check the TV's decoders at import and say plainly when a clip cannot play. Built and tested; the TV check comes
-      with the phone page, which runs it and shows the message
-- [ ] Phone page: QR code with a one-time code, upload a video, progress and cancel
-- [ ] Library screen: see clips, choose one, delete with a question
-- [ ] Serve the chosen clip to Projectivy and announce changes
+- [x] Library: versioned store, safe import (temporary file, verify, rename), nothing deleted by itself
+- [ ] Check the TV's decoders at import and say plainly when a clip cannot play. Built and tested. The phone
+      page runs it and both screens show the message. TV check pending
+- [ ] Phone page: QR code with a one-time code, upload a video, progress and cancel. Built and tested, also in Chromium.
+      TV check pending
+- [ ] Library screen: see clips, choose one, delete with a question. Built and tested, TV check pending
+- [ ] Serve the chosen clip to Projectivy and announce changes. Built and tested, TV check pending
 - [ ] Release signing key, `release.yml`, first library-format sample for the upgrade test
 
 ## 0.2 Updates and links
@@ -109,6 +109,7 @@ Add new ones here first; they move up when they get a version.
 
 ## Decided
 
+- 2026-12-24: the first clip becomes the wallpaper by itself. An import never replaces a choice that was made.
 - 2026-12-24: HDR comes in 0.3, after a TV test by the owner. Until then HDR clips are refused.
 - 2026-12-24: the library is one JSON file with a format number, next to the videos. Any change to its fields after 0.1.0
   needs the next number, a migration and a sample.

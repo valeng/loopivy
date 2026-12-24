@@ -2,8 +2,8 @@
 
 Turns short videos into moving wallpapers for Projectivy Launcher on your TV.
 
-> **Early development.** The app installs, shows its setup steps and appears in Projectivy, but it cannot add
-> or play a clip yet. See the [roadmap](docs/ROADMAP.md).
+> **Early development.** You can add clips from a phone and choose one as the wallpaper, but this has not been
+> confirmed on a real TV yet. See the [roadmap](docs/ROADMAP.md).
 
 ## What you need
 
@@ -30,7 +30,9 @@ The APK ends up in `app/build/outputs/apk/debug/`.
 
 ## Privacy
 
-No analytics, no accounts, no developer server. Clips stay on the TV.
+No analytics, no accounts, no developer server. Clips stay on the TV. The page for adding clips is served by the TV
+itself, on your home network only, to one phone at a time and only while its screen is open. That connection is not
+encrypted, so use it on a network you trust.
 
 ## Credits
 

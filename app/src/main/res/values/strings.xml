@@ -5,9 +5,55 @@
     <string name="setup_confirm_premium">Check that Projectivy Premium is active. Other wallpaper sources need it, and Loopivy cannot check it for you.</string>
     <string name="setup_choose_loopivy">In Projectivy, open Settings → Appearance → Wallpaper → Launcher wallpaper, and choose Loopivy.</string>
     <string name="setup_step_number">%1$d.</string>
-    <string name="setup_done">Close</string>
+    <string name="setup_done">Continue</string>
     <string name="setup_unofficial">Loopivy is an unofficial app and is not affiliated with Projectivy.</string>
+
+    <string name="close">Close</string>
+
+    <string name="library_title">Your clips</string>
+    <string name="library_add">Add from phone</string>
+    <string name="library_setup">Setup steps</string>
+    <string name="library_empty">No clips yet. Press “Add from phone” to send a video to this TV.</string>
+    <string name="library_hint">Press OK on a clip to make it your wallpaper.</string>
+    <!-- %1$s is the size, such as 12 MB. -->
+    <string name="library_playing">%1$s · Your wallpaper</string>
+    <string name="library_delete">Delete</string>
+    <string name="library_save_failed">That could not be saved, so nothing was changed. The TV may be out of storage. Free some space and try again.</string>
+    <string name="library_newer">Your clips were saved by a newer version of Loopivy. They are safe. Update Loopivy to use them.</string>
+    <string name="library_damaged">The list of your clips cannot be read. Loopivy left it and your clips as they are. Restart the TV and open Loopivy again. If that does not help, report it at github.com/valeng/loopivy.</string>
+    <string name="delete_question">Delete “%1$s”?</string>
+    <string name="delete_detail">It is removed from this TV. This cannot be undone.</string>
+    <string name="delete_detail_playing">It is your wallpaper now, so choose another clip afterwards. It is removed from this TV. This cannot be undone.</string>
+    <string name="delete_keep">Keep it</string>
+
+    <string name="phone_title">Add from phone</string>
+    <string name="phone_step_network">Connect your phone to the same home network as this TV.</string>
+    <string name="phone_step_scan">Scan the code with the phone’s camera and open the page. No app is needed.</string>
+    <string name="phone_type_instead">Or open %1$s in the phone’s browser and type the code %2$s</string>
+    <string name="phone_leave_hint">The page works only while this screen is open.</string>
+    <string name="phone_qr_description">QR code that opens the page on your phone</string>
+    <string name="phone_no_network">This TV is not connected to a home network. Connect it to Wi-Fi or with a cable, then try again.</string>
+    <string name="phone_try_again">Try again</string>
+    <string name="phone_connected">Your phone is connected. Choose a video on the phone.</string>
+    <string name="phone_receiving">Receiving “%1$s”: %2$d %%</string>
+    <string name="phone_checking">Checking that this TV can play “%1$s”</string>
+    <string name="phone_added">“%1$s” is on this TV.</string>
+    <string name="phone_cancelled">“%1$s” was cancelled. Nothing was added.</string>
+    <string name="phone_failed">“%1$s” was not added. %2$s</string>
+    <string name="phone_show_clips">Show your clips</string>
+    <string name="phone_cancel">Cancel transfer</string>
+    <string name="phone_another">Connect another phone</string>
+    <string name="phone_stop_question">Stop the transfer?</string>
+    <string name="phone_stop_detail">“%1$s” is still on its way. If you leave now, it is not added.</string>
+    <string name="phone_stop_keep">Keep going</string>
+    <string name="phone_stop_confirm">Stop and leave</string>
 
     <string name="transfer_no_space">It needs %1$s of storage and this TV has %2$s free. Delete a clip on the TV or choose a smaller video.</string>
     <string name="transfer_cut_off">The transfer stopped before it was finished. Check that the phone is awake and on your home network, then send the video again.</string>
+
+    <string name="network_why">Loopivy needs your permission to reach phones on your home network.</string>
+    <string name="network_refused">Your phone can only send videos when Loopivy may use the home network. Loopivy talks to your phone and to nothing else there.</string>
+    <string name="network_ask_again">Ask again</string>
+    <string name="network_blocked">Your phone can only send videos when Loopivy may use the home network. On the TV, open Settings → Apps → Loopivy → Permissions and allow it, then come back.</string>
+    <string name="network_open_settings">Open settings</string>
 </resources>

@@ -1,6 +1,6 @@
 Loopivy 0.1.0 (debug) - what to try
 
-This build cannot add or play clips yet. It checks that the app installs and that Projectivy finds it.
+New in this build: add clips from your phone, choose one, and see it in Projectivy.
 
 Install
 1. On the TV: Settings > System > About, press OK on "Android TV OS build" seven times.
@@ -10,17 +10,28 @@ Install
 2. Find the TV's IP address in its network settings.
 3. On the PC, run "Install on TV.bat" and type the address.
 
-Try
+Setup
 1. Open "Loopivy (debug)" from the TV's app list. Is the banner sharp?
 2. Can you read the setup steps from the sofa? Is anything cut off at the edges?
-3. Is "Close" highlighted when the screen opens? Does OK close it? Does Back close it?
-4. Projectivy is installed, so step 1 should NOT be "Install Projectivy Launcher".
-5. In Projectivy: Settings > Appearance > Wallpaper > Launcher wallpaper.
-   Is "Loopivy (debug)" in the list? Is that menu path right?
-6. Choose it. The wallpaper should stay as it was, with no crash.
-7. Open Loopivy's settings from Projectivy. The setup screen should appear.
+3. In Projectivy: Settings > Appearance > Wallpaper > Launcher wallpaper. Is that menu path right?
+   Choose "Loopivy (debug)". The wallpaper should stay as it was.
+
+Add a clip
+4. In Loopivy: Continue > Add from phone. Android may ask about the home network: allow it.
+5. Scan the code with the phone's camera, from where you normally sit. Does the page open?
+6. Choose a short MP4. Does the progress move on the TV and on the phone?
+7. Press "Show your clips". Is the clip there, with a picture? Does it say "Your wallpaper"?
+8. Go to Projectivy's home screen. Does the clip play? Is it smooth? What happens when it reaches the end?
+
+Change things
+9. Add a second clip, press OK on it, and go home. How long until the wallpaper changes?
+10. Delete a clip. Does Loopivy ask first? Is something still highlighted afterwards?
+11. Start sending a big video, then press Cancel on the TV. Try again and cancel on the phone.
+12. Start sending, then press Back on the TV. Does it ask first?
+13. Send something this TV cannot play, such as an HDR video from the phone. Is the reason clear?
+14. Restart the TV. Does the wallpaper come back by itself?
 
 Report back
-- TV model and Android version (Settings > System > About)
-- Projectivy version
+- TV model and Android version (Settings > System > About), and the Projectivy version
+- Phone model and browser
 - Which numbers failed, and what you saw

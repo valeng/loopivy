@@ -1,0 +1,268 @@
+package io.github.valeng.loopivy
+
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.view.View
+import android.view.ViewGroup
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.lifecycle.Lifecycle
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.valeng.loopivy.core.LibraryStore
+import java.io.File
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.InetAddress
+import java.net.Socket
+import java.net.URL
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+@RunWith(AndroidJUnit4::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w960dp-h540dp-land-television-xhdpi")
+class PhoneScreenTest {
+    @get:Rule
+    val compose = createEmptyComposeRule()
+
+    private val app = ApplicationProvider.getApplicationContext<LoopivyApp>()
+    private val clips = Clips(app, LibraryStore.open(File(app.filesDir, "library")), verify = {}, onChange = {})
+    private val video = byteArrayOf(0, 0, 0, 24) + "ftypmp42".toByteArray() + ByteArray(200_000)
+    private lateinit var scenario: ActivityScenario<MainActivity>
+    private var address: InetAddress? = InetAddress.getLoopbackAddress()
+    private var left = false
+
+    @Before
+    fun setUp() {
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+    }
+
+    @After
+    fun tearDown() = scenario.close()
+
+    @Test
+    fun `shows a code to scan or type, and stays awake`() {
+        open()
+
+        compose.onNodeWithContentDescription(string(R.string.phone_qr_description)).assertIsDisplayed()
+        compose.onNodeWithText(url(), substring = true).assertIsDisplayed()
+        compose.onNodeWithText(code().chunked(4).joinToString(" "), substring = true).assertIsDisplayed()
+        compose.text(R.string.phone_show_clips).assertIsFocused()
+        scenario.onActivity { assertTrue("the TV may sleep", it.window.decorView.anyKeepsScreenOn()) }
+    }
+
+    @Test
+    fun `a clip from the phone ends up in the library and becomes the wallpaper`() {
+        open()
+        val session = connect()
+        compose.waitForText(R.string.phone_connected)
+        compose.text(R.string.phone_show_clips).assertIsFocused()
+
+        startUpload(session).use { phone ->
+            compose.waitUntil(5_000) { compose.hasText(R.string.phone_cancel) }
+            compose.text(R.string.phone_show_clips).assertIsFocused()
+            phone.getOutputStream().write(video, SENT, video.size - SENT)
+            compose.waitForText(R.string.phone_added, "sea")
+        }
+        assertEquals("sea", clips.library.chosenClip?.name)
+
+        compose.press(R.string.phone_show_clips)
+        compose.waitForIdle()
+        assertTrue(left)
+    }
+
+    @Test
+    fun `cancelling keeps the focus and adds nothing`() {
+        open()
+        startUpload(connect()).use {
+            compose.waitForText(R.string.phone_cancel)
+            compose.press(R.string.phone_cancel)
+            compose.waitForText(R.string.phone_cancelled, "sea")
+        }
+        compose.text(R.string.phone_show_clips).assertIsFocused()
+        assertTrue(clips.library.clips.isEmpty())
+    }
+
+    @Test
+    fun `Back asks before it stops a transfer`() {
+        open()
+        startUpload(connect()).use {
+            compose.waitForText(R.string.phone_cancel)
+            back()
+            compose.text(R.string.phone_stop_question).assertIsDisplayed()
+            compose.text(R.string.phone_stop_keep).assertIsFocused()
+            compose.press(R.string.phone_stop_keep)
+            assertTrue(compose.hasText(R.string.phone_cancel))
+            assertFalse(left)
+
+            back()
+            compose.press(R.string.phone_stop_confirm)
+            compose.waitForIdle()
+            assertTrue(left)
+        }
+    }
+
+    @Test
+    fun `the question goes away when the clip has arrived`() {
+        open()
+        startUpload(connect()).use { phone ->
+            compose.waitForText(R.string.phone_cancel)
+            back()
+            phone.getOutputStream().write(video, SENT, video.size - SENT)
+            compose.waitForText(R.string.phone_added, "sea")
+            compose.text(R.string.phone_stop_question).assertDoesNotExist()
+        }
+    }
+
+    /** The manifest also names the remote. Android 17, which runs these tests, keeps the screen for that anyway. */
+    @Test
+    fun `Android does not restart the screen, and end the transfer, when the picture mode changes`() {
+        scenario.onActivity {
+            val kept = it.packageManager.getActivityInfo(it.componentName, 0).configChanges
+            val pictureMode = ActivityInfo.CONFIG_SCREEN_SIZE or ActivityInfo.CONFIG_SMALLEST_SCREEN_SIZE or
+                ActivityInfo.CONFIG_SCREEN_LAYOUT or ActivityInfo.CONFIG_ORIENTATION or ActivityInfo.CONFIG_DENSITY
+            assertEquals(pictureMode, kept and pictureMode)
+        }
+    }
+
+    @Test
+    fun `another phone can take over`() {
+        open()
+        connect()
+        compose.waitForText(R.string.phone_another)
+        compose.press(R.string.phone_another)
+
+        compose.waitUntil(5_000) { compose.hasText(R.string.phone_step_scan) }
+        connect()
+        compose.waitForText(R.string.phone_connected)
+    }
+
+    @Test
+    fun `the page is gone while the screen is not showing, and comes back with a new code`() {
+        open()
+        val url = url()
+        val code = code()
+        scenario.moveToState(Lifecycle.State.CREATED)
+        assertThrows(IOException::class.java) { (URL(url).openConnection() as HttpURLConnection).responseCode }
+
+        scenario.moveToState(Lifecycle.State.RESUMED)
+        compose.waitForText(R.string.phone_step_scan)
+        assertTrue(code != code())
+    }
+
+    @Test
+    fun `without a home network it says so and can try again`() {
+        address = null
+        open()
+        compose.text(R.string.phone_no_network).assertIsDisplayed()
+        compose.text(R.string.phone_try_again).assertIsFocused()
+
+        address = InetAddress.getLoopbackAddress()
+        compose.press(R.string.phone_try_again)
+        compose.waitForText(R.string.phone_step_scan)
+    }
+
+    @Test
+    fun `asks for the home network when the page opens, and explains after a no`() {
+        scenario.onActivity { activity ->
+            activity.setContent { LocalNetworkGate { PhoneScreen(clips, onLeave = {}) { address } } }
+        }
+        compose.text(R.string.network_why).assertIsDisplayed()
+        scenario.onActivity {
+            val asked = shadowOf(it).lastRequestedPermission
+            assertNotNull(asked)
+            assertEquals(listOf(Manifest.permission.ACCESS_LOCAL_NETWORK), asked.requestedPermissions.toList())
+            val no = Intent()
+                .putExtra(RequestMultiplePermissions.EXTRA_PERMISSIONS, asked.requestedPermissions)
+                .putExtra(
+                    RequestMultiplePermissions.EXTRA_PERMISSION_GRANT_RESULTS,
+                    intArrayOf(PackageManager.PERMISSION_DENIED),
+                )
+            it.activityResultRegistry.dispatchResult(asked.requestCode, Activity.RESULT_OK, no)
+        }
+        compose.text(R.string.network_blocked).assertIsDisplayed()
+        compose.press(R.string.network_open_settings)
+        val settings = shadowOf(app).nextStartedActivity
+        assertEquals(Uri.parse("package:${app.packageName}"), settings.data)
+
+        scenario.moveToState(Lifecycle.State.STARTED)
+        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_LOCAL_NETWORK)
+        scenario.moveToState(Lifecycle.State.RESUMED)
+        compose.waitForText(R.string.phone_step_scan)
+    }
+
+    private fun open() = scenario.onActivity { activity ->
+        activity.setContent { PhoneScreen(clips, onLeave = { left = true }) { address } }
+    }
+
+    private fun back() {
+        scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        compose.waitForIdle()
+    }
+
+    private fun typed(): List<String> {
+        val shown = compose.onNodeWithText("http://", substring = true).fetchSemanticsNode()
+        val text = shown.config[SemanticsProperties.Text].joinToString()
+        return Regex("""(http://\S+/).* (\w{4} \w{4})""").find(text)!!.groupValues
+    }
+
+    private fun url() = typed()[1]
+
+    private fun code() = typed()[2].replace(" ", "")
+
+    private var pageUrl = ""
+
+    private fun connect(): String {
+        pageUrl = url()
+        val connection = URL(pageUrl + "session").openConnection() as HttpURLConnection
+        connection.requestMethod = "POST"
+        connection.setRequestProperty("X-Loopivy-Code", code())
+        return connection.inputStream.use { String(it.readBytes()) }
+    }
+
+    private fun startUpload(session: String): Socket {
+        val host = URL(pageUrl).authority
+        val head = listOf(
+            "POST /clips HTTP/1.1",
+            "Host: $host",
+            "X-Loopivy-Session: $session",
+            "X-Loopivy-Name: sea.mp4",
+            "Content-Length: ${video.size}",
+            "",
+            "",
+        ).joinToString("\r\n")
+        val phone = Socket(InetAddress.getLoopbackAddress(), URL(pageUrl).port)
+        phone.getOutputStream().write(head.toByteArray() + video.copyOf(SENT))
+        return phone
+    }
+
+    private companion object {
+        const val SENT = 100_000
+    }
+}
+
+private fun View.anyKeepsScreenOn(): Boolean = keepScreenOn ||
+    this is ViewGroup && (0 until childCount).any { getChildAt(it).anyKeepsScreenOn() }
