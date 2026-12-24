@@ -49,6 +49,10 @@ when its tests pass **and** the TV check is confirmed.
       big the file is. Checked by the owner on the TV, with Cancel on both screens (2026-12-24)
 - [x] Trim by touch on the phone page, snapping to keyframes so nothing is re-encoded. It works on every clip on the
       TV, however it got there, and saves the part as a new clip. Checked by the owner on the TV (2026-12-24)
+- [ ] A more professional and modern look, still simple, for the TV screens and the phone page together (owner,
+      2026-12-24). Next, because the updater still waits for its permission and a public release, and before 0.3 adds more
+      screens. One set of colours, text sizes and spacing for both. The owner sees pictures of the main screens before anything is built. No new
+      dependency; focus, readability from 3 metres and speed on weak TVs stay as good as they are
 
 ## 0.3 Smaller and better video
 
@@ -124,6 +128,7 @@ Add new ones here first; they move up when they get a version.
 
 ## Decided
 
+- 2026-12-24: the exact start for trimming, which re-encodes, and the marks on the trim bar come in 0.3.
 - 2026-12-24: the repo becomes public when 0.1 is released, not before. The owner changes this on GitHub.
 - 2026-12-24: the phone stays linked after its first code. The TV remembers one phone, and the page still runs only while
   its screen is open.
