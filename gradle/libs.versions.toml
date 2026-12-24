@@ -21,6 +21,7 @@ annotation = "1.11.0"
 serialization = "1.13.0"
 core = "1.18.0"
 zxing = "3.5.4"
+media3 = "1.11.2"
 
 junit = "4.13.2"
 robolectric = "4.18.1"
@@ -38,6 +39,9 @@ compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeB
 compose-foundation = { module = "androidx.compose.foundation:foundation" }
 compose-ui-test-junit4 = { module = "androidx.compose.ui:ui-test-junit4" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
+media3-container = { module = "androidx.media3:media3-container", version.ref = "media3" }
+media3-inspector = { module = "androidx.media3:media3-inspector", version.ref = "media3" }
+media3-muxer = { module = "androidx.media3:media3-muxer", version.ref = "media3" }
 tv-material = { module = "androidx.tv:tv-material", version.ref = "tvMaterial" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 
