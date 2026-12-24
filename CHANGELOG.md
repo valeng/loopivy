@@ -19,3 +19,4 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Fixed
 - A deleted clip could stay as the wallpaper for up to an hour. Projectivy now asks again after half a minute.
+- The phone page went on saying "On the TV" for a clip that was sent and then deleted on the TV.

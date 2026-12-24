@@ -157,6 +157,7 @@ async function sendAll(files) {
   at('running').hidden = true;
   sending = false;
   await refresh();
+  at('clips').querySelectorAll('.added').forEach((row) => row.remove()); // The list of the TV has them now.
 }
 
 at('connect').addEventListener('submit', (event) => {
