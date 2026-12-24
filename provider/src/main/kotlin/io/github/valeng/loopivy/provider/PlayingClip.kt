@@ -1,0 +1,39 @@
+package io.github.valeng.loopivy.provider
+
+import android.content.Context
+import android.content.Intent
+import androidx.core.content.FileProvider
+import java.io.File
+import tv.projectivy.plugin.wallpaperprovider.api.Wallpaper
+import tv.projectivy.plugin.wallpaperprovider.api.WallpaperProviderContract
+import tv.projectivy.plugin.wallpaperprovider.api.WallpaperType
+
+/** Relative to the app's files. `res/xml/clip_files.xml` lets Projectivy read from here and nowhere else. */
+const val CLIPS_PATH: String = "library/clips"
+
+/** The clip that should play now. [file] is in [CLIPS_PATH]. */
+class PlayingClip(val name: String, val file: File)
+
+/** The app's `Application` class implements this, because Projectivy can start the service without any screen. */
+interface PlayingClipSource {
+    /** Must be quick: local state only. Null keeps the wallpaper that is showing. */
+    fun playingClip(): PlayingClip?
+}
+
+/** Call it after every change to the clips or the choice. Projectivy then asks again instead of using its cache. */
+fun Context.announceClipChange() = sendBroadcast(
+    Intent(WallpaperProviderContract.ACTION_WALLPAPER_PROVIDER_UPDATED)
+        .setPackage(PROJECTIVY_PACKAGE)
+        .putExtra(WallpaperProviderContract.EXTRA_PROVIDER_ID, getString(R.string.provider_uuid))
+        .putExtra(
+            WallpaperProviderContract.EXTRA_UPDATE_REASON,
+            WallpaperProviderContract.UpdateReason.DATA_CHANGED,
+        ),
+)
+
+/** Projectivy may read this one clip. Android forgets the permission at a restart, so each answer gives it again. */
+internal fun Context.wallpaperOf(clip: PlayingClip): Wallpaper {
+    val uri = FileProvider.getUriForFile(this, "$packageName.clips", clip.file)
+    grantUriPermission(PROJECTIVY_PACKAGE, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    return Wallpaper(uri.toString(), WallpaperType.VIDEO, title = clip.name)
+}

@@ -72,12 +72,15 @@ android {
 }
 
 dependencies {
+    implementation(project(":companion"))
     implementation(project(":core"))
+    implementation(project(":media"))
     implementation(project(":provider"))
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.foundation)
     implementation(libs.tv.material)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.core)
     implementation(libs.androidx.lifecycle.runtime)
 
     testImplementation(platform(libs.compose.bom))

@@ -15,8 +15,13 @@ class LoopivyWallpaperService : Service() {
     override fun onBind(intent: Intent): IBinder = binder
 
     private val binder = object : IWallpaperProviderService.Stub() {
-        /** An empty list means "keep the wallpaper that is showing now". */
-        override fun getWallpapers(event: Event?): List<Wallpaper> = forProjectivy { emptyList() }
+        /**
+         * An empty list means "keep the wallpaper that is showing now". Never more than one clip, because Projectivy
+         * would pick at random.
+         */
+        override fun getWallpapers(event: Event?): List<Wallpaper> = forProjectivy {
+            listOfNotNull((application as PlayingClipSource).playingClip()?.let(application::wallpaperOf))
+        }
 
         override fun getPreferences(): String = forProjectivy { "" }
 

@@ -7,6 +7,17 @@
     </queries>
 
     <application>
+        <!-- Not exported: Projectivy can read a clip only after the service has given it that one address. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.clips"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/clip_files" />
+        </provider>
+
         <!-- Exported because Projectivy binds to it; the service itself rejects every other caller. -->
         <service
             android:name=".LoopivyWallpaperService"

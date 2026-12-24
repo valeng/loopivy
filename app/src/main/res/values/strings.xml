@@ -7,4 +7,7 @@
     <string name="setup_step_number">%1$d.</string>
     <string name="setup_done">Close</string>
     <string name="setup_unofficial">Loopivy is an unofficial app and is not affiliated with Projectivy.</string>
+
+    <string name="transfer_no_space">It needs %1$s of storage and this TV has %2$s free. Delete a clip on the TV or choose a smaller video.</string>
+    <string name="transfer_cut_off">The transfer stopped before it was finished. Check that the phone is awake and on your home network, then send the video again.</string>
 </resources>

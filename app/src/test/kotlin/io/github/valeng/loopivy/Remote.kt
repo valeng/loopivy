@@ -1,0 +1,33 @@
+package io.github.valeng.loopivy
+
+import android.app.Application
+import androidx.annotation.StringRes
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
+import androidx.test.core.app.ApplicationProvider
+
+/** What the user does with the remote, and what is on the screen. */
+internal fun string(@StringRes id: Int, vararg arguments: Any): String =
+    ApplicationProvider.getApplicationContext<Application>().getString(id, *arguments)
+
+internal fun ComposeTestRule.text(@StringRes id: Int, vararg arguments: Any): SemanticsNodeInteraction =
+    onNodeWithText(string(id, *arguments))
+
+internal fun ComposeTestRule.hasText(@StringRes id: Int, vararg arguments: Any): Boolean =
+    onAllNodesWithText(string(id, *arguments)).fetchSemanticsNodes().isNotEmpty()
+
+/** Puts the focus on the button and presses OK. */
+internal fun ComposeTestRule.press(@StringRes id: Int) {
+    text(id).requestFocus()
+    text(id).assertIsFocused().performKeyInput { pressKey(Key.DirectionCenter) }
+}
+
+internal fun ComposeTestRule.waitForText(@StringRes id: Int, vararg arguments: Any) =
+    waitUntil(timeoutMillis = 5_000) { hasText(id, *arguments) }

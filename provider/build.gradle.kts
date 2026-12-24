@@ -31,6 +31,7 @@ android {
 
 dependencies {
     implementation(project(":projectivy-api"))
+    implementation(libs.androidx.core)
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
