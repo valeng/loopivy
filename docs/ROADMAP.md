@@ -112,6 +112,7 @@ Add new ones here first; they move up when they get a version.
 
 ## Decided
 
+- 2026-12-24: the repo becomes public when 0.1 is released, not before. The owner changes this on GitHub.
 - 2026-12-24: the phone stays linked after its first code. The TV remembers one phone, and the page still runs only while
   its screen is open.
 - 2026-12-24: the first clip becomes the wallpaper by itself. An import never replaces a choice that was made.
