@@ -1,15 +1,11 @@
 Loopivy 0.1.0 (debug) - what to try
 
-New in this build: the phone stays linked, the phone page shows the clips on the TV, and Projectivy
-drops a deleted clip within about half a minute.
+New in this build: a clip you send and then delete on the TV no longer stays on the phone page.
 
-Try these first
-A. Link the phone once with the code. Leave "Add from phone" on the TV, then open it again.
-   Does the page on the phone connect by itself, without a code?
-B. Does the phone page show the same clips as the TV? Delete one on the TV with the page open,
-   then open "Add from phone" again. Is it gone on the phone?
-C. Let a clip play, delete it, add a new one, and go to Projectivy's home screen.
-   How long does the old clip stay? Note your wallpaper interval in Projectivy too.
+Try this first
+A. Send a clip from the phone. When it is done, it should be listed once, under "On your TV".
+B. Delete it on the TV, then open "Add from phone" again. Is it gone from the phone page?
+C. Send an HDR clip. Does it stay listed on the phone, with the reason?
 
 Install
 1. On the TV: Settings > System > About, press OK on "Android TV OS build" seven times.

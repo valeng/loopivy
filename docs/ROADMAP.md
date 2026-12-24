@@ -22,8 +22,8 @@ when its tests pass **and** the TV check is confirmed.
 ## 0.1 A clip plays
 
 - [x] Library: versioned store, safe import (temporary file, verify, rename), nothing deleted by itself
-- [ ] Check the TV's decoders at import and say plainly when a clip cannot play. Built and tested. The phone
-      page runs it and both screens show the message. TV check pending
+- [x] Check the TV's decoders at import and say plainly when a clip cannot play. The phone page runs it and both
+      screens show the message. On the owner's Google TV, an HDR10 clip was refused with the reason (2026-12-24)
 - [ ] Phone page: QR code with a one-time code, upload a video, progress and cancel. Built and tested, also in Chromium.
       TV check pending
 - [ ] Library screen: see clips, choose one, delete with a question. Built and tested, TV check pending
