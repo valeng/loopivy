@@ -6,9 +6,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -18,9 +19,9 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -33,10 +34,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleStartEffect
-import androidx.tv.material3.Button
-import androidx.tv.material3.MaterialTheme
-import androidx.tv.material3.OutlinedButton
 import androidx.tv.material3.Text
 import io.github.valeng.loopivy.companion.QrCode
 import io.github.valeng.loopivy.companion.Transfer
@@ -45,7 +44,8 @@ import io.github.valeng.loopivy.companion.isRunning
 import java.net.InetAddress
 
 private const val CODE_GROUP = 4
-private const val PERCENT = 100f
+private const val PERCENT = 100
+private const val PROGRESS_SCREENS = 24
 
 /** In squares of the code. Scanners need this much white around it. */
 private const val QR_MARGIN = 4
@@ -77,28 +77,37 @@ fun PhoneScreen(clips: Clips, onLeave: () -> Unit, findAddress: () -> InetAddres
 @Composable
 fun Message(text: Int, button: Int, onClick: () -> Unit) {
     BodyText(stringResource(text), Modifier.width(720.dp))
-    Button(onClick = onClick, modifier = Modifier.focusRequester(rememberFirstFocus())) {
-        Text(stringResource(button))
-    }
+    TvButton(stringResource(button), Modifier.focusRequester(rememberFirstFocus()), onClick)
 }
 
 @Composable
 private fun CodeToScan(session: PhoneSession, code: String, onLeave: () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(48.dp)) {
         QrPicture(session.urlWith(code))
-        Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             BodyText(stringResource(R.string.phone_step_network))
             BodyText(stringResource(R.string.phone_step_scan))
-            HintText(
-                stringResource(R.string.phone_type_instead, session.url, code.chunked(CODE_GROUP).joinToString(" ")),
-            )
+            CodeToType(session.url, code)
             HintText(
                 stringResource(if (session.state.knowsPhone) R.string.phone_linked_hint else R.string.phone_leave_hint),
             )
-            Button(onClick = onLeave, modifier = Modifier.focusRequester(rememberFirstFocus())) {
-                Text(stringResource(R.string.phone_show_clips))
-            }
+            TvButton(
+                text = stringResource(R.string.phone_show_clips),
+                modifier = Modifier.focusRequester(rememberFirstFocus()),
+                onClick = onLeave,
+            )
         }
+    }
+}
+
+@Composable
+private fun CodeToType(url: String, code: String) {
+    Column(
+        modifier = Modifier.fillMaxWidth().background(Look.Panel, Look.ButtonShape)
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+    ) {
+        HintText(stringResource(R.string.phone_type_instead, url))
+        Text(code.chunked(CODE_GROUP).joinToString(" "), style = Look.Title, letterSpacing = 4.sp)
     }
 }
 
@@ -106,7 +115,7 @@ private fun CodeToScan(session: PhoneSession, code: String, onLeave: () -> Unit)
 private fun QrPicture(text: String) {
     val description = stringResource(R.string.phone_qr_description)
     Box(
-        Modifier.size(300.dp).clip(MaterialTheme.shapes.medium).background(Color.White)
+        Modifier.size(340.dp).clip(Look.PanelShape).background(Color.White)
             .semantics { contentDescription = description }
             .drawWithCache {
                 val code = QrCode(text)
@@ -137,12 +146,13 @@ private fun Connected(session: PhoneSession, onLeave: () -> Unit) {
         onAnotherPhone = session::renewCode,
     )
     if (leaving && moving) {
-        ConfirmDialog(
-            question = stringResource(R.string.phone_stop_question),
+        val question = Question(
+            text = stringResource(R.string.phone_stop_question),
             detail = stringResource(R.string.phone_stop_detail, transfer.name),
             keep = stringResource(R.string.phone_stop_keep),
             confirm = stringResource(R.string.phone_stop_confirm),
-        ) { stop -> if (stop) onLeave() else leaving = false }
+        )
+        ConfirmDialog(question) { stop -> if (stop) onLeave() else leaving = false }
     }
     // The clip arrived while the question was open, so there is nothing left to ask.
     LaunchedEffect(moving) { if (!moving) leaving = false }
@@ -150,26 +160,30 @@ private fun Connected(session: PhoneSession, onLeave: () -> Unit) {
 
 @Composable
 private fun TransferStatus(transfer: Transfer?) {
-    BodyText(
-        when (transfer) {
-            null -> stringResource(R.string.phone_connected)
-            is Transfer.Receiving -> stringResource(R.string.phone_receiving, transfer.name, transfer.percent)
-            is Transfer.Trimming -> stringResource(R.string.phone_trimming, transfer.name, transfer.percent)
-            is Transfer.Checking -> stringResource(R.string.phone_checking, transfer.name)
-            is Transfer.Added -> stringResource(R.string.phone_added, transfer.name)
-            is Transfer.Cancelled -> stringResource(R.string.phone_cancelled, transfer.name)
-            is Transfer.Failed -> stringResource(R.string.phone_failed, transfer.name, transfer.reason)
-        },
-        Modifier.width(720.dp),
-    )
-    if (transfer is Transfer.Moving) ProgressBar(transfer.percent / PERCENT)
+    Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+        BodyText(statusOf(transfer), Modifier.weight(1f))
+        if (transfer is Transfer.Moving) BodyText(stringResource(R.string.phone_percent, transfer.percent))
+    }
+    if (transfer is Transfer.Moving) ProgressBar(transfer.percent)
 }
 
 @Composable
-private fun ProgressBar(part: Float) {
-    Box(Modifier.width(720.dp).height(8.dp).clip(MaterialTheme.shapes.small).background(Color.DarkGray)) {
-        Box(Modifier.fillMaxWidth(part).fillMaxHeight().background(MaterialTheme.colorScheme.primary))
-    }
+private fun statusOf(transfer: Transfer?): String = when (transfer) {
+    null -> stringResource(R.string.phone_connected)
+    is Transfer.Receiving -> stringResource(R.string.phone_receiving, transfer.name)
+    is Transfer.Trimming -> stringResource(R.string.phone_trimming, transfer.name)
+    is Transfer.Checking -> stringResource(R.string.phone_checking, transfer.name)
+    is Transfer.Added -> stringResource(R.string.phone_added, transfer.name)
+    is Transfer.Cancelled -> stringResource(R.string.phone_cancelled, transfer.name)
+    is Transfer.Failed -> stringResource(R.string.phone_failed, transfer.name, transfer.reason)
+}
+
+@Composable
+private fun ProgressBar(percent: Int) {
+    val lit = PROGRESS_SCREENS * percent / PERCENT
+    Spacer(
+        Modifier.fillMaxWidth().height(21.dp).drawBehind { drawScreens(PROGRESS_SCREENS, lit, gap = 6.dp.toPx()) },
+    )
 }
 
 /** The first button never changes, so that OK does the same thing while clips come and go. */
@@ -185,16 +199,13 @@ private fun ConnectedButtons(
     val moving = transfer is Transfer.Moving
     Row(
         modifier = Modifier.onFocusChanged { focused = it.hasFocus },
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Button(onClick = onLeave, modifier = Modifier.focusRequester(first)) {
-            Text(stringResource(R.string.phone_show_clips))
-        }
+        TvButton(stringResource(R.string.phone_show_clips), Modifier.focusRequester(first), onLeave)
         if (moving) {
-            OutlinedButton(onClick = onCancel) { Text(stringResource(R.string.phone_cancel)) }
+            TvButton(stringResource(R.string.phone_cancel), onClick = onCancel)
         } else if (!transfer.isRunning) {
-            OutlinedButton(onClick = onAnotherPhone) { Text(stringResource(R.string.phone_another)) }
+            TvButton(stringResource(R.string.phone_another), onClick = onAnotherPhone)
         }
     }
     // The second button takes the focus with it when it goes.

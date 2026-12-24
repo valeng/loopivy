@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- A new look for the TV, in the colours of the icon. On the TV, the clip you are on fills the screen,
+  as it would as the wallpaper, with all clips in a row below it. White marks where the remote is, mint means "your
+  wallpaper" or "done", and the small text is larger.
 - A new icon and TV banner: three loops in a row made of small TV screens, from blue to mint.
 - Add clips from the phone: scan the code on the TV, choose videos on the page that opens, and watch the progress on
   both screens. No app is needed on the phone. The code works once, and the page is open only while the TV shows it.

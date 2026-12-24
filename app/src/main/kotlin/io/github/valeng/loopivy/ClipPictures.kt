@@ -1,0 +1,58 @@
+package io.github.valeng.loopivy
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import io.github.valeng.loopivy.core.Clip
+import io.github.valeng.loopivy.media.PictureSize
+import io.github.valeng.loopivy.media.pictureOf
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/** The remote moves on faster than a weak TV can make large pictures. */
+private const val STAYS_MILLIS = 300L
+
+/** Small pictures of all clips, and one large picture. A weak TV has no memory for more. */
+class ClipPictures(private val clips: Clips) {
+    private val small = mutableStateMapOf<String, ImageBitmap>()
+    private var large by mutableStateOf<Pair<String, ImageBitmap>?>(null)
+
+    /** One picture at a time, because a weak TV has few decoders and the wallpaper uses one. */
+    private val oneAtATime = Mutex()
+
+    fun small(clip: Clip): ImageBitmap? = small[clip.id]
+
+    /** The small one stands in until the large one is there. */
+    fun largest(clip: Clip): ImageBitmap? = large?.takeIf { (id, _) -> id == clip.id }?.second ?: small(clip)
+
+    suspend fun loadSmall(all: List<Clip>) {
+        for (clip in all.filterNot { it.id in small }) load(clip, PictureSize.SMALL)?.let { small[clip.id] = it }
+    }
+
+    suspend fun loadLarge(clip: Clip) {
+        delay(STAYS_MILLIS)
+        load(clip, PictureSize.LARGE)?.let { large = clip.id to it }
+    }
+
+    private suspend fun load(clip: Clip, size: PictureSize): ImageBitmap? = oneAtATime.withLock {
+        withContext(Dispatchers.IO) { pictureOf(clips.fileOf(clip), size) }?.asImageBitmap()
+    }
+}
+
+@Composable
+fun rememberClipPictures(clips: Clips, shown: Clip): ClipPictures {
+    val pictures = remember(clips) { ClipPictures(clips) }
+    val all = clips.library.clips
+    LaunchedEffect(pictures, all) { pictures.loadSmall(all) }
+    LaunchedEffect(pictures, shown.id) { pictures.loadLarge(shown) }
+    return pictures
+}

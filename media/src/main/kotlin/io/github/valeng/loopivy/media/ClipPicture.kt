@@ -6,19 +6,16 @@ import android.media.ThumbnailUtils
 import android.os.Build
 import java.io.File
 
-private const val WIDTH = 320
-private const val HEIGHT = 180
-
 /** Lets Android pick a frame that shows something. */
 private const val ANY_TIME = -1L
 
-/** A small picture to recognise the clip by, or null when there is none to get. Slow: not on the main thread. */
+/** A picture to recognise the clip by, or null when there is none to get. Slow: not on the main thread. */
 @Suppress("TooGenericExceptionCaught") // For a file it cannot read, Android throws a plain RuntimeException.
-fun pictureOf(file: File): Bitmap? {
+fun pictureOf(file: File, size: PictureSize): Bitmap? {
     val retriever = MediaMetadataRetriever()
     return try {
         retriever.setDataSource(file.path)
-        retriever.smallFrame()
+        retriever.frame(size)
     } catch (_: RuntimeException) {
         null
     } finally {
@@ -26,9 +23,9 @@ fun pictureOf(file: File): Bitmap? {
     }
 }
 
-private fun MediaMetadataRetriever.smallFrame(): Bitmap? =
+private fun MediaMetadataRetriever.frame(size: PictureSize): Bitmap? =
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
-        getScaledFrameAtTime(ANY_TIME, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, WIDTH, HEIGHT)
+        getScaledFrameAtTime(ANY_TIME, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, size.width, size.height)
     } else {
-        ThumbnailUtils.extractThumbnail(frameAtTime, WIDTH, HEIGHT, ThumbnailUtils.OPTIONS_RECYCLE_INPUT)
+        ThumbnailUtils.extractThumbnail(frameAtTime, size.width, size.height, ThumbnailUtils.OPTIONS_RECYCLE_INPUT)
     }

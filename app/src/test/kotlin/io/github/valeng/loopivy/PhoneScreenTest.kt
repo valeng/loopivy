@@ -11,6 +11,8 @@ import android.view.ViewGroup
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
@@ -69,7 +71,7 @@ class PhoneScreenTest {
 
         compose.onNodeWithContentDescription(string(R.string.phone_qr_description)).assertIsDisplayed()
         compose.onNodeWithText(url(), substring = true).assertIsDisplayed()
-        compose.onNodeWithText(code().chunked(4).joinToString(" "), substring = true).assertIsDisplayed()
+        compose.onNodeWithText(code().chunked(4).joinToString(" ")).assertIsDisplayed()
         compose.text(R.string.phone_show_clips).assertIsFocused()
         scenario.onActivity { assertTrue("the TV may sleep", it.window.decorView.anyKeepsScreenOn()) }
     }
@@ -239,15 +241,17 @@ class PhoneScreenTest {
         compose.waitForIdle()
     }
 
-    private fun typed(): List<String> {
-        val shown = compose.onNodeWithText("http://", substring = true).fetchSemanticsNode()
-        val text = shown.config[SemanticsProperties.Text].joinToString()
-        return Regex("""(http://\S+/).* (\w{4} \w{4})""").find(text)!!.groupValues
+    private fun shown(pattern: Regex): String {
+        val matcher = SemanticsMatcher("shows $pattern") { node ->
+            node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { pattern.containsMatchIn(it.text) }
+        }
+        val text = compose.onNode(matcher).fetchSemanticsNode().config[SemanticsProperties.Text].joinToString()
+        return pattern.find(text)!!.value
     }
 
-    private fun url() = typed()[1]
+    private fun url() = shown(Regex("""http://\S+/"""))
 
-    private fun code() = typed()[2].replace(" ", "")
+    private fun code() = shown(Regex("""^[A-Z2-9]{4} [A-Z2-9]{4}$""")).replace(" ", "")
 
     private var pageUrl = ""
 
