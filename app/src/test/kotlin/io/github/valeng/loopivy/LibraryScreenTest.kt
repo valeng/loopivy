@@ -1,5 +1,7 @@
 package io.github.valeng.loopivy
 
+import android.view.View.MeasureSpec
+import android.view.ViewGroup.LayoutParams
 import androidx.activity.compose.setContent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
@@ -20,11 +22,13 @@ import io.github.valeng.loopivy.core.LibraryStore
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
 
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -104,6 +108,25 @@ class LibraryScreenTest {
         compose.text(R.string.delete_detail_playing).assertIsDisplayed()
     }
 
+    /** Android gives a window that wraps its content 440 dp on a TV. The tests leave that out, so it is done here. */
+    @Test
+    fun `the question is wide enough to read, also about a long name`() {
+        val name = "RDT_20250526_104101_" + "a name that goes on and on ".repeat(8)
+        open(listOf(name))
+        askToDelete(name)
+        compose.text(R.string.delete_keep).assertIsFocused()
+
+        val dp = app.resources.displayMetrics.density
+        val window = ShadowDialog.getLatestDialog().window!!
+        val width = if (window.attributes.width == LayoutParams.WRAP_CONTENT) 440 else 960
+        window.decorView.measure(atMost(width * dp), atMost(540 * dp))
+        window.decorView.layout(0, 0, window.decorView.measuredWidth, window.decorView.measuredHeight)
+
+        val detail = compose.text(R.string.delete_detail_playing).fetchSemanticsNode().size
+        assertTrue("the text is ${detail.width / dp} dp wide", detail.width > 400 * dp)
+        assertTrue("the text is ${detail.height / dp} dp high", detail.height < 80 * dp)
+    }
+
     @Test
     fun `after the last clip the screen says how to add one`() {
         open(listOf("Sea"))
@@ -137,6 +160,8 @@ class LibraryScreenTest {
         scenario.onActivity { it.setContent { LibraryScreen(clips, onAdd = {}, onSetup = {}) } }
         compose.waitForIdle()
     }
+
+    private fun atMost(size: Float) = MeasureSpec.makeMeasureSpec(size.toInt(), MeasureSpec.AT_MOST)
 
     private fun tile(name: String) = compose.onNodeWithContentDescription(name)
 

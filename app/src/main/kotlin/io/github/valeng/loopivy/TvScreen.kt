@@ -28,8 +28,10 @@ import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.MaterialTheme
@@ -39,7 +41,7 @@ import androidx.tv.material3.darkColorScheme
 /** 5% of a 960 x 540 dp TV screen, so nothing is lost to overscan. */
 val OverscanMargin = PaddingValues(horizontal = 48.dp, vertical = 27.dp)
 
-private val DialogWidth = 640.dp
+private val DialogWidth = 720.dp
 private val ButtonPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
 
 /** Where the loops are in the icon, which is 80 wide and high. */
@@ -128,8 +130,7 @@ fun TvButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
 /** A picture of a clip, or black until there is one. The thin line parts a dark picture from the dark screen. */
 @Composable
 fun ClipPicture(picture: ImageBitmap?, modifier: Modifier = Modifier) {
-    val line = Color.White.copy(alpha = 0.22f)
-    Box(modifier.clip(Look.PictureShape).background(Color.Black).border(1.dp, line, Look.PictureShape)) {
+    Box(modifier.clip(Look.PictureShape).background(Color.Black).border(1.dp, Look.Edge, Look.PictureShape)) {
         if (picture != null) {
             Image(picture, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         }
@@ -147,19 +148,24 @@ fun rememberFirstFocus(): FocusRequester {
 /** What to ask, and the two answers. */
 class Question(val text: String, val detail: String, val keep: String, val confirm: String)
 
-/** Asks before something that cannot be undone. Back and the first button both keep things as they are. */
+/**
+ * Asks before something that cannot be undone. Back and the first button both keep things as they are.
+ *
+ * Without the property, Android makes the window 440 dp wide on a TV, whatever its content asks for.
+ */
 @Composable
 fun ConfirmDialog(question: Question, picture: ImageBitmap? = null, onAnswer: (Boolean) -> Unit) {
-    Dialog(onDismissRequest = { onAnswer(false) }) {
+    Dialog({ onAnswer(false) }, DialogProperties(usePlatformDefaultWidth = false)) {
         Row(
-            modifier = Modifier.width(DialogWidth).background(Look.Panel, Look.PanelShape).padding(32.dp),
+            modifier = Modifier.width(DialogWidth).background(Look.Night, Look.PanelShape)
+                .border(1.dp, Look.Edge, Look.PanelShape).padding(32.dp),
             horizontalArrangement = Arrangement.spacedBy(28.dp),
         ) {
             if (picture != null) ClipPicture(picture, Modifier.size(width = 192.dp, height = 108.dp))
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                BodyText(question.text)
+                Text(question.text, style = Look.Question, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 HintText(question.detail)
-                Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     TvButton(question.keep, Modifier.focusRequester(rememberFirstFocus())) { onAnswer(false) }
                     TvButton(question.confirm) { onAnswer(true) }
                 }
