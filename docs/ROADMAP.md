@@ -47,9 +47,8 @@ when its tests pass **and** the TV check is confirmed.
       stays as it was
 - [x] Direct video links, pasted on the phone page. The TV downloads by itself; https only; a website has to say how
       big the file is. Checked by the owner on the TV, with Cancel on both screens (2026-12-24)
-- [ ] Trim by touch on the phone page, snapping to keyframes so nothing is re-encoded. Built and passing the tests
-      (2026-12-24), TV check pending. It works on every clip on the TV, however it got there, and saves the part as a
-      new clip
+- [x] Trim by touch on the phone page, snapping to keyframes so nothing is re-encoded. It works on every clip on the
+      TV, however it got there, and saves the part as a new clip. Checked by the owner on the TV (2026-12-24)
 
 ## 0.3 Smaller and better video
 
@@ -57,6 +56,9 @@ when its tests pass **and** the TV check is confirmed.
 - [ ] HDR clips, once the owner's TV test shows that Projectivy displays them well (Overflight's HDR formats can show it
       before Loopivy does). Accept one only when the hardware decoder and the screen (`Display.getHdrCapabilities()`)
       both report that kind of HDR. Everywhere else keep refusing it with a clear message
+- [ ] Exact start when trimming, as a choice that re-encodes. Some files have a keyframe only every 8 seconds or so: a
+      10-second HEVC sample could start at 0:00 or 0:08 and nowhere else (owner, 2026-12-24). Until then, show on the
+      trim screen where a clip can start
 - [ ] Offer to shrink a clip that is too big or cannot play, and show the size before and after
 - [ ] Storage screen: what each clip takes, and what to remove when space is low
 

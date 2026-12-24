@@ -1,17 +1,5 @@
 Loopivy 0.1.0 (debug) - what to try
 
-New in this build: trim a clip by touch on the phone page.
-
-Try trimming first
-T1. On the phone, press "Trim" next to a clip on the TV. Does the video play on the phone?
-T2. Drag the two handles. Does the picture follow your finger? Does the part play in a loop when you let go?
-T3. Press "Save as a new clip". Do both screens show it, and is the new clip there next to the whole one?
-T4. On the TV, make the new clip your wallpaper. Does it start and end where you wanted? Is it smooth, also where
-    it starts again? A clip filmed upright on the phone: is it the right way up?
-T5. Trim an H.265 (HEVC) video too, if you have one. Does the phone show it, and does the TV play the part?
-T6. While trimming, press the phone's own Back. Do you return to the list?
-T7. While trimming, leave "Add from phone" on the TV and open it again. Does the video come back on the phone?
-
 Install
 1. On the TV: Settings > System > About, press OK on "Android TV OS build" seven times.
    Then Settings > System > Developer options, turn on USB debugging (or Network debugging).
