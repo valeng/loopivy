@@ -108,8 +108,8 @@ const handles = {
 
 function draw() {
   const percent = (time) => `${(time / trim.duration) * 100}%`;
-  at('kept').style.left = percent(trim.start);
-  at('kept').style.width = percent(trim.end - trim.start);
+  at('frames').style.setProperty('--from', percent(trim.start));
+  at('frames').style.setProperty('--to', percent(trim.end));
   for (const id of ['start', 'end']) {
     const handle = at(id);
     handle.style.left = percent(trim[id]);

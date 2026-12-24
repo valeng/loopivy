@@ -10,6 +10,8 @@ internal class WebPage(resources: Resources) {
         "GET /page.css" to HttpResponse(OK, "text/css", resources.readRaw(R.raw.page_style)),
         "GET /page.js" to HttpResponse(OK, "text/javascript", resources.readRaw(R.raw.page_script)),
         "GET /trim.js" to HttpResponse(OK, "text/javascript", resources.readRaw(R.raw.trim_script)),
+        "GET /mark.svg" to HttpResponse(OK, "image/svg+xml", resources.readRaw(R.raw.mark)),
+        "GET /screen.svg" to HttpResponse(OK, "image/svg+xml", resources.readRaw(R.raw.screen)),
     )
 
     /** Null for anything that is not part of the page itself. */

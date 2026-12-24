@@ -47,6 +47,9 @@ interface ClipTarget {
     /** The video itself, or null when the clip is not on the TV any more. */
     fun fileOf(clipId: String): File?
 
+    /** A small JPEG to recognise the clip by, or null when there is none. Slow. */
+    fun pictureOf(clipId: String): ByteArray?
+
     /** @throws IOException when the clip cannot be cut. */
     fun trimPointsOf(clipId: String): TrimPoints
 

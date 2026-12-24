@@ -181,6 +181,9 @@ developer verification. For anything else pick the sensible default, say which, 
 - Everything works with arrows, OK and Back. Focus is always visible and never lost. Back never discards work unasked.
 - Readable from 3 metres, inside the overscan margin. Progress and Cancel for anything over a second.
 - Errors say what happened and what to do next. All text in string resources, English first.
+- One look for both: colours, text sizes and shapes come from `Look.kt` on the TV and from the variables at the top of
+  `page_style.css` on the phone. White is only for what the remote is on; mint only for "your wallpaper", "done" and
+  the main button on the phone.
 
 ## Dependencies
 

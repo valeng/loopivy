@@ -11,10 +11,10 @@ private const val MAX_HEAD_BYTES = 8 * 1024
 private const val REQUEST_LINE_WORDS = 3
 private const val HEAD_END = "\r\n\r\n"
 
-/** Only this TV's own page and videos: no outside addresses, no script inside the HTML, no frames. */
+/** Only this TV's own page, pictures and videos: no outside addresses, no script inside the HTML, no frames. */
 private const val CONTENT_POLICY =
     "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; media-src 'self'; " +
-        "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+        "img-src 'self' blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
 /** [headers] has lower-case names. [body] ends after the announced [length], or is empty without one. */
 internal class HttpRequest(val route: String, val headers: Map<String, String>, input: InputStream) {

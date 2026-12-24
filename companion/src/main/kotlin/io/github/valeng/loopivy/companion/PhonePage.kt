@@ -81,9 +81,12 @@ class PhonePage(
     private fun show(request: HttpRequest): HttpResponse = when (request.route) {
         "GET /clips" -> target.clips.toResponse()
         "GET /transfer" -> receiver.transfer.toResponse()
-        "GET /trim" -> trimDesk.open(request.headers["x-loopivy-clip"].orEmpty())
+        "GET /trim" -> trimDesk.open(request.clip)
+        "GET /picture" -> target.pictureOf(request.clip)?.let(::pictureResponse) ?: HttpResponse(NOT_FOUND)
         else -> HttpResponse(NOT_FOUND)
     }
+
+    private val HttpRequest.clip get() = headers["x-loopivy-clip"].orEmpty()
 
     private fun change(request: HttpRequest, socket: Socket): Int = when (request.route) {
         "POST /clips" -> receiver.receive(request, socket)
@@ -106,3 +109,6 @@ class PhonePage(
         return if (session == null) HttpResponse(FORBIDDEN) else HttpResponse(OK, body = session.toByteArray())
     }
 }
+
+private fun pictureResponse(jpeg: ByteArray) =
+    HttpResponse(OK, "image/jpeg", jpeg.size.toLong(), emptyList()) { it.write(jpeg) }

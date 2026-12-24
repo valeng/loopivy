@@ -85,6 +85,8 @@ internal abstract class PhonePageFixture {
 
         val files = mutableMapOf<String, File>()
 
+        val pictures = mutableMapOf<String, ByteArray>()
+
         @Volatile var trimmed: Trim? = null
 
         /** Runs between the two halves of a cut. */
@@ -106,6 +108,8 @@ internal abstract class PhonePageFixture {
         }
 
         override fun fileOf(clipId: String): File? = files[clipId]
+
+        override fun pictureOf(clipId: String): ByteArray? = pictures[clipId]
 
         override fun trimPointsOf(clipId: String): TrimPoints {
             refuse?.let { throw it }

@@ -18,6 +18,7 @@ let shownOnTv = '';
 
 function show(part, message = '') {
   at('connect').hidden = part !== 'connect';
+  at('top').hidden = part === 'add' && isTrimming();
   at('add').hidden = part !== 'add' || isTrimming();
   at('trim').hidden = part !== 'add' || !isTrimming();
   at('message').hidden = !message;
@@ -66,9 +67,39 @@ function showOnTv(clips) {
   at('on-tv').replaceChildren(...clips.map((clip) => {
     const row = textRow(clip.name, clip.wallpaper ? texts.wallpaper : `${(clip.bytes / 1e6).toFixed(1)} MB`);
     if (clip.wallpaper) row.className = 'added';
+    row.prepend(pictureOf(clip.id));
     row.append(trimButton(clip, row));
     return row;
   }));
+  loadPictures(clips);
+}
+
+const pictures = new Map(); // By clip: the address of its picture, or '' when it has none.
+
+function pictureOf(id) {
+  const picture = document.createElement('div');
+  picture.className = 'picture';
+  picture.dataset.clip = id;
+  if (pictures.get(id)) picture.style.backgroundImage = `url(${pictures.get(id)})`;
+  return picture;
+}
+
+/** One at a time, because each is work for the TV. A video on its way comes first. */
+async function loadPictures(clips) {
+  if (loadPictures.running) return;
+  loadPictures.running = true;
+  for (const { id } of clips) {
+    if (sending) break;
+    if (pictures.has(id)) continue;
+    try {
+      const answer = await fetch('picture', { headers: { 'X-Loopivy-Session': session, 'X-Loopivy-Clip': id } });
+      pictures.set(id, answer.ok ? URL.createObjectURL(await answer.blob()) : '');
+    } catch {
+      break;
+    }
+    document.querySelector(`[data-clip="${CSS.escape(id)}"]`)?.replaceWith(pictureOf(id));
+  }
+  loadPictures.running = false;
 }
 
 /** Only while someone looks at the page, so a phone in a pocket does not take the TV's code away. */
@@ -111,7 +142,7 @@ function upload(file, row) {
     request.setRequestHeader('X-Loopivy-Name', encodeURIComponent(file.name));
     request.upload.onprogress = (event) => {
       const percent = Math.floor((event.loaded / event.total) * 100);
-      row.show(percent, event.loaded < event.total ? `${texts.sending} ${percent} %` : texts.checking);
+      row.show(percent, event.loaded < event.total ? `${texts.sending}: ${percent} %` : texts.checking);
     };
     request.onloadend = () => resolve(request.status);
     request.send(file);
@@ -164,8 +195,12 @@ function addRow(name) {
   row.append(bar);
   at('clips').append(row);
   return {
+    start() {
+      row.className = 'now';
+    },
     show(percent, text) {
       bar.value = percent;
+      bar.style.setProperty('--part', `${percent}%`);
       status.textContent = text;
     },
     finish(result, text) {
@@ -184,7 +219,10 @@ async function sendAll(jobs, stay) {
   at('stay').textContent = stay;
   showRunning(true);
   const rows = jobs.map(([name, run]) => [run, addRow(name)]);
-  for (const [run, row] of rows) await run(row);
+  for (const [run, row] of rows) {
+    row.start();
+    await run(row);
+  }
   request = null;
   showRunning(false);
   sending = false;

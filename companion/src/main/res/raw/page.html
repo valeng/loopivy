@@ -28,18 +28,21 @@
   data-trim-stay="{{trim_stay}}"
   data-deleted="{{deleted}}">
 <main>
-  <h1>{{title}}</h1>
+  <header id="top">
+    <img src="mark.svg" alt="">
+    <h1>{{title}}</h1>
+  </header>
   <p id="message" role="alert" hidden></p>
 
   <form id="connect" hidden>
     <label for="code">{{code_label}}</label>
     <input id="code" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
-    <button>{{code_button}}</button>
+    <button class="main">{{code_button}}</button>
   </form>
 
   <section id="add" hidden>
     <div id="pick">
-      <label class="button">{{pick}}<input id="files" type="file" accept="video/*,.mkv,.webm,.ts" multiple></label>
+      <label class="button main">{{pick}}<input id="files" type="file" accept="video/*,.mkv,.webm,.ts" multiple></label>
       <p class="hint">{{pick_hint}}</p>
     </div>
     <form id="link">
@@ -48,11 +51,13 @@
       <button>{{link_button}}</button>
       <p class="hint">{{link_hint}}</p>
     </form>
-    <div id="running" hidden>
-      <p id="stay" class="hint"></p>
-      <button id="cancel" type="button">{{cancel}}</button>
+    <div id="sending">
+      <ul id="clips" aria-live="polite"></ul>
+      <div id="running" hidden>
+        <p id="stay" class="hint"></p>
+        <button id="cancel" type="button">{{cancel}}</button>
+      </div>
     </div>
-    <ul id="clips" aria-live="polite"></ul>
     <h2>{{on_tv}}</h2>
     <p id="on-tv-empty" class="hint">{{on_tv_empty}}</p>
     <ul id="on-tv"></ul>
@@ -64,7 +69,7 @@
     <video id="video" muted playsinline></video>
     <p id="no-picture" class="hint" hidden>{{no_picture}}</p>
     <div id="track">
-      <div id="kept"></div>
+      <div id="frames"></div>
       <div id="now"></div>
       <div id="start" class="handle" role="slider" tabindex="0" aria-label="{{trim_start}}"></div>
       <div id="end" class="handle" role="slider" tabindex="0" aria-label="{{trim_end}}"></div>
@@ -82,7 +87,7 @@
       <button id="end-on" type="button" aria-label="{{trim_end_later}}">+</button>
     </div>
     <p id="length"></p>
-    <button id="save" type="button">{{trim_save}}</button>
+    <button id="save" class="main" type="button">{{trim_save}}</button>
     <button id="leave" type="button">{{trim_back}}</button>
     <p class="hint">{{trim_hint}}</p>
   </section>

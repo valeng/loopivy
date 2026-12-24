@@ -1,5 +1,6 @@
 package io.github.valeng.loopivy
 
+import android.graphics.Bitmap
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.companion.LinkException
@@ -14,6 +15,7 @@ import io.github.valeng.loopivy.core.WrongSizeException
 import io.github.valeng.loopivy.media.ClipCannotPlayException
 import io.github.valeng.loopivy.media.ClipCutException
 import io.github.valeng.loopivy.media.ClipProblem
+import io.github.valeng.loopivy.media.PictureSize
 import io.github.valeng.loopivy.provider.CLIPS_PATH
 import java.io.File
 import java.io.IOException
@@ -24,6 +26,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowMediaMetadataRetriever
+import org.robolectric.shadows.util.DataSource
 
 @RunWith(AndroidJUnit4::class)
 class ClipsTest {
@@ -55,6 +59,21 @@ class ClipsTest {
         assertEquals(listOf("Sea"), clips.library.clips.map { it.name })
         assertNull(clips.playing)
         assertEquals(4, changes)
+    }
+
+    @Test
+    fun `the phone gets a small JPEG of a clip, or nothing`() {
+        add("Sea")
+        val sea = clips.library.clips.single()
+        assertNull("Android cannot read it", clips.pictureOf(sea.id))
+        assertNull(clips.pictureOf("gone"))
+
+        val (width, height) = PictureSize.SMALL.run { width to height }
+        val frame = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        val source = DataSource.toDataSource(clips.fileOf(sea).path)
+        ShadowMediaMetadataRetriever.addScaledFrame(source, -1, width, height, frame)
+        val picture = clips.pictureOf(sea.id)!!
+        assertEquals("the start of a JPEG", listOf(0xFF, 0xD8), picture.take(2).map { it.toInt() and 0xFF })
     }
 
     @Test

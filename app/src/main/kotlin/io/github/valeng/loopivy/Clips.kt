@@ -1,6 +1,7 @@
 package io.github.valeng.loopivy
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.text.format.Formatter
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,15 +22,19 @@ import io.github.valeng.loopivy.media.ClipCannotPlayException
 import io.github.valeng.loopivy.media.ClipCut
 import io.github.valeng.loopivy.media.ClipCutException
 import io.github.valeng.loopivy.media.ClipProblem
+import io.github.valeng.loopivy.media.PictureSize
 import io.github.valeng.loopivy.media.cutPointsOf
 import io.github.valeng.loopivy.media.describe
+import io.github.valeng.loopivy.media.pictureOf
 import io.github.valeng.loopivy.media.requirePlayable
 import io.github.valeng.loopivy.media.R as MediaText
 import io.github.valeng.loopivy.provider.PlayingClip
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 
 private const val PERCENT = 100
+private const val JPEG_QUALITY = 85
 
 /** The library as the screens see it. Every change shows on screen and reaches Projectivy. */
 class Clips(
@@ -53,6 +58,13 @@ class Clips(
     }
 
     override fun fileOf(clipId: String): File? = store.library.clips.find { it.id == clipId }?.let(store::fileOf)
+
+    override fun pictureOf(clipId: String): ByteArray? {
+        val picture = fileOf(clipId)?.let { pictureOf(it, PictureSize.SMALL) } ?: return null
+        val jpeg = ByteArrayOutputStream()
+        picture.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, jpeg)
+        return jpeg.toByteArray()
+    }
 
     override fun trimPointsOf(clipId: String): TrimPoints =
         cutPointsOf(existing(clipId)).run { TrimPoints(durationMicros, startsMicros) }

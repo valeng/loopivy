@@ -100,6 +100,29 @@ internal class PhonePageTest : PhonePageFixture() {
     }
 
     @Test
+    fun `the phone gets a picture of each clip, when there is one`() {
+        library.pictures["1"] = "a picture".toByteArray()
+        val session = connect()
+
+        val answer = request("GET", "picture", session, mapOf("X-Loopivy-Clip" to "1"))
+        assertEquals(200, answer.status)
+        assertEquals("a picture", answer.text)
+        assertEquals("image/jpeg", answer.header("Content-Type"))
+        assertEquals(404, request("GET", "picture", session, mapOf("X-Loopivy-Clip" to "2")).status)
+        assertEquals(403, request("GET", "picture", headers = mapOf("X-Loopivy-Clip" to "1")).status)
+    }
+
+    @Test
+    fun `the page brings its own drawings`() {
+        for (path in listOf("mark.svg", "screen.svg")) {
+            val answer = request("GET", path)
+            assertEquals(200, answer.status)
+            assertEquals("image/svg+xml; charset=utf-8", answer.header("Content-Type"))
+            assertTrue(answer.text.startsWith("<svg "))
+        }
+    }
+
+    @Test
     fun `another phone replaces the first`() {
         val first = connect()
         page.renewCode()
