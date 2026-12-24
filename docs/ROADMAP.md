@@ -47,10 +47,9 @@ when its tests pass **and** the TV check is confirmed.
       big the file is. Checked by the owner on the TV, with Cancel on both screens (2026-12-24)
 - [x] Trim by touch on the phone page, snapping to keyframes so nothing is re-encoded. It works on every clip on the
       TV, however it got there, and saves the part as a new clip. Checked by the owner on the TV (2026-12-24)
-- [ ] A more professional and modern look, still simple, for the TV screens and the phone page together (owner,
-      2026-12-24). Next, because the updater still waits for a public release, and before 0.3 adds more screens. One set of
-      colours, text sizes and spacing for both. The owner sees pictures of the main screens before anything is built. No
-      new dependency; focus, readability from 3 metres and speed on weak TVs stay as good as they are
+- [ ] A more professional and modern look, still simple, for the TV screens and the phone page together. Built as the
+      owner chose it from pictures (2026-12-24): version A, where the clip under the remote fills the screen. One set of
+      colours for both, in `Look.kt` and `page_style.css`; a test compares them. No new dependency. TV check pending
 
 ## 0.3 Smaller and better video
 
@@ -127,8 +126,9 @@ Add new ones here first; they move up when they get a version.
 ## Decided
 
 - 2026-12-24: the icon is three loops in a row made of small TV screens. The version before it, an infinity sign made of
-  strokes, was dropped: it looked too much like EU trade mark 017366477 of Banking Circle. A picture search for the new
-  one, at branddb.wipo.int, is still to be done before 0.1 is public.
+  strokes, was dropped: it looked too much like EU trade mark 017366477 of Banking Circle. The new one was
+  looked up at branddb.wipo.int the same day, by codes and by name, and nothing like it was found. Its own picture was
+  not uploaded there. The details are in the owner's project files.
 - 2026-12-24: the updater may use `REQUEST_INSTALL_PACKAGES`. It is added together with the updater, not before, and used
   for nothing else. Android still asks the user to allow it, and to confirm each install.
 - 2026-12-24: the exact start for trimming, which re-encodes, and the marks on the trim bar come in 0.3.

@@ -1,10 +1,18 @@
 Loopivy 0.1.0 (debug) - what to try
 
-New in this build: a new icon and TV banner.
+New in this build: a new look for the TV and the phone page, and a new icon and TV banner.
 
 Try this first
 N1. Find "Loopivy (debug)" in the TV's app list and in Projectivy. Is the new banner sharp, and is the loop clear
     from the sofa? If the old one still shows, restart the TV: launchers keep pictures for a while.
+N2. Open Loopivy. Does it start on your wallpaper? Move left and right through the clips. Does the large picture
+    follow quickly enough, and does it get sharp after a moment?
+N3. Go to a clip in the middle, press Down to the buttons, then Up. Are you back on the same clip?
+N4. Is it always clear where you are, and can you read everything from the sofa? Is anything cut off at the edges?
+N5. Press Down, go to Delete and press OK. Does the question show the right clip? Answer "Keep it".
+N6. Open "Add from phone" and the page on the phone. Do the pictures of your clips appear on the phone?
+N7. Send a clip. Do the small screens light up one after the other, on the TV and on the phone?
+N8. Trim a clip on the phone. Do both handles still move well?
 
 Install
 1. On the TV: Settings > System > About, press OK on "Android TV OS build" seven times.
@@ -25,7 +33,7 @@ Add a clip
 4. In Loopivy: Continue > Add from phone. Android may ask about the home network: allow it.
 5. Scan the code with the phone's camera, from where you normally sit. Does the page open?
 6. Choose a short MP4. Does the progress move on the TV and on the phone?
-7. Press "Show your clips". Is the clip there, with a picture? Does it say "Your wallpaper"?
+7. Press "Show your clips". Is the clip there, with a picture and the words "Your wallpaper"?
 8. Go to Projectivy's home screen. Does the clip play? Is it smooth? What happens when it reaches the end?
 
 Change things
