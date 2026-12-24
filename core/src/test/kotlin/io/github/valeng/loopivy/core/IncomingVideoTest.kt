@@ -81,4 +81,12 @@ class IncomingVideoTest {
         assertEquals("", clipNameOf("videos/"))
         assertEquals(".mp4", clipNameOf("\u0007.mp4"))
     }
+
+    @Test
+    fun `a long name is cut for a narrow place, and never in the middle of an emoji`() {
+        assertEquals("Waterfall", shortNameOf("Waterfall"))
+        assertEquals("a".repeat(24), shortNameOf("a".repeat(24)))
+        assertEquals("a".repeat(23) + "…", shortNameOf("a".repeat(25)))
+        assertEquals("a".repeat(22) + "…", shortNameOf("a".repeat(22) + "🌊🌊"))
+    }
 }

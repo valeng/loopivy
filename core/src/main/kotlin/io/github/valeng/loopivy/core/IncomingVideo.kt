@@ -4,6 +4,7 @@ private const val BOX_NAME_LENGTH = 4
 private const val PACKET_BYTES = 188
 private const val PACKET_MARKER: Byte = 0x47
 private const val MAX_NAME_LENGTH = 100
+private const val SHORT_NAME_LENGTH = 24
 private const val MICROS_PER_SECOND = 1_000_000
 private const val SECONDS_PER_MINUTE = 60
 
@@ -32,6 +33,10 @@ public fun clipNameOf(fileName: String): String {
     val withoutEnding = name.substringBeforeLast('.').trim().ifEmpty { name.trim() }
     return withoutEnding.shortenedTo(MAX_NAME_LENGTH)
 }
+
+/** For a narrow place on the screen. */
+public fun shortNameOf(clipName: String): String =
+    if (clipName.length <= SHORT_NAME_LENGTH) clipName else clipName.shortenedTo(SHORT_NAME_LENGTH - 1) + "…"
 
 private val TRIMMED_PART = Regex(""" \d+:\d\d–\d+:\d\d$""")
 

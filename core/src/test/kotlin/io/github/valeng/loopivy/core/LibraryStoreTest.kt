@@ -261,6 +261,45 @@ class LibraryStoreTest {
     }
 
     @Test
+    fun `several clips go in one step, and unknown ones are skipped`() {
+        val store = open()
+        val (first, second, third) = List(3) { store.import(source(byteArrayOf(1)), {}) {} }
+
+        store.delete(first.id, "gone", third.id)
+        assertEquals(Library(listOf(second)), store.library)
+        assertEquals(store.library, open().library)
+        assertNoLeftovers(clips = 1)
+
+        store.delete()
+        assertEquals(Library(listOf(second)), store.library)
+    }
+
+    @Test
+    fun `when the library file cannot be written, none of several clips go`() {
+        val store = open()
+        val clips = List(2) { store.import(source(byteArrayOf(1)), {}) {} }
+        blockLibraryFile()
+
+        assertThrows(IOException::class.java) { store.delete(clips[0].id, clips[1].id) }
+        assertEquals(clips, store.library.clips)
+        assertNoLeftovers(clips = 2)
+    }
+
+    @Test
+    fun `the storage is measured again each time`() {
+        var free = 500L
+        val store = LibraryStore.open(directory, { Long.MAX_VALUE }, { 0L })
+        repeat(2) { store.import(source(ByteArray(30)), {}) {} }
+        val measured = LibraryStore.open(directory, { free }, { 0L }, totalBytes = { 1_000 })
+
+        assertEquals(Storage(clipsBytes = 60, freeBytes = 500, totalBytes = 1_000), measured.storage())
+        assertEquals(60, measured.storage().clipsBytes)
+        free = 400
+        assertEquals(400, measured.storage().freeBytes)
+        assertEquals(directory.totalSpace, LibraryStore.open(directory).storage().totalBytes)
+    }
+
+    @Test
     fun `deleting the chosen clip leaves nothing chosen`() {
         val store = open()
         val clip = store.import(source(byteArrayOf(1)), {}) {}

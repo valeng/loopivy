@@ -33,6 +33,7 @@ public class LibraryStore private constructor(
     private val directory: File,
     private val freeBytes: () -> Long,
     private val now: () -> Long,
+    private val totalBytes: () -> Long,
 ) {
     private val clipsDirectory = File(directory, "clips")
     private val incomingDirectory = File(directory, "incoming")
@@ -91,13 +92,17 @@ public class LibraryStore private constructor(
         save(library.copy(chosenClipId = clipId))
     }
 
-    /** Ask the user first. This cannot be undone. */
+    /** All of them or none. Ask the user first. This cannot be undone. */
     @Synchronized
-    public fun delete(clipId: String) {
-        val clip = find(clipId) ?: return
-        save(Library(library.clips - clip, library.chosenClipId.takeIf { it != clipId }))
-        fileOf(clip).delete()
+    public fun delete(vararg clipIds: String) {
+        val (gone, kept) = library.clips.partition { it.id in clipIds }
+        if (gone.isEmpty()) return
+        save(Library(kept, library.chosenClipId.takeIf { it !in clipIds }))
+        gone.forEach { fileOf(it).delete() }
     }
+
+    /** Measured now, because other apps fill the TV too. */
+    public fun storage(): Storage = Storage(library.clips.sumOf(Clip::sizeBytes), freeBytes(), totalBytes())
 
     private fun find(clipId: String): Clip? = library.clips.find { it.id == clipId }
 
@@ -135,7 +140,8 @@ public class LibraryStore private constructor(
             directory: File,
             freeBytes: () -> Long = directory::getUsableSpace,
             now: () -> Long = System::currentTimeMillis,
-        ): LibraryStore = LibraryStore(directory, freeBytes, now)
+            totalBytes: () -> Long = directory::getTotalSpace,
+        ): LibraryStore = LibraryStore(directory, freeBytes, now, totalBytes)
     }
 }
 
