@@ -29,7 +29,11 @@ when its tests pass **and** the TV check is confirmed.
 - [x] Library screen: see clips, choose one, delete with a question. Seen on the owner's Google TV (2026-12-24)
 - [x] Serve the chosen clip to Projectivy and announce changes. Seen on the owner's Google TV with Projectivy 4.74
       (2026-12-24)
-- [ ] Release signing key, `release.yml`, first library-format sample for the upgrade test
+- [x] Release signing key, made by the owner and stored in GitHub's encrypted secrets (2026-12-24)
+- [ ] `release.yml`: written, and its script is tested with throwaway keys. Still to see: a rehearsal run on GitHub with
+      the real key
+- [ ] First library-format sample for the upgrade test (`UpgradeFromLastReleaseTest`), and install steps in the README.
+      A release cannot go out without them
 - [ ] Install with a number in the Downloader app by AFTVnews. The number belongs to one address, so it stays the same
       only if the address does: every release uploads its APK as `loopivy.apk`, for
       `github.com/valeng/loopivy/releases/latest/download/loopivy.apk`. This needs a public repo and a first release

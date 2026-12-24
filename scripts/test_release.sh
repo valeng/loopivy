@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Tests scripts/release.sh on the real release build, with throwaway keys. Run by scripts/ci.sh --full.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+unsigned="$PWD/app/build/outputs/apk/release/app-release-unsigned.apk"
+release="$PWD/scripts/release.sh"
+version="$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)"
+[ -f "$unsigned" ] || { echo "Build :app:assembleRelease first." >&2; exit 1; }
+
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+export LOOPIVY_KEYSTORE_PASSWORD="throwaway-password"
+
+fail() { echo "FAILED: $1" >&2; cat "$tmp/log" >&2; exit 1; }
+accepts() { local what="$1"; shift; "$@" >"$tmp/log" 2>&1 || fail "$what"; }
+# Must fail, and for the expected reason.
+refuses() {
+  local what="$1" reason="$2"
+  shift 2
+  if "$@" >"$tmp/log" 2>&1; then fail "accepted $what"; fi
+  grep -qF "$reason" "$tmp/log" || fail "refused $what, but not because: $reason"
+}
+
+keytool -genkeypair -keystore "$tmp/key" -storetype PKCS12 -alias loopivy -keyalg RSA -keysize 2048 -validity 2 \
+  -dname CN=Throwaway -storepass "$LOOPIVY_KEYSTORE_PASSWORD" 2>/dev/null
+LOOPIVY_KEYSTORE_BASE64="$(base64 -w0 "$tmp/key")"
+export LOOPIVY_KEYSTORE_BASE64
+fingerprint="$(keytool -list -v -keystore "$tmp/key" -storepass "$LOOPIVY_KEYSTORE_PASSWORD" 2>/dev/null |
+  sed -n 's/.*SHA256: //p')"
+# The same script, but with the throwaway key as the right one.
+sed "s/^CERTIFICATE=.*/CERTIFICATE=$fingerprint/" "$release" >"$tmp/release.sh"
+
+refuses "a key that is not the release key" "not signed with the release key" \
+  bash "$release" sign "$unsigned" "$tmp/out.apk" "$version"
+[ ! -e "$tmp/out.apk" ] || fail "left an APK with the wrong signature behind"
+refuses "another version" "expected 99.0.0" bash "$tmp/release.sh" sign "$unsigned" "$tmp/out.apk" 99.0.0
+refuses "a missing secret" "secrets are missing" \
+  env LOOPIVY_KEYSTORE_BASE64= bash "$tmp/release.sh" sign "$unsigned" "$tmp/out.apk"
+refuses "a damaged key" "not valid base64" \
+  env LOOPIVY_KEYSTORE_BASE64='%%%' bash "$tmp/release.sh" sign "$unsigned" "$tmp/out.apk"
+refuses "a wrong password" "could not sign" \
+  env LOOPIVY_KEYSTORE_PASSWORD=wrong-password bash "$tmp/release.sh" sign "$unsigned" "$tmp/out.apk"
+accepts "the release key" bash "$tmp/release.sh" sign "$unsigned" "$tmp/out.apk" "$version"
+[ -s "$tmp/out.apk" ] || fail "no signed APK"
+if grep -qF "$LOOPIVY_KEYSTORE_PASSWORD" "$tmp/log"; then echo "FAILED: printed the password" >&2; exit 1; fi
+
+# Notes are read from the current folder.
+mkdir "$tmp/repo"
+cd "$tmp/repo"
+printf '%s\n' '## [Unreleased]' '- later' '## [0.2.0] - 2027-02-01' '- second' '## [0.1.0] - 2027-01-15' '- first' \
+  '## [0.0.9]' '- undated' >CHANGELOG.md
+printf '%s\n' '# App' '## What you need' 'Premium' '## Install' 'Steps' '## Other' 'not for the notes' >README.md
+accepts "a dated version" bash "$release" notes 0.2.0
+for line in '- second' Premium Steps; do grep -qxF -- "$line" "$tmp/log" || fail "the notes lack: $line"; done
+if grep -qE 'later|first|not for the notes' "$tmp/log"; then fail "the notes hold text from another section"; fi
+refuses "a version without a date" "CHANGELOG.md has no dated" bash "$release" notes 0.0.9
+refuses "a version that is not X.Y.Z" "is not X.Y.Z" bash "$release" notes '0.2.0; echo hello'
+sed -i 's/^Steps$/There is no release yet./' README.md
+refuses "a README without install steps" "install steps" bash "$release" notes 0.2.0
+
+echo "Release script tests passed."

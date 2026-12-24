@@ -51,7 +51,8 @@ In priority order. The reference's behaviour is in brackets.
 | Every push | `scripts/ci.sh` |
 | Release, version bump, build-tool change | `scripts/ci.sh --full` |
 
-`--full` adds mutation tests on `core`, the release build and an upgrade test from the last released library format.
+`--full` adds mutation tests on `core`, the release build, a signing test with throwaway keys and an upgrade test from
+the last released library format.
 Push only if the script passes. A tool that fails or is missing counts as not passed.
 
 One test: `./gradlew :core:test --tests '*SetupStepTest'` (Android modules: `testDebugUnitTest`).
@@ -188,6 +189,10 @@ developer verification. For anything else pick the sensible default, say which, 
   changed and how it was proved. A `feat` or `fix` adds its `CHANGELOG.md` line in the same commit.
 - GitHub is for commits, not CI. Workflows run by hand, except `release.yml` on a pushed `release: X.Y.Z` commit.
   The cloud session cannot push tags, so `release.yml` makes the tag and the GitHub release.
+- Releases are signed on GitHub by `release.yml`, so they work when the owner's PC is off. Run by hand, it is a
+  rehearsal: it gives the signed APK for the TV check and publishes nothing.
+- Every release uploads its APK as `loopivy.apk`. Never change that name or the address
+  `github.com/valeng/loopivy/releases/latest/download/loopivy.apk`: the Downloader code points there.
 - SemVer: minor = a finished feature or a library-format change, patch = fixes only, 1.0.0 = the first
   stable release. Every release uses the same key, or TVs cannot update in place. A release has a signed APK, its
   SHA-256 and short notes, and ships only after the owner confirms the TV check.

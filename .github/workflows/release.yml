@@ -1,0 +1,101 @@
+# Builds, signs and publishes a release.
+# - A pushed "release: X.Y.Z" commit on main publishes it. Such a commit always dates its CHANGELOG.md section.
+# - Run by hand, it is a rehearsal: it gives the signed APK to try on the TV, and publishes nothing.
+# Tests do not run here: scripts/ci.sh --full passes before a release commit is pushed.
+name: release
+
+on:
+  push:
+    branches: [main]
+    paths: [CHANGELOG.md]
+  workflow_dispatch:
+
+permissions: {}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # Gradle and its plugins run here, away from the key.
+  build:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' || startsWith(github.event.head_commit.message, 'release: '))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the version and its notes
+        id: version
+        if: github.event_name == 'push'
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          subject="${MESSAGE%%$'\n'*}"
+          version="${subject#release: }"
+          scripts/release.sh notes "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Build
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          env -u ANDROID_HOME scripts/setup_env.sh --accept-android-sdk-licence
+          ./gradlew --quiet :app:assembleRelease
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: unsigned
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  # The only place that sees the key, and only in the signing step.
+  sign:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the signing tools
+        run: |
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          env -u ANDROID_HOME scripts/setup_env.sh --accept-android-sdk-licence
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: unsigned
+      - name: Sign and check
+        env:
+          LOOPIVY_KEYSTORE_BASE64: ${{ secrets.LOOPIVY_KEYSTORE_BASE64 }}
+          LOOPIVY_KEYSTORE_PASSWORD: ${{ secrets.LOOPIVY_KEYSTORE_PASSWORD }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          scripts/release.sh sign app-release-unsigned.apk loopivy.apk "$VERSION"
+          sha256sum loopivy.apk | tee loopivy.apk.sha256
+      - name: Hand over the rehearsal APK
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: loopivy.apk
+          archive: false
+          if-no-files-found: error
+          retention-days: 7
+      - name: Publish
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
+        # The asset names are permanent: the Downloader code points at loopivy.apk of the latest release.
+        run: |
+          scripts/release.sh notes "$VERSION" > notes.md
+          gh release create "v$VERSION" loopivy.apk loopivy.apk.sha256 \
+            --target "$GITHUB_SHA" --title "Loopivy $VERSION" --notes-file notes.md --latest
