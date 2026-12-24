@@ -6,6 +6,6 @@ Needed before 1.0: at least one Android TV or Google TV, one Fire TV, and one pr
 
 | Device | Type | Android / Fire OS | Projectivy | Loopivy | Result | Tested by, date |
 |---|---|---|---|---|---|---|
-| *No reports yet* | | | | | | |
+| Google TV 4K device, exact model to be confirmed, on a Samsung QN700C 55" screen | Google TV | Android 14 | 4.74 | 0.1.0 debug (`7baa7d3`) | A clip sent from the phone plays smoothly and loops cleanly, and comes back after a restart. A deleted clip leaves the screen within about 30 seconds. HDR10 is refused with the reason. Phone page: OnePlus 13, Firefox | Owner, 2026-12-24 |
 
 For each report, also note which codecs played as a wallpaper: H.264, HEVC, HEVC 10-bit, AV1.
