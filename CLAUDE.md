@@ -118,6 +118,13 @@ Copied into `.claude/skills`, so every session that opens this repo has them. Us
 - Never change `applicationId` (`io.github.valeng.loopivy`, and `io.github.valeng.loopivy.phone` for the phone app), the
   plugin UUIDs or the release signing key.
 - Never commit, print or upload the release signing key or its password. `app/debug.keystore` is only for `.debug` builds.
+  - Exception 1: the owner keeps an encrypted backup of the key file in his private Google Drive. The password is never
+    stored there. Claude never opens, copies or moves that file.
+  - Exception 2: the owner stores the key and its password himself as encrypted GitHub Actions secrets,
+    `LOOPIVY_KEYSTORE_BASE64` and `LOOPIVY_KEYSTORE_PASSWORD`. Only `release.yml` uses them, and it never prints them.
+- Never create another release key. It exists since 2026-12-24 (alias `loopivy`). Its public certificate SHA-256 is
+  `25:86:AF:71:AB:EE:80:CC:48:8E:B4:2F:26:DA:BB:9D:E4:C3:19:4F:6D:12:52:C0:8B:BB:77:66:41:B6:58:18`. Every release APK
+  is checked against it before publishing (`scripts/release.sh`).
 - Never skip a test, add a lint or detekt baseline, or lower a threshold to get green.
 - Never copy code, artwork or text from VideoWallpaperPL/projectivy-video-wallpaper (GPL-3.0). Ideas only.
 - Never put "Projectivy", "YouTube" or "Google" in the app name or icon.
