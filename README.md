@@ -2,8 +2,8 @@
 
 Turns short videos into moving wallpapers for Projectivy Launcher on your TV.
 
-> **Early development.** You can add clips from a phone and choose one as the wallpaper, but this has not been
-> confirmed on a real TV yet. See the [roadmap](docs/ROADMAP.md).
+> **Early development.** You can add clips from a phone and choose one as the wallpaper. This is confirmed on
+> [one Google TV](docs/DEVICES.md) so far. See the [roadmap](docs/ROADMAP.md).
 
 ## What you need
 
@@ -15,6 +15,11 @@ Turns short videos into moving wallpapers for Projectivy Launcher on your TV.
 ## Install
 
 There is no release yet. Steps for Android TV and Fire TV will come with the first one.
+
+## If something looks wrong
+
+**Vertical stripes in smooth areas such as the sky:** they can come from the shadow that Projectivy draws over every
+wallpaper. In Projectivy, open Settings → Appearance → Wallpaper and lower **Shadows overlay opacity**.
 
 ## Build it yourself
 

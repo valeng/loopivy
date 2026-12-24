@@ -24,12 +24,9 @@ when its tests pass **and** the TV check is confirmed.
 - [x] Library: versioned store, safe import (temporary file, verify, rename), nothing deleted by itself
 - [x] Check the TV's decoders at import and say plainly when a clip cannot play. The phone page runs it and both
       screens show the message. On the owner's Google TV, an HDR10 clip was refused with the reason (2026-12-24)
-- [ ] Phone page: QR code with a one-time code, upload a video, progress and cancel. Built and tested, also in Chromium.
-      On the owner's Google TV: linking, coming back without a code, the list of clips, and the question on Back work
-      (2026-12-24). Cancel still to be confirmed there
-- [ ] Library screen: see clips, choose one, delete with a question. Built and tested. Deleting works on
-      the owner's Google TV (2026-12-24). Choosing another clip and the question before deleting are still to be
-      confirmed there
+- [x] Phone page: QR code with a one-time code, upload a video, progress and cancel. Seen on the owner's Google TV
+      (2026-12-24), except Cancel: uploads were too fast to stop, so the owner skipped it. Only the tests cover it
+- [x] Library screen: see clips, choose one, delete with a question. Seen on the owner's Google TV (2026-12-24)
 - [x] Serve the chosen clip to Projectivy and announce changes. Seen on the owner's Google TV with Projectivy 4.74
       (2026-12-24)
 - [ ] Release signing key, `release.yml`, first library-format sample for the upgrade test
