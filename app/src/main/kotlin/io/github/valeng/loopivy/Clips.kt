@@ -18,6 +18,7 @@ import io.github.valeng.loopivy.core.ClipWriter
 import io.github.valeng.loopivy.core.Library
 import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.NotEnoughSpaceException
+import io.github.valeng.loopivy.core.Storage
 import io.github.valeng.loopivy.media.ClipCannotPlayException
 import io.github.valeng.loopivy.media.ClipCut
 import io.github.valeng.loopivy.media.ClipCutException
@@ -47,6 +48,9 @@ class Clips(
         private set
 
     val playing: PlayingClip? get() = store.library.chosenClip?.let { PlayingClip(it.name, fileOf(it)) }
+
+    /** Measured each time. */
+    val storage: Storage get() = store.storage()
 
     override val clips: List<TvClip>
         get() = store.library.run { clips.map { TvClip(it.id, it.name, it.sizeBytes, it.id == chosenClipId) } }
@@ -80,8 +84,8 @@ class Clips(
     /** Writes to the disk, so not from the main thread. The same goes for [delete]. */
     fun choose(clip: Clip) = change { store.choose(clip.id) }
 
-    /** Ask the user first. This cannot be undone. */
-    fun delete(clip: Clip) = change { store.delete(clip.id) }
+    /** All of them or none. Ask the user first. This cannot be undone. */
+    fun delete(doomed: List<Clip>) = change { store.delete(*doomed.map(Clip::id).toTypedArray()) }
 
     override fun explain(problem: IOException): String = when (problem) {
         is ClipCannotPlayException -> problem.problem.describe(context.resources)

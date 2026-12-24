@@ -23,6 +23,32 @@
     <string name="delete_detail">It is removed from this TV. This cannot be undone.</string>
     <string name="delete_detail_playing">It is your wallpaper now, so choose another clip afterwards. It is removed from this TV. This cannot be undone.</string>
     <string name="delete_keep">Keep it</string>
+    <plurals name="delete_several_question">
+        <item quantity="one">Delete %1$d clip?</item>
+        <item quantity="other">Delete %1$d clips?</item>
+    </plurals>
+    <string name="delete_several_detail">This frees %1$s. They are removed from this TV. This cannot be undone.</string>
+    <string name="delete_several_detail_playing">Your wallpaper is one of them, so choose another clip afterwards. This frees %1$s. They are removed from this TV. This cannot be undone.</string>
+    <string name="delete_several_keep">Keep them</string>
+
+    <string name="storage_title">Storage</string>
+    <string name="storage_almost_full">Storage is almost full: %1$s free</string>
+    <string name="storage_clips">Your clips %1$s</string>
+    <string name="storage_other">Everything else %1$s</string>
+    <string name="storage_free">Free %1$s</string>
+    <string name="storage_choose">Choose what to delete</string>
+    <string name="storage_choose_hint">Press OK on a clip to choose it or leave it. You are asked before anything is deleted.</string>
+    <plurals name="storage_chosen">
+        <item quantity="one">%1$d clip chosen</item>
+        <item quantity="other">%1$d clips chosen</item>
+    </plurals>
+    <string name="storage_frees">Deleting frees %1$s. Press OK on a clip to choose it or leave it.</string>
+    <plurals name="storage_delete">
+        <item quantity="one">Delete %1$d clip</item>
+        <item quantity="other">Delete %1$d clips</item>
+    </plurals>
+    <string name="storage_leave">Back to your clips</string>
+    <string name="storage_empty">No clips are left on this TV.</string>
 
     <string name="phone_title">Add from phone</string>
     <string name="phone_step_network">Connect your phone to the same home network as this TV.</string>

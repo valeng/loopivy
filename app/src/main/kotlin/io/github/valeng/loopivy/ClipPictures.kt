@@ -48,11 +48,12 @@ class ClipPictures(private val clips: Clips) {
     }
 }
 
+/** The large picture is of [shown]. Without it there are only small ones. */
 @Composable
-fun rememberClipPictures(clips: Clips, shown: Clip): ClipPictures {
+fun rememberClipPictures(clips: Clips, shown: Clip? = null): ClipPictures {
     val pictures = remember(clips) { ClipPictures(clips) }
     val all = clips.library.clips
     LaunchedEffect(pictures, all) { pictures.loadSmall(all) }
-    LaunchedEffect(pictures, shown.id) { pictures.loadLarge(shown) }
+    LaunchedEffect(pictures, shown?.id) { if (shown != null) pictures.loadLarge(shown) }
     return pictures
 }

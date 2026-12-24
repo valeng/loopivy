@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.input.key.Key
+import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -39,7 +40,8 @@ class LibraryScreenTest {
 
     private val app = ApplicationProvider.getApplicationContext<LoopivyApp>()
     private val folder = File(app.filesDir, "library")
-    private val clips = Clips(app, LibraryStore.open(folder), verify = {}, onChange = {})
+    private var free = 300_000_000L
+    private val clips = Clips(app, LibraryStore.open(folder, freeBytes = { free }), verify = {}, onChange = {})
     private lateinit var scenario: ActivityScenario<MainActivity>
 
     @After
@@ -153,11 +155,22 @@ class LibraryScreenTest {
         assertEquals("Sea", clips.library.chosenClip?.name)
     }
 
+    @Test
+    fun `says when the TV is almost full, also when that happens in another app`() {
+        open()
+        compose.onNodeWithText("almost full", substring = true).assertDoesNotExist()
+
+        scenario.moveToState(Lifecycle.State.CREATED)
+        free = 164_000_000
+        scenario.moveToState(Lifecycle.State.RESUMED)
+        compose.waitForText(R.string.storage_almost_full, "164 MB")
+    }
+
     private fun open(names: List<String> = listOf("Sea", "Forest"), wallpaper: String = names.first()) {
         for (name in names) clips.add(ClipSource(name, 1, byteArrayOf(1).inputStream())) {}
         clips.choose(clips.library.clips.first { it.name == wallpaper })
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        scenario.onActivity { it.setContent { LibraryScreen(clips, onAdd = {}, onSetup = {}) } }
+        scenario.onActivity { it.setContent { LibraryScreen(clips, onAdd = {}, onStorage = {}, onSetup = {}) } }
         compose.waitForIdle()
     }
 

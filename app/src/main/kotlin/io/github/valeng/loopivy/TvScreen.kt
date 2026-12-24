@@ -14,12 +14,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -32,8 +30,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.tv.material3.Button
-import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.MaterialTheme
 import androidx.tv.material3.Text
 import androidx.tv.material3.darkColorScheme
@@ -42,7 +38,6 @@ import androidx.tv.material3.darkColorScheme
 val OverscanMargin = PaddingValues(horizontal = 48.dp, vertical = 27.dp)
 
 private val DialogWidth = 720.dp
-private val ButtonPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
 
 /** Where the loops are in the icon, which is 80 wide and high. */
 private const val MARK_LEFT = 2f
@@ -101,32 +96,6 @@ private fun withoutBackground(icon: ImageVector): ImageVector =
         }
         .build()
 
-/** Text to read from the sofa. */
-@Composable
-fun BodyText(text: String, modifier: Modifier = Modifier) = Text(text, modifier, style = Look.Body)
-
-/** Less important than [BodyText], and still readable. */
-@Composable
-fun HintText(text: String, modifier: Modifier = Modifier) = Text(text, modifier, style = Look.Hint)
-
-/** White while the remote is on it. */
-@Composable
-fun TvButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Button(
-        onClick = onClick,
-        modifier = modifier,
-        scale = ButtonDefaults.scale(focusedScale = 1.05f),
-        shape = ButtonDefaults.shape(Look.ButtonShape),
-        colors = ButtonDefaults.colors(
-            containerColor = Look.Raised,
-            contentColor = Look.Text,
-            focusedContainerColor = Color.White,
-            focusedContentColor = Look.Night,
-        ),
-        contentPadding = ButtonPadding,
-    ) { Text(text, style = Look.Label) }
-}
-
 /** A picture of a clip, or black until there is one. The thin line parts a dark picture from the dark screen. */
 @Composable
 fun ClipPicture(picture: ImageBitmap?, modifier: Modifier = Modifier) {
@@ -135,14 +104,6 @@ fun ClipPicture(picture: ImageBitmap?, modifier: Modifier = Modifier) {
             Image(picture, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         }
     }
-}
-
-/** The focus is here when the screen or the dialog opens, because Compose does not give it to anything by itself. */
-@Composable
-fun rememberFirstFocus(): FocusRequester {
-    val requester = remember { FocusRequester() }
-    LaunchedEffect(requester) { requester.requestFocus() }
-    return requester
 }
 
 /** What to ask, and the two answers. */

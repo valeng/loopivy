@@ -55,7 +55,7 @@ class ClipsTest {
         clips.choose(clips.library.clips.last())
         assertEquals("Forest", clips.playing!!.name)
 
-        clips.delete(clips.library.clips.last())
+        clips.delete(clips.library.clips.takeLast(1))
         assertEquals(listOf("Sea"), clips.library.clips.map { it.name })
         assertNull(clips.playing)
         assertEquals(4, changes)
@@ -145,7 +145,7 @@ class ClipsTest {
         assertEquals(File(app.filesDir, CLIPS_PATH), playing.file.parentFile)
         assertTrue(playing.file.exists())
 
-        app.clips.delete(app.clips.library.clips.single())
+        app.clips.delete(app.clips.library.clips)
         assertNull(app.playingClip())
         assertEquals(1, shadowOf(app).broadcastIntents.size)
     }

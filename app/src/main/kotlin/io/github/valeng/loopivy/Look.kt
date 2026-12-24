@@ -28,6 +28,9 @@ object Look {
     val Teal = Color(0xFF51BDCD)
     val Mint = Color(0xFF8EEEC1)
 
+    /** What is there, but is not yours: other apps in the storage bar. */
+    val Dim = Quiet.copy(alpha = 0.4f)
+
     /** A thin line around something dark on the dark screen. */
     val Edge = Color.White.copy(alpha = 0.22f)
 
@@ -36,6 +39,7 @@ object Look {
     val Question = TextStyle(color = Text, fontSize = 26.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold)
     val Body = TextStyle(color = Text, fontSize = 22.sp, lineHeight = 31.sp)
     val Hint = TextStyle(color = Quiet, fontSize = 18.sp, lineHeight = 26.sp)
+    val Item = TextStyle(color = Text, fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.Medium)
     val Label = TextStyle(fontSize = 18.sp, lineHeight = 24.sp, fontWeight = FontWeight.Medium)
 
     val PictureShape = RoundedCornerShape(8.dp)

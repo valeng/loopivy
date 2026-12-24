@@ -1,6 +1,5 @@
 package io.github.valeng.loopivy
 
-import android.text.format.Formatter
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -19,11 +18,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,7 +32,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -46,10 +42,6 @@ import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import io.github.valeng.loopivy.core.Clip
-import java.io.IOException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 private val SideMargin = Modifier.padding(horizontal = 48.dp)
 
@@ -65,7 +57,7 @@ private val Shade = Brush.verticalGradient(
 
 /** The clips in a row, and the one that the remote was on last fills the screen, as it would as the wallpaper. */
 @Composable
-fun LibraryScreen(clips: Clips, onAdd: () -> Unit, onSetup: () -> Unit) {
+fun LibraryScreen(clips: Clips, onAdd: () -> Unit, onStorage: () -> Unit, onSetup: () -> Unit) {
     val library = clips.library
     var lastFocused by remember { mutableStateOf(library.chosenClipId) }
     val shown = library.clips.find { it.id == lastFocused } ?: library.chosenClip ?: library.clips.firstOrNull()
@@ -73,7 +65,7 @@ fun LibraryScreen(clips: Clips, onAdd: () -> Unit, onSetup: () -> Unit) {
     if (shown == null) {
         NoClips(onAdd, onSetup)
     } else {
-        TvTheme { ClipsOnScreen(clips, shown, onFocus = { lastFocused = it.id }, onAdd, onSetup) }
+        TvTheme { ClipsOnScreen(clips, shown, onFocus = { lastFocused = it.id }, onAdd, onStorage, onSetup) }
     }
 }
 
@@ -92,52 +84,51 @@ private fun ClipsOnScreen(
     shown: Clip,
     onFocus: (Clip) -> Unit,
     onAdd: () -> Unit,
+    onStorage: () -> Unit,
     onSetup: () -> Unit,
 ) {
-    val scope = rememberCoroutineScope()
+    val changes = rememberLibraryChanges()
     val addButton = remember { FocusRequester() }
     val pictures = rememberClipPictures(clips, shown)
     var asking by remember { mutableStateOf(false) }
-    var saveFailed by remember { mutableStateOf(false) }
     val isWallpaper = shown.id == clips.library.chosenClipId
-
-    fun save(change: () -> Unit) = scope.launch {
-        saveFailed = !withContext(Dispatchers.IO) { succeeds(change) }
-    }
 
     Box(Modifier.fillMaxSize().background(Look.Night)) {
         Backdrop(pictures.largest(shown))
         ScreenTitle(stringResource(R.string.library_title), Modifier.padding(OverscanMargin), Look.Body)
+        AlmostFull(clips, Modifier.align(Alignment.TopEnd).padding(OverscanMargin))
         Column(
             modifier = Modifier.align(Alignment.BottomStart).padding(vertical = 27.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            ClipFacts(shown, isWallpaper, saveFailed, SideMargin)
-            ClipRow(clips, shown, pictures, onFocus, onChoose = { save { clips.choose(it) } })
+            ClipFacts(shown, isWallpaper, changes.failed, SideMargin)
+            ClipRow(clips, shown, pictures, onFocus, onChoose = { changes.save { clips.choose(it) } })
             Row(SideMargin.focusRestorer(addButton).focusGroup(), Arrangement.spacedBy(14.dp)) {
                 TvButton(stringResource(R.string.library_add), Modifier.focusRequester(addButton), onAdd)
                 TvButton(stringResource(R.string.library_delete)) { asking = true }
+                TvButton(stringResource(R.string.storage_title), onClick = onStorage)
                 TvButton(stringResource(R.string.library_setup), onClick = onSetup)
             }
         }
     }
     if (asking) {
-        ConfirmDialog(questionAbout(shown, isWallpaper), pictures.small(shown)) { confirmed ->
+        ConfirmDialog(questionAbout(listOf(shown), clips.library.chosenClipId), pictures.small(shown)) { confirmed ->
             asking = false
             if (confirmed) {
                 // Another clip takes the place of this one, and the next OK should not be about that.
                 addButton.requestFocus()
-                save { clips.delete(shown) }
+                changes.save { clips.delete(listOf(shown)) }
             }
         }
     }
 }
 
-private fun succeeds(change: () -> Unit): Boolean = try {
-    change()
-    true
-} catch (_: IOException) {
-    false
+@Composable
+private fun AlmostFull(clips: Clips, modifier: Modifier) {
+    val storage = rememberStorage(clips)
+    if (storage.isAlmostFull) {
+        HintText(stringResource(R.string.storage_almost_full, shortSize(storage.freeBytes)), modifier)
+    }
 }
 
 @Composable
@@ -157,17 +148,9 @@ private fun ClipFacts(clip: Clip, isWallpaper: Boolean, saveFailed: Boolean, mod
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 if (isWallpaper) WallpaperSign() else HintText(stringResource(R.string.library_hint))
-                HintText(Formatter.formatShortFileSize(LocalContext.current, clip.sizeBytes))
+                HintText(shortSize(clip.sizeBytes))
             }
         }
-    }
-}
-
-@Composable
-private fun WallpaperSign() {
-    Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(width = 18.dp, height = 12.dp).background(Look.Mint, RoundedCornerShape(3.dp)))
-        Text(stringResource(R.string.library_wallpaper), style = Look.Hint, color = Look.Mint)
     }
 }
 
@@ -243,11 +226,3 @@ private fun ClipTile(
         }
     }
 }
-
-@Composable
-private fun questionAbout(clip: Clip, isWallpaper: Boolean) = Question(
-    text = stringResource(R.string.delete_question, clip.name),
-    detail = stringResource(if (isWallpaper) R.string.delete_detail_playing else R.string.delete_detail),
-    keep = stringResource(R.string.delete_keep),
-    confirm = stringResource(R.string.library_delete),
-)

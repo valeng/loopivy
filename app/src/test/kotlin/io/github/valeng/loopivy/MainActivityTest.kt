@@ -2,14 +2,21 @@ package io.github.valeng.loopivy
 
 import android.app.Application
 import android.content.pm.PackageInfo
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.valeng.loopivy.core.ClipSource
+import io.github.valeng.loopivy.core.LibraryStore
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -91,6 +98,24 @@ class MainActivityTest {
     }
 
     @Test
+    fun `the storage screen opens from the clips, and both ways lead back`() {
+        installProjectivy()
+        val sea = ClipSource("Sea", 1, byteArrayOf(1).inputStream())
+        LibraryStore.open(File(app.filesDir, "library")).import(sea, {}, {})
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            compose.press(R.string.setup_done)
+            openStorage()
+            compose.press(R.string.storage_leave)
+            compose.text(R.string.library_title).assertIsDisplayed()
+
+            openStorage()
+            compose.text(R.string.storage_choose).assertIsDisplayed()
+            scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+            compose.text(R.string.library_title).assertIsDisplayed()
+        }
+    }
+
+    @Test
     fun `a library that cannot be read is explained and left alone`() {
         for ((text, content) in listOf(
             R.string.library_newer to """{"formatVersion":99}""",
@@ -106,6 +131,13 @@ class MainActivityTest {
             }
             assertEquals(content, file.readText())
         }
+    }
+
+    /** With the arrows, because a jump into the row of buttons lands on the first one. */
+    private fun openStorage() {
+        compose.text(R.string.library_add).requestFocus()
+        repeat(2) { compose.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionRight) } }
+        compose.text(R.string.storage_title).assertIsFocused().performKeyInput { pressKey(Key.DirectionCenter) }
     }
 
     private fun installProjectivy() = shadowOf(app.packageManager)

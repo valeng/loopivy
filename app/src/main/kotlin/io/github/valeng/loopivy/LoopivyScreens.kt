@@ -12,7 +12,7 @@ import io.github.valeng.loopivy.core.LibraryUnreadableException
 import io.github.valeng.loopivy.core.LibraryUnreadableException.Reason
 import io.github.valeng.loopivy.core.SetupStep
 
-private enum class Screen { SETUP, LIBRARY, PHONE }
+private enum class Screen { SETUP, LIBRARY, PHONE, STORAGE }
 
 /** Which screen shows, and where Back leads. The library is home once the setup has been seen. */
 @Composable
@@ -35,7 +35,13 @@ fun LoopivyScreens(
         }
         clips == null -> UnreadableScreen(opened.reason, onClose)
         screen == Screen.PHONE -> LocalNetworkGate { PhoneScreen(clips, onLeave = { screen = Screen.LIBRARY }) }
-        else -> LibraryScreen(clips, onAdd = { screen = Screen.PHONE }, onSetup = { screen = Screen.SETUP })
+        screen == Screen.STORAGE -> StorageScreen(clips, onLeave = { screen = Screen.LIBRARY })
+        else -> LibraryScreen(
+            clips = clips,
+            onAdd = { screen = Screen.PHONE },
+            onStorage = { screen = Screen.STORAGE },
+            onSetup = { screen = Screen.SETUP },
+        )
     }
 }
 
