@@ -84,6 +84,26 @@ class LibraryStoreTest {
     }
 
     @Test
+    fun `a clip made on the TV gets the size that its file really has`() {
+        val store = open(now = { 42L })
+        val clip = store.create("Wave", 1_000, { it.write(byteArrayOf(1, 2, 3)) }) { file ->
+            assertArrayEquals(byteArrayOf(1, 2, 3), file.readBytes())
+            assertTrue("already in the library", store.library.clips.isEmpty())
+        }
+
+        assertEquals(listOf(clip), open().library.clips)
+        assertEquals("Wave", clip.name)
+        assertEquals(3L, clip.sizeBytes)
+        assertEquals(42L, clip.addedAtMillis)
+        assertArrayEquals(byteArrayOf(1, 2, 3), store.fileOf(clip).readBytes())
+    }
+
+    @Test
+    fun `a clip that cannot be made changes nothing`() {
+        importChangesNothing(IOException::class.java) { it.create("Wave", 1, { throw IOException("cannot cut") }) {} }
+    }
+
+    @Test
     fun `a clip deleted while another arrives stays deleted`() {
         val store = open()
         val old = store.import(source(byteArrayOf(1)), {}) {}
@@ -173,6 +193,9 @@ class LibraryStoreTest {
         assertEquals(reserve + 3, error.neededBytes)
         assertEquals(reserve + 2, error.freeBytes)
         open(freeBytes = reserve + 3).import(source(byteArrayOf(1, 2, 3)), {}) {}
+        assertThrows(NotEnoughSpaceException::class.java) {
+            open(freeBytes = reserve + 2).create("Wave", 3, { error("must not start") }) {}
+        }
     }
 
     @Test

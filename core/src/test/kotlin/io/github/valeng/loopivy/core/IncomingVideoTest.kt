@@ -67,6 +67,15 @@ class IncomingVideoTest {
     }
 
     @Test
+    fun `a trimmed clip is named after the part that is kept`() {
+        assertEquals("beach 0:04–1:05", trimmedNameOf("beach", 4_999_999, 65_000_000))
+        assertEquals("beach 61:00–61:09", trimmedNameOf("beach", 3_660_000_000, 3_669_000_000))
+        assertEquals("the times of the clip before mean nothing any more", "beach 0:01–0:03",
+            trimmedNameOf("beach 0:04–1:05", 1_000_000, 3_000_000))
+        assertEquals("a".repeat(90) + " 0:00–0:09", trimmedNameOf("a".repeat(100), 0, 9_000_000))
+    }
+
+    @Test
     fun `nothing is made up for a file without a name`() {
         assertEquals("", clipNameOf(""))
         assertEquals("", clipNameOf("videos/"))

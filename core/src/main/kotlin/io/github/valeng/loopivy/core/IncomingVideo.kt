@@ -4,6 +4,8 @@ private const val BOX_NAME_LENGTH = 4
 private const val PACKET_BYTES = 188
 private const val PACKET_MARKER: Byte = 0x47
 private const val MAX_NAME_LENGTH = 100
+private const val MICROS_PER_SECOND = 1_000_000
+private const val SECONDS_PER_MINUTE = 60
 
 /** How much of a file [startsLikeVideo] looks at. */
 public const val VIDEO_START_BYTES: Int = PACKET_BYTES + 1
@@ -28,6 +30,24 @@ private fun boxNameIn(start: ByteArray) =
 public fun clipNameOf(fileName: String): String {
     val name = fileName.substringAfterLast('/').substringAfterLast('\\').filterNot(Char::isISOControl)
     val withoutEnding = name.substringBeforeLast('.').trim().ifEmpty { name.trim() }
-    val end = if (withoutEnding.getOrNull(MAX_NAME_LENGTH - 1)?.isHighSurrogate() == true) 1 else 0
-    return withoutEnding.take(MAX_NAME_LENGTH - end)
+    return withoutEnding.shortenedTo(MAX_NAME_LENGTH)
+}
+
+private val TRIMMED_PART = Regex(""" \d+:\d\d–\d+:\d\d$""")
+
+/** Says which part of [clipName] it is, so that several parts can be told apart: "Beach 0:04–0:16". */
+public fun trimmedNameOf(clipName: String, startMicros: Long, endMicros: Long): String {
+    val part = " ${clockTime(startMicros)}–${clockTime(endMicros)}"
+    return clipName.replace(TRIMMED_PART, "").shortenedTo(MAX_NAME_LENGTH - part.length) + part
+}
+
+private fun clockTime(micros: Long): String {
+    val seconds = micros / MICROS_PER_SECOND
+    return "${seconds / SECONDS_PER_MINUTE}:${(seconds % SECONDS_PER_MINUTE).toString().padStart(2, '0')}"
+}
+
+/** Never splits a character that takes two places, such as an emoji. */
+private fun String.shortenedTo(length: Int): String {
+    val end = if (getOrNull(length - 1)?.isHighSurrogate() == true) 1 else 0
+    return take(length - end)
 }

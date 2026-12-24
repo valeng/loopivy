@@ -15,6 +15,11 @@ public class ClipSource(
     public val stream: InputStream,
 )
 
+/** Fills the empty file of a new clip, and leaves it open. */
+public fun interface ClipWriter {
+    public fun write(output: FileOutputStream)
+}
+
 /**
  * The clips on this TV. Everything is in one directory:
  * - `library.json`: the list of clips and the choice
@@ -53,21 +58,31 @@ public class LibraryStore private constructor(
      * [onProgress] gets the bytes received so far. Throw from it to cancel.
      * [verify] gets the whole file. Throw from it to refuse the clip.
      */
-    public fun import(source: ClipSource, onProgress: (Long) -> Unit, verify: (File) -> Unit): Clip {
-        val neededBytes = source.sizeBytes + RESERVED_BYTES
-        val free = freeBytes()
-        if (neededBytes > free) throw NotEnoughSpaceException(neededBytes, free)
+    public fun import(source: ClipSource, onProgress: (Long) -> Unit, verify: (File) -> Unit): Clip =
+        create(source.name, source.sizeBytes, { copy(source, it, onProgress) }, verify)
 
-        val clip = Clip(UUID.randomUUID().toString(), source.name, source.sizeBytes, now())
-        val incoming = File(incomingDirectory, clip.id)
+    /**
+     * The same for a clip that is made on the TV. It takes up about [neededBytes].
+     */
+    public fun create(
+        name: String,
+        neededBytes: Long,
+        writer: ClipWriter,
+        verify: (File) -> Unit,
+    ): Clip {
+        val withReserve = neededBytes + RESERVED_BYTES
+        val free = freeBytes()
+        if (withReserve > free) throw NotEnoughSpaceException(withReserve, free)
+
+        val id = UUID.randomUUID().toString()
+        val incoming = File(incomingDirectory, id)
         try {
-            incoming.writeSynced { copy(source, it, onProgress) }
+            incoming.writeSynced(writer::write)
             verify(incoming)
-            add(clip, incoming)
+            return Clip(id, name, incoming.length(), now()).also { add(it, incoming) }
         } finally {
             incoming.delete()
         }
-        return clip
     }
 
     @Synchronized
@@ -138,7 +153,7 @@ private fun copy(source: ClipSource, output: OutputStream, onProgress: (Long) ->
 }
 
 /** On the disk before it returns, so losing power cannot leave a half-written file under its final name. */
-private inline fun File.writeSynced(write: (OutputStream) -> Unit) = FileOutputStream(this).use {
+private inline fun File.writeSynced(write: (FileOutputStream) -> Unit) = FileOutputStream(this).use {
     write(it)
     it.fd.sync()
 }
