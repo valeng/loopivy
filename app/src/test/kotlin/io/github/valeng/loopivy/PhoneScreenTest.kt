@@ -174,6 +174,22 @@ class PhoneScreenTest {
     }
 
     @Test
+    fun `a linked phone connects without a code the next time`() {
+        open()
+        assertFalse(compose.hasText(R.string.phone_linked_hint))
+        val session = connect()
+        compose.waitForText(R.string.phone_connected)
+
+        scenario.moveToState(Lifecycle.State.CREATED)
+        scenario.moveToState(Lifecycle.State.RESUMED)
+        compose.waitForText(R.string.phone_linked_hint)
+        val phone = URL(url() + "clips").openConnection() as HttpURLConnection
+        phone.setRequestProperty("X-Loopivy-Session", session)
+        assertEquals("[]", phone.inputStream.use { String(it.readBytes()) })
+        compose.waitForText(R.string.phone_connected)
+    }
+
+    @Test
     fun `without a home network it says so and can try again`() {
         address = null
         open()

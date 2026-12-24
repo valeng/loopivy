@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.valeng.loopivy.companion.ClipTarget
 import io.github.valeng.loopivy.companion.NotAVideoException
+import io.github.valeng.loopivy.companion.TvClip
 import io.github.valeng.loopivy.core.Clip
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.Library
@@ -31,6 +32,9 @@ class Clips(
         private set
 
     val playing: PlayingClip? get() = store.library.chosenClip?.let { PlayingClip(it.name, fileOf(it)) }
+
+    override val clips: List<TvClip>
+        get() = store.library.run { clips.map { TvClip(it.name, it.sizeBytes, isWallpaper = it.id == chosenClipId) } }
 
     fun fileOf(clip: Clip): File = store.fileOf(clip)
 

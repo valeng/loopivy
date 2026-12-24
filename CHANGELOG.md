@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 - Add clips from the phone: scan the code on the TV, choose videos on the page that opens, and watch the progress on
   both screens. No app is needed on the phone. The code works once, and the page is open only while the TV shows it.
+- The phone stays linked: the next time, its page connects by itself without a code, until another phone takes over.
+- The phone page shows the clips that are on the TV, and which one is the wallpaper.
 - A screen with your clips: choose the wallpaper, or delete a clip after a question. The first clip plays by itself.
 - Projectivy plays the chosen clip, and hears at once when you choose another.
 - Projectivy lists Loopivy as a wallpaper source. With no clips yet, it leaves the current wallpaper alone.

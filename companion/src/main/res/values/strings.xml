@@ -16,6 +16,11 @@
     <string name="page_added">On the TV</string>
     <string name="page_cancelled">Cancelled. Nothing was added.</string>
     <string name="page_busy">The TV is still busy with another clip. Wait a moment, then choose the video again.</string>
-    <string name="page_gone">This page is no longer connected to the TV. Open “Add from phone” on the TV and scan the new code.</string>
+    <string name="page_gone">The TV is not ready. Open “Add from phone” on the TV. This page then connects by itself.</string>
+    <string name="page_unlinked">This phone is not linked to the TV any more. Open “Add from phone” on the TV and scan the new code.</string>
+    <string name="page_on_tv">On your TV</string>
+    <string name="page_on_tv_empty">No clips yet.</string>
+    <string name="page_wallpaper">Your wallpaper</string>
+    <string name="page_linked">This phone stays linked. Keep this page or bookmark it, and open “Add from phone” on the TV to use it again.</string>
     <string name="transfer_unnamed">Clip</string>
 </resources>

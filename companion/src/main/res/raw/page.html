@@ -15,7 +15,9 @@
   data-added="{{added}}"
   data-cancelled="{{cancelled}}"
   data-busy="{{busy}}"
-  data-gone="{{gone}}">
+  data-gone="{{gone}}"
+  data-unlinked="{{unlinked}}"
+  data-wallpaper="{{wallpaper}}">
 <main>
   <h1>{{title}}</h1>
   <p id="message" role="alert" hidden></p>
@@ -34,6 +36,10 @@
       <button id="cancel" type="button">{{cancel}}</button>
     </div>
     <ul id="clips" aria-live="polite"></ul>
+    <h2>{{on_tv}}</h2>
+    <p id="on-tv-empty" class="hint">{{on_tv_empty}}</p>
+    <ul id="on-tv"></ul>
+    <p class="hint">{{linked}}</p>
   </section>
 </main>
 <script src="page.js"></script>

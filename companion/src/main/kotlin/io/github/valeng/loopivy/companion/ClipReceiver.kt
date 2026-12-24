@@ -17,8 +17,14 @@ private const val CONFLICT = 409
 private const val LENGTH_REQUIRED = 411
 private const val PERCENT = 100
 
+/** A clip as the phone shows it. */
+data class TvClip(val name: String, val sizeBytes: Long, val isWallpaper: Boolean)
+
 /** Where the clips go. */
 interface ClipTarget {
+    /** What is on the TV now. */
+    val clips: List<TvClip>
+
     /**
      * Copies, checks and adds the clip. [onProgress] gets the bytes received so far.
      *

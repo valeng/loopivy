@@ -14,7 +14,7 @@ import java.net.InetAddress
 /** The open phone page, in a form that Compose can watch. */
 class PhoneSession(context: Context, address: InetAddress, clips: ClipTarget) : Closeable {
     private var latest by mutableStateOf<PhonePageState?>(null)
-    private val page = PhonePage(context.resources, address, clips, onChange = { latest = it })
+    private val page = PhonePage(context.resources, address, clips, LinkedPhone(context), onChange = { latest = it })
 
     val state: PhonePageState get() = latest ?: page.state
     val url: String get() = page.url

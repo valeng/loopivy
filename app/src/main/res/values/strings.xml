@@ -31,6 +31,7 @@
     <string name="phone_step_scan">Scan the code with the phone’s camera and open the page. No app is needed.</string>
     <string name="phone_type_instead">Or open %1$s in the phone’s browser and type the code %2$s</string>
     <string name="phone_leave_hint">The page works only while this screen is open.</string>
+    <string name="phone_linked_hint">Used your phone here before? Open the page on it again. It connects without a code.</string>
     <string name="phone_qr_description">QR code that opens the page on your phone</string>
     <string name="phone_no_network">This TV is not connected to a home network. Connect it to Wi-Fi or with a cable, then try again.</string>
     <string name="phone_try_again">Try again</string>

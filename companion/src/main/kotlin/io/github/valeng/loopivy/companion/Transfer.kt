@@ -1,6 +1,7 @@
 package io.github.valeng.loopivy.companion
 
 import java.io.IOException
+import org.json.JSONArray
 import org.json.JSONObject
 
 /** The clip that is on its way from the phone, or the last one. */
@@ -37,5 +38,13 @@ internal fun Transfer?.toResponse(): HttpResponse {
     }
     val reason = (this as? Transfer.Failed)?.reason.orEmpty()
     val json = JSONObject().put("status", status).put("reason", reason)
-    return HttpResponse(OK, "application/json", json.toString().toByteArray())
+    return jsonResponse(json)
 }
+
+internal fun List<TvClip>.toResponse(): HttpResponse = jsonResponse(
+    JSONArray(
+        map { JSONObject().put("name", it.name).put("bytes", it.sizeBytes).put("wallpaper", it.isWallpaper) },
+    ),
+)
+
+private fun jsonResponse(json: Any) = HttpResponse(OK, "application/json", json.toString().toByteArray())

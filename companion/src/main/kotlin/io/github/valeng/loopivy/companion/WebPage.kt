@@ -28,6 +28,11 @@ private val TEXTS = mapOf(
     "cancelled" to R.string.page_cancelled,
     "busy" to R.string.page_busy,
     "gone" to R.string.page_gone,
+    "unlinked" to R.string.page_unlinked,
+    "on_tv" to R.string.page_on_tv,
+    "on_tv_empty" to R.string.page_on_tv_empty,
+    "wallpaper" to R.string.page_wallpaper,
+    "linked" to R.string.page_linked,
 )
 
 private fun withTexts(resources: Resources): String =

@@ -11,47 +11,66 @@ private const val SESSION_LENGTH = 32
 /** Enough for typing mistakes, far too few for guessing. */
 private const val MAX_WRONG_TRIES = 10
 
+/** Outlives the page, so that the user links a phone once. */
+interface PhoneMemory {
+    /** Recognises the linked phone, without being its secret. Null when there is none. */
+    var phone: String?
+}
+
 /**
- * Lets in one phone at a time. The code on the TV works once and is swapped for a longer secret that only that
- * phone's browser knows.
+ * Lets in one phone. The code on the TV works once and is swapped for a longer secret that only that phone's browser
+ * knows. That secret keeps working, also the next time the page opens, until another phone takes over.
  */
-internal class Pairing {
+internal class Pairing(private val memory: PhoneMemory) {
     private val random = SecureRandom()
     private var wrongTries = 0
-    private var session: String? = null
 
-    /** Null once a phone has used it. */
+    /** Null once a phone is connected. */
     var code: String? = newSecret(CODE_LENGTH)
         private set
         @Synchronized get
+
+    val knowsPhone: Boolean get() = memory.phone != null
 
     /** The secret for this phone, or null when the code is wrong or already used. */
     @Synchronized
     fun claim(attempt: String): String? {
         if (matches(code, attempt.filterNot(Char::isWhitespace).uppercase())) {
             code = null
-            session = newSecret(SESSION_LENGTH)
-            return session
+            return newSecret(SESSION_LENGTH).also { memory.phone = fingerprint(it) }
         }
         wrongTries++
-        if (code != null && wrongTries >= MAX_WRONG_TRIES) renew()
+        if (code != null && wrongTries >= MAX_WRONG_TRIES) changeCode()
         return null
     }
 
-    /** A fresh code. The phone that was connected has to scan again. */
+    /** Makes room for another phone. The one that was linked has to scan again. */
     @Synchronized
     fun renew() {
-        wrongTries = 0
-        session = null
-        code = newSecret(CODE_LENGTH)
+        memory.phone = null
+        changeCode()
     }
 
+    /** Whether this is the linked phone. If so, it is here now and the code is not needed. */
     @Synchronized
-    fun accepts(secret: String): Boolean = matches(session, secret)
+    fun admits(secret: String): Boolean {
+        val known = matches(memory.phone, fingerprint(secret))
+        if (known) code = null
+        return known
+    }
+
+    private fun changeCode() {
+        wrongTries = 0
+        code = newSecret(CODE_LENGTH)
+    }
 
     private fun newSecret(length: Int) =
         String(CharArray(length) { CODE_LETTERS[random.nextInt(CODE_LETTERS.length)] })
 }
+
+/** The secret is long and random, so a plain hash cannot be turned back. */
+private fun fingerprint(secret: String): String =
+    MessageDigest.getInstance("SHA-256").digest(secret.toByteArray()).joinToString("") { "%02x".format(it) }
 
 /** Takes as long for a wrong first letter as for a wrong last one. */
 private fun matches(secret: String?, attempt: String) =

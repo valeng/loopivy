@@ -3,6 +3,7 @@ package io.github.valeng.loopivy
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.companion.NotAVideoException
+import io.github.valeng.loopivy.companion.TvClip
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.NotEnoughSpaceException
@@ -38,6 +39,8 @@ class ClipsTest {
         add("Forest")
         assertEquals(listOf("Sea", "Forest"), clips.library.clips.map { it.name })
         assertEquals("Sea", clips.playing!!.name)
+        val onPhone = listOf(TvClip("Sea", 3, isWallpaper = true), TvClip("Forest", 3, isWallpaper = false))
+        assertEquals(onPhone, clips.clips)
 
         clips.choose(clips.library.clips.last())
         assertEquals("Forest", clips.playing!!.name)

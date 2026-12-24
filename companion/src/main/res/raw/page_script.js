@@ -3,14 +3,17 @@
 const texts = document.body.dataset;
 const at = (id) => document.getElementById(id);
 
-/** Kept for this tab only, so that reloading the page does not need a new code. */
+/** Kept in the browser, so that this phone stays linked to the TV. */
 const saved = {
-  get session() { try { return sessionStorage.getItem('session') || ''; } catch { return ''; } },
-  set session(value) { try { sessionStorage.setItem('session', value); } catch { /* A private tab: scan again. */ } },
+  get session() { try { return localStorage.getItem('session') || ''; } catch { return ''; } },
+  set session(value) { try { localStorage.setItem('session', value); } catch { /* A private tab: scan again. */ } },
 };
+const REFRESH_MILLIS = 3000;
 let session = saved.session;
 let request = null; // The upload that is running.
 let cancelled = false;
+let sending = false;
+let shownOnTv = '';
 
 function show(part, message = '') {
   at('connect').hidden = part !== 'connect';
@@ -25,10 +28,49 @@ async function connect(code) {
     if (!answer.ok) return show('connect', texts.codeWrong);
     session = await answer.text();
     saved.session = session;
-    show('add');
+    await refresh();
   } catch {
-    show('connect', texts.gone);
+    show('connect', texts.unlinked);
   }
+}
+
+/** Shows what is on the TV, or what to do when the TV does not answer. While clips are sent, they have the word. */
+async function refresh() {
+  const used = session;
+  if (!used || sending) return;
+  try {
+    const signal = AbortSignal.timeout?.(REFRESH_MILLIS);
+    const answer = await fetch('clips', { headers: { 'X-Loopivy-Session': used }, signal });
+    const clips = answer.ok ? await answer.json() : null;
+    if (used !== session || sending) return;
+    if (clips) {
+      showOnTv(clips);
+      return show('add');
+    }
+    session = '';
+    saved.session = '';
+    show('connect', texts.unlinked);
+  } catch {
+    if (used === session && !sending) show('away', texts.gone);
+  }
+}
+
+function showOnTv(clips) {
+  const now = JSON.stringify(clips);
+  if (now === shownOnTv) return;
+  shownOnTv = now;
+  at('on-tv-empty').hidden = clips.length > 0;
+  at('on-tv').replaceChildren(...clips.map((clip) => {
+    const row = textRow(clip.name, clip.wallpaper ? texts.wallpaper : `${(clip.bytes / 1e6).toFixed(1)} MB`);
+    if (clip.wallpaper) row.className = 'added';
+    return row;
+  }));
+}
+
+/** Only while someone looks at the page, so a phone in a pocket does not take the TV's code away. */
+async function keepWatching() {
+  if (!document.hidden) await refresh();
+  setTimeout(keepWatching, REFRESH_MILLIS);
 }
 
 /** The last word on a transfer. A browser often misses the answer when the TV stops in the middle of an upload. */
@@ -63,25 +105,30 @@ async function send(file, row) {
     const { status: result, reason } = await outcome();
     cancelled = result === 'cancelled'; // On the TV. The clips that are still waiting stay here too.
     row.finish(result === 'added' ? 'added' : 'failed', reason || texts[result] || texts.gone);
-    if (result === 'gone') show('connect', texts.gone);
   } catch {
     row.finish('failed', texts.gone);
   }
 }
 
-function addRow(file) {
+function textRow(name, status) {
   const row = document.createElement('li');
-  const name = document.createElement('div');
-  const status = document.createElement('div');
+  for (const [part, text] of [['name', name], ['status', status]]) {
+    const line = document.createElement('div');
+    line.className = part;
+    line.textContent = text;
+    row.append(line);
+  }
+  return row;
+}
+
+function addRow(file) {
+  const row = textRow(file.name, texts.waiting);
+  const status = row.lastChild;
   const bar = document.createElement('progress');
-  name.className = 'name';
-  name.textContent = file.name;
-  status.className = 'status';
-  status.textContent = texts.waiting;
   bar.max = 100;
   bar.value = 0;
   bar.setAttribute('aria-label', file.name);
-  row.append(name, status, bar);
+  row.append(bar);
   at('clips').append(row);
   return {
     progress(sent, size) {
@@ -99,6 +146,7 @@ function addRow(file) {
 
 async function sendAll(files) {
   cancelled = false;
+  sending = true;
   at('clips').replaceChildren();
   at('pick').hidden = true;
   at('running').hidden = false;
@@ -107,6 +155,8 @@ async function sendAll(files) {
   request = null;
   at('pick').hidden = false;
   at('running').hidden = true;
+  sending = false;
+  await refresh();
 }
 
 at('connect').addEventListener('submit', (event) => {
@@ -131,8 +181,9 @@ async function start() {
     history.replaceState(null, '', location.pathname);
     return connect(code);
   }
-  const known = session && (await outcome().catch(() => ({ status: 'gone' }))).status !== 'gone';
-  show(known ? 'add' : 'connect');
+  if (!session) return show('connect');
+  await refresh();
 }
 window.addEventListener('hashchange', start);
-start();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+start().then(keepWatching);

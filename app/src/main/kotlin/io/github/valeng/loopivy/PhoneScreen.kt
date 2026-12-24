@@ -92,7 +92,9 @@ private fun CodeToScan(session: PhoneSession, code: String, onLeave: () -> Unit)
             HintText(
                 stringResource(R.string.phone_type_instead, session.url, code.chunked(CODE_GROUP).joinToString(" ")),
             )
-            HintText(stringResource(R.string.phone_leave_hint))
+            HintText(
+                stringResource(if (session.state.knowsPhone) R.string.phone_linked_hint else R.string.phone_leave_hint),
+            )
             Button(onClick = onLeave, modifier = Modifier.focusRequester(rememberFirstFocus())) {
                 Text(stringResource(R.string.phone_show_clips))
             }

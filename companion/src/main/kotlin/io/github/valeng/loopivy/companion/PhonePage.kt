@@ -9,8 +9,11 @@ internal const val OK = 200
 private const val FORBIDDEN = 403
 private const val NOT_FOUND = 404
 
-/** [code] is null while a phone is connected. */
-data class PhonePageState(val code: String?, val transfer: Transfer?)
+/**
+ * [code] is null while a phone is connected. [knowsPhone] means that a phone was linked, now or earlier, and can come
+ * back without a code.
+ */
+data class PhonePageState(val code: String?, val knowsPhone: Boolean, val transfer: Transfer?)
 
 /**
  * The web page for adding clips, served from this TV to one phone on the home network. Open it only while its
@@ -21,18 +24,19 @@ data class PhonePageState(val code: String?, val transfer: Transfer?)
 class PhonePage(
     resources: Resources,
     address: InetAddress,
-    target: ClipTarget,
+    private val target: ClipTarget,
+    memory: PhoneMemory,
     private val onChange: (PhonePageState) -> Unit,
 ) : Closeable {
     private val page = WebPage(resources)
-    private val pairing = Pairing()
+    private val pairing = Pairing(memory)
     private val receiver = ClipReceiver(resources, target) { announce() }
     private val server = LocalServer(address, ::answer)
 
     /** For typing. Without the code, the page asks for it. */
     val url: String = "http://${server.host}/"
 
-    val state: PhonePageState get() = PhonePageState(pairing.code, receiver.transfer)
+    val state: PhonePageState get() = PhonePageState(pairing.code, pairing.knowsPhone, receiver.transfer)
 
     /** For the QR code. A browser never sends the part after # over the network. */
     fun urlWith(code: String): String = "$url#$code"
@@ -41,7 +45,7 @@ class PhonePage(
         server.start()
     }
 
-    /** Lets another phone in, and the connected one out. */
+    /** Lets another phone in, and the linked one out. */
     fun renewCode() {
         pairing.renew()
         announce()
@@ -73,10 +77,18 @@ class PhonePage(
     }
 
     private fun answerPhone(request: HttpRequest, socket: Socket): HttpResponse = when {
-        !pairing.accepts(request.headers["x-loopivy-session"].orEmpty()) -> HttpResponse(FORBIDDEN)
+        !admits(request.headers["x-loopivy-session"].orEmpty()) -> HttpResponse(FORBIDDEN)
+        request.route == "GET /clips" -> target.clips.toResponse()
         request.route == "GET /transfer" -> receiver.transfer.toResponse()
         request.route == "POST /clips" -> HttpResponse(receiver.receive(request, socket))
         else -> HttpResponse(NOT_FOUND)
+    }
+
+    private fun admits(session: String): Boolean {
+        val wasWaiting = pairing.code != null
+        val admitted = pairing.admits(session)
+        if (admitted && wasWaiting) announce()
+        return admitted
     }
 
     private fun claim(code: String): HttpResponse {

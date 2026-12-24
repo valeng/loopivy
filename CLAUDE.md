@@ -158,7 +158,8 @@ developer verification. For anything else pick the sensible default, say which, 
 - The library store is versioned, with tested migrations. An update never loses clips or selections.
 - Copy streams by default. Re-encode only when the user picks something that needs it.
 - The phone page runs only while its screen is open, on the local network, with a one-time code in
-  the QR link. Validate every upload's type and size.
+  the QR link. The code links the phone for good: the TV remembers one phone (as a hash) until another takes over, so it
+  comes back without a code. Validate every upload's type and size.
 - Streaming from the phone is off until set up. The TV notices by itself when the paired phone joins or leaves the
   network. `getWallpapers()` never waits for the phone: it reads a stored "phone is here" state, and without the phone it
   returns a clip stored on the TV. Home network only, paired phone only, read-only, and only the loops the user chose.

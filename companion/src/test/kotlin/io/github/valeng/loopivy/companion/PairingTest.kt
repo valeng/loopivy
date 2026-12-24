@@ -9,26 +9,27 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PairingTest {
-    private val pairing = Pairing()
+    private val memory = FakeMemory()
+    private val pairing = Pairing(memory)
 
     @Test
     fun `the code works once and only its user gets in`() {
         val code = pairing.code!!
-        assertFalse("the code is not the session", pairing.accepts(code))
+        assertFalse("the code is not the session", pairing.admits(code))
 
         val session = pairing.claim(code)!!
-        assertTrue(pairing.accepts(session))
+        assertTrue(pairing.admits(session))
         assertNull(pairing.code)
         assertNull("used up", pairing.claim(code))
-        assertTrue("a late scan does not throw the first phone out", pairing.accepts(session))
+        assertTrue("a late scan does not throw the first phone out", pairing.admits(session))
     }
 
     @Test
     fun `nobody gets in without a session`() {
-        assertFalse(pairing.accepts(""))
+        assertFalse(pairing.admits(""))
         pairing.claim(pairing.code!!)
-        assertFalse(pairing.accepts(""))
-        assertFalse(pairing.accepts("x".repeat(32)))
+        assertFalse(pairing.admits(""))
+        assertFalse(pairing.admits("x".repeat(32)))
     }
 
     @Test
@@ -52,8 +53,36 @@ class PairingTest {
         val session = pairing.claim(pairing.code!!)!!
         repeat(20) { pairing.claim("WRONG") }
 
-        assertTrue(pairing.accepts(session))
+        assertTrue(pairing.admits(session))
         assertNull(pairing.code)
+    }
+
+    @Test
+    fun `a phone that was connected before needs no new code`() {
+        val session = pairing.claim(pairing.code!!)!!
+
+        val nextTime = Pairing(memory)
+        assertNotNull("another phone could still scan", nextTime.code)
+        assertTrue(nextTime.admits(session))
+        assertNull("the code goes once the phone is here", nextTime.code)
+    }
+
+    @Test
+    fun `the TV does not store what the phone sends`() {
+        val session = pairing.claim(pairing.code!!)!!
+        assertNotEquals(session, memory.phone)
+        assertFalse(pairing.admits(memory.phone!!))
+    }
+
+    @Test
+    fun `wrong tries change the code but do not forget the phone`() {
+        val session = pairing.claim(pairing.code!!)!!
+        val nextTime = Pairing(memory)
+        val code = nextTime.code
+        repeat(10) { nextTime.claim("WRONG") }
+
+        assertNotEquals(code, nextTime.code)
+        assertTrue(nextTime.admits(session))
     }
 
     @Test
@@ -61,7 +90,11 @@ class PairingTest {
         val session = pairing.claim(pairing.code!!)!!
         pairing.renew()
 
-        assertFalse(pairing.accepts(session))
+        assertFalse(pairing.admits(session))
         assertNotNull(pairing.claim(pairing.code!!))
     }
+}
+
+internal class FakeMemory : PhoneMemory {
+    override var phone: String? = null
 }

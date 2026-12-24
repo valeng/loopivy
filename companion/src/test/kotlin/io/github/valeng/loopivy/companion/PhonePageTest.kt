@@ -13,6 +13,7 @@ import java.net.SocketTimeoutException
 import java.net.URL
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
@@ -31,7 +32,8 @@ class PhonePageTest {
     private val resources = ApplicationProvider.getApplicationContext<Application>().resources
     private val states = CopyOnWriteArrayList<PhonePageState>()
     private val library = FakeLibrary()
-    private val page = PhonePage(resources, InetAddress.getLoopbackAddress(), library, states::add)
+    private val memory = FakeMemory()
+    private val page = PhonePage(resources, InetAddress.getLoopbackAddress(), library, memory, states::add)
     private val video = byteArrayOf(0, 0, 0, 24) + "ftypmp42".toByteArray() + ByteArray(300_000) { it.toByte() }
 
     @After
@@ -69,10 +71,42 @@ class PhonePageTest {
         val code = page.state.code!!
         val session = connect()
 
-        assertEquals(PhonePageState(code = null, transfer = null), states.last())
+        assertEquals(PhonePageState(code = null, knowsPhone = true, transfer = null), states.last())
         assertEquals(FORBIDDEN, claim(code).status)
         assertEquals("none", transferSeenBy(session).getString("status"))
         assertEquals(404, request("GET", "anything", session = session).status)
+    }
+
+    @Test
+    fun `a phone from last time is let in without a code, and the TV sees it`() {
+        assertFalse(page.state.knowsPhone)
+        val session = connect()
+        page.close()
+
+        val later = mutableListOf<PhonePageState>()
+        PhonePage(resources, InetAddress.getLoopbackAddress(), library, memory, later::add).use {
+            assertTrue(it.state.knowsPhone)
+            assertTrue("another phone may still scan", it.state.code != null)
+            val connection = URL(it.url + "clips").openConnection() as HttpURLConnection
+            connection.setRequestProperty("X-Loopivy-Session", session)
+            assertEquals(200, connection.responseCode)
+            assertNull(later.single().code)
+        }
+    }
+
+    @Test
+    fun `the phone sees what is on the TV`() {
+        library.clips = listOf(TvClip("Mökki 🌊", 12, isWallpaper = false), TvClip("<b>", 34, isWallpaper = true))
+        val answer = request("GET", "clips", session = connect())
+
+        assertEquals("application/json; charset=utf-8", answer.header("Content-Type"))
+        val clips = JSONArray(answer.text)
+        assertEquals(2, clips.length())
+        assertEquals("Mökki 🌊", clips.getJSONObject(0).getString("name"))
+        assertEquals(false, clips.getJSONObject(0).getBoolean("wallpaper"))
+        assertEquals("<b>", clips.getJSONObject(1).getString("name"))
+        assertEquals(true, clips.getJSONObject(1).getBoolean("wallpaper"))
+        assertEquals(FORBIDDEN, request("GET", "clips", session = "guess").status)
     }
 
     @Test
@@ -225,7 +259,7 @@ class PhonePageTest {
 
     @Test
     fun `a second page finds a free port`() {
-        PhonePage(resources, InetAddress.getLoopbackAddress(), library) {}.use {
+        PhonePage(resources, InetAddress.getLoopbackAddress(), library, memory) {}.use {
             assertTrue(it.url != page.url)
             assertEquals(200, (URL(it.url).openConnection() as HttpURLConnection).responseCode)
         }
@@ -304,6 +338,8 @@ class PhonePageTest {
         @Volatile var receivedName: String? = null
 
         @Volatile var refuse: IOException? = null
+
+        override var clips: List<TvClip> = emptyList()
 
         override fun add(source: ClipSource, onProgress: (Long) -> Unit) {
             refuse?.let { throw it }
