@@ -29,6 +29,9 @@ when its tests pass **and** the TV check is confirmed.
 - [ ] Library screen: see clips, choose one, delete with a question. Built and tested, TV check pending
 - [ ] Serve the chosen clip to Projectivy and announce changes. Built and tested, TV check pending
 - [ ] Release signing key, `release.yml`, first library-format sample for the upgrade test
+- [ ] Install with a number in the Downloader app by AFTVnews. The number belongs to one address, so it stays the same
+      only if the address does: every release uploads its APK as `loopivy.apk`, for
+      `github.com/valeng/loopivy/releases/latest/download/loopivy.apk`. This needs a public repo and a first release
 
 ## 0.2 Updates and links
 
@@ -109,6 +112,8 @@ Add new ones here first; they move up when they get a version.
 
 ## Decided
 
+- 2026-12-24: the phone stays linked after its first code. The TV remembers one phone, and the page still runs only while
+  its screen is open.
 - 2026-12-24: the first clip becomes the wallpaper by itself. An import never replaces a choice that was made.
 - 2026-12-24: HDR comes in 0.3, after a TV test by the owner. Until then HDR clips are refused.
 - 2026-12-24: the library is one JSON file with a format number, next to the videos. Any change to its fields after 0.1.0
