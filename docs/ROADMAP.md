@@ -7,7 +7,6 @@ when its tests pass **and** the TV check is confirmed.
 
 | Decision | Needed before | Recommendation |
 |---|---|---|
-| Making the repo public | 0.2 (updater) | Public. The updater cannot read releases from a private repo without a secret inside the app |
 | Android developer verification (on hold since 2026-12-24) | The first public APK | Full account, $25. See below |
 
 ## 0.0 Skeleton (now)
@@ -37,7 +36,7 @@ when its tests pass **and** the TV check is confirmed.
 - [ ] The `release: 0.1.0` commit: date the changelog section, and take "There is no release yet" out of the README
 - [ ] Install with a number in the Downloader app by AFTVnews. The number belongs to one address, so it stays the same
       only if the address does: every release uploads its APK as `loopivy.apk`, for
-      `github.com/valeng/loopivy/releases/latest/download/loopivy.apk`. This needs a public repo and a first release
+      `github.com/valeng/loopivy/releases/latest/download/loopivy.apk`. This still needs a first release
 
 ## 0.2 Updates and links
 
@@ -133,7 +132,8 @@ Add new ones here first; they move up when they get a version.
 - 2026-12-24: the updater may use `REQUEST_INSTALL_PACKAGES`. It is added together with the updater, not before, and used
   for nothing else. Android still asks the user to allow it, and to confirm each install.
 - 2026-12-24: the exact start for trimming, which re-encodes, and the marks on the trim bar come in 0.3.
-- 2026-12-24: the repo becomes public when 0.1 is released, not before. The owner changes this on GitHub.
+- 2026-12-24: the repo is public since today, ahead of 0.1. The earlier plan was to wait for that release. The owner
+  changed it on GitHub.
 - 2026-12-24: the phone stays linked after its first code. The TV remembers one phone, and the page still runs only while
   its screen is open.
 - 2026-12-24: the first clip becomes the wallpaper by itself. An import never replaces a choice that was made.
