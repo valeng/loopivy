@@ -32,8 +32,9 @@
             <meta-data android:name="uuid" android:value="@string/provider_uuid" />
             <meta-data android:name="name" android:value="@string/provider_name" />
             <meta-data android:name="settingsActivity" android:value="io.github.valeng.loopivy.MainActivity" />
-            <!-- One hour. A library or selection change is announced by broadcast, not by waiting. -->
-            <meta-data android:name="itemsCacheDurationMillis" android:value="3600000" />
+            <!-- Half a minute. A change is announced, but until this runs out a missed announcement leaves Projectivy with
+                 the old clip, even a deleted one. Our answer is one clip from memory, so asking often costs nothing. -->
+            <meta-data android:name="itemsCacheDurationMillis" android:value="30000" />
             <!-- TIME_ELAPSED only: other modes are requested when a feature uses them. -->
             <meta-data android:name="updateMode" android:value="1" />
         </service>

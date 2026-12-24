@@ -14,3 +14,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A setup screen that checks for Projectivy and shows the steps to choose Loopivy.
 - A clip library that keeps its clips when an import fails, is cancelled or the power goes.
 - A check that refuses a clip this TV cannot play and says why: the codec, its form, HDR, the size or the speed.
+
+### Fixed
+- A deleted clip could stay as the wallpaper for up to an hour. Projectivy now asks again after half a minute.

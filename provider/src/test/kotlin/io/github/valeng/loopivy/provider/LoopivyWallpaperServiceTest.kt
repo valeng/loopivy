@@ -48,6 +48,15 @@ class LoopivyWallpaperServiceTest {
         assertEquals(4, UUID.fromString(service.metaData.getString("uuid")).version())
     }
 
+    /** Until this runs out, Projectivy goes back to a clip that may have been deleted. */
+    @Test
+    fun `Projectivy asks again within half a minute, even when it missed a change`() {
+        val service = app.packageManager
+            .queryIntentServices(Intent("tv.projectivy.plugin.WALLPAPER_PROVIDER"), PackageManager.GET_META_DATA)
+            .single().serviceInfo
+        assertTrue(service.metaData.getInt("itemsCacheDurationMillis") in 1..30_000)
+    }
+
     @Test
     fun `an empty library leaves Projectivy's current wallpaper alone`() {
         callFrom(PROJECTIVY_PACKAGE)
