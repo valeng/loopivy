@@ -1,18 +1,13 @@
 Loopivy 0.1.0 (debug) - what to try
 
-New in this build: a new look for the TV and the phone page, and a new icon and TV banner.
+New in this build: a wider question before a clip is deleted, and a new icon and TV banner.
 
 Try this first
 N1. Find "Loopivy (debug)" in the TV's app list and in Projectivy. Is the new banner sharp, and is the loop clear
     from the sofa? If the old one still shows, restart the TV: launchers keep pictures for a while.
-N2. Open Loopivy. Does it start on your wallpaper? Move left and right through the clips. Does the large picture
-    follow quickly enough, and does it get sharp after a moment?
-N3. Go to a clip in the middle, press Down to the buttons, then Up. Are you back on the same clip?
-N4. Is it always clear where you are, and can you read everything from the sofa? Is anything cut off at the edges?
-N5. Press Down, go to Delete and press OK. Does the question show the right clip? Answer "Keep it".
-N6. Open "Add from phone" and the page on the phone. Do the pictures of your clips appear on the phone?
-N7. Send a clip. Do the small screens light up one after the other, on the TV and on the phone?
-N8. Trim a clip on the phone. Do both handles still move well?
+N2. In Loopivy, go to a clip, press Down, go to Delete and press OK. Can you read the question and both buttons from
+    the sofa? Answer "Keep it".
+N3. Send a big video and press Back on the TV before it is done. Is that question easy to read too?
 
 Install
 1. On the TV: Settings > System > About, press OK on "Android TV OS build" seven times.

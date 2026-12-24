@@ -49,7 +49,8 @@ when its tests pass **and** the TV check is confirmed.
       TV, however it got there, and saves the part as a new clip. Checked by the owner on the TV (2026-12-24)
 - [ ] A more professional and modern look, still simple, for the TV screens and the phone page together. Built as the
       owner chose it from pictures (2026-12-24): version A, where the clip under the remote fills the screen. One set of
-      colours for both, in `Look.kt` and `page_style.css`; a test compares them. No new dependency. TV check pending
+      colours for both, in `Look.kt` and `page_style.css`; a test compares them. No new dependency. Checked by the
+      owner on the TV (2026-12-24), except the icon and the wider question before deleting, which he still has to see
 
 ## 0.3 Smaller and better video
 
