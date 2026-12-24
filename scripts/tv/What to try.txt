@@ -16,8 +16,9 @@ Install
    Then Settings > System > Developer options, turn on USB debugging (or Network debugging).
    Fire TV: Settings > My Fire TV > About, press OK on the device name seven times,
    then Developer options > ADB debugging.
-2. Find the TV's IP address in its network settings.
-3. On the PC, run "Install on TV.bat" and type the address.
+2. Find the TV's IP address in its network settings. If Developer options has Wireless debugging,
+   turn it on: that screen shows the IP address and the port together.
+3. On the PC, run "Install on TV.bat" and type the address, then the port (Enter for 5555).
 
 Setup
 1. Open "Loopivy (debug)" from the TV's app list. Is the banner sharp?
