@@ -2,8 +2,10 @@ package io.github.valeng.loopivy.companion
 
 import android.content.res.Resources
 import java.io.Closeable
+import java.net.HttpURLConnection
 import java.net.InetAddress
 import java.net.Socket
+import java.net.URL
 
 internal const val OK = 200
 private const val FORBIDDEN = 403
@@ -26,11 +28,12 @@ class PhonePage(
     address: InetAddress,
     private val target: ClipTarget,
     memory: PhoneMemory,
+    openLink: (String) -> HttpURLConnection = { URL(it).openConnection() as HttpURLConnection },
     private val onChange: (PhonePageState) -> Unit,
 ) : Closeable {
     private val page = WebPage(resources)
     private val pairing = Pairing(memory)
-    private val receiver = ClipReceiver(resources, target) { announce() }
+    private val receiver = ClipReceiver(resources, target, openLink) { announce() }
     private val server = LocalServer(address, ::answer)
 
     /** For typing. Without the code, the page asks for it. */
@@ -81,6 +84,8 @@ class PhonePage(
         request.route == "GET /clips" -> target.clips.toResponse()
         request.route == "GET /transfer" -> receiver.transfer.toResponse()
         request.route == "POST /clips" -> HttpResponse(receiver.receive(request, socket))
+        request.route == "POST /link" -> HttpResponse(receiver.fetch(request))
+        request.route == "DELETE /transfer" -> HttpResponse(OK).also { cancelTransfer() }
         else -> HttpResponse(NOT_FOUND)
     }
 

@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.valeng.loopivy.companion.ClipTarget
+import io.github.valeng.loopivy.companion.LinkException
 import io.github.valeng.loopivy.companion.NotAVideoException
 import io.github.valeng.loopivy.companion.TvClip
 import io.github.valeng.loopivy.core.Clip
@@ -51,6 +52,7 @@ class Clips(
     override fun explain(problem: IOException): String = when (problem) {
         is ClipCannotPlayException -> problem.problem.describe(context.resources)
         is NotAVideoException -> ClipProblem.NoVideo.describe(context.resources)
+        is LinkException -> context.getString(problem.problem.text)
         is NotEnoughSpaceException -> context.getString(
             R.string.transfer_no_space,
             Formatter.formatShortFileSize(context, problem.neededBytes),

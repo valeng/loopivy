@@ -9,6 +9,7 @@ const saved = {
   set session(value) { try { localStorage.setItem('session', value); } catch { /* A private tab: scan again. */ } },
 };
 const REFRESH_MILLIS = 3000;
+const MAX_MISSED = 10;
 let session = saved.session;
 let request = null; // The upload that is running.
 let cancelled = false;
@@ -74,14 +75,29 @@ async function keepWatching() {
 }
 
 /** The last word on a transfer. A browser often misses the answer when the TV stops in the middle of an upload. */
-async function outcome() {
-  for (;;) {
-    const answer = await fetch('transfer', { headers: { 'X-Loopivy-Session': session } });
-    if (!answer.ok) return { status: 'gone', reason: texts.gone };
-    const transfer = await answer.json();
-    if (transfer.status !== 'running') return transfer;
+async function outcome(onRunning = () => {}) {
+  for (let missed = 0; ;) {
+    try {
+      const answer = await fetch('transfer', { headers: { 'X-Loopivy-Session': session } });
+      if (!answer.ok) return { status: 'gone' };
+      const transfer = await answer.json();
+      if (transfer.status !== 'running') return transfer;
+      missed = 0;
+      onRunning(transfer);
+    } catch {
+      missed += 1; // A phone that wakes up needs a moment to find the network again.
+      if (missed === MAX_MISSED) return { status: 'gone' };
+    }
     await new Promise((resolve) => setTimeout(resolve, 1000));
   }
+}
+
+/** Returns whether the clip is on the TV. */
+async function finish(row, onRunning) {
+  const { status, reason } = await outcome(onRunning);
+  cancelled = status === 'cancelled'; // On the TV. The clips that are still waiting stay here too.
+  row.finish(status === 'added' ? 'added' : 'failed', reason || texts[status] || texts.gone);
+  return status === 'added';
 }
 
 function upload(file, row) {
@@ -90,7 +106,10 @@ function upload(file, row) {
     request.open('POST', 'clips');
     request.setRequestHeader('X-Loopivy-Session', session);
     request.setRequestHeader('X-Loopivy-Name', encodeURIComponent(file.name));
-    request.upload.onprogress = (event) => row.progress(event.loaded, event.total);
+    request.upload.onprogress = (event) => {
+      const percent = Math.floor((event.loaded / event.total) * 100);
+      row.show(percent, event.loaded < event.total ? `${texts.sending} ${percent} %` : texts.checking);
+    };
     request.onloadend = () => resolve(request.status);
     request.send(file);
   });
@@ -101,13 +120,17 @@ async function send(file, row) {
   const status = await upload(file, row);
   if (cancelled) return row.finish('failed', texts.cancelled);
   if (status === 409) return row.finish('failed', texts.busy);
+  await finish(row);
+}
+
+async function sendLink(link, row) {
+  let status = 0;
   try {
-    const { status: result, reason } = await outcome();
-    cancelled = result === 'cancelled'; // On the TV. The clips that are still waiting stay here too.
-    row.finish(result === 'added' ? 'added' : 'failed', reason || texts[result] || texts.gone);
-  } catch {
-    row.finish('failed', texts.gone);
-  }
+    ({ status } = await fetch('link', { method: 'POST', headers: { 'X-Loopivy-Session': session }, body: link }));
+  } catch { /* Asking for the outcome would only show the one of the clip before. */ }
+  if (status !== 202) return row.finish('failed', status === 409 ? texts.busy : texts.gone);
+  const added = await finish(row, ({ percent }) => row.show(percent ?? 100, percent === undefined ? texts.checking : `${texts.getting}: ${percent} %`));
+  if (added) at('address').value = '';
 }
 
 function textRow(name, status) {
@@ -121,20 +144,19 @@ function textRow(name, status) {
   return row;
 }
 
-function addRow(file) {
-  const row = textRow(file.name, texts.waiting);
+function addRow(name) {
+  const row = textRow(name, texts.waiting);
   const status = row.lastChild;
   const bar = document.createElement('progress');
   bar.max = 100;
   bar.value = 0;
-  bar.setAttribute('aria-label', file.name);
+  bar.setAttribute('aria-label', name);
   row.append(bar);
   at('clips').append(row);
   return {
-    progress(sent, size) {
-      const percent = Math.floor((sent / size) * 100);
+    show(percent, text) {
       bar.value = percent;
-      status.textContent = sent < size ? `${texts.sending} ${percent} %` : texts.checking;
+      status.textContent = text;
     },
     finish(result, text) {
       row.className = result;
@@ -144,20 +166,26 @@ function addRow(file) {
   };
 }
 
-async function sendAll(files) {
+/** [jobs] are pairs: what to call the clip, and how to send it. */
+async function sendAll(jobs, stay) {
   cancelled = false;
   sending = true;
   at('clips').replaceChildren();
-  at('pick').hidden = true;
-  at('running').hidden = false;
-  const rows = files.map((file) => [file, addRow(file)]);
-  for (const [file, row] of rows) await send(file, row);
+  at('stay').textContent = stay;
+  showRunning(true);
+  const rows = jobs.map(([name, run]) => [run, addRow(name)]);
+  for (const [run, row] of rows) await run(row);
   request = null;
-  at('pick').hidden = false;
-  at('running').hidden = true;
+  showRunning(false);
   sending = false;
   await refresh();
   at('clips').querySelectorAll('.added').forEach((row) => row.remove()); // The list of the TV has them now.
+}
+
+function showRunning(running) {
+  at('pick').hidden = running;
+  at('link').hidden = running;
+  at('running').hidden = !running;
 }
 
 at('connect').addEventListener('submit', (event) => {
@@ -167,11 +195,17 @@ at('connect').addEventListener('submit', (event) => {
 at('files').addEventListener('change', (event) => {
   const files = [...event.target.files];
   event.target.value = ''; // So that the same file can be chosen again.
-  if (files.length) sendAll(files);
+  if (files.length) sendAll(files.map((file) => [file.name, (row) => send(file, row)]), texts.stay);
+});
+at('link').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const link = at('address').value.trim();
+  sendAll([[link, (row) => sendLink(link, row)]], texts.linkStay);
 });
 at('cancel').addEventListener('click', () => {
+  if (!request) return fetch('transfer', { method: 'DELETE', headers: { 'X-Loopivy-Session': session } }).catch(() => {});
   cancelled = true;
-  request?.abort();
+  request.abort();
 });
 window.addEventListener('beforeunload', (event) => { if (request) event.preventDefault(); });
 

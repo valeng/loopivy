@@ -1,9 +1,6 @@
 package io.github.valeng.loopivy.companion
 
-import android.app.Application
-import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.github.valeng.loopivy.core.ClipSource
 import java.io.IOException
 import java.net.ConnectException
 import java.net.HttpURLConnection
@@ -11,11 +8,7 @@ import java.net.InetAddress
 import java.net.Socket
 import java.net.SocketTimeoutException
 import java.net.URL
-import java.util.concurrent.CopyOnWriteArrayList
-import java.util.concurrent.TimeUnit
 import org.json.JSONArray
-import org.json.JSONObject
-import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -28,16 +21,8 @@ import org.junit.runner.RunWith
 private const val FORBIDDEN = 403
 
 @RunWith(AndroidJUnit4::class)
-class PhonePageTest {
-    private val resources = ApplicationProvider.getApplicationContext<Application>().resources
-    private val states = CopyOnWriteArrayList<PhonePageState>()
-    private val library = FakeLibrary()
-    private val memory = FakeMemory()
-    private val page = PhonePage(resources, InetAddress.getLoopbackAddress(), library, memory, states::add)
+internal class PhonePageTest : PhonePageFixture() {
     private val video = byteArrayOf(0, 0, 0, 24) + "ftypmp42".toByteArray() + ByteArray(300_000) { it.toByte() }
-
-    @After
-    fun tearDown() = page.close()
 
     @Test
     fun `the page opens without a code and runs only its own script`() {
@@ -84,7 +69,7 @@ class PhonePageTest {
         page.close()
 
         val later = mutableListOf<PhonePageState>()
-        PhonePage(resources, InetAddress.getLoopbackAddress(), library, memory, later::add).use {
+        PhonePage(resources, InetAddress.getLoopbackAddress(), library, memory, onChange = later::add).use {
             assertTrue(it.state.knowsPhone)
             assertTrue("another phone may still scan", it.state.code != null)
             val connection = URL(it.url + "clips").openConnection() as HttpURLConnection
@@ -265,38 +250,6 @@ class PhonePageTest {
         }
     }
 
-    private class Answer(val status: Int, val text: String, private val connection: HttpURLConnection) {
-        fun header(name: String): String = connection.getHeaderField(name).orEmpty()
-    }
-
-    private fun request(
-        method: String,
-        path: String,
-        session: String = "",
-        headers: Map<String, String> = emptyMap(),
-        body: ByteArray? = null,
-    ): Answer {
-        val connection = URL(page.url + path).openConnection() as HttpURLConnection
-        connection.requestMethod = method
-        connection.setRequestProperty("X-Loopivy-Session", session)
-        headers.forEach(connection::setRequestProperty)
-        if (body != null) {
-            connection.doOutput = true
-            connection.setFixedLengthStreamingMode(body.size)
-            connection.outputStream.use { it.write(body) }
-        }
-        val status = connection.responseCode
-        val stream = if (status < 400) connection.inputStream else connection.errorStream
-        return Answer(status, stream?.use { String(it.readBytes()) }.orEmpty(), connection)
-    }
-
-    private fun claim(code: String) =
-        request("POST", "session", headers = mapOf("X-Loopivy-Code" to code), body = ByteArray(0))
-
-    private fun connect(): String = claim(page.state.code!!).text
-
-    private fun transferSeenBy(session: String) = JSONObject(request("GET", "transfer", session = session).text)
-
     /** Like a browser: the answer may get lost when the TV hangs up early. */
     private fun upload(file: ByteArray, session: String, name: String = "sea.mp4"): Answer = try {
         request("POST", "clips", session, mapOf("X-Loopivy-Name" to android.net.Uri.encode(name)), file)
@@ -313,49 +266,11 @@ class PhonePageTest {
         length,
     )
 
-    private fun httpHead(vararg lines: String): ByteArray =
-        (lines.toList() + listOf("", "")).joinToString("\r\n").toByteArray()
-
     /** Sends the start of a clip and then nothing, as a phone that lost its Wi-Fi. */
     private fun startUpload(session: String): Socket {
         val socket = Socket(InetAddress.getLoopbackAddress(), URL(page.url).port)
         socket.getOutputStream().write(uploadHead(session, "Content-Length: ${video.size}"))
         socket.getOutputStream().write(video, 0, 100_000)
         return socket
-    }
-
-    private fun waitFor(condition: () -> Boolean) {
-        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
-        while (!condition()) {
-            assertTrue("Still ${page.state} after 5 seconds", System.nanoTime() < deadline)
-            Thread.sleep(5)
-        }
-    }
-
-    private class FakeLibrary : ClipTarget {
-        @Volatile var received: ByteArray? = null
-
-        @Volatile var receivedName: String? = null
-
-        @Volatile var refuse: IOException? = null
-
-        override var clips: List<TvClip> = emptyList()
-
-        override fun add(source: ClipSource, onProgress: (Long) -> Unit) {
-            refuse?.let { throw it }
-            val file = ByteArray(source.sizeBytes.toInt())
-            var count = 0
-            while (count < file.size) {
-                val next = source.stream.read(file, count, minOf(8_192, file.size - count))
-                if (next == -1) throw IOException("Cut off")
-                count += next
-                onProgress(count.toLong())
-            }
-            assertEquals("the stream ends with the clip", -1, source.stream.read())
-            receivedName = source.name
-            received = file
-        }
-
-        override fun explain(problem: IOException): String = problem.javaClass.simpleName
     }
 }

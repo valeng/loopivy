@@ -61,7 +61,8 @@ The APK ends up in `app/build/outputs/apk/debug/`.
 
 ## Privacy
 
-No analytics, no accounts, no developer server. Clips stay on the TV. The page for adding clips is served by the TV
+No analytics, no accounts, no developer server. Clips stay on the TV. When you paste a link, the TV gets the video
+straight from that website. The page for adding clips is served by the TV
 itself, on your home network only, to one phone at a time and only while its screen is open. That connection is not
 encrypted, so use it on a network you trust.
 

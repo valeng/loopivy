@@ -45,7 +45,8 @@ when its tests pass **and** the TV check is confirmed.
 - [ ] **Update inside the app**: checks GitHub Releases when the user presses the button; downloads, checks the
       SHA-256 and the signing certificate, then opens Android's own install prompt. Never silent. The library
       stays as it was
-- [ ] Direct video links, pasted on the phone page
+- [ ] Direct video links, pasted on the phone page. Built and passing the tests (2026-12-24), TV check pending. The TV
+      downloads by itself; https only; a website has to say how big the file is
 - [ ] Trim by touch on the phone page, snapping to keyframes so nothing is re-encoded
 
 ## 0.3 Smaller and better video

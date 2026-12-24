@@ -7,7 +7,12 @@
     <string name="page_code_button">Connect</string>
     <string name="page_code_wrong">That code does not work. Each code works once. Check the TV: if it shows no code, press “Connect another phone” there.</string>
     <string name="page_pick">Choose videos</string>
-    <string name="page_pick_hint">MP4 files play on almost every TV. Nothing leaves your home network.</string>
+    <string name="page_pick_hint">MP4 files play on almost every TV. They go straight to your TV and do not leave your home network.</string>
+    <string name="page_link_label">Or paste a link to a video file</string>
+    <string name="page_link_button">Get the video</string>
+    <string name="page_link_hint">The TV gets it from that website by itself. The link must lead to the file, not to a page with a player.</string>
+    <string name="page_link_stay">The TV is getting the video by itself. Keep “Add from phone” open on the TV. Your phone may sleep.</string>
+    <string name="page_getting">The TV is getting it</string>
     <string name="page_stay">Keep this page open and the phone awake until the videos are on the TV.</string>
     <string name="page_cancel">Cancel</string>
     <string name="page_waiting">Waiting</string>
@@ -23,4 +28,10 @@
     <string name="page_wallpaper">Your wallpaper</string>
     <string name="page_linked">This phone stays linked. Keep this page or bookmark it, and open “Add from phone” on the TV to use it again.</string>
     <string name="transfer_unnamed">Clip</string>
+
+    <string name="link_not_a_link">Loopivy cannot use that link. Paste the whole link to a video file. It starts with https://.</string>
+    <string name="link_refused">The website did not give the video. The link may be old or need you to sign in. Save the video on your phone and choose it there.</string>
+    <string name="link_not_a_video">That link opens something other than a video file, such as a web page. Look for a download link, often one that ends in .mp4.</string>
+    <string name="link_no_size">The website does not say how big the video is, so Loopivy cannot check that it fits on this TV. Save the video on your phone and choose it there.</string>
+    <string name="link_connection_lost">The TV could not get the whole video from that website. Check the link and the TV’s internet connection, then try again.</string>
 </resources>

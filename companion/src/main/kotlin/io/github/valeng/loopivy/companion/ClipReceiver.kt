@@ -4,17 +4,25 @@ import android.content.res.Resources
 import android.net.Uri
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.VIDEO_START_BYTES
+import io.github.valeng.loopivy.core.VideoLink
 import io.github.valeng.loopivy.core.clipNameOf
 import io.github.valeng.loopivy.core.startsLikeVideo
+import io.github.valeng.loopivy.core.videoLinkOf
 import java.io.ByteArrayInputStream
+import java.io.Closeable
 import java.io.IOException
 import java.io.InputStream
 import java.io.SequenceInputStream
+import java.net.HttpURLConnection
 import java.net.Socket
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.concurrent.thread
 
+private const val ACCEPTED = 202
 private const val CONFLICT = 409
 private const val LENGTH_REQUIRED = 411
+private const val TOO_LARGE = 413
+private const val MAX_LINK_BYTES = 4_096
 private const val PERCENT = 100
 
 /** A clip as the phone shows it. */
@@ -36,17 +44,18 @@ interface ClipTarget {
     fun explain(problem: IOException): String
 }
 
-/** Takes one clip at a time from the phone and hands it to the library. */
+/** Takes one clip at a time, from the phone or from a link, and hands it to the library. */
 internal class ClipReceiver(
     private val resources: Resources,
     private val target: ClipTarget,
+    private val openLink: (String) -> HttpURLConnection,
     private val onChange: () -> Unit,
 ) {
     private val busy = AtomicBoolean()
 
     /** The connection of the running transfer. Closing it is what cancels. */
     @Volatile
-    private var connection: Socket? = null
+    private var connection: Closeable? = null
 
     @Volatile
     private var cancelled = false
@@ -71,14 +80,51 @@ internal class ClipReceiver(
         }
     }
 
+    /** Answers at once. The TV goes on by itself, also while the phone sleeps. */
+    fun fetch(request: HttpRequest): Int {
+        val size = request.length
+        return when {
+            size == null -> LENGTH_REQUIRED
+            size > MAX_LINK_BYTES -> TOO_LARGE
+            else -> fetch(String(request.body.readBytes()))
+        }
+    }
+
+    private fun fetch(text: String): Int =
+        if (busy.compareAndSet(false, true)) ACCEPTED.also { download(videoLinkOf(text)) } else CONFLICT
+
     private fun take(request: HttpRequest, size: Long, socket: Socket) {
-        val name = clipNameOf(Uri.decode(request.headers["x-loopivy-name"].orEmpty()))
-            .ifEmpty { resources.getString(R.string.transfer_unnamed) }
+        val name = begin(clipNameOf(Uri.decode(request.headers["x-loopivy-name"].orEmpty())), socket)
+        finish(name) { ClipSource(name, size, checkedVideo(request.body, ::NotAVideoException)) }
+    }
+
+    private fun download(link: VideoLink?) {
+        val download = LinkDownload(openLink)
+        // Hanging up can wait for the network, and Cancel comes from the main thread.
+        val name = begin(link?.name.orEmpty()) { thread(name = "link-cancel", isDaemon = true) { download.close() } }
+        thread(name = "link-download", isDaemon = true) {
+            download.use {
+                finish(name) {
+                    val (size, video) = it.start(link ?: throw LinkException(LinkProblem.NOT_A_LINK))
+                    ClipSource(name, size, checkedVideo(video) { LinkException(LinkProblem.NOT_A_VIDEO) })
+                }
+            }
+        }
+    }
+
+    /** From here on both screens show the clip, and it can be cancelled. Returns what to call it. */
+    private fun begin(givenName: String, source: Closeable): String {
+        val name = givenName.ifEmpty { resources.getString(R.string.transfer_unnamed) }
         cancelled = false
-        connection = socket
+        connection = source
+        transfer = Transfer.Receiving(name, 0)
+        return name
+    }
+
+    private fun finish(name: String, open: () -> ClipSource) {
         try {
-            transfer = Transfer.Receiving(name, 0)
-            target.add(ClipSource(name, size, checkedVideo(request.body))) { showProgress(name, it, size) }
+            val source = open()
+            target.add(source) { showProgress(name, it, source.sizeBytes) }
             transfer = Transfer.Added(name)
         } catch (e: IOException) {
             transfer = if (cancelled) Transfer.Cancelled(name) else Transfer.Failed(name, target.explain(e))
@@ -96,6 +142,7 @@ internal class ClipReceiver(
     }
 
     private fun showProgress(name: String, received: Long, size: Long) {
+        if (cancelled) throw IOException("Cancelled")
         val next = if (received >= size) {
             Transfer.Checking(name)
         } else {
@@ -105,7 +152,7 @@ internal class ClipReceiver(
     }
 }
 
-private fun checkedVideo(body: InputStream): InputStream {
+private fun checkedVideo(body: InputStream, notAVideo: () -> IOException): InputStream {
     val start = ByteArray(VIDEO_START_BYTES)
     var length = 0
     while (length < start.size) {
@@ -113,6 +160,6 @@ private fun checkedVideo(body: InputStream): InputStream {
         if (count == -1) break
         length += count
     }
-    if (!startsLikeVideo(start.copyOf(length))) throw NotAVideoException()
+    if (!startsLikeVideo(start.copyOf(length))) throw notAVideo()
     return SequenceInputStream(ByteArrayInputStream(start, 0, length), body)
 }

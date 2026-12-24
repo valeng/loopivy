@@ -11,6 +11,9 @@
   data-code-wrong="{{code_wrong}}"
   data-waiting="{{waiting}}"
   data-sending="{{sending}}"
+  data-stay="{{stay}}"
+  data-getting="{{getting}}"
+  data-link-stay="{{link_stay}}"
   data-checking="{{checking}}"
   data-added="{{added}}"
   data-cancelled="{{cancelled}}"
@@ -29,10 +32,18 @@
   </form>
 
   <section id="add" hidden>
-    <label id="pick" class="button">{{pick}}<input id="files" type="file" accept="video/*,.mkv,.webm,.ts" multiple></label>
-    <p class="hint">{{pick_hint}}</p>
+    <div id="pick">
+      <label class="button">{{pick}}<input id="files" type="file" accept="video/*,.mkv,.webm,.ts" multiple></label>
+      <p class="hint">{{pick_hint}}</p>
+    </div>
+    <form id="link">
+      <label for="address">{{link_label}}</label>
+      <input id="address" type="url" maxlength="2000" placeholder="https://" autocomplete="off" required>
+      <button>{{link_button}}</button>
+      <p class="hint">{{link_hint}}</p>
+    </form>
     <div id="running" hidden>
-      <p class="hint">{{stay}}</p>
+      <p id="stay" class="hint"></p>
       <button id="cancel" type="button">{{cancel}}</button>
     </div>
     <ul id="clips" aria-live="polite"></ul>

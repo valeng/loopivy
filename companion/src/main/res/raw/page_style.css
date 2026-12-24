@@ -13,7 +13,7 @@ label { display: block; }
 .hint { color: #b8c0d0; }
 #message { margin: 0 0 1.5rem; padding: 0.875rem 1rem; border-radius: 0.75rem; background: #4a2327; }
 
-button, .button, #code {
+button, .button, #code, #address {
   width: 100%;
   min-height: 3.5rem;
   padding: 0.875rem 1rem;
@@ -25,11 +25,12 @@ button, .button, #code {
 }
 button, .button { background: #8fb8ff; color: #0b1220; cursor: pointer; }
 #cancel { background: #2a3244; color: #fff; }
-button:focus-visible, .button:focus-within, #code:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+button:focus-visible, .button:focus-within, #code:focus-visible, #address:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+#link { margin-top: 2.5rem; }
+#code, #address { margin: 0.5rem 0 1rem; background: #2a3244; color: #fff; }
+#address { font-weight: 400; text-align: start; }
+#address::placeholder { color: #b8c0d0; }
 #code {
-  margin: 0.5rem 0 1rem;
-  background: #2a3244;
-  color: #fff;
   font-size: 1.5rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;

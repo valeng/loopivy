@@ -4,7 +4,7 @@ import java.io.IOException
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** The clip that is on its way from the phone, or the last one. */
+/** The clip that is on its way to the TV, or the last one. */
 sealed interface Transfer {
     val name: String
 
@@ -38,6 +38,7 @@ internal fun Transfer?.toResponse(): HttpResponse {
     }
     val reason = (this as? Transfer.Failed)?.reason.orEmpty()
     val json = JSONObject().put("status", status).put("reason", reason)
+    if (this is Transfer.Receiving) json.put("percent", percent)
     return jsonResponse(json)
 }
 

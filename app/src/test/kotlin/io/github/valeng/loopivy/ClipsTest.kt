@@ -2,6 +2,8 @@ package io.github.valeng.loopivy
 
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.valeng.loopivy.companion.LinkException
+import io.github.valeng.loopivy.companion.LinkProblem
 import io.github.valeng.loopivy.companion.NotAVideoException
 import io.github.valeng.loopivy.companion.TvClip
 import io.github.valeng.loopivy.core.ClipSource
@@ -68,6 +70,9 @@ class ClipsTest {
         assertEquals(hdr, clips.explain(ClipCannotPlayException(ClipProblem.Hdr)))
         assertEquals(noVideo, clips.explain(NotAVideoException()))
         assertEquals(string(R.string.transfer_cut_off), clips.explain(WrongSizeException(2, 1)))
+        LinkProblem.entries.forEach {
+            assertEquals(app.getString(it.text), clips.explain(LinkException(it)))
+        }
         val space = clips.explain(NotEnoughSpaceException(200_000_000, 50_000_000))
         assertTrue(space, "200 MB" in space && "50 MB" in space)
     }

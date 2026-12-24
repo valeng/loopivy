@@ -1,11 +1,14 @@
 Loopivy 0.1.0 (debug) - what to try
 
-New in this build: a clip you send and then delete on the TV no longer stays on the phone page.
+New in this build: paste a link on the phone page, and the TV gets the video by itself.
 
 Try this first
-A. Send a clip from the phone. When it is done, it should be listed once, under "On your TV".
-B. Delete it on the TV, then open "Add from phone" again. Is it gone from the phone page?
-C. Send an HDR clip. Does it stay listed on the phone, with the reason?
+A. On the phone, find a link that leads straight to a video file (it often ends in .mp4). Paste it under
+   "Or paste a link to a video file" and press "Get the video". Does the progress move on both screens?
+B. While a link downloads, lock the phone for half a minute. Does the TV go on? Is the page right when you unlock it?
+C. Start a big one and press Cancel on the TV. Does it stop at once? Try again and cancel on the phone.
+D. Paste a link to a normal web page, such as https://example.com. Is the reason clear?
+E. Send a video from the phone as before. Does that still work?
 
 Install
 1. On the TV: Settings > System > About, press OK on "Android TV OS build" seven times.

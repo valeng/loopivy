@@ -1,0 +1,103 @@
+package io.github.valeng.loopivy.companion
+
+import android.app.Application
+import androidx.test.core.app.ApplicationProvider
+import io.github.valeng.loopivy.core.ClipSource
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.InetAddress
+import java.net.URL
+import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.TimeUnit
+import org.json.JSONObject
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+
+/** An open phone page, and what a phone does with it. */
+internal abstract class PhonePageFixture {
+    protected val website = FakeWebsite()
+    protected val resources = ApplicationProvider.getApplicationContext<Application>().resources
+    protected val states = CopyOnWriteArrayList<PhonePageState>()
+    protected val library = FakeLibrary()
+    protected val memory = FakeMemory()
+    protected val page =
+        PhonePage(resources, InetAddress.getLoopbackAddress(), library, memory, website::open, states::add)
+
+    @After
+    fun tearDown() {
+        page.close()
+        website.close()
+    }
+
+    class Answer(val status: Int, val text: String, private val connection: HttpURLConnection) {
+        fun header(name: String): String = connection.getHeaderField(name).orEmpty()
+    }
+
+    protected fun request(
+        method: String,
+        path: String,
+        session: String = "",
+        headers: Map<String, String> = emptyMap(),
+        body: ByteArray? = null,
+    ): Answer {
+        val connection = URL(page.url + path).openConnection() as HttpURLConnection
+        connection.requestMethod = method
+        connection.setRequestProperty("X-Loopivy-Session", session)
+        headers.forEach(connection::setRequestProperty)
+        if (body != null) {
+            connection.doOutput = true
+            connection.setFixedLengthStreamingMode(body.size)
+            connection.outputStream.use { it.write(body) }
+        }
+        val status = connection.responseCode
+        val stream = if (status < 400) connection.inputStream else connection.errorStream
+        return Answer(status, stream?.use { String(it.readBytes()) }.orEmpty(), connection)
+    }
+
+    protected fun claim(code: String) =
+        request("POST", "session", headers = mapOf("X-Loopivy-Code" to code), body = ByteArray(0))
+
+    protected fun connect(): String = claim(page.state.code!!).text
+
+    protected fun transferSeenBy(session: String) = JSONObject(request("GET", "transfer", session = session).text)
+
+    protected fun httpHead(vararg lines: String): ByteArray =
+        (lines.toList() + listOf("", "")).joinToString("\r\n").toByteArray()
+
+    protected fun waitFor(condition: () -> Boolean) {
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+        while (!condition()) {
+            assertTrue("Still ${page.state} after 5 seconds", System.nanoTime() < deadline)
+            Thread.sleep(5)
+        }
+    }
+
+    class FakeLibrary : ClipTarget {
+        @Volatile var received: ByteArray? = null
+
+        @Volatile var receivedName: String? = null
+
+        @Volatile var refuse: IOException? = null
+
+        override var clips: List<TvClip> = emptyList()
+
+        override fun add(source: ClipSource, onProgress: (Long) -> Unit) {
+            refuse?.let { throw it }
+            val file = ByteArray(source.sizeBytes.toInt())
+            var count = 0
+            while (count < file.size) {
+                val next = source.stream.read(file, count, minOf(8_192, file.size - count))
+                if (next == -1) throw IOException("Cut off")
+                count += next
+                onProgress(count.toLong())
+            }
+            assertEquals("the stream ends with the clip", -1, source.stream.read())
+            receivedName = source.name
+            received = file
+        }
+
+        override fun explain(problem: IOException): String =
+            (problem as? LinkException)?.problem?.name ?: problem.javaClass.simpleName
+    }
+}
