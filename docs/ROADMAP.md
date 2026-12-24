@@ -31,9 +31,11 @@ when its tests pass **and** the TV check is confirmed.
       (2026-12-24)
 - [x] Release signing key, made by the owner and stored in GitHub's encrypted secrets (2026-12-24)
 - [ ] `release.yml`: written, and its script is tested with throwaway keys. Still to see: a rehearsal run on GitHub with
-      the real key
-- [ ] First library-format sample for the upgrade test (`UpgradeFromLastReleaseTest`), and install steps in the README.
-      A release cannot go out without them
+      the real key. On hold since 2026-12-24: GitHub refuses to start any job on the owner's account and names billing as
+      the reason, also while the repo was public
+- [x] First library-format sample and the upgrade test (`UpgradeFromLastReleaseTest`)
+- [x] Install steps in the README for Android TV, Fire TV and boxes without an app store. Not yet tried on a device
+- [ ] The `release: 0.1.0` commit: date the changelog section, and take "There is no release yet" out of the README
 - [ ] Install with a number in the Downloader app by AFTVnews. The number belongs to one address, so it stays the same
       only if the address does: every release uploads its APK as `loopivy.apk`, for
       `github.com/valeng/loopivy/releases/latest/download/loopivy.apk`. This needs a public repo and a first release

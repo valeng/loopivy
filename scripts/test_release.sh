@@ -56,7 +56,10 @@ for line in '- second' Premium Steps; do grep -qxF -- "$line" "$tmp/log" || fail
 if grep -qE 'later|first|not for the notes' "$tmp/log"; then fail "the notes hold text from another section"; fi
 refuses "a version without a date" "CHANGELOG.md has no dated" bash "$release" notes 0.0.9
 refuses "a version that is not X.Y.Z" "is not X.Y.Z" bash "$release" notes '0.2.0; echo hello'
-sed -i 's/^Steps$/There is no release yet./' README.md
-refuses "a README without install steps" "install steps" bash "$release" notes 0.2.0
+sed 's/^Steps$//' README.md >steps && sed 's/^# App$/There is no release yet./' README.md >banner
+cp steps README.md
+refuses "a README without install steps" "no install steps" bash "$release" notes 0.2.0
+cp banner README.md
+refuses "a README that says there is no release" "There is no release yet" bash "$release" notes 0.2.0
 
 echo "Release script tests passed."

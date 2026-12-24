@@ -2,7 +2,7 @@
 
 Turns short videos into moving wallpapers for Projectivy Launcher on your TV.
 
-> **Early development.** You can add clips from a phone and choose one as the wallpaper. This is confirmed on
+> **Early development.** There is no release yet. You can add clips from a phone and choose one as the wallpaper. This is confirmed on
 > [one Google TV](docs/DEVICES.md) so far. See the [roadmap](docs/ROADMAP.md).
 
 ## What you need
@@ -14,7 +14,33 @@ Turns short videos into moving wallpapers for Projectivy Launcher on your TV.
 
 ## Install
 
-There is no release yet. Steps for Android TV and Fire TV will come with the first one.
+These steps use [Downloader by AFTVnews](https://www.aftvnews.com/downloader/), a free app from the TV's own app store.
+Menu names differ a little between brands.
+
+### Android TV and Google TV
+
+1. In Settings → System → About, press OK on **Android TV OS build** seven times. Some devices do not need this step.
+2. Install **Downloader by AFTVnews** from the Play Store.
+3. In Downloader, enter `github.com/valeng/loopivy/releases/latest/download/loopivy.apk`.
+4. When the TV refuses to install it, choose **Settings** and allow Downloader. Then go back and choose **Install**.
+5. Open Loopivy and follow the steps on the screen.
+
+### Fire TV
+
+1. In Settings → My Fire TV (or Device & Software) → About, press OK on the device name seven times.
+2. Install **Downloader** from the Appstore.
+3. Go back to My Fire TV → Developer options → **Install unknown apps**, and turn on Downloader.
+4. In Downloader, enter `github.com/valeng/loopivy/releases/latest/download/loopivy.apk`, then choose **Install**.
+5. Open Loopivy and follow the steps on the screen.
+
+### Projectors and TV boxes without an app store
+
+Download [loopivy.apk](https://github.com/valeng/loopivy/releases/latest/download/loopivy.apk) on a computer, copy it to a
+USB drive, and open it with the file manager on the device.
+
+### Update
+
+Install the new version over the old one in the same way. Do not uninstall Loopivy first: that deletes your clips.
 
 ## If something looks wrong
 

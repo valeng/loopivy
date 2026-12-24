@@ -21,10 +21,9 @@ notes() {
   [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "'$version' is not X.Y.Z"
   changes="$(section CHANGELOG.md "## [$version] - ")"
   [ -n "$changes" ] || fail "CHANGELOG.md has no dated section for $version"
+  if grep -q "There is no release yet" README.md; then fail "README.md still says: There is no release yet"; fi
   install="$(section README.md "## Install")"
-  if [ -z "$install" ] || grep -q "There is no release yet" <<<"$install"; then
-    fail "README.md has no install steps yet"
-  fi
+  [ -n "$install" ] || fail "README.md has no install steps"
   printf '## What is new\n%s\n\n## What you need\n%s\n\n## Install\n%s\n\n%s\n' "$changes" \
     "$(section README.md "## What you need")" "$install" \
     "Loopivy is an unofficial app. It is not affiliated with or endorsed by Projectivy, Google or YouTube."
