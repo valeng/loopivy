@@ -3,6 +3,7 @@ package io.github.valeng.loopivy.companion
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import io.github.valeng.loopivy.core.ClipSource
+import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.InetAddress
@@ -82,6 +83,13 @@ internal abstract class PhonePageFixture {
 
         override var clips: List<TvClip> = emptyList()
 
+        val files = mutableMapOf<String, File>()
+
+        @Volatile var trimmed: Trim? = null
+
+        /** Runs between the two halves of a cut. */
+        @Volatile var duringTrim: () -> Unit = {}
+
         override fun add(source: ClipSource, onProgress: (Long) -> Unit) {
             refuse?.let { throw it }
             val file = ByteArray(source.sizeBytes.toInt())
@@ -95,6 +103,21 @@ internal abstract class PhonePageFixture {
             assertEquals("the stream ends with the clip", -1, source.stream.read())
             receivedName = source.name
             received = file
+        }
+
+        override fun fileOf(clipId: String): File? = files[clipId]
+
+        override fun trimPointsOf(clipId: String): TrimPoints {
+            refuse?.let { throw it }
+            return TrimPoints(6_000_000, listOf(0, 2_000_000))
+        }
+
+        override fun trim(trim: Trim, onProgress: (Int) -> Unit) {
+            refuse?.let { throw it }
+            onProgress(50)
+            duringTrim()
+            onProgress(100)
+            trimmed = trim
         }
 
         override fun explain(problem: IOException): String =

@@ -5,12 +5,14 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.companion.LinkException
 import io.github.valeng.loopivy.companion.LinkProblem
 import io.github.valeng.loopivy.companion.NotAVideoException
+import io.github.valeng.loopivy.companion.Trim
 import io.github.valeng.loopivy.companion.TvClip
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.NotEnoughSpaceException
 import io.github.valeng.loopivy.core.WrongSizeException
 import io.github.valeng.loopivy.media.ClipCannotPlayException
+import io.github.valeng.loopivy.media.ClipCutException
 import io.github.valeng.loopivy.media.ClipProblem
 import io.github.valeng.loopivy.provider.CLIPS_PATH
 import java.io.File
@@ -41,7 +43,9 @@ class ClipsTest {
         add("Forest")
         assertEquals(listOf("Sea", "Forest"), clips.library.clips.map { it.name })
         assertEquals("Sea", clips.playing!!.name)
-        val onPhone = listOf(TvClip("Sea", 3, isWallpaper = true), TvClip("Forest", 3, isWallpaper = false))
+        val (sea, forest) = clips.library.clips.map { it.id }
+        val onPhone =
+            listOf(TvClip(sea, "Sea", 3, isWallpaper = true), TvClip(forest, "Forest", 3, isWallpaper = false))
         assertEquals(onPhone, clips.clips)
 
         clips.choose(clips.library.clips.last())
@@ -60,6 +64,42 @@ class ClipsTest {
         assertThrows(ClipCannotPlayException::class.java) { add("Sunset") }
         assertTrue(clips.library.clips.isEmpty())
         assertEquals(0, changes)
+    }
+
+    @Test
+    fun `a part of a clip becomes a clip of its own, and the whole one stays`() {
+        val video = File(javaClass.classLoader!!.getResource("h264-turned.mp4")!!.toURI())
+        clips.add(ClipSource("Wave", video.length(), video.inputStream())) {}
+        val whole = clips.library.clips.single()
+        assertEquals(listOf(0L, 2_000_000L, 4_000_000L), clips.trimPointsOf(whole.id).startsMicros)
+
+        val progress = mutableListOf<Int>()
+        clips.trim(Trim(whole.id, "Part", 2_000_000, 4_000_000), progress::add)
+
+        val part = clips.library.clips.last()
+        assertEquals("Part", part.name)
+        assertEquals(2_000_000L, clips.trimPointsOf(part.id).durationMicros)
+        assertEquals(part.sizeBytes, clips.fileOf(part).length())
+        assertEquals("Wave", clips.playing!!.name)
+        assertEquals(video.length(), clips.fileOf(whole).length())
+        assertEquals(100, progress.last())
+        assertEquals(2, changes)
+    }
+
+    @Test
+    fun `a part that cannot be made leaves the library as it was`() {
+        add("Sea")
+        val sea = clips.library.clips.single()
+        val cannotCut = app.getString(io.github.valeng.loopivy.media.R.string.clip_cannot_cut)
+
+        for (clip in listOf(sea.id, "gone")) {
+            val points = assertThrows(IOException::class.java) { clips.trimPointsOf(clip) }
+            assertEquals(cannotCut, clips.explain(points))
+            assertThrows(ClipCutException::class.java) { clips.trim(Trim(clip, "Part", 0, 1)) {} }
+        }
+        assertNull(clips.fileOf("../library.json"))
+        assertEquals(listOf(sea), clips.library.clips)
+        assertEquals(1, changes)
     }
 
     @Test

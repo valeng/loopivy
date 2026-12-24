@@ -6,7 +6,9 @@ import java.security.SecureRandom
 /** No 0 and O, or 1, I and L: the code can also be typed. */
 private const val CODE_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 private const val CODE_LENGTH = 8
-private const val SESSION_LENGTH = 32
+
+/** Too long to guess. */
+internal const val SECRET_LENGTH = 32
 
 /** Enough for typing mistakes, far too few for guessing. */
 private const val MAX_WRONG_TRIES = 10
@@ -22,7 +24,6 @@ interface PhoneMemory {
  * knows. That secret keeps working, also the next time the page opens, until another phone takes over.
  */
 internal class Pairing(private val memory: PhoneMemory) {
-    private val random = SecureRandom()
     private var wrongTries = 0
 
     /** Null once a phone is connected. */
@@ -37,7 +38,7 @@ internal class Pairing(private val memory: PhoneMemory) {
     fun claim(attempt: String): String? {
         if (matches(code, attempt.filterNot(Char::isWhitespace).uppercase())) {
             code = null
-            return newSecret(SESSION_LENGTH).also { memory.phone = fingerprint(it) }
+            return newSecret(SECRET_LENGTH).also { memory.phone = fingerprint(it) }
         }
         wrongTries++
         if (code != null && wrongTries >= MAX_WRONG_TRIES) changeCode()
@@ -63,15 +64,17 @@ internal class Pairing(private val memory: PhoneMemory) {
         wrongTries = 0
         code = newSecret(CODE_LENGTH)
     }
-
-    private fun newSecret(length: Int) =
-        String(CharArray(length) { CODE_LETTERS[random.nextInt(CODE_LETTERS.length)] })
 }
+
+private val random = SecureRandom()
+
+internal fun newSecret(length: Int): String =
+    String(CharArray(length) { CODE_LETTERS[random.nextInt(CODE_LETTERS.length)] })
 
 /** The secret is long and random, so a plain hash cannot be turned back. */
 private fun fingerprint(secret: String): String =
     MessageDigest.getInstance("SHA-256").digest(secret.toByteArray()).joinToString("") { "%02x".format(it) }
 
 /** Takes as long for a wrong first letter as for a wrong last one. */
-private fun matches(secret: String?, attempt: String) =
+internal fun matches(secret: String?, attempt: String) =
     secret != null && MessageDigest.isEqual(secret.toByteArray(), attempt.toByteArray())

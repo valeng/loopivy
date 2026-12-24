@@ -47,7 +47,9 @@ when its tests pass **and** the TV check is confirmed.
       stays as it was
 - [ ] Direct video links, pasted on the phone page. Built and passing the tests (2026-12-24), TV check pending. The TV
       downloads by itself; https only; a website has to say how big the file is
-- [ ] Trim by touch on the phone page, snapping to keyframes so nothing is re-encoded
+- [ ] Trim by touch on the phone page, snapping to keyframes so nothing is re-encoded. Built and passing the tests
+      (2026-12-24), TV check pending. It works on every clip on the TV, however it got there, and saves the part as a
+      new clip
 
 ## 0.3 Smaller and better video
 

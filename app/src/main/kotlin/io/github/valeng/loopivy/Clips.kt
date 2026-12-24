@@ -8,19 +8,28 @@ import androidx.compose.runtime.setValue
 import io.github.valeng.loopivy.companion.ClipTarget
 import io.github.valeng.loopivy.companion.LinkException
 import io.github.valeng.loopivy.companion.NotAVideoException
+import io.github.valeng.loopivy.companion.Trim
+import io.github.valeng.loopivy.companion.TrimPoints
 import io.github.valeng.loopivy.companion.TvClip
 import io.github.valeng.loopivy.core.Clip
 import io.github.valeng.loopivy.core.ClipSource
+import io.github.valeng.loopivy.core.ClipWriter
 import io.github.valeng.loopivy.core.Library
 import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.NotEnoughSpaceException
 import io.github.valeng.loopivy.media.ClipCannotPlayException
+import io.github.valeng.loopivy.media.ClipCut
+import io.github.valeng.loopivy.media.ClipCutException
 import io.github.valeng.loopivy.media.ClipProblem
+import io.github.valeng.loopivy.media.cutPointsOf
 import io.github.valeng.loopivy.media.describe
 import io.github.valeng.loopivy.media.requirePlayable
+import io.github.valeng.loopivy.media.R as MediaText
 import io.github.valeng.loopivy.provider.PlayingClip
 import java.io.File
 import java.io.IOException
+
+private const val PERCENT = 100
 
 /** The library as the screens see it. Every change shows on screen and reaches Projectivy. */
 class Clips(
@@ -35,13 +44,26 @@ class Clips(
     val playing: PlayingClip? get() = store.library.chosenClip?.let { PlayingClip(it.name, fileOf(it)) }
 
     override val clips: List<TvClip>
-        get() = store.library.run { clips.map { TvClip(it.name, it.sizeBytes, isWallpaper = it.id == chosenClipId) } }
+        get() = store.library.run { clips.map { TvClip(it.id, it.name, it.sizeBytes, it.id == chosenClipId) } }
 
     fun fileOf(clip: Clip): File = store.fileOf(clip)
 
     override fun add(source: ClipSource, onProgress: (Long) -> Unit) = change {
         store.import(source, onProgress, verify)
     }
+
+    override fun fileOf(clipId: String): File? = store.library.clips.find { it.id == clipId }?.let(store::fileOf)
+
+    override fun trimPointsOf(clipId: String): TrimPoints =
+        cutPointsOf(existing(clipId)).run { TrimPoints(durationMicros, startsMicros) }
+
+    override fun trim(trim: Trim, onProgress: (Int) -> Unit) = change {
+        val cut = ClipCut(existing(trim.clipId), trim.startMicros, trim.endMicros)
+        val write = ClipWriter { file -> cut.writeTo(file) { onProgress((it * PERCENT / cut.sizeBytes).toInt()) } }
+        store.create(trim.name, cut.sizeBytes, write, verify)
+    }
+
+    private fun existing(clipId: String) = fileOf(clipId) ?: throw ClipCutException("Clip $clipId is gone")
 
     /** Writes to the disk, so not from the main thread. The same goes for [delete]. */
     fun choose(clip: Clip) = change { store.choose(clip.id) }
@@ -52,6 +74,7 @@ class Clips(
     override fun explain(problem: IOException): String = when (problem) {
         is ClipCannotPlayException -> problem.problem.describe(context.resources)
         is NotAVideoException -> ClipProblem.NoVideo.describe(context.resources)
+        is ClipCutException -> context.getString(MediaText.string.clip_cannot_cut)
         is LinkException -> context.getString(problem.problem.text)
         is NotEnoughSpaceException -> context.getString(
             R.string.transfer_no_space,

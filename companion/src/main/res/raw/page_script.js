@@ -18,7 +18,8 @@ let shownOnTv = '';
 
 function show(part, message = '') {
   at('connect').hidden = part !== 'connect';
-  at('add').hidden = part !== 'add';
+  at('add').hidden = part !== 'add' || isTrimming();
+  at('trim').hidden = part !== 'add' || !isTrimming();
   at('message').hidden = !message;
   at('message').textContent = message;
 }
@@ -46,7 +47,8 @@ async function refresh() {
     if (used !== session || sending) return;
     if (clips) {
       showOnTv(clips);
-      return show('add');
+      show('add');
+      return keepVideo();
     }
     session = '';
     saved.session = '';
@@ -64,6 +66,7 @@ function showOnTv(clips) {
   at('on-tv').replaceChildren(...clips.map((clip) => {
     const row = textRow(clip.name, clip.wallpaper ? texts.wallpaper : `${(clip.bytes / 1e6).toFixed(1)} MB`);
     if (clip.wallpaper) row.className = 'added';
+    row.append(trimButton(clip, row));
     return row;
   }));
 }
@@ -123,14 +126,21 @@ async function send(file, row) {
   await finish(row);
 }
 
-async function sendLink(link, row) {
+/** Has the TV make a clip by itself, and follows it. Returns whether the clip is on the TV. */
+async function askFor(path, body, row, doing) {
   let status = 0;
   try {
-    ({ status } = await fetch('link', { method: 'POST', headers: { 'X-Loopivy-Session': session }, body: link }));
+    ({ status } = await fetch(path, { method: 'POST', headers: { 'X-Loopivy-Session': session }, body }));
   } catch { /* Asking for the outcome would only show the one of the clip before. */ }
-  if (status !== 202) return row.finish('failed', status === 409 ? texts.busy : texts.gone);
-  const added = await finish(row, ({ percent }) => row.show(percent ?? 100, percent === undefined ? texts.checking : `${texts.getting}: ${percent} %`));
-  if (added) at('address').value = '';
+  if (status !== 202) {
+    row.finish('failed', { 404: texts.deleted, 409: texts.busy }[status] || texts.gone);
+    return false;
+  }
+  return finish(row, ({ percent }) => row.show(percent ?? 100, percent === undefined ? texts.checking : `${doing}: ${percent} %`));
+}
+
+async function sendLink(link, row) {
+  if (await askFor('link', link, row, texts.getting)) at('address').value = '';
 }
 
 function textRow(name, status) {
@@ -186,6 +196,7 @@ function showRunning(running) {
   at('pick').hidden = running;
   at('link').hidden = running;
   at('running').hidden = !running;
+  at('on-tv').classList.toggle('waiting', running);
 }
 
 at('connect').addEventListener('submit', (event) => {
@@ -221,4 +232,4 @@ async function start() {
 }
 window.addEventListener('hashchange', start);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
-start().then(keepWatching);
+window.addEventListener('load', () => start().then(keepWatching)); // After trim.js.

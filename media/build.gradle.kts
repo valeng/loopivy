@@ -1,6 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// What this TV can play. Import and trim come here too.
+// What this TV can play, and cutting clips.
 plugins {
     alias(libs.plugins.android.library)
 }

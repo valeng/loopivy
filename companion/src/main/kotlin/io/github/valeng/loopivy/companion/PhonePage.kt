@@ -8,8 +8,8 @@ import java.net.Socket
 import java.net.URL
 
 internal const val OK = 200
-private const val FORBIDDEN = 403
-private const val NOT_FOUND = 404
+internal const val FORBIDDEN = 403
+internal const val NOT_FOUND = 404
 
 /**
  * [code] is null while a phone is connected. [knowsPhone] means that a phone was linked, now or earlier, and can come
@@ -34,6 +34,7 @@ class PhonePage(
     private val page = WebPage(resources)
     private val pairing = Pairing(memory)
     private val receiver = ClipReceiver(resources, target, openLink) { announce() }
+    private val trimDesk = TrimDesk(target)
     private val server = LocalServer(address, ::answer)
 
     /** For typing. Without the code, the page asks for it. */
@@ -51,6 +52,7 @@ class PhonePage(
     /** Lets another phone in, and the linked one out. */
     fun renewCode() {
         pairing.renew()
+        trimDesk.close()
         announce()
     }
 
@@ -63,30 +65,32 @@ class PhonePage(
 
     private fun announce() = onChange(state)
 
-    private fun answer(request: HttpRequest, socket: Socket): HttpResponse =
+    private fun answer(request: HttpRequest, socket: Socket): HttpResponse = when {
         // Another web site cannot reach this page by pointing its own name at the TV's address.
-        if (request.headers["host"] != server.host) {
-            HttpResponse(FORBIDDEN)
-        } else {
-            answerAnyone(request) ?: answerPhone(request, socket)
-        }
-
-    private fun answerAnyone(request: HttpRequest): HttpResponse? = when (request.route) {
-        "GET /" -> page.html
-        "GET /page.css" -> page.style
-        "GET /page.js" -> page.script
-        "POST /session" -> claim(request.headers["x-loopivy-code"].orEmpty())
-        else -> null
+        request.headers["host"] != server.host -> HttpResponse(FORBIDDEN)
+        request.route == "POST /session" -> claim(request.headers["x-loopivy-code"].orEmpty())
+        else -> page.answer(request.route) ?: trimDesk.play(request) ?: answerPhone(request, socket)
     }
 
     private fun answerPhone(request: HttpRequest, socket: Socket): HttpResponse = when {
         !admits(request.headers["x-loopivy-session"].orEmpty()) -> HttpResponse(FORBIDDEN)
-        request.route == "GET /clips" -> target.clips.toResponse()
-        request.route == "GET /transfer" -> receiver.transfer.toResponse()
-        request.route == "POST /clips" -> HttpResponse(receiver.receive(request, socket))
-        request.route == "POST /link" -> HttpResponse(receiver.fetch(request))
-        request.route == "DELETE /transfer" -> HttpResponse(OK).also { cancelTransfer() }
+        request.route.startsWith("GET ") -> show(request)
+        else -> HttpResponse(change(request, socket))
+    }
+
+    private fun show(request: HttpRequest): HttpResponse = when (request.route) {
+        "GET /clips" -> target.clips.toResponse()
+        "GET /transfer" -> receiver.transfer.toResponse()
+        "GET /trim" -> trimDesk.open(request.headers["x-loopivy-clip"].orEmpty())
         else -> HttpResponse(NOT_FOUND)
+    }
+
+    private fun change(request: HttpRequest, socket: Socket): Int = when (request.route) {
+        "POST /clips" -> receiver.receive(request, socket)
+        "POST /link" -> receiver.fetch(request)
+        "POST /trim" -> receiver.trim(request)
+        "DELETE /transfer" -> OK.also { cancelTransfer() }
+        else -> NOT_FOUND
     }
 
     private fun admits(session: String): Boolean {

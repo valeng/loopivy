@@ -7,26 +7,30 @@ import io.github.valeng.loopivy.core.VIDEO_START_BYTES
 import io.github.valeng.loopivy.core.VideoLink
 import io.github.valeng.loopivy.core.clipNameOf
 import io.github.valeng.loopivy.core.startsLikeVideo
+import io.github.valeng.loopivy.core.trimmedNameOf
 import io.github.valeng.loopivy.core.videoLinkOf
 import java.io.ByteArrayInputStream
 import java.io.Closeable
+import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.io.SequenceInputStream
 import java.net.HttpURLConnection
 import java.net.Socket
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
+import org.json.JSONException
+import org.json.JSONObject
 
 private const val ACCEPTED = 202
 private const val CONFLICT = 409
 private const val LENGTH_REQUIRED = 411
 private const val TOO_LARGE = 413
-private const val MAX_LINK_BYTES = 4_096
+private const val BAD_REQUEST = 400
+private const val MAX_TEXT_BYTES = 4_096
 private const val PERCENT = 100
 
 /** A clip as the phone shows it. */
-data class TvClip(val name: String, val sizeBytes: Long, val isWallpaper: Boolean)
+data class TvClip(val id: String, val name: String, val sizeBytes: Long, val isWallpaper: Boolean)
 
 /** Where the clips go. */
 interface ClipTarget {
@@ -40,32 +44,33 @@ interface ClipTarget {
      */
     fun add(source: ClipSource, onProgress: (Long) -> Unit)
 
+    /** The video itself, or null when the clip is not on the TV any more. */
+    fun fileOf(clipId: String): File?
+
+    /** @throws IOException when the clip cannot be cut. */
+    fun trimPointsOf(clipId: String): TrimPoints
+
+    /**
+     * Adds a part of a clip as a new one, and leaves the clip itself alone. [onProgress] gets a percentage.
+     *
+     * @throws IOException when it does not work out. Nothing may be left behind then.
+     */
+    fun trim(trim: Trim, onProgress: (Int) -> Unit)
+
     /** What happened and what to do next, for the user. */
     fun explain(problem: IOException): String
 }
 
-/** Takes one clip at a time, from the phone or from a link, and hands it to the library. */
+/** Takes one clip at a time, from the phone, from a link or out of another clip, and hands it to the library. */
 internal class ClipReceiver(
     private val resources: Resources,
     private val target: ClipTarget,
     private val openLink: (String) -> HttpURLConnection,
-    private val onChange: () -> Unit,
+    onChange: () -> Unit,
 ) {
-    private val busy = AtomicBoolean()
+    private val running = RunningTransfer(target::explain, onChange)
 
-    /** The connection of the running transfer. Closing it is what cancels. */
-    @Volatile
-    private var connection: Closeable? = null
-
-    @Volatile
-    private var cancelled = false
-
-    @Volatile
-    var transfer: Transfer? = null
-        private set(value) {
-            field = value
-            onChange()
-        }
+    val transfer: Transfer? get() = running.latest
 
     /**
      * Answers with an HTTP status. A browser often misses the answer when the TV stops in the middle of an upload, so
@@ -75,27 +80,42 @@ internal class ClipReceiver(
         val size = request.length
         return when {
             size == null -> LENGTH_REQUIRED
-            !busy.compareAndSet(false, true) -> CONFLICT
+            !running.reserve() -> CONFLICT
             else -> OK.also { take(request, size, socket) }
         }
     }
 
     /** Answers at once. The TV goes on by itself, also while the phone sleeps. */
-    fun fetch(request: HttpRequest): Int {
-        val size = request.length
-        return when {
-            size == null -> LENGTH_REQUIRED
-            size > MAX_LINK_BYTES -> TOO_LARGE
-            else -> fetch(String(request.body.readBytes()))
+    fun fetch(request: HttpRequest): Int = withText(request) { text ->
+        start { download(videoLinkOf(text)) }
+    }
+
+    /** Answers at once, like [fetch]. */
+    fun trim(request: HttpRequest): Int = withText(request) { text ->
+        val wanted = trimIn(text)
+        val clip = target.clips.find { it.id == wanted?.clipId }
+        when {
+            wanted == null -> BAD_REQUEST
+            clip == null -> NOT_FOUND
+            else -> start { cut(wanted.copy(name = trimmedNameOf(clip.name, wanted.startMicros, wanted.endMicros))) }
         }
     }
 
-    private fun fetch(text: String): Int =
-        if (busy.compareAndSet(false, true)) ACCEPTED.also { download(videoLinkOf(text)) } else CONFLICT
+    private fun withText(request: HttpRequest, answer: (String) -> Int): Int {
+        val size = request.length
+        return when {
+            size == null -> LENGTH_REQUIRED
+            size > MAX_TEXT_BYTES -> TOO_LARGE
+            else -> answer(String(request.body.readBytes()))
+        }
+    }
+
+    private fun start(action: () -> Unit): Int =
+        if (running.reserve()) ACCEPTED.also { action() } else CONFLICT
 
     private fun take(request: HttpRequest, size: Long, socket: Socket) {
         val name = begin(clipNameOf(Uri.decode(request.headers["x-loopivy-name"].orEmpty())), socket)
-        finish(name) { ClipSource(name, size, checkedVideo(request.body, ::NotAVideoException)) }
+        running.finish(name) { receive(ClipSource(name, size, checkedVideo(request.body, ::NotAVideoException))) }
     }
 
     private fun download(link: VideoLink?) {
@@ -104,52 +124,41 @@ internal class ClipReceiver(
         val name = begin(link?.name.orEmpty()) { thread(name = "link-cancel", isDaemon = true) { download.close() } }
         thread(name = "link-download", isDaemon = true) {
             download.use {
-                finish(name) {
+                running.finish(name) {
                     val (size, video) = it.start(link ?: throw LinkException(LinkProblem.NOT_A_LINK))
-                    ClipSource(name, size, checkedVideo(video) { LinkException(LinkProblem.NOT_A_VIDEO) })
+                    receive(ClipSource(name, size, checkedVideo(video) { LinkException(LinkProblem.NOT_A_VIDEO) }))
                 }
             }
         }
     }
 
-    /** From here on both screens show the clip, and it can be cancelled. Returns what to call it. */
+    private fun cut(trim: Trim) {
+        running.begin(Transfer.Trimming(trim.name, 0)) {}
+        thread(name = "trim", isDaemon = true) {
+            running.finish(trim.name) { target.trim(trim) { running.show(Transfer.Trimming(trim.name, it)) } }
+        }
+    }
+
+    private fun receive(source: ClipSource) = target.add(source) {
+        running.show(Transfer.Receiving(source.name, (it * PERCENT / source.sizeBytes).toInt()))
+    }
+
+    /** Returns what to call the clip. */
     private fun begin(givenName: String, source: Closeable): String {
         val name = givenName.ifEmpty { resources.getString(R.string.transfer_unnamed) }
-        cancelled = false
-        connection = source
-        transfer = Transfer.Receiving(name, 0)
+        running.begin(Transfer.Receiving(name, 0), source)
         return name
     }
 
-    private fun finish(name: String, open: () -> ClipSource) {
-        try {
-            val source = open()
-            target.add(source) { showProgress(name, it, source.sizeBytes) }
-            transfer = Transfer.Added(name)
-        } catch (e: IOException) {
-            transfer = if (cancelled) Transfer.Cancelled(name) else Transfer.Failed(name, target.explain(e))
-        } finally {
-            connection = null
-            busy.set(false)
-        }
-    }
+    fun cancel() = running.cancel()
+}
 
-    /** Nothing is added, unless the whole clip has already arrived. */
-    fun cancel() {
-        val running = connection ?: return
-        cancelled = true
-        running.close()
-    }
-
-    private fun showProgress(name: String, received: Long, size: Long) {
-        if (cancelled) throw IOException("Cancelled")
-        val next = if (received >= size) {
-            Transfer.Checking(name)
-        } else {
-            Transfer.Receiving(name, (received * PERCENT / size).toInt())
-        }
-        if (next != transfer) transfer = next
-    }
+/** Null when the text is not from our page. The name comes from the clip, not from the phone. */
+private fun trimIn(text: String): Trim? = try {
+    JSONObject(text).run { Trim(getString("clip"), "", getLong("start"), getLong("end")) }
+        .takeIf { it.startMicros in 0 until it.endMicros }
+} catch (_: JSONException) {
+    null
 }
 
 private fun checkedVideo(body: InputStream, notAVideo: () -> IOException): InputStream {

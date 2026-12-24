@@ -4,11 +4,19 @@ import java.io.IOException
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** The clip that is on its way to the TV, or the last one. */
+/** The clip that is on its way into the library, or the last one. */
 sealed interface Transfer {
     val name: String
 
-    data class Receiving(override val name: String, val percent: Int) : Transfer
+    /** Can still be cancelled. */
+    sealed interface Moving : Transfer {
+        val percent: Int
+    }
+
+    data class Receiving(override val name: String, override val percent: Int) : Moving
+
+    /** The TV is cutting it out of another clip. */
+    data class Trimming(override val name: String, override val percent: Int) : Moving
 
     /** Everything has arrived. The TV is looking at whether it can play the clip. */
     data class Checking(override val name: String) : Transfer
@@ -22,7 +30,7 @@ sealed interface Transfer {
     data class Failed(override val name: String, val reason: String) : Transfer
 }
 
-val Transfer?.isRunning: Boolean get() = this is Transfer.Receiving || this is Transfer.Checking
+val Transfer?.isRunning: Boolean get() = this is Transfer.Moving || this is Transfer.Checking
 
 /** The first bytes are not those of a video. */
 class NotAVideoException : IOException("The file does not start like a video")
@@ -30,7 +38,7 @@ class NotAVideoException : IOException("The file does not start like a video")
 /** What `page.js` reads. */
 internal fun Transfer?.toResponse(): HttpResponse {
     val status = when (this) {
-        is Transfer.Receiving, is Transfer.Checking -> "running"
+        is Transfer.Moving, is Transfer.Checking -> "running"
         is Transfer.Added -> "added"
         is Transfer.Cancelled -> "cancelled"
         is Transfer.Failed -> "failed"
@@ -38,14 +46,17 @@ internal fun Transfer?.toResponse(): HttpResponse {
     }
     val reason = (this as? Transfer.Failed)?.reason.orEmpty()
     val json = JSONObject().put("status", status).put("reason", reason)
-    if (this is Transfer.Receiving) json.put("percent", percent)
+    if (this is Transfer.Moving) json.put("percent", percent)
     return jsonResponse(json)
 }
 
 internal fun List<TvClip>.toResponse(): HttpResponse = jsonResponse(
     JSONArray(
-        map { JSONObject().put("name", it.name).put("bytes", it.sizeBytes).put("wallpaper", it.isWallpaper) },
+        map {
+            JSONObject().put("id", it.id).put("name", it.name)
+                .put("bytes", it.sizeBytes).put("wallpaper", it.isWallpaper)
+        },
     ),
 )
 
-private fun jsonResponse(json: Any) = HttpResponse(OK, "application/json", json.toString().toByteArray())
+internal fun jsonResponse(json: Any) = HttpResponse(OK, "application/json", json.toString().toByteArray())

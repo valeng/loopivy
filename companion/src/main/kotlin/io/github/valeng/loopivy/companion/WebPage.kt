@@ -5,9 +5,15 @@ import android.text.TextUtils
 
 /** The page that the phone sees. All of it comes from the TV, in the TV's language. */
 internal class WebPage(resources: Resources) {
-    val html = HttpResponse(OK, "text/html", withTexts(resources).toByteArray())
-    val style = HttpResponse(OK, "text/css", resources.readRaw(R.raw.page_style))
-    val script = HttpResponse(OK, "text/javascript", resources.readRaw(R.raw.page_script))
+    private val files = mapOf(
+        "GET /" to HttpResponse(OK, "text/html", withTexts(resources).toByteArray()),
+        "GET /page.css" to HttpResponse(OK, "text/css", resources.readRaw(R.raw.page_style)),
+        "GET /page.js" to HttpResponse(OK, "text/javascript", resources.readRaw(R.raw.page_script)),
+        "GET /trim.js" to HttpResponse(OK, "text/javascript", resources.readRaw(R.raw.trim_script)),
+    )
+
+    /** Null for anything that is not part of the page itself. */
+    fun answer(route: String): HttpResponse? = files[route]
 }
 
 /** The names used as `{{name}}` in `page.html`. */
@@ -38,6 +44,22 @@ private val TEXTS = mapOf(
     "on_tv_empty" to R.string.page_on_tv_empty,
     "wallpaper" to R.string.page_wallpaper,
     "linked" to R.string.page_linked,
+    "trim" to R.string.page_trim,
+    "trim_named" to R.string.page_trim_named,
+    "trim_length" to R.string.page_trim_length,
+    "trimming" to R.string.page_trimming,
+    "trim_stay" to R.string.page_trim_stay,
+    "deleted" to R.string.page_deleted,
+    "no_picture" to R.string.page_no_picture,
+    "trim_start" to R.string.page_trim_start,
+    "trim_end" to R.string.page_trim_end,
+    "trim_start_earlier" to R.string.page_trim_start_earlier,
+    "trim_start_later" to R.string.page_trim_start_later,
+    "trim_end_earlier" to R.string.page_trim_end_earlier,
+    "trim_end_later" to R.string.page_trim_end_later,
+    "trim_save" to R.string.page_trim_save,
+    "trim_back" to R.string.page_trim_back,
+    "trim_hint" to R.string.page_trim_hint,
 )
 
 private fun withTexts(resources: Resources): String =

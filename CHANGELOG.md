@@ -10,6 +10,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   both screens. No app is needed on the phone. The code works once, and the page is open only while the TV shows it.
 - Paste a link to a video file on the phone page, and the TV gets the video by itself. The phone may sleep meanwhile.
   Only https links work, and a link to a web page is refused with the reason.
+- Trim a clip by touch on the phone page: drag the start and the end while the loop plays. The TV cuts it without
+  re-encoding, so the picture stays exactly as it was, and saves it as a new clip. The whole clip stays too. The start
+  jumps between the places where a cut is possible, and the sound is left out.
 - The phone stays linked: the next time, its page connects by itself without a code, until another phone takes over.
 - The phone page shows the clips that are on the TV, and which one is the wallpaper.
 - A screen with your clips: choose the wallpaper, or delete a clip after a question. The first clip plays by itself.

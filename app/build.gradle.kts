@@ -61,6 +61,8 @@ android {
 
     buildFeatures.compose = true
     testOptions.unitTests.isIncludeAndroidResources = true
+    // Real video files.
+    sourceSets.getByName("test").resources.srcDir("../media/src/test/resources")
 
     lint {
         warningsAsErrors = true

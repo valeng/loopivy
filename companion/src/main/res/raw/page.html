@@ -20,7 +20,13 @@
   data-busy="{{busy}}"
   data-gone="{{gone}}"
   data-unlinked="{{unlinked}}"
-  data-wallpaper="{{wallpaper}}">
+  data-wallpaper="{{wallpaper}}"
+  data-trim="{{trim}}"
+  data-trim-named="{{trim_named}}"
+  data-trim-length="{{trim_length}}"
+  data-trimming="{{trimming}}"
+  data-trim-stay="{{trim_stay}}"
+  data-deleted="{{deleted}}">
 <main>
   <h1>{{title}}</h1>
   <p id="message" role="alert" hidden></p>
@@ -52,7 +58,36 @@
     <ul id="on-tv"></ul>
     <p class="hint">{{linked}}</p>
   </section>
+
+  <section id="trim" hidden>
+    <h2 id="trim-name"></h2>
+    <video id="video" muted playsinline></video>
+    <p id="no-picture" class="hint" hidden>{{no_picture}}</p>
+    <div id="track">
+      <div id="kept"></div>
+      <div id="now"></div>
+      <div id="start" class="handle" role="slider" tabindex="0" aria-label="{{trim_start}}"></div>
+      <div id="end" class="handle" role="slider" tabindex="0" aria-label="{{trim_end}}"></div>
+    </div>
+    <div class="steps">
+      <span>{{trim_start}}</span>
+      <button id="start-back" type="button" aria-label="{{trim_start_earlier}}">−</button>
+      <output id="start-time"></output>
+      <button id="start-on" type="button" aria-label="{{trim_start_later}}">+</button>
+    </div>
+    <div class="steps">
+      <span>{{trim_end}}</span>
+      <button id="end-back" type="button" aria-label="{{trim_end_earlier}}">−</button>
+      <output id="end-time"></output>
+      <button id="end-on" type="button" aria-label="{{trim_end_later}}">+</button>
+    </div>
+    <p id="length"></p>
+    <button id="save" type="button">{{trim_save}}</button>
+    <button id="leave" type="button">{{trim_back}}</button>
+    <p class="hint">{{trim_hint}}</p>
+  </section>
 </main>
 <script src="page.js"></script>
+<script src="trim.js"></script>
 </body>
 </html>

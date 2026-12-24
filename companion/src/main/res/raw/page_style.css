@@ -45,3 +45,25 @@ ul .status { color: #b8c0d0; }
 ul .added .status { color: #9be3b0; }
 ul .failed .status { color: #ffb4b4; }
 progress { display: block; width: 100%; height: 0.5rem; margin-top: 0.5rem; accent-color: #8fb8ff; }
+
+#on-tv li { display: grid; grid-template-columns: 1fr auto; column-gap: 1rem; }
+#on-tv .status { grid-column: 1; }
+#on-tv .small { grid-area: 1 / 2 / span 2; align-self: center; }
+#on-tv.waiting .small { display: none; }
+.small { width: auto; min-height: 3rem; padding: 0.5rem 1.25rem; background: #2a3244; color: #fff; }
+
+#trim h2 { margin: 0 0 1rem; overflow-wrap: anywhere; }
+video { display: block; width: 100%; max-height: 50vh; border-radius: 0.75rem; background: #000; }
+/* The sides leave room for a handle at the very start or end. A finger on it does not scroll the page. */
+#track { position: relative; height: 3.5rem; margin: 1.25rem 0.75rem; border-radius: 0.5rem; background: #2a3244; touch-action: none; }
+#kept, #now, .handle { position: absolute; top: 0; bottom: 0; }
+#kept { background: #40588a; }
+#now { width: 2px; background: #fff; }
+.handle { width: 1.5rem; margin-left: -0.75rem; border-radius: 0.5rem; background: #8fb8ff; cursor: ew-resize; }
+.handle::after { content: ''; position: absolute; inset: 1rem 0.625rem; background: #0b1220; }
+.handle:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.steps { display: grid; grid-template-columns: 1fr 3.5rem 5rem 3.5rem; align-items: center; margin-top: 0.75rem; }
+.steps button { background: #2a3244; color: #fff; }
+.steps output { text-align: center; font-variant-numeric: tabular-nums; }
+#length { margin: 1rem 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+#leave { margin-top: 0.75rem; background: #2a3244; color: #fff; }

@@ -35,17 +35,18 @@
     <string name="phone_qr_description">QR code that opens the page on your phone</string>
     <string name="phone_no_network">This TV is not connected to a home network. Connect it to Wi-Fi or with a cable, then try again.</string>
     <string name="phone_try_again">Try again</string>
-    <string name="phone_connected">Your phone is connected. Choose a video or paste a link on the phone.</string>
+    <string name="phone_connected">Your phone is connected. Add a clip or trim one on the phone.</string>
     <string name="phone_receiving">Receiving “%1$s”: %2$d %%</string>
+    <string name="phone_trimming">Cutting “%1$s”: %2$d %%</string>
     <string name="phone_checking">Checking that this TV can play “%1$s”</string>
     <string name="phone_added">“%1$s” is on this TV.</string>
     <string name="phone_cancelled">“%1$s” was cancelled. Nothing was added.</string>
     <string name="phone_failed">“%1$s” was not added. %2$s</string>
     <string name="phone_show_clips">Show your clips</string>
-    <string name="phone_cancel">Cancel transfer</string>
+    <string name="phone_cancel">Cancel</string>
     <string name="phone_another">Connect another phone</string>
-    <string name="phone_stop_question">Stop the transfer?</string>
-    <string name="phone_stop_detail">“%1$s” is still on its way. If you leave now, it is not added.</string>
+    <string name="phone_stop_question">Stop before it is done?</string>
+    <string name="phone_stop_detail">“%1$s” is not ready yet. If you leave now, it is not added.</string>
     <string name="phone_stop_keep">Keep going</string>
     <string name="phone_stop_confirm">Stop and leave</string>
 

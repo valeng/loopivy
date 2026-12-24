@@ -11,9 +11,9 @@ private const val MAX_HEAD_BYTES = 8 * 1024
 private const val REQUEST_LINE_WORDS = 3
 private const val HEAD_END = "\r\n\r\n"
 
-/** Only the page itself runs: no outside addresses, no script inside the HTML, no frames. */
+/** Only this TV's own page and videos: no outside addresses, no script inside the HTML, no frames. */
 private const val CONTENT_POLICY =
-    "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; " +
+    "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; media-src 'self'; " +
         "base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
 
 /** [headers] has lower-case names. [body] ends after the announced [length], or is empty without one. */
@@ -64,19 +64,30 @@ private fun readHead(input: InputStream): String {
     return head.toString("ISO-8859-1").removeSuffix(HEAD_END)
 }
 
-internal class HttpResponse(val status: Int, val type: String = "text/plain", val body: ByteArray = ByteArray(0)) {
+/** [write] sends exactly [length] bytes. */
+internal class HttpResponse(
+    private val status: Int,
+    private val type: String,
+    private val length: Long,
+    private val headers: List<String>,
+    private val write: (OutputStream) -> Unit,
+) {
+    constructor(status: Int, type: String = "text/plain", body: ByteArray = ByteArray(0)) :
+        this(status, "$type; charset=utf-8", body.size.toLong(), emptyList(), { it.write(body) })
+
     fun writeTo(output: OutputStream) {
         val head = listOf(
             "HTTP/1.1 $status ",
-            "Content-Type: $type; charset=utf-8",
-            "Content-Length: ${body.size}",
+            "Content-Type: $type",
+            "Content-Length: $length",
             "Content-Security-Policy: $CONTENT_POLICY",
             "X-Content-Type-Options: nosniff",
             "Referrer-Policy: no-referrer",
             "Cache-Control: no-store",
             "Connection: close",
-        ).joinToString("\r\n", postfix = HEAD_END)
-        output.write(head.toByteArray(Charsets.ISO_8859_1) + body)
+        ) + headers
+        output.write(head.joinToString("\r\n", postfix = HEAD_END).toByteArray(Charsets.ISO_8859_1))
+        write(output)
         output.flush()
     }
 }

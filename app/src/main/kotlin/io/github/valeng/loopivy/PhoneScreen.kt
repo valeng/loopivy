@@ -124,9 +124,9 @@ private fun QrPicture(text: String) {
 @Composable
 private fun Connected(session: PhoneSession, onLeave: () -> Unit) {
     val transfer = session.state.transfer
-    val receiving = transfer is Transfer.Receiving
+    val moving = transfer is Transfer.Moving
     var leaving by remember { mutableStateOf(false) }
-    val leave = { if (receiving) leaving = true else onLeave() }
+    val leave = { if (moving) leaving = true else onLeave() }
 
     BackHandler(onBack = leave)
     TransferStatus(transfer)
@@ -136,7 +136,7 @@ private fun Connected(session: PhoneSession, onLeave: () -> Unit) {
         onCancel = session::cancelTransfer,
         onAnotherPhone = session::renewCode,
     )
-    if (leaving && receiving) {
+    if (leaving && moving) {
         ConfirmDialog(
             question = stringResource(R.string.phone_stop_question),
             detail = stringResource(R.string.phone_stop_detail, transfer.name),
@@ -145,7 +145,7 @@ private fun Connected(session: PhoneSession, onLeave: () -> Unit) {
         ) { stop -> if (stop) onLeave() else leaving = false }
     }
     // The clip arrived while the question was open, so there is nothing left to ask.
-    LaunchedEffect(receiving) { if (!receiving) leaving = false }
+    LaunchedEffect(moving) { if (!moving) leaving = false }
 }
 
 @Composable
@@ -154,6 +154,7 @@ private fun TransferStatus(transfer: Transfer?) {
         when (transfer) {
             null -> stringResource(R.string.phone_connected)
             is Transfer.Receiving -> stringResource(R.string.phone_receiving, transfer.name, transfer.percent)
+            is Transfer.Trimming -> stringResource(R.string.phone_trimming, transfer.name, transfer.percent)
             is Transfer.Checking -> stringResource(R.string.phone_checking, transfer.name)
             is Transfer.Added -> stringResource(R.string.phone_added, transfer.name)
             is Transfer.Cancelled -> stringResource(R.string.phone_cancelled, transfer.name)
@@ -161,7 +162,7 @@ private fun TransferStatus(transfer: Transfer?) {
         },
         Modifier.width(720.dp),
     )
-    if (transfer is Transfer.Receiving) ProgressBar(transfer.percent / PERCENT)
+    if (transfer is Transfer.Moving) ProgressBar(transfer.percent / PERCENT)
 }
 
 @Composable
@@ -181,7 +182,7 @@ private fun ConnectedButtons(
 ) {
     val first = rememberFirstFocus()
     var focused by remember { mutableStateOf(false) }
-    val receiving = transfer is Transfer.Receiving
+    val moving = transfer is Transfer.Moving
     Row(
         modifier = Modifier.onFocusChanged { focused = it.hasFocus },
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -190,12 +191,12 @@ private fun ConnectedButtons(
         Button(onClick = onLeave, modifier = Modifier.focusRequester(first)) {
             Text(stringResource(R.string.phone_show_clips))
         }
-        if (receiving) {
+        if (moving) {
             OutlinedButton(onClick = onCancel) { Text(stringResource(R.string.phone_cancel)) }
         } else if (!transfer.isRunning) {
             OutlinedButton(onClick = onAnotherPhone) { Text(stringResource(R.string.phone_another)) }
         }
     }
     // The second button takes the focus with it when it goes.
-    LaunchedEffect(receiving, transfer.isRunning) { if (!focused) first.requestFocus() }
+    LaunchedEffect(moving, transfer.isRunning) { if (!focused) first.requestFocus() }
 }
