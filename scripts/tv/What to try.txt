@@ -1,5 +1,11 @@
 Loopivy 0.1.0 (debug) - what to try
 
+New in this build: a new icon and TV banner.
+
+Try this first
+N1. Find "Loopivy (debug)" in the TV's app list and in Projectivy. Is the new banner sharp, and is the loop clear
+    from the sofa? If the old one still shows, restart the TV: launchers keep pictures for a while.
+
 Install
 1. On the TV: Settings > System > About, press OK on "Android TV OS build" seven times.
    Then Settings > System > Developer options, turn on USB debugging (or Network debugging).
