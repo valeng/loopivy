@@ -164,9 +164,8 @@ class PhonePageTest {
             page.cancelTransfer()
             waitFor { !page.state.transfer.isRunning }
         }
-        val reason = resources.getString(R.string.transfer_cancelled)
-        assertEquals(Transfer.Failed("sea", reason), page.state.transfer)
-        assertEquals(reason, transferSeenBy(session).getString("reason"))
+        assertEquals(Transfer.Cancelled("sea"), page.state.transfer)
+        assertEquals("cancelled", transferSeenBy(session).getString("status"))
         assertNull(library.received)
     }
 

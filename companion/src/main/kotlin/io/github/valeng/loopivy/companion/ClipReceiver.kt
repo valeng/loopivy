@@ -75,7 +75,7 @@ internal class ClipReceiver(
             target.add(ClipSource(name, size, checkedVideo(request.body))) { showProgress(name, it, size) }
             transfer = Transfer.Added(name)
         } catch (e: IOException) {
-            transfer = Transfer.Failed(name, reasonFor(e))
+            transfer = if (cancelled) Transfer.Cancelled(name) else Transfer.Failed(name, target.explain(e))
         } finally {
             connection = null
             busy.set(false)
@@ -88,9 +88,6 @@ internal class ClipReceiver(
         cancelled = true
         running.close()
     }
-
-    private fun reasonFor(problem: IOException) =
-        if (cancelled) resources.getString(R.string.transfer_cancelled) else target.explain(problem)
 
     private fun showProgress(name: String, received: Long, size: Long) {
         val next = if (received >= size) {

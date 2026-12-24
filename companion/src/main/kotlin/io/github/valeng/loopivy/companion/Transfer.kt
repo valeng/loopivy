@@ -14,6 +14,9 @@ sealed interface Transfer {
 
     data class Added(override val name: String) : Transfer
 
+    /** Stopped on the TV. Nothing was added, and the phone does not go on with its next clip. */
+    data class Cancelled(override val name: String) : Transfer
+
     /** Nothing was added. [reason] says why and what to do, for the user. */
     data class Failed(override val name: String, val reason: String) : Transfer
 }
@@ -28,6 +31,7 @@ internal fun Transfer?.toResponse(): HttpResponse {
     val status = when (this) {
         is Transfer.Receiving, is Transfer.Checking -> "running"
         is Transfer.Added -> "added"
+        is Transfer.Cancelled -> "cancelled"
         is Transfer.Failed -> "failed"
         null -> "none"
     }

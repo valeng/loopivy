@@ -61,7 +61,8 @@ async function send(file, row) {
   if (status === 409) return row.finish('failed', texts.busy);
   try {
     const { status: result, reason } = await outcome();
-    row.finish(result === 'added' ? 'added' : 'failed', result === 'added' ? texts.added : reason);
+    cancelled = result === 'cancelled'; // On the TV. The clips that are still waiting stay here too.
+    row.finish(result === 'added' ? 'added' : 'failed', reason || texts[result] || texts.gone);
     if (result === 'gone') show('connect', texts.gone);
   } catch {
     row.finish('failed', texts.gone);
