@@ -47,10 +47,10 @@ when its tests pass **and** the TV check is confirmed.
       big the file is. Checked by the owner on the TV, with Cancel on both screens (2026-12-24)
 - [x] Trim by touch on the phone page, snapping to keyframes so nothing is re-encoded. It works on every clip on the
       TV, however it got there, and saves the part as a new clip. Checked by the owner on the TV (2026-12-24)
-- [ ] A more professional and modern look, still simple, for the TV screens and the phone page together. Built as the
+- [x] A more professional and modern look, still simple, for the TV screens and the phone page together. Built as the
       owner chose it from pictures (2026-12-24): version A, where the clip under the remote fills the screen. One set of
       colours for both, in `Look.kt` and `page_style.css`; a test compares them. No new dependency. Checked by the
-      owner on the TV (2026-12-24), except the icon and the wider question before deleting, which he still has to see
+      owner on the TV, with the icon, the banner and the wider question before deleting (2026-12-25)
 
 ## 0.3 Smaller and better video
 
