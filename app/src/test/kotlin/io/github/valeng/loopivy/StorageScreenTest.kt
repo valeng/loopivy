@@ -16,6 +16,7 @@ import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -150,13 +151,45 @@ class StorageScreenTest {
         compose.onNodeWithText(plural(R.plurals.storage_delete, 1)).assertIsFocused()
     }
 
-    private fun open(sizes: List<Pair<String, Int>> = listOf("Rain" to 1, "Forest" to 3, "Sea" to 2)) {
+    @Test
+    fun `when a clip did not fit it says how much is missing, and when enough is chosen`() {
+        // 994 MB are free.
+        open(roomFor = RoomFor("Waterfall", 996L * MB))
+        compose.text(R.string.storage_did_not_fit, "Waterfall").assertIsDisplayed()
+        compose.text(R.string.storage_needs, size(2)).assertIsDisplayed()
+        compose.text(R.string.storage_keep).assertIsDisplayed()
+
+        row("Rain").requestFocus()
+        row("Rain").press(Key.DirectionCenter)
+        compose.text(R.string.storage_not_enough, size(1)).assertIsDisplayed()
+        row("Rain").press(Key.DirectionCenter).press(Key.DirectionUp)
+        row("Sea").press(Key.DirectionCenter)
+        compose.text(R.string.storage_enough, size(2)).assertIsDisplayed()
+
+        askToDelete(1)
+        compose.press(R.string.library_delete)
+        compose.waitForText(R.string.storage_room_now)
+        compose.text(R.string.storage_send_again, "Waterfall").assertIsDisplayed()
+        compose.text(R.string.library_add).assertIsFocused()
+    }
+
+    @Test
+    fun `it does not promise room that deleting every clip cannot make`() {
+        open(roomFor = RoomFor("A film of two hours that is far too long", 1_100L * MB))
+        compose.text(R.string.storage_did_not_fit, "A film of two hours tha…").assertIsDisplayed()
+        compose.text(R.string.storage_never_fits, size(106)).assertIsDisplayed()
+    }
+
+    private fun open(
+        sizes: List<Pair<String, Int>> = listOf("Rain" to 1, "Forest" to 3, "Sea" to 2),
+        roomFor: RoomFor? = null,
+    ) {
         for ((name, size) in sizes) {
             clips.add(ClipSource(name, size.toLong() * MB, ByteArray(size * MB).inputStream())) {}
         }
         clips.choose(clips.library.clips.last())
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        scenario.onActivity { it.setContent { StorageScreen(clips, onLeave = {}) } }
+        scenario.onActivity { it.setContent { StorageScreen(clips, roomFor, onLeave = {}) } }
         compose.waitForIdle()
     }
 

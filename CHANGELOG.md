@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 - A storage screen on the TV: how full the TV is and what each clip takes, with the biggest first. Choose one or several
   clips to delete them together, after one question. “Your clips” says when less than 300 MB is free.
+- “Make room” when a clip from the phone does not fit: the TV says how much is missing and when you have chosen enough.
 - A new look for the TV and the phone page, in the colours of the icon. On the TV, the clip you are on fills the screen,
   as it would as the wallpaper, with all clips in a row below it. White marks where the remote is, mint means "your
   wallpaper" or "done", and the small text is larger. The phone page shows a picture of each clip on the TV.

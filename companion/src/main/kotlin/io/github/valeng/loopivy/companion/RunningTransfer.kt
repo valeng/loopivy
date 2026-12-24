@@ -1,5 +1,6 @@
 package io.github.valeng.loopivy.companion
 
+import io.github.valeng.loopivy.core.NotEnoughSpaceException
 import java.io.Closeable
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
@@ -45,7 +46,8 @@ internal class RunningTransfer(private val explain: (IOException) -> String, pri
             add()
             latest = Transfer.Added(name)
         } catch (e: IOException) {
-            latest = if (cancelled) Transfer.Cancelled(name) else Transfer.Failed(name, explain(e))
+            val neededBytes = (e as? NotEnoughSpaceException)?.neededBytes
+            latest = if (cancelled) Transfer.Cancelled(name) else Transfer.Failed(name, explain(e), neededBytes)
         } finally {
             connection = null
             busy.set(false)

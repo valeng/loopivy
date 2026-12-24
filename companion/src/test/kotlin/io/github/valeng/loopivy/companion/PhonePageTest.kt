@@ -1,6 +1,7 @@
 package io.github.valeng.loopivy.companion
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.valeng.loopivy.core.NotEnoughSpaceException
 import java.io.IOException
 import java.net.ConnectException
 import java.net.HttpURLConnection
@@ -187,6 +188,14 @@ internal class PhonePageTest : PhonePageFixture() {
             assertEquals("failed", transferSeenBy(session).getString("status"))
             assertEquals("NotAVideoException", transferSeenBy(session).getString("reason"))
         }
+    }
+
+    @Test
+    fun `when the TV is full the transfer says how much room the clip needs`() {
+        library.refuse = NotEnoughSpaceException(neededBytes = 200, freeBytes = 50)
+        upload(video, connect())
+
+        assertEquals(Transfer.Failed("sea", "NotEnoughSpaceException", neededBytes = 200), states.last().transfer)
     }
 
     @Test

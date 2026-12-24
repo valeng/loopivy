@@ -49,6 +49,14 @@
     </plurals>
     <string name="storage_leave">Back to your clips</string>
     <string name="storage_empty">No clips are left on this TV.</string>
+    <string name="storage_did_not_fit">“%1$s” did not fit</string>
+    <string name="storage_needs">Choose what to delete. It needs %1$s more.</string>
+    <string name="storage_never_fits">It needs %1$s more, and all your clips together take less. Choose a smaller video, or remove apps you do not use from this TV.</string>
+    <string name="storage_not_enough">%1$s chosen</string>
+    <string name="storage_enough">%1$s chosen: enough</string>
+    <string name="storage_keep">Keep all clips</string>
+    <string name="storage_room_now">There is room now</string>
+    <string name="storage_send_again">Send “%1$s” from your phone again.</string>
 
     <string name="phone_title">Add from phone</string>
     <string name="phone_step_network">Connect your phone to the same home network as this TV.</string>
@@ -69,6 +77,7 @@
     <string name="phone_failed">“%1$s” was not added. %2$s</string>
     <string name="phone_show_clips">Show your clips</string>
     <string name="phone_cancel">Cancel</string>
+    <string name="phone_make_room">Make room</string>
     <string name="phone_another">Connect another phone</string>
     <string name="phone_stop_question">Stop before it is done?</string>
     <string name="phone_stop_detail">“%1$s” is not ready yet. If you leave now, it is not added.</string>

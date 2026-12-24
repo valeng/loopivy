@@ -16,12 +16,14 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.LibraryStore
 import java.io.File
 import java.io.IOException
@@ -51,7 +53,9 @@ class PhoneScreenTest {
     val compose = createEmptyComposeRule()
 
     private val app = ApplicationProvider.getApplicationContext<LoopivyApp>()
-    private val clips = Clips(app, LibraryStore.open(File(app.filesDir, "library")), verify = {}, onChange = {})
+    private var free = Long.MAX_VALUE
+    private val store = LibraryStore.open(File(app.filesDir, "library"), freeBytes = { free })
+    private val clips = Clips(app, store, verify = {}, onChange = {})
     private val video = byteArrayOf(0, 0, 0, 24) + "ftypmp42".toByteArray() + ByteArray(200_000)
     private lateinit var scenario: ActivityScenario<MainActivity>
     private var address: InetAddress? = InetAddress.getLoopbackAddress()
@@ -106,6 +110,41 @@ class PhoneScreenTest {
         }
         compose.text(R.string.phone_show_clips).assertIsFocused()
         assertTrue(clips.library.clips.isEmpty())
+    }
+
+    @Test
+    fun `a clip that does not fit leads to the storage screen and back`() {
+        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_LOCAL_NETWORK)
+        clips.add(ClipSource("Dunes", 1, byteArrayOf(1).inputStream())) {}
+        scenario.onActivity { activity ->
+            activity.setContent {
+                LoopivyScreens(emptyList(), setupSeen = true, {}, { clips }, {}, findAddress = { address })
+            }
+        }
+        compose.press(R.string.library_add)
+        free = 0
+        startUpload(connect()).use { compose.waitForText(R.string.phone_make_room) }
+        compose.text(R.string.phone_show_clips).assertIsFocused()
+
+        compose.press(R.string.phone_make_room)
+        compose.text(R.string.storage_did_not_fit, "sea").assertIsDisplayed()
+        back()
+        compose.text(R.string.phone_show_clips).assertIsFocused()
+
+        scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        compose.text(R.string.library_title).assertIsDisplayed()
+    }
+
+    @Test
+    fun `with no clips there is nothing to make room with`() {
+        open()
+        free = 0
+        startUpload(connect()).use {
+            compose.waitUntil(5_000) {
+                compose.onAllNodesWithText("was not added", substring = true).fetchSemanticsNodes().isNotEmpty()
+            }
+        }
+        compose.text(R.string.phone_make_room).assertDoesNotExist()
     }
 
     @Test
@@ -206,7 +245,7 @@ class PhoneScreenTest {
     @Test
     fun `asks for the home network when the page opens, and explains after a no`() {
         scenario.onActivity { activity ->
-            activity.setContent { LocalNetworkGate { PhoneScreen(clips, onLeave = {}) { address } } }
+            activity.setContent { LocalNetworkGate { PhoneScreen(clips, onLeave = {}, onMakeRoom = {}) { address } } }
         }
         compose.text(R.string.network_why).assertIsDisplayed()
         scenario.onActivity {
@@ -233,7 +272,7 @@ class PhoneScreenTest {
     }
 
     private fun open() = scenario.onActivity { activity ->
-        activity.setContent { PhoneScreen(clips, onLeave = { left = true }) { address } }
+        activity.setContent { PhoneScreen(clips, onLeave = { left = true }, onMakeRoom = {}) { address } }
     }
 
     private fun back() {

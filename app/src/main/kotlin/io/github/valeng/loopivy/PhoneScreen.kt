@@ -52,7 +52,12 @@ private const val QR_MARGIN = 4
 
 /** The phone page is open while this shows, and not a moment longer. */
 @Composable
-fun PhoneScreen(clips: Clips, onLeave: () -> Unit, findAddress: () -> InetAddress? = ::homeNetworkAddress) {
+fun PhoneScreen(
+    clips: Clips,
+    onLeave: () -> Unit,
+    onMakeRoom: (RoomFor) -> Unit,
+    findAddress: () -> InetAddress? = ::homeNetworkAddress,
+) {
     val context = LocalContext.current
     var attempt by remember { mutableIntStateOf(0) }
     var session by remember { mutableStateOf<PhoneSession?>(null) }
@@ -68,7 +73,7 @@ fun PhoneScreen(clips: Clips, onLeave: () -> Unit, findAddress: () -> InetAddres
         when {
             open == null -> Message(R.string.phone_no_network, R.string.phone_try_again) { attempt++ }
             code != null -> CodeToScan(open, code, onLeave)
-            else -> Connected(open, onLeave)
+            else -> Connected(open, onLeave, onMakeRoom.takeIf { clips.library.clips.isNotEmpty() })
         }
     }
 }
@@ -131,7 +136,7 @@ private fun QrPicture(text: String) {
 }
 
 @Composable
-private fun Connected(session: PhoneSession, onLeave: () -> Unit) {
+private fun Connected(session: PhoneSession, onLeave: () -> Unit, onMakeRoom: ((RoomFor) -> Unit)?) {
     val transfer = session.state.transfer
     val moving = transfer is Transfer.Moving
     var leaving by remember { mutableStateOf(false) }
@@ -143,6 +148,7 @@ private fun Connected(session: PhoneSession, onLeave: () -> Unit) {
         transfer = transfer,
         onLeave = leave,
         onCancel = session::cancelTransfer,
+        onMakeRoom = onMakeRoom,
         onAnotherPhone = session::renewCode,
     )
     if (leaving && moving) {
@@ -186,12 +192,17 @@ private fun ProgressBar(percent: Int) {
     )
 }
 
+/** Null unless the last clip did not fit. */
+private fun Transfer?.roomNeeded(): RoomFor? =
+    (this as? Transfer.Failed)?.run { neededBytes?.let { RoomFor(name, it) } }
+
 /** The first button never changes, so that OK does the same thing while clips come and go. */
 @Composable
 private fun ConnectedButtons(
     transfer: Transfer?,
     onLeave: () -> Unit,
     onCancel: () -> Unit,
+    onMakeRoom: ((RoomFor) -> Unit)?,
     onAnotherPhone: () -> Unit,
 ) {
     val first = rememberFirstFocus()
@@ -205,6 +216,10 @@ private fun ConnectedButtons(
         if (moving) {
             TvButton(stringResource(R.string.phone_cancel), onClick = onCancel)
         } else if (!transfer.isRunning) {
+            val roomFor = transfer.roomNeeded()
+            if (roomFor != null && onMakeRoom != null) {
+                TvButton(stringResource(R.string.phone_make_room)) { onMakeRoom(roomFor) }
+            }
             TvButton(stringResource(R.string.phone_another), onClick = onAnotherPhone)
         }
     }

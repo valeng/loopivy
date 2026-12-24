@@ -62,7 +62,9 @@ when its tests pass **and** the TV check is confirmed.
       10-second HEVC sample could start at 0:00 or 0:08 and nowhere else (owner, 2026-12-24). Until then, show on the
       trim screen where a clip can start
 - [ ] Offer to shrink a clip that is too big or cannot play, and show the size before and after
-- [ ] Storage screen: what each clip takes, and what to remove when space is low
+- [ ] Storage screen: what each clip takes, and what to remove when space is low. Built as the owner chose it from
+      pictures (2026-12-25): "Storage" on the clips screen, and "Make room" when a clip from the phone does not fit.
+      Still to see: the TV check
 
 ## 0.4 YouTube links from the phone
 

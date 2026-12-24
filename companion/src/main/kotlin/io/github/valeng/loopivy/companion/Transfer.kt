@@ -26,8 +26,11 @@ sealed interface Transfer {
     /** Stopped on the TV. Nothing was added, and the phone does not go on with its next clip. */
     data class Cancelled(override val name: String) : Transfer
 
-    /** Nothing was added. [reason] says why and what to do, for the user. */
-    data class Failed(override val name: String, val reason: String) : Transfer
+    /**
+     * Nothing was added. [reason] says why and what to do, for the user.
+     * When the TV is too full, [neededBytes] is what has to be free.
+     */
+    data class Failed(override val name: String, val reason: String, val neededBytes: Long? = null) : Transfer
 }
 
 val Transfer?.isRunning: Boolean get() = this is Transfer.Moving || this is Transfer.Checking
