@@ -127,6 +127,9 @@ Add new ones here first; they move up when they get a version.
 
 ## Decided
 
+- 2026-12-24: the icon is three loops in a row made of small TV screens. The version before it, an infinity sign made of
+  strokes, was dropped: it looked too much like EU trade mark 017366477 of Banking Circle. A picture search for the new
+  one, at branddb.wipo.int, is still to be done before 0.1 is public.
 - 2026-12-24: the updater may use `REQUEST_INSTALL_PACKAGES`. It is added together with the updater, not before, and used
   for nothing else. Android still asks the user to allow it, and to confirm each install.
 - 2026-12-24: the exact start for trimming, which re-encodes, and the marks on the trim bar come in 0.3.

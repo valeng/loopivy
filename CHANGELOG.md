@@ -6,7 +6,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
-- A new icon and TV banner: an infinity loop made of small frames, from blue to mint.
+- A new icon and TV banner: three loops in a row made of small TV screens, from blue to mint.
 - Add clips from the phone: scan the code on the TV, choose videos on the page that opens, and watch the progress on
   both screens. No app is needed on the phone. The code works once, and the page is open only while the TV shows it.
 - Paste a link to a video file on the phone page, and the TV gets the video by itself. The phone may sleep meanwhile.
