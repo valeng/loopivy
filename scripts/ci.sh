@@ -28,12 +28,7 @@ if [ "$full" = 1 ]; then
   scripts/test_release.sh
 
   echo "== upgrade from the last released library format"
-  # A released version has a dated heading in the changelog, such as "## [0.1.0] - 2027-01-15".
-  if grep -qE '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' CHANGELOG.md; then
-    ./gradlew --quiet :core:test --tests '*UpgradeFromLastReleaseTest' --rerun
-  else
-    echo "Not applicable: nothing has been released yet."
-  fi
+  ./gradlew --quiet :core:test --tests '*UpgradeFromLastReleaseTest' --rerun
 fi
 
 if [ "$full" = 1 ]; then echo "CI passed (full)."; else echo "CI passed."; fi
