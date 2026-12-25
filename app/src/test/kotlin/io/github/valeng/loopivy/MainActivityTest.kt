@@ -2,6 +2,7 @@ package io.github.valeng.loopivy
 
 import android.app.Application
 import android.content.pm.PackageInfo
+import androidx.activity.compose.setContent
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
@@ -18,6 +19,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.LibraryStore
 import java.io.File
+import java.util.concurrent.CopyOnWriteArrayList
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -112,6 +114,20 @@ class MainActivityTest {
             compose.text(R.string.storage_choose).assertIsDisplayed()
             scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
             compose.text(R.string.library_title).assertIsDisplayed()
+        }
+    }
+
+    @Test
+    fun `opening Loopivy repairs the clips that are already here`() {
+        val store = LibraryStore.open(File(app.filesDir, "library"))
+        val sea = store.import(ClipSource("Sea", 1, byteArrayOf(1).inputStream()), {}, {})
+        val repaired = CopyOnWriteArrayList<File>()
+        val clips = Clips(app, store, repair = { repaired += it; false }, onChange = {})
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { it.setContent { LoopivyScreens(emptyList(), setupSeen = true, {}, { clips }, {}) } }
+
+            compose.waitUntil { repaired.isNotEmpty() }
+            assertEquals(listOf(store.fileOf(sea)), repaired)
         }
     }
 

@@ -30,6 +30,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A check that refuses a clip this TV cannot play and says why: the codec, its form, HDR, the size or the speed.
 
 ### Fixed
+- Videos from some phones showed only black, and so did their trimmed copies: at 60.02 frames per second they were just
+  too fast for the TV's decoder. Loopivy now slows such a clip down by that tiny bit, without re-encoding, or says that
+  the clip is too fast. Clips that are already on the TV are repaired when you open Loopivy.
 - Clips could not be deleted when the TV had no free space at all, just when it is needed most. Loopivy now keeps
   256 KB aside for that.
 - The question before a clip is deleted was squeezed into a narrow window on the TV, with a button nobody could read.

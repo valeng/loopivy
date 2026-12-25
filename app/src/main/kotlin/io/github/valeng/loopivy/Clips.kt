@@ -26,8 +26,9 @@ import io.github.valeng.loopivy.media.ClipProblem
 import io.github.valeng.loopivy.media.PictureSize
 import io.github.valeng.loopivy.media.cutPointsOf
 import io.github.valeng.loopivy.media.describe
+import io.github.valeng.loopivy.media.makePlayable
 import io.github.valeng.loopivy.media.pictureOf
-import io.github.valeng.loopivy.media.requirePlayable
+import io.github.valeng.loopivy.media.repairSpeed
 import io.github.valeng.loopivy.media.R as MediaText
 import io.github.valeng.loopivy.provider.PlayingClip
 import java.io.ByteArrayOutputStream
@@ -41,7 +42,8 @@ private const val JPEG_QUALITY = 85
 class Clips(
     private val context: Context,
     private val store: LibraryStore,
-    private val verify: (File) -> Unit = ::requirePlayable,
+    private val verify: (File) -> Unit = ::makePlayable,
+    private val repair: (File) -> Boolean = ::repairSpeed,
     private val onChange: () -> Unit,
 ) : ClipTarget {
     var library: Library by mutableStateOf(store.library)
@@ -79,7 +81,10 @@ class Clips(
         store.create(trim.name, cut.sizeBytes, write, verify)
     }
 
-    private fun existing(clipId: String) = fileOf(clipId) ?: throw ClipCutException("Clip $clipId is gone")
+    /** For clips that an earlier version let in. Opens every clip, so not from the main thread. */
+    fun repair() {
+        if (store.library.clips.count { repair(fileOf(it)) } > 0) onChange()
+    }
 
     /** Writes to the disk, so not from the main thread. The same goes for [delete]. */
     fun choose(clip: Clip) = change { store.choose(clip.id) }
@@ -106,3 +111,6 @@ class Clips(
         onChange()
     }
 }
+
+private fun Clips.existing(clipId: String): File =
+    fileOf(clipId) ?: throw ClipCutException("Clip $clipId is gone")

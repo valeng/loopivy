@@ -34,10 +34,12 @@ class ClipsTest {
     private val app = ApplicationProvider.getApplicationContext<LoopivyApp>()
     private var changes = 0
     private var problem: IOException? = null
+    private var repairs: (File) -> Boolean = { false }
     private val clips = Clips(
         app,
         LibraryStore.open(File(app.filesDir, "library")),
         verify = { problem?.let { throw it } },
+        repair = { repairs(it) },
         onChange = { changes++ },
     )
 
@@ -83,6 +85,23 @@ class ClipsTest {
         assertThrows(ClipCannotPlayException::class.java) { add("Sunset") }
         assertTrue(clips.library.clips.isEmpty())
         assertEquals(0, changes)
+    }
+
+    @Test
+    fun `a clip that is already here is repaired in its place`() {
+        listOf("Sea", "Forest").forEach(::add)
+        val before = clips.library
+        val forest = clips.fileOf(before.clips.last())
+        changes = 0
+
+        clips.repair()
+        assertEquals("nothing to repair, nothing to announce", 0, changes)
+
+        repairs = { it == forest }
+        clips.repair()
+
+        assertEquals(1, changes)
+        assertEquals(before, clips.library)
     }
 
     @Test

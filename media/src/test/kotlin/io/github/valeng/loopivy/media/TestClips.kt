@@ -7,6 +7,12 @@ import java.nio.ByteBuffer
 internal const val H264_TURNED = "h264-turned.mp4"
 internal const val HEVC_OPEN = "hevc-open.mkv"
 
+/**
+ * A slow clip of 30 seconds at 10.05 frames per second, with its sound before the video. Built like a file from a
+ * phone: the index comes last, and the video data and the header use 64-bit numbers.
+ */
+internal const val H264_JUST_OVER_10 = "h264-just-over-10-fps.mp4"
+
 internal fun resource(name: String) = File(ClipCutTest::class.java.classLoader!!.getResource(name)!!.toURI())
 
 /** What is in each frame of the video, by the time it shows. */

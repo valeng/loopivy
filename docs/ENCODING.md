@@ -31,7 +31,8 @@ The rates are starting targets, to be tuned on real TVs. Loops are sized as rate
 - **4K** only when the TV decodes it in hardware *and* the user picks it. It has four times the pixels, behind
   a launcher's cards. Many TVs also draw their home screen at 1080p.
 - **24 or 30 fps.** 60 fps costs more and adds little to slow scenes. Never change a clip's frame rate: that
-  causes judder.
+  causes judder. One exception (owner, 2026-12-25): a clip up to 1% above a whole speed that the TV's decoder refuses,
+  such as 60.02 from a phone, plays that much slower. It keeps every frame and is not re-encoded, so there is no judder.
 - **10-bit** matters for skies, fog and water, even from an 8-bit source. See the test below.
 - **HDR**: keep out until a TV test shows that Projectivy displays it correctly. Planned for 0.3.
 - **File layout**: MP4 with the index at the front (fast start), a first frame that is a keyframe, and a

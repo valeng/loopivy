@@ -2,6 +2,7 @@ package io.github.valeng.loopivy
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -14,6 +15,8 @@ import io.github.valeng.loopivy.core.LibraryUnreadableException
 import io.github.valeng.loopivy.core.LibraryUnreadableException.Reason
 import io.github.valeng.loopivy.core.SetupStep
 import java.net.InetAddress
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 private enum class Screen { SETUP, LIBRARY, PHONE, STORAGE }
 
@@ -49,6 +52,7 @@ fun LoopivyScreens(
     val route = remember { Route(screen, roomFor) }
     val clips = opened.clips
 
+    LaunchedEffect(clips) { withContext(Dispatchers.IO) { clips?.repair() } }
     BackHandler(enabled = route.screen != Screen.LIBRARY && setupSeen) { route.goBack() }
     when {
         route.screen == Screen.SETUP -> SetupScreen(setupSteps) {

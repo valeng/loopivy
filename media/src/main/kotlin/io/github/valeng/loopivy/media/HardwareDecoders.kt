@@ -1,15 +1,13 @@
 package io.github.valeng.loopivy.media
 
 import android.media.MediaCodecInfo
-import android.media.MediaCodecInfo.CodecCapabilities
 import android.media.MediaCodecList
 import android.os.Build
 
 /** Only hardware counts: a wallpaper decoded by the processor would slow the whole launcher down. */
-internal fun hardwareDecodersFor(mimeType: String): List<CodecCapabilities> =
+internal fun hardwareDecodersFor(mimeType: String): List<MediaCodecInfo> =
     MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos
-        .filter { !it.isEncoder && it.isHardware }
-        .flatMap { codec -> codec.supportedTypes.filter { it == mimeType }.map(codec::getCapabilitiesForType) }
+        .filter { !it.isEncoder && it.isHardware && mimeType in it.supportedTypes }
 
 private val MediaCodecInfo.isHardware: Boolean
     get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) isHardwareAccelerated else !isSoftwareName(name)

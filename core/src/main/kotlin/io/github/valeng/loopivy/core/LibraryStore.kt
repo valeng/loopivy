@@ -61,7 +61,8 @@ public class LibraryStore internal constructor(
      * It plays at once when nothing else is chosen.
      *
      * [onProgress] gets the bytes received so far. Throw from it to cancel.
-     * [verify] gets the whole file. Throw from it to refuse the clip.
+     * [verify] gets the whole file. Throw from it to refuse the clip. It may also correct the file, and then has to
+     * make sure that it is on the disk.
      */
     public fun import(source: ClipSource, onProgress: (Long) -> Unit, verify: (File) -> Unit): Clip =
         create(source.name, source.sizeBytes, { copy(source, it, onProgress) }, verify)

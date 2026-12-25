@@ -10,13 +10,13 @@ import java.io.File
 import java.io.IOException
 
 /**
- * Refuses a clip that this TV cannot show as a wallpaper. Use it as the `verify` step of an import.
+ * Refuses a clip that this TV cannot show as a wallpaper.
  *
  * It trusts what the TV reports about itself. Whether Projectivy plays the clip is only known on a real TV.
  *
  * @throws ClipCannotPlayException with the reason to show.
  */
-fun requirePlayable(file: File) {
+internal fun requirePlayable(file: File) {
     val problem = problemWith(videoTrackOf(file)) ?: return
     throw ClipCannotPlayException(problem)
 }
@@ -37,7 +37,7 @@ private fun videoTrackOf(file: File): MediaFormat {
 private fun isVideo(track: MediaFormat) = track.mimeType.startsWith("video/")
 
 private fun problemWith(video: MediaFormat): ClipProblem? {
-    val decoders = hardwareDecodersFor(video.mimeType)
+    val decoders = hardwareDecodersFor(video.mimeType).map { it.getCapabilitiesForType(video.mimeType) }
     val forProfile = decoders.filter { it.playsProfileOf(video) }
     val forSize = forProfile.mapNotNull { it.videoCapabilities }.filter { it.playsSizeOf(video) }
     return when {
