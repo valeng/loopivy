@@ -64,7 +64,7 @@ when its tests pass **and** the TV check is confirmed.
 - [ ] Offer to shrink a clip that is too big or cannot play, and show the size before and after
 - [ ] Storage screen: what each clip takes, and what to remove when space is low. Built as the owner chose it from
       pictures (2026-12-25): "Storage" on the clips screen, and "Make room" when a clip from the phone does not fit.
-      Still to see: the TV check
+      Deleting also works with not one byte free: Loopivy keeps 256 KB aside for it. Still to see: the TV check
 
 ## 0.4 YouTube links from the phone
 

@@ -25,19 +25,22 @@ public fun interface ClipWriter {
  * - `library.json`: the list of clips and the choice
  * - `clips/<id>`: the videos
  * - `incoming/<id>`: imports that are not finished
+ * - `spare`: room that is given up to save the list when the TV is completely full
  *
  * The list is saved before memory changes, so a failed write leaves both as they were. Open one store per process.
  * Files go through `java.io`, because the newer Java file API needs Android 8.
  */
-public class LibraryStore private constructor(
+public class LibraryStore internal constructor(
     private val directory: File,
     private val freeBytes: () -> Long,
     private val now: () -> Long,
     private val totalBytes: () -> Long,
+    private val write: (File, ByteArray) -> Unit,
 ) {
     private val clipsDirectory = File(directory, "clips")
     private val incomingDirectory = File(directory, "incoming")
     private val libraryFile = File(directory, "library.json")
+    private val spareRoom = SpareRoom(File(directory, "spare"), write)
 
     @Volatile
     public var library: Library = read()
@@ -48,6 +51,7 @@ public class LibraryStore private constructor(
         incomingDirectory.mkdirs()
         clipsDirectory.mkdirs()
         if (!libraryFile.exists()) save(library)
+        spareRoom.keep()
     }
 
     public fun fileOf(clip: Clip): File = File(clipsDirectory, clip.id)
@@ -97,8 +101,12 @@ public class LibraryStore private constructor(
     public fun delete(vararg clipIds: String) {
         val (gone, kept) = library.clips.partition { it.id in clipIds }
         if (gone.isEmpty()) return
-        save(Library(kept, library.chosenClipId.takeIf { it !in clipIds }))
-        gone.forEach { fileOf(it).delete() }
+        try {
+            saveInSpareRoom(Library(kept, library.chosenClipId.takeIf { it !in clipIds }))
+            gone.forEach { fileOf(it).delete() }
+        } finally {
+            spareRoom.keep()
+        }
     }
 
     /** Measured now, because other apps fill the TV too. */
@@ -120,9 +128,16 @@ public class LibraryStore private constructor(
 
     private fun save(changed: Library) {
         val temporary = File(directory, "library.json.tmp")
-        temporary.writeSynced { it.write(encodeLibrary(changed).toByteArray()) }
+        write(temporary, encodeLibrary(changed).toByteArray())
         temporary.moveTo(libraryFile)
         library = changed
+    }
+
+    private fun saveInSpareRoom(changed: Library) = try {
+        save(changed)
+    } catch (_: IOException) {
+        spareRoom.giveUp()
+        save(changed)
     }
 
     private fun read(): Library = when {
@@ -141,7 +156,7 @@ public class LibraryStore private constructor(
             freeBytes: () -> Long = directory::getUsableSpace,
             now: () -> Long = System::currentTimeMillis,
             totalBytes: () -> Long = directory::getTotalSpace,
-        ): LibraryStore = LibraryStore(directory, freeBytes, now, totalBytes)
+        ): LibraryStore = LibraryStore(directory, freeBytes, now, totalBytes, ::writeSynced)
     }
 }
 
@@ -163,6 +178,8 @@ private inline fun File.writeSynced(write: (FileOutputStream) -> Unit) = FileOut
     write(it)
     it.fd.sync()
 }
+
+private fun writeSynced(file: File, bytes: ByteArray) = file.writeSynced { it.write(bytes) }
 
 /** Replaces [target] in one step. */
 private fun File.moveTo(target: File) {

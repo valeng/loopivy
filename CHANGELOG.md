@@ -30,6 +30,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A check that refuses a clip this TV cannot play and says why: the codec, its form, HDR, the size or the speed.
 
 ### Fixed
+- Clips could not be deleted when the TV had no free space at all, just when it is needed most. Loopivy now keeps
+  256 KB aside for that.
 - The question before a clip is deleted was squeezed into a narrow window on the TV, with a button nobody could read.
 - A deleted clip could stay as the wallpaper for up to an hour. Projectivy now asks again after half a minute.
 - The phone page went on saying "On the TV" for a clip that was sent and then deleted on the TV.
