@@ -1,11 +1,23 @@
 Loopivy 0.1.1 (debug) - what to try
 
-New in this build: every screen of the debug app has an orange DEBUG mark at the top.
+New in this build: "Update", the last button under your clips.
+
+The debug app cannot replace itself with a release. So here "Update" installs the real Loopivy 0.1.1 from GitHub over the
+released Loopivy on this TV. Your clips in it should stay. Nothing new is published.
 
 Try this first
-P1. Open Loopivy (debug). Is the mark at the top of every screen: setup, your clips, storage and "Add from phone"?
-P2. Can you read it from the sofa, and does it cover anything?
-P3. Open the released Loopivy. It should have no mark.
+U1. Open Loopivy (debug). Go down to the buttons and right to "Update". Does it fit the look? Press OK.
+U2. It should say "Loopivy 0.1.1 is ready" and "This TV has 0.1.1". The same number twice is right for the debug app.
+    Press "Not now". Are you back at your clips?
+U3. Press "Update" again, then "Download and install". Android has not allowed Loopivy (debug) yet, so two steps show.
+    Press "Open settings". Do you land on the list of apps? Turn on Loopivy (debug) and press Back.
+    Did Loopivy close? If so, open it again: which screen do you see?
+U4. "Download and install" again. Android should ask about Loopivy, not Loopivy (debug). First choose Cancel.
+    Are you back at "Loopivy 0.1.1 is ready"?
+U5. Once more, and now choose Update or Install. Does it say "Loopivy 0.1.1 is installed"?
+U6. Open the released Loopivy. Are your clips still there, and does your wallpaper still play?
+U7. Turn off the TV's internet and press "Update". Is the message clear? Turn it on again and press "Try again".
+The file is only 1.4 MB, so the progress and its Cancel button may be too quick to see. The tests cover them.
 
 Install
 1. On the TV: Settings > System > About, press OK on "Android TV OS build" seven times.

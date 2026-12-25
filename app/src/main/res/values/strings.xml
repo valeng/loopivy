@@ -12,6 +12,7 @@
     <string name="library_title">Your clips</string>
     <string name="library_add">Add from phone</string>
     <string name="library_setup">Setup steps</string>
+    <string name="library_update">Update</string>
     <string name="library_empty">No clips yet. Press “Add from phone” to send a video to this TV.</string>
     <string name="library_hint">Press OK on a clip to make it your wallpaper.</string>
     <string name="library_wallpaper">Your wallpaper</string>
@@ -93,6 +94,29 @@
     <string name="network_blocked">Your phone can only send videos when Loopivy may use the home network. On the TV, open Settings → Apps → Loopivy → Permissions and allow it, then come back.</string>
     <string name="network_open_settings">Open settings</string>
 
+    <string name="update_title">Update Loopivy</string>
+    <string name="update_idle">Loopivy looks for a new version on GitHub only when you press the button.</string>
+    <string name="update_check">Look for an update</string>
+    <string name="update_checking">Looking for a new version on GitHub…</string>
+    <string name="update_up_to_date">You have the newest version, %1$s.</string>
+    <string name="update_found">Loopivy %1$s is ready.</string>
+    <string name="update_found_detail">This TV has %1$s. The download is %2$s. Your clips stay as they are. Loopivy closes while it is updated, so open it again afterwards.</string>
+    <string name="update_install">Download and install</string>
+    <string name="update_not_now">Not now</string>
+    <string name="update_downloading">Downloading Loopivy %1$s…</string>
+    <string name="update_cancel">Cancel</string>
+    <string name="update_stop_question">Stop the update?</string>
+    <string name="update_stop_detail">Loopivy %1$s is not installed yet. If you leave now, you keep the version you have.</string>
+    <string name="update_stop_keep">Keep going</string>
+    <string name="update_stop_confirm">Stop and leave</string>
+    <string name="update_asking">Android now asks whether to install Loopivy %1$s. Loopivy closes while it is updated, so open it again afterwards.</string>
+    <string name="update_ask_again">Ask again</string>
+    <string name="update_installed">Loopivy %1$s is installed.</string>
+    <string name="update_try_again">Try again</string>
+    <string name="update_leave">Back to your clips</string>
+    <string name="update_not_allowed">Android does not let Loopivy install apps yet. Allow it once, and updates can be installed from here.</string>
+    <string name="update_come_back">Press Back to return here. If Loopivy has closed, open it again. Nothing is lost.</string>
+    <string name="update_open_settings">Open settings</string>
     <string name="update_no_connection">Loopivy could not reach GitHub, where its updates are. Nothing was changed. Check the TV’s internet connection and try again.</string>
     <string name="update_no_answer">GitHub gave no usable answer about updates. Nothing was changed. Try again in an hour, or enter 1838996 in the Downloader app.</string>
     <string name="update_no_room">There is not enough room on the TV for the update. Nothing was changed. Free some space and try again.</string>

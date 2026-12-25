@@ -118,7 +118,7 @@ class PhoneScreenTest {
         clips.add(ClipSource("Dunes", 1, byteArrayOf(1).inputStream())) {}
         scenario.onActivity { activity ->
             activity.setContent {
-                LoopivyScreens(emptyList(), setupSeen = true, {}, { clips }, {}, findAddress = { address })
+                LoopivyScreens(emptyList(), setupSeen = true, {}, { clips }, {}, app.updates) { address }
             }
         }
         compose.press(R.string.library_add)

@@ -42,7 +42,9 @@ when its tests pass **and** the TV check is confirmed.
 
 - [ ] **Update inside the app**: checks GitHub Releases when the user presses the button; downloads, checks the
       SHA-256 and the signing certificate, then opens Android's own install prompt. Never silent. The library
-      stays as it was
+      stays as it was. Built, TV check pending. The debug app tests it with the newest real release, which it installs
+      over the released Loopivy. It cannot show Loopivy replacing itself: for that, put a rehearsal APK from before the
+      version bump on the TV, publish 0.2.0, and update from inside the app
 - [x] Direct video links, pasted on the phone page. The TV downloads by itself; https only; a website has to say how
       big the file is. Checked by the owner on the TV, with Cancel on both screens (2026-12-24)
 - [x] Trim by touch on the phone page, snapping to keyframes so nothing is re-encoded. It works on every clip on the
@@ -129,6 +131,10 @@ Add new ones here first; they move up when they get a version.
 
 ## Decided
 
+- 2026-12-25: "Update" is the last button under the clips, chosen by the owner from pictures. It is also there without
+  clips, and when the clips were saved by a newer Loopivy.
+- 2026-12-25: the debug app tests the updater by installing the newest release over the released Loopivy, so nothing has to
+  be published for a test. The owner chose this over a test release on GitHub.
 - 2026-12-24: the icon is three loops in a row made of small TV screens. The version before it, an infinity sign made of
   strokes, was dropped: it looked too much like EU trade mark 017366477 of Banking Circle. The new one was
   looked up at branddb.wipo.int the same day, by codes and by name, and nothing like it was found. Its own picture was

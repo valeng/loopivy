@@ -55,38 +55,40 @@ private val Shade = Brush.verticalGradient(
     1f to Look.Night,
 )
 
+/** Where the buttons of the clips lead. */
+class LibraryWays(
+    val toPhone: () -> Unit,
+    val toStorage: () -> Unit,
+    val toSetup: () -> Unit,
+    val toUpdate: () -> Unit,
+)
+
 /** The clips in a row, and the one that the remote was on last fills the screen, as it would as the wallpaper. */
 @Composable
-fun LibraryScreen(clips: Clips, onAdd: () -> Unit, onStorage: () -> Unit, onSetup: () -> Unit) {
+fun LibraryScreen(clips: Clips, ways: LibraryWays) {
     val library = clips.library
     var lastFocused by remember { mutableStateOf(library.chosenClipId) }
     val shown = library.clips.find { it.id == lastFocused } ?: library.chosenClip ?: library.clips.firstOrNull()
 
     if (shown == null) {
-        NoClips(onAdd, onSetup)
+        NoClips(ways)
     } else {
-        TvTheme { ClipsOnScreen(clips, shown, onFocus = { lastFocused = it.id }, onAdd, onStorage, onSetup) }
+        TvTheme { ClipsOnScreen(clips, shown, onFocus = { lastFocused = it.id }, ways) }
     }
 }
 
 @Composable
-private fun NoClips(onAdd: () -> Unit, onSetup: () -> Unit) = TvScreen(stringResource(R.string.library_title)) {
+private fun NoClips(ways: LibraryWays) = TvScreen(stringResource(R.string.library_title)) {
     BodyText(stringResource(R.string.library_empty))
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-        TvButton(stringResource(R.string.library_add), Modifier.focusRequester(rememberFirstFocus()), onAdd)
-        TvButton(stringResource(R.string.library_setup), onClick = onSetup)
+        TvButton(stringResource(R.string.library_add), Modifier.focusRequester(rememberFirstFocus()), ways.toPhone)
+        TvButton(stringResource(R.string.library_setup), onClick = ways.toSetup)
+        TvButton(stringResource(R.string.library_update), onClick = ways.toUpdate)
     }
 }
 
 @Composable
-private fun ClipsOnScreen(
-    clips: Clips,
-    shown: Clip,
-    onFocus: (Clip) -> Unit,
-    onAdd: () -> Unit,
-    onStorage: () -> Unit,
-    onSetup: () -> Unit,
-) {
+private fun ClipsOnScreen(clips: Clips, shown: Clip, onFocus: (Clip) -> Unit, ways: LibraryWays) {
     val changes = rememberLibraryChanges()
     val addButton = remember { FocusRequester() }
     val pictures = rememberClipPictures(clips, shown)
@@ -104,10 +106,11 @@ private fun ClipsOnScreen(
             ClipFacts(shown, isWallpaper, changes.failed, SideMargin)
             ClipRow(clips, shown, pictures, onFocus, onChoose = { changes.save { clips.choose(it) } })
             Row(SideMargin.focusRestorer(addButton).focusGroup(), Arrangement.spacedBy(14.dp)) {
-                TvButton(stringResource(R.string.library_add), Modifier.focusRequester(addButton), onAdd)
+                TvButton(stringResource(R.string.library_add), Modifier.focusRequester(addButton), ways.toPhone)
                 TvButton(stringResource(R.string.library_delete)) { asking = true }
-                TvButton(stringResource(R.string.storage_title), onClick = onStorage)
-                TvButton(stringResource(R.string.library_setup), onClick = onSetup)
+                TvButton(stringResource(R.string.storage_title), onClick = ways.toStorage)
+                TvButton(stringResource(R.string.library_setup), onClick = ways.toSetup)
+                TvButton(stringResource(R.string.library_update), onClick = ways.toUpdate)
             }
         }
     }

@@ -32,6 +32,7 @@ class MainActivity : ComponentActivity() {
                 onSetupSeen = ::rememberSetup,
                 openClips = { (application as LoopivyApp).clips },
                 onClose = ::finish,
+                updates = (application as LoopivyApp).updates,
             )
         }
     }

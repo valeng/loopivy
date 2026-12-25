@@ -77,7 +77,7 @@ Kotlin, Compose for TV, Media3. Ship 32-bit and 64-bit ARM and x86 whenever nati
 
 | Module | Holds | May use |
 |---|---|---|
-| `core` | Pure Kotlin rules: library, playlists, schedules, link parsing | nothing |
+| `core` | Pure Kotlin rules: library, playlists, schedules, link parsing, releases on GitHub | nothing |
 | `media` | What this TV can play (decoder checks), and cutting a clip without re-encoding | nothing of ours |
 | `companion` | The phone page: a small web server, its web page, the one-time code, the QR code, downloads from links and the trim screen | `core` |
 | `provider` | The service Projectivy calls | `core`, `projectivy-api` |
@@ -203,6 +203,8 @@ developer verification. For anything else pick the sensible default, say which, 
   rehearsal: it gives the signed APK for the TV check and publishes nothing.
 - Every release uploads its APK as `loopivy.apk`. Never change that name or the address
   `github.com/valeng/loopivy/releases/latest/download/loopivy.apk`: the Downloader code, 1838996, points there.
+- The updater in every installed Loopivy reads the tag `vX.Y.Z`, `loopivy.apk` and `loopivy.apk.sha256` as `sha256sum`
+  writes it. Keep all three as they are, and the version in the APK the same as in the tag, or old versions cannot update.
 - SemVer: minor = a finished feature or a library-format change, patch = fixes only, 1.0.0 = the first
   stable release. Every release uses the same key, or TVs cannot update in place. A release has a signed APK, its
   SHA-256 and short notes, and ships only after the owner confirms the TV check.

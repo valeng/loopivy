@@ -18,7 +18,7 @@ import java.net.InetAddress
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private enum class Screen { SETUP, LIBRARY, PHONE, STORAGE }
+private enum class Screen { SETUP, LIBRARY, PHONE, STORAGE, UPDATE }
 
 /** Back leads home, or to the phone's screen while a clip from there waits for room. */
 private class Route(screen: MutableState<Screen>, roomFor: MutableState<RoomFor?>) {
@@ -44,6 +44,7 @@ fun LoopivyScreens(
     onSetupSeen: () -> Unit,
     openClips: () -> Clips,
     onClose: () -> Unit,
+    updates: Updates,
     findAddress: () -> InetAddress? = ::homeNetworkAddress,
 ) {
     val opened = remember { openOrReason(openClips) }
@@ -51,6 +52,10 @@ fun LoopivyScreens(
     val roomFor = rememberSaveable { mutableStateOf<RoomFor?>(null) }
     val route = remember { Route(screen, roomFor) }
     val clips = opened.clips
+    val toUpdate = {
+        updates.check()
+        route.screen = Screen.UPDATE
+    }
 
     LaunchedEffect(clips) { withContext(Dispatchers.IO) { clips?.repair() } }
     BackHandler(enabled = route.screen != Screen.LIBRARY && setupSeen) { route.goBack() }
@@ -59,16 +64,20 @@ fun LoopivyScreens(
             onSetupSeen()
             route.screen = Screen.LIBRARY
         }
-        clips == null -> UnreadableScreen(opened.reason, onClose)
+        route.screen == Screen.UPDATE -> UpdateScreen(updates, route::goBack)
+        clips == null -> UnreadableScreen(opened.reason, toUpdate, onClose)
         route.screen == Screen.PHONE -> LocalNetworkGate {
             PhoneScreen(clips, route::goBack, route::openStorage, findAddress)
         }
         route.screen == Screen.STORAGE -> StorageScreen(clips, route.roomFor, route::goBack)
         else -> LibraryScreen(
             clips = clips,
-            onAdd = { route.screen = Screen.PHONE },
-            onStorage = { route.openStorage(null) },
-            onSetup = { route.screen = Screen.SETUP },
+            ways = LibraryWays(
+                toPhone = { route.screen = Screen.PHONE },
+                toStorage = { route.openStorage(null) },
+                toSetup = { route.screen = Screen.SETUP },
+                toUpdate = toUpdate,
+            ),
         )
     }
 }
@@ -81,12 +90,14 @@ private fun openOrReason(openClips: () -> Clips): Opened = try {
     Opened(null, e.reason)
 }
 
-/** The library is still there and untouched, so the only button leaves. */
+/** The library is still there and untouched. */
 @Composable
-private fun UnreadableScreen(reason: Reason?, onClose: () -> Unit) = TvScreen(stringResource(R.string.library_title)) {
-    Message(
-        text = if (reason == Reason.NEWER_FORMAT) R.string.library_newer else R.string.library_damaged,
-        button = R.string.close,
-        onClick = onClose,
-    )
-}
+private fun UnreadableScreen(reason: Reason?, onUpdate: () -> Unit, onClose: () -> Unit) =
+    TvScreen(stringResource(R.string.library_title)) {
+        if (reason == Reason.NEWER_FORMAT) {
+            BodyText(stringResource(R.string.library_newer))
+            Choices(R.string.library_update to onUpdate, R.string.close to onClose)
+        } else {
+            Message(R.string.library_damaged, R.string.close, onClose)
+        }
+    }

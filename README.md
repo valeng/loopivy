@@ -41,7 +41,12 @@ USB drive, and open it with the file manager on the device.
 
 ### Update
 
-Install the new version over the old one in the same way. Do not uninstall Loopivy first: that deletes your clips.
+From version 0.2.0 on, choose **Update** under your clips. Loopivy looks on GitHub only when you press it, checks what it
+downloads, and then Android asks before anything is installed. The first time, Android also wants you to allow Loopivy to
+install apps, and the screen shows how.
+
+You can also install the new version over the old one in the same way as the first time. Either way your clips stay. Do not
+uninstall Loopivy first: that deletes them.
 
 ## If something looks wrong
 
@@ -63,8 +68,8 @@ The APK ends up in `app/build/outputs/apk/debug/`.
 ## Privacy
 
 No analytics, no accounts, no developer server. Clips stay on the TV. When you paste a link, the TV gets the video
-straight from that website. The page for adding clips is served by the TV
-itself, on your home network only, to one phone at a time and only while its screen is open. That connection is not
+straight from that website. When you press “Update”, it asks GitHub for the newest version, and at no other time. The page
+for adding clips is served by the TV itself, on your home network only, to one phone at a time and only while its screen is open. That connection is not
 encrypted, so use it on a network you trust.
 
 ## Credits

@@ -1,0 +1,73 @@
+package io.github.valeng.loopivy
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.tv.material3.Button
+import androidx.tv.material3.ButtonDefaults
+import androidx.tv.material3.Text
+
+private val ButtonPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
+
+@Composable
+fun TvButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) =
+    WhiteWhenFocused(text, modifier, Modifier, focusedScale = 1.05f, onClick)
+
+/** Fills a column. It does not grow, because that would take it out of the overscan margin. */
+@Composable
+fun WideTvButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) =
+    WhiteWhenFocused(text, modifier, Modifier.fillMaxWidth(), focusedScale = 1f, onClick)
+
+@Composable
+private fun WhiteWhenFocused(
+    text: String,
+    modifier: Modifier,
+    width: Modifier,
+    focusedScale: Float,
+    onClick: () -> Unit,
+) {
+    Button(
+        onClick = onClick,
+        modifier = modifier.then(width),
+        scale = ButtonDefaults.scale(focusedScale = focusedScale),
+        shape = ButtonDefaults.shape(Look.ButtonShape),
+        colors = ButtonDefaults.colors(
+            containerColor = Look.Raised,
+            contentColor = Look.Text,
+            focusedContainerColor = Color.White,
+            focusedContentColor = Look.Night,
+        ),
+        contentPadding = ButtonPadding,
+    ) { Text(text, width, textAlign = TextAlign.Center, style = Look.Label) }
+}
+
+/** Buttons in a row. The focus is on the first one when they appear. */
+@Composable
+fun Choices(vararg choices: Pair<Int, () -> Unit>) {
+    val first = rememberFirstFocus()
+    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        choices.forEachIndexed { index, (text, onClick) ->
+            TvButton(stringResource(text), if (index == 0) Modifier.focusRequester(first) else Modifier, onClick)
+        }
+    }
+}
+
+/** The focus is here when the screen or the dialog opens, because Compose does not give it to anything by itself. */
+@Composable
+fun rememberFirstFocus(): FocusRequester {
+    val requester = remember { FocusRequester() }
+    LaunchedEffect(requester) { requester.requestFocus() }
+    return requester
+}

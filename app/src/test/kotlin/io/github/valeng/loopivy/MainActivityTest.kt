@@ -122,9 +122,12 @@ class MainActivityTest {
         val store = LibraryStore.open(File(app.filesDir, "library"))
         val sea = store.import(ClipSource("Sea", 1, byteArrayOf(1).inputStream()), {}, {})
         val repaired = CopyOnWriteArrayList<File>()
+        val updates = (app as LoopivyApp).updates
         val clips = Clips(app, store, repair = { repaired += it; false }, onChange = {})
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
-            scenario.onActivity { it.setContent { LoopivyScreens(emptyList(), setupSeen = true, {}, { clips }, {}) } }
+            scenario.onActivity {
+                it.setContent { LoopivyScreens(emptyList(), setupSeen = true, {}, { clips }, {}, updates) }
+            }
 
             compose.waitUntil { repaired.isNotEmpty() }
             assertEquals(listOf(store.fileOf(sea)), repaired)
@@ -133,9 +136,9 @@ class MainActivityTest {
 
     @Test
     fun `a library that cannot be read is explained and left alone`() {
-        for ((text, content) in listOf(
-            R.string.library_newer to """{"formatVersion":99}""",
-            R.string.library_damaged to "nonsense",
+        for ((text, content, button) in listOf(
+            Triple(R.string.library_newer, """{"formatVersion":99}""", R.string.library_update),
+            Triple(R.string.library_damaged, "nonsense", R.string.close),
         )) {
             installProjectivy()
             val file = File(app.filesDir, "library/library.json").apply { parentFile!!.mkdirs() }
@@ -143,7 +146,8 @@ class MainActivityTest {
             ActivityScenario.launch(MainActivity::class.java).use {
                 if (compose.hasText(R.string.setup_done)) compose.press(R.string.setup_done)
                 compose.text(text).assertIsDisplayed()
-                compose.text(R.string.close).assertIsFocused()
+                compose.text(button).assertIsFocused()
+                compose.text(R.string.close).assertIsDisplayed()
             }
             assertEquals(content, file.readText())
         }

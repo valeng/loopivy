@@ -170,7 +170,7 @@ class LibraryScreenTest {
         for (name in names) clips.add(ClipSource(name, 1, byteArrayOf(1).inputStream())) {}
         clips.choose(clips.library.clips.first { it.name == wallpaper })
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        scenario.onActivity { it.setContent { LibraryScreen(clips, onAdd = {}, onStorage = {}, onSetup = {}) } }
+        scenario.onActivity { it.setContent { LibraryScreen(clips, LibraryWays({}, {}, {}, {})) } }
         compose.waitForIdle()
     }
 

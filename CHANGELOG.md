@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- “Update” under your clips gets the newest Loopivy from GitHub, and only when you press it. The download is checked
+  against its published checksum and Loopivy's own signature, and then Android asks before it installs. Your clips stay
+  as they are, and a failed or cancelled update changes nothing. The screen shows how to allow it on each kind of TV.
+
 ## [0.1.1] - 2026-12-25
 
 ### Fixed
