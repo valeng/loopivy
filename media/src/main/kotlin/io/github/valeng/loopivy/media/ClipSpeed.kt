@@ -13,7 +13,7 @@ import kotlin.math.floor
 private const val JUST_OVER = 1.01f
 
 /** Films have it, so a decoder that refuses even this does so for another reason. */
-private const val FILM_SPEED = 24f
+internal const val FILM_SPEED = 24f
 
 /**
  * Refuses a clip that this TV cannot show as a wallpaper, and slows down one that is only just too fast. Use it as the

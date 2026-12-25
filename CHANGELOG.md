@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+- 4K clips had a black picture in “Your clips” and on the phone page, although they played as the wallpaper. On a slow TV,
+  Android gives up on a picture of such a large video. Loopivy now makes it itself, from the middle of the clip.
+
 ## [0.1.0] - 2026-12-25
 
 The first release.

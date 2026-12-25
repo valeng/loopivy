@@ -10,8 +10,10 @@ import java.io.File
 private const val ANY_TIME = -1L
 
 /** A picture to recognise the clip by, or null when there is none to get. Slow: not on the main thread. */
+fun pictureOf(file: File, size: PictureSize): Bitmap? = pictureOfLargeVideo(file, size) ?: pictureByAndroid(file, size)
+
 @Suppress("TooGenericExceptionCaught") // For a file it cannot read, Android throws a plain RuntimeException.
-fun pictureOf(file: File, size: PictureSize): Bitmap? {
+private fun pictureByAndroid(file: File, size: PictureSize): Bitmap? {
     val retriever = MediaMetadataRetriever()
     return try {
         retriever.setDataSource(file.path)
