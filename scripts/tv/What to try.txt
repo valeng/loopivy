@@ -1,12 +1,12 @@
 Loopivy 0.1.0 (debug) - what to try
 
-New in this build: phone videos that showed only black should play, also the ones that are already on the TV.
+New in this build: 4K clips should have a picture in "Your clips" and on the phone page.
 
 Try this first
-V1. Open Loopivy and wait about five seconds. Choose a clip that was black, and go home. Does it play now?
-V2. Send a video that was black from the phone again. Does it play, and is it smooth?
-V3. Trim that video on the phone page and use the trimmed copy. Does it play, and does it end where you cut it?
-V4. Are all your other clips still there, and does one that always worked still play?
+P1. Open Loopivy (debug) and move along your clips. Does each clip have a picture, also the 4K ones from the phone?
+P2. Stop on a 4K clip. Does its picture fill the screen, with the right colours? About how long does it take?
+P3. Open Storage, and the phone page. Are the pictures there too?
+P4. Does a video that you filmed upright stand upright?
 
 Install
 1. On the TV: Settings > System > About, press OK on "Android TV OS build" seven times.
