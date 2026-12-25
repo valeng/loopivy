@@ -15,13 +15,14 @@ Turns short videos into moving wallpapers for Projectivy Launcher on your TV.
 ## Install
 
 These steps use [Downloader by AFTVnews](https://www.aftvnews.com/downloader/), a free app from the TV's own app store.
-Menu names differ a little between brands.
+Menu names differ a little between brands. The number in the steps stands for
+`github.com/valeng/loopivy/releases/latest/download/loopivy.apk`, which works in Downloader too.
 
 ### Android TV and Google TV
 
 1. In Settings → System → About, press OK on **Android TV OS build** seven times. Some devices do not need this step.
 2. Install **Downloader by AFTVnews** from the Play Store.
-3. In Downloader, enter `github.com/valeng/loopivy/releases/latest/download/loopivy.apk`.
+3. In Downloader, enter the number **1838996**. It always gets the newest Loopivy.
 4. When the TV refuses to install it, choose **Settings** and allow Downloader. Then go back and choose **Install**.
 5. Open Loopivy and follow the steps on the screen.
 
@@ -30,7 +31,7 @@ Menu names differ a little between brands.
 1. In Settings → My Fire TV (or Device & Software) → About, press OK on the device name seven times.
 2. Install **Downloader** from the Appstore.
 3. Go back to My Fire TV → Developer options → **Install unknown apps**, and turn on Downloader.
-4. In Downloader, enter `github.com/valeng/loopivy/releases/latest/download/loopivy.apk`, then choose **Install**.
+4. In Downloader, enter the number **1838996**, then choose **Install**. It always gets the newest Loopivy.
 5. Open Loopivy and follow the steps on the screen.
 
 ### Projectors and TV boxes without an app store

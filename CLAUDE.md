@@ -202,7 +202,7 @@ developer verification. For anything else pick the sensible default, say which, 
 - Releases are signed on GitHub by `release.yml`, so they work when the owner's PC is off. Run by hand, it is a
   rehearsal: it gives the signed APK for the TV check and publishes nothing.
 - Every release uploads its APK as `loopivy.apk`. Never change that name or the address
-  `github.com/valeng/loopivy/releases/latest/download/loopivy.apk`: the Downloader code points there.
+  `github.com/valeng/loopivy/releases/latest/download/loopivy.apk`: the Downloader code, 1838996, points there.
 - SemVer: minor = a finished feature or a library-format change, patch = fixes only, 1.0.0 = the first
   stable release. Every release uses the same key, or TVs cannot update in place. A release has a signed APK, its
   SHA-256 and short notes, and ships only after the owner confirms the TV check.

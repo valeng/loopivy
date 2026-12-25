@@ -35,7 +35,8 @@ when its tests pass **and** the TV check is confirmed.
 - [x] The `release: 0.1.0` commit: date the changelog section, and take "There is no release yet" out of the README
 - [ ] Install with a number in the Downloader app by AFTVnews. The number belongs to one address, so it stays the same
       only if the address does: every release uploads its APK as `loopivy.apk`, for
-      `github.com/valeng/loopivy/releases/latest/download/loopivy.apk`. This still needs a first release
+      `github.com/valeng/loopivy/releases/latest/download/loopivy.apk`. The owner made the number, 1838996, and it leads
+      there (2026-12-25). Still to see: an install with it on a TV
 
 ## 0.2 Updates and links
 
