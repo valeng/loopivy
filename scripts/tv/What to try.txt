@@ -1,6 +1,7 @@
 Loopivy 0.1.0 (debug) - what to try
 
-New in this build: a storage screen, and "Make room" when a clip from the phone does not fit.
+New in this build: a storage screen, "Make room" when a clip from the phone does not fit, and deleting clips also works
+when the TV has no free space at all.
 
 Try this first (use clips you can lose, or add two copies of a small one)
 N1. In Loopivy, press Down to the buttons and open "Storage". Can you read the bar, the names and the sizes from the
@@ -12,17 +13,21 @@ N3. Tick two clips, press Right and choose "Delete 2 clips". Answer "Keep them":
 N4. Tick the clip that is your wallpaper. Does the question say so? Delete it, choose another clip, and go home. Does
     the new wallpaper play?
 
-Make room (optional: it fills the TV for a moment, and step N8 empties it again)
+Make room (optional: it fills the TV for a moment, and step N9 empties it again)
 N5. Read "Free" on the storage screen and take away 250 MB. Example: 4.0 GB free is 4000, so use 3750.
     On the PC, connect with "Install on TV.bat" first. Then open a command window in the same folder and type:
       adb shell fallocate -l 3750M /data/local/tmp/loopivy-fill
-    If the TV refuses this, skip to N8.
+    If the TV refuses this, skip to N9.
 N6. Open Loopivy again. Does "Your clips" say "Storage is almost full" at the top?
 N7. Send a video of about 200 MB from the phone. The TV should say that it does not fit and show "Make room". Press it.
     Is it clear how much is missing? With enough clips ticked, does it turn green and say "enough"?
     "Keep all clips" leads back without deleting anything.
-N8. Always do this at the end. It gives the storage back:
-      adb shell rm -f /data/local/tmp/loopivy-fill
+N8. Completely full (optional, after N5 to N7). Do not restart the TV or install anything until N9 is done. Type:
+      adb shell dd if=/dev/zero of=/data/local/tmp/loopivy-full bs=1048576
+    It ends by itself with "No space left on device". Then open Storage in Loopivy at once, tick a clip you can lose and
+    delete it. Does it go, without a message that nothing could be saved? If the TV acts strangely, go straight to N9.
+N9. Always do this at the end. It gives the storage back:
+      adb shell rm -f /data/local/tmp/loopivy-fill /data/local/tmp/loopivy-full
 
 Install
 1. On the TV: Settings > System > About, press OK on "Android TV OS build" seven times.
