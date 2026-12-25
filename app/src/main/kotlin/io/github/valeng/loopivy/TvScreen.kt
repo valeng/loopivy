@@ -1,5 +1,6 @@
 package io.github.valeng.loopivy
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -14,7 +15,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -133,4 +138,17 @@ fun ConfirmDialog(question: Question, picture: ImageBitmap? = null, onAnswer: (B
             }
         }
     }
+}
+
+/** What Back and the buttons that leave have to call. It asks [question] first while something is [moving]. */
+@Composable
+fun rememberLeaving(moving: Boolean, question: Question, onLeave: () -> Unit): () -> Unit {
+    var asking by remember { mutableStateOf(false) }
+    val leave = { if (moving) asking = true else onLeave() }
+
+    BackHandler(onBack = leave)
+    if (asking && moving) ConfirmDialog(question) { stop -> if (stop) onLeave() else asking = false }
+    // It arrived while the question was open, so there is nothing left to ask.
+    LaunchedEffect(moving) { if (!moving) asking = false }
+    return leave
 }

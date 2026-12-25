@@ -1,14 +1,11 @@
 package io.github.valeng.loopivy
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -21,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -44,8 +40,6 @@ import io.github.valeng.loopivy.companion.isRunning
 import java.net.InetAddress
 
 private const val CODE_GROUP = 4
-private const val PERCENT = 100
-private const val PROGRESS_SCREENS = 24
 
 /** In squares of the code. Scanners need this much white around it. */
 private const val QR_MARGIN = 4
@@ -139,10 +133,14 @@ private fun QrPicture(text: String) {
 private fun Connected(session: PhoneSession, onLeave: () -> Unit, onMakeRoom: ((RoomFor) -> Unit)?) {
     val transfer = session.state.transfer
     val moving = transfer is Transfer.Moving
-    var leaving by remember { mutableStateOf(false) }
-    val leave = { if (moving) leaving = true else onLeave() }
+    val question = Question(
+        text = stringResource(R.string.phone_stop_question),
+        detail = stringResource(R.string.phone_stop_detail, transfer?.name.orEmpty()),
+        keep = stringResource(R.string.phone_stop_keep),
+        confirm = stringResource(R.string.phone_stop_confirm),
+    )
+    val leave = rememberLeaving(moving, question, onLeave)
 
-    BackHandler(onBack = leave)
     TransferStatus(transfer)
     ConnectedButtons(
         transfer = transfer,
@@ -151,26 +149,11 @@ private fun Connected(session: PhoneSession, onLeave: () -> Unit, onMakeRoom: ((
         onMakeRoom = onMakeRoom,
         onAnotherPhone = session::renewCode,
     )
-    if (leaving && moving) {
-        val question = Question(
-            text = stringResource(R.string.phone_stop_question),
-            detail = stringResource(R.string.phone_stop_detail, transfer.name),
-            keep = stringResource(R.string.phone_stop_keep),
-            confirm = stringResource(R.string.phone_stop_confirm),
-        )
-        ConfirmDialog(question) { stop -> if (stop) onLeave() else leaving = false }
-    }
-    // The clip arrived while the question was open, so there is nothing left to ask.
-    LaunchedEffect(moving) { if (!moving) leaving = false }
 }
 
 @Composable
 private fun TransferStatus(transfer: Transfer?) {
-    Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-        BodyText(statusOf(transfer), Modifier.weight(1f))
-        if (transfer is Transfer.Moving) BodyText(stringResource(R.string.phone_percent, transfer.percent))
-    }
-    if (transfer is Transfer.Moving) ProgressBar(transfer.percent)
+    if (transfer is Transfer.Moving) Progress(statusOf(transfer), transfer.percent) else BodyText(statusOf(transfer))
 }
 
 @Composable
@@ -182,14 +165,6 @@ private fun statusOf(transfer: Transfer?): String = when (transfer) {
     is Transfer.Added -> stringResource(R.string.phone_added, transfer.name)
     is Transfer.Cancelled -> stringResource(R.string.phone_cancelled, transfer.name)
     is Transfer.Failed -> stringResource(R.string.phone_failed, transfer.name, transfer.reason)
-}
-
-@Composable
-private fun ProgressBar(percent: Int) {
-    val lit = PROGRESS_SCREENS * percent / PERCENT
-    Spacer(
-        Modifier.fillMaxWidth().height(21.dp).drawBehind { drawScreens(PROGRESS_SCREENS, lit, gap = 6.dp.toPx()) },
-    )
 }
 
 /** Null unless the last clip did not fit. */

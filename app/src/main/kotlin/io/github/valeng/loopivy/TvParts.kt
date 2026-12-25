@@ -6,7 +6,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,6 +17,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
@@ -24,6 +27,14 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Button
 import androidx.tv.material3.ButtonDefaults
 import androidx.tv.material3.Text
+
+private const val PERCENT = 100
+private const val PROGRESS_SCREENS = 24
+private val NumberWidth = 44.dp
+private val NumberSpace = 20.dp
+
+/** Where the text of a [NumberedStep] starts. */
+val StepTextStart = NumberWidth + NumberSpace
 
 private val ButtonPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
 
@@ -46,6 +57,33 @@ fun ColorSign(color: Color, text: String, textColor: Color = Look.Quiet) {
 
 @Composable
 fun WallpaperSign() = ColorSign(Look.Mint, stringResource(R.string.library_wallpaper), Look.Mint)
+
+/** The number stands on a small screen, like the ones in the icon. */
+@Composable
+fun NumberedStep(number: Int, text: String) {
+    Row(horizontalArrangement = Arrangement.spacedBy(NumberSpace)) {
+        Text(
+            text = number.toString(),
+            modifier = Modifier.width(NumberWidth).background(Look.Raised, RoundedCornerShape(7.dp)),
+            style = Look.Body,
+            textAlign = TextAlign.Center,
+        )
+        BodyText(text)
+    }
+}
+
+/** What is moving, and how far it is. */
+@Composable
+fun Progress(text: String, percent: Int) {
+    Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+        BodyText(text, Modifier.weight(1f))
+        BodyText(stringResource(R.string.phone_percent, percent))
+    }
+    val lit = PROGRESS_SCREENS * percent / PERCENT
+    Spacer(
+        Modifier.fillMaxWidth().height(21.dp).drawBehind { drawScreens(PROGRESS_SCREENS, lit, gap = 6.dp.toPx()) },
+    )
+}
 
 /** Such as "74 MB". */
 @Composable

@@ -9,19 +9,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import io.github.valeng.loopivy.core.SetupStep
-
-private val NumberWidth = 44.dp
-private val NumberSpace = 20.dp
 
 @Composable
 fun SetupScreen(steps: List<SetupStep>, onContinue: () -> Unit) = TvTheme {
@@ -35,8 +30,8 @@ fun SetupScreen(steps: List<SetupStep>, onContinue: () -> Unit) = TvTheme {
             Text(stringResource(R.string.setup_title), style = Look.Title)
         }
         Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
-            steps.forEachIndexed { index, step -> SetupStepRow(number = index + 1, step = step) }
-            Column(Modifier.padding(start = NumberWidth + NumberSpace), Arrangement.spacedBy(18.dp)) {
+            steps.forEachIndexed { index, step -> NumberedStep(index + 1, stringResource(step.text)) }
+            Column(Modifier.padding(start = StepTextStart), Arrangement.spacedBy(18.dp)) {
                 TvButton(
                     text = stringResource(R.string.setup_done),
                     modifier = Modifier.focusRequester(rememberFirstFocus()),
@@ -45,20 +40,6 @@ fun SetupScreen(steps: List<SetupStep>, onContinue: () -> Unit) = TvTheme {
                 HintText(stringResource(R.string.setup_unofficial))
             }
         }
-    }
-}
-
-/** The number stands on a small screen, like the ones in the icon. */
-@Composable
-private fun SetupStepRow(number: Int, step: SetupStep) {
-    Row(horizontalArrangement = Arrangement.spacedBy(NumberSpace)) {
-        Text(
-            text = number.toString(),
-            modifier = Modifier.width(NumberWidth).background(Look.Raised, RoundedCornerShape(7.dp)),
-            style = Look.Body,
-            textAlign = TextAlign.Center,
-        )
-        BodyText(stringResource(step.text))
     }
 }
 
