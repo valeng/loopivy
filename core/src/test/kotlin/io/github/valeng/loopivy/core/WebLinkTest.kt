@@ -4,10 +4,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
-class VideoLinkTest {
+class WebLinkTest {
     @Test
     fun `a pasted link is used as it is, without the spaces around it`() {
-        val link = videoLinkOf(" \n https://videos.example:8443/a/sea.mp4?key=a%2Fb&x=1 \n")!!
+        val link = webLinkOf(" \n https://videos.example:8443/a/sea.mp4?key=a%2Fb&x=1 \n")!!
 
         assertEquals("https://videos.example:8443/a/sea.mp4?key=a%2Fb&x=1", link.address)
         assertEquals("sea", link.name)
@@ -28,13 +28,13 @@ class VideoLinkTest {
             "file:///data/sea.mp4", "https:", "https:///sea.mp4", "https://videos.example/a b.mp4", "https://%%%/",
             "https://name:secret@videos.example/sea.mp4", "look: https://videos.example/sea.mp4",
         )) {
-            assertNull(text, videoLinkOf(text))
+            assertNull(text, webLinkOf(text))
         }
     }
 
     @Test
     fun `a website can send the TV on, but only to another https link`() {
-        val link = videoLinkOf("https://videos.example/a/sea.mp4")!!
+        val link = webLinkOf("https://videos.example/a/sea.mp4")!!
 
         assertEquals("https://videos.example/b/1.mp4", link.redirectedTo("../b/1.mp4")?.address)
         assertEquals("https://cdn.example/1?k=2", link.redirectedTo("https://cdn.example/1?k=2")?.address)
@@ -43,5 +43,5 @@ class VideoLinkTest {
         assertNull(link.redirectedTo("https://%%%/"))
     }
 
-    private fun nameIn(link: String) = videoLinkOf(link)?.name
+    private fun nameIn(link: String) = webLinkOf(link)?.name
 }

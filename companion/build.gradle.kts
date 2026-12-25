@@ -26,6 +26,8 @@ android {
     }
 
     testOptions.unitTests.isIncludeAndroidResources = true
+    // The tests of the app use the fake website too.
+    sourceSets.getByName("test").kotlin.srcDir("src/testShared/kotlin")
     lint.warningsAsErrors = true
 }
 

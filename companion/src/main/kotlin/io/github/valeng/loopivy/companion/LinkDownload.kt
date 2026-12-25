@@ -1,11 +1,12 @@
 package io.github.valeng.loopivy.companion
 
-import io.github.valeng.loopivy.core.VideoLink
+import io.github.valeng.loopivy.core.WebLink
 import java.io.Closeable
 import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
+import java.net.URL
 
 private const val CONNECT_MILLIS = 15_000
 private const val SILENCE_MILLIS = 30_000
@@ -21,18 +22,20 @@ enum class LinkProblem(val text: Int) {
     CONNECTION_LOST(R.string.link_connection_lost),
 }
 
+fun openWebsite(address: String): HttpURLConnection = URL(address).openConnection() as HttpURLConnection
+
 class LinkException(val problem: LinkProblem, cause: Throwable? = null) : IOException("Link: $problem", cause)
 
-/** The video behind one link. [close] ends the download from any thread. */
-internal class LinkDownload(private val open: (String) -> HttpURLConnection) : Closeable {
+/** The file behind one link. [close] ends the download from any thread. */
+class LinkDownload(private val open: (String) -> HttpURLConnection) : Closeable {
     @Volatile
     private var connection: HttpURLConnection? = null
 
     @Volatile
     private var closed = false
 
-    /** The size that the website announced, and the video itself. */
-    fun start(link: VideoLink): Pair<Long, InputStream> = lostOnFailure {
+    /** The size that the website announced, and the file itself. */
+    fun start(link: WebLink): Pair<Long, InputStream> = lostOnFailure {
         val answer = follow(link)
         val size = answer.getHeaderField("Content-Length")?.toLongOrNull() ?: throw LinkException(LinkProblem.NO_SIZE)
         size to WebsiteStream(answer.inputStream, size)
@@ -44,8 +47,8 @@ internal class LinkDownload(private val open: (String) -> HttpURLConnection) : C
     }
 
     /** Step by step instead of by itself, so that every address on the way is checked. */
-    private fun follow(first: VideoLink): HttpURLConnection {
-        var link: VideoLink = first
+    private fun follow(first: WebLink): HttpURLConnection {
+        var link: WebLink = first
         repeat(MAX_STEPS) {
             val answer = ask(link)
             when (answer.responseCode) {
@@ -58,7 +61,7 @@ internal class LinkDownload(private val open: (String) -> HttpURLConnection) : C
         refused()
     }
 
-    private fun ask(link: VideoLink): HttpURLConnection {
+    private fun ask(link: WebLink): HttpURLConnection {
         val next = open(link.address)
         next.instanceFollowRedirects = false
         next.connectTimeout = CONNECT_MILLIS

@@ -4,11 +4,11 @@ import android.content.res.Resources
 import android.net.Uri
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.VIDEO_START_BYTES
-import io.github.valeng.loopivy.core.VideoLink
+import io.github.valeng.loopivy.core.WebLink
 import io.github.valeng.loopivy.core.clipNameOf
 import io.github.valeng.loopivy.core.startsLikeVideo
 import io.github.valeng.loopivy.core.trimmedNameOf
-import io.github.valeng.loopivy.core.videoLinkOf
+import io.github.valeng.loopivy.core.webLinkOf
 import java.io.ByteArrayInputStream
 import java.io.Closeable
 import java.io.File
@@ -90,7 +90,7 @@ internal class ClipReceiver(
 
     /** Answers at once. The TV goes on by itself, also while the phone sleeps. */
     fun fetch(request: HttpRequest): Int = withText(request) { text ->
-        start { download(videoLinkOf(text)) }
+        start { download(webLinkOf(text)) }
     }
 
     /** Answers at once, like [fetch]. */
@@ -121,7 +121,7 @@ internal class ClipReceiver(
         running.finish(name) { receive(ClipSource(name, size, checkedVideo(request.body, ::NotAVideoException))) }
     }
 
-    private fun download(link: VideoLink?) {
+    private fun download(link: WebLink?) {
         val download = LinkDownload(openLink)
         // Hanging up can wait for the network, and Cancel comes from the main thread.
         val name = begin(link?.name.orEmpty()) { thread(name = "link-cancel", isDaemon = true) { download.close() } }

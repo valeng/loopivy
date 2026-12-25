@@ -5,7 +5,6 @@ import java.io.Closeable
 import java.net.HttpURLConnection
 import java.net.InetAddress
 import java.net.Socket
-import java.net.URL
 
 internal const val OK = 200
 internal const val FORBIDDEN = 403
@@ -28,7 +27,7 @@ class PhonePage(
     address: InetAddress,
     private val target: ClipTarget,
     memory: PhoneMemory,
-    openLink: (String) -> HttpURLConnection = { URL(it).openConnection() as HttpURLConnection },
+    openLink: (String) -> HttpURLConnection = ::openWebsite,
     private val onChange: (PhonePageState) -> Unit,
 ) : Closeable {
     private val page = WebPage(resources)
