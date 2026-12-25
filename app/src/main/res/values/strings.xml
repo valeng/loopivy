@@ -92,4 +92,10 @@
     <string name="network_ask_again">Ask again</string>
     <string name="network_blocked">Your phone can only send videos when Loopivy may use the home network. On the TV, open Settings → Apps → Loopivy → Permissions and allow it, then come back.</string>
     <string name="network_open_settings">Open settings</string>
+
+    <string name="update_no_connection">Loopivy could not reach GitHub, where its updates are. Nothing was changed. Check the TV’s internet connection and try again.</string>
+    <string name="update_no_answer">GitHub gave no usable answer about updates. Nothing was changed. Try again in an hour, or enter 1838996 in the Downloader app.</string>
+    <string name="update_no_room">There is not enough room on the TV for the update. Nothing was changed. Free some space and try again.</string>
+    <string name="update_damaged">The download was damaged on the way, so Loopivy deleted it. Nothing was changed. Try again.</string>
+    <string name="update_not_ours">The download was not signed by Loopivy, so it was deleted. Nothing was changed. Try again later. If it happens again, report it at github.com/valeng/loopivy.</string>
 </resources>

@@ -63,6 +63,8 @@ android {
     testOptions.unitTests.isIncludeAndroidResources = true
     // Real video files.
     sourceSets.getByName("test").resources.srcDir("../media/src/test/resources")
+    // The fake website.
+    sourceSets.getByName("test").kotlin.srcDir("../companion/src/testShared/kotlin")
 
     lint {
         warningsAsErrors = true
