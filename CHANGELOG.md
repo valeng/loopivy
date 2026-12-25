@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-25
+
+The first release.
+
+### Known problem
+- On a slow TV, 4K clips can have a black picture in “Your clips” and on the phone page. They still play as the
+  wallpaper. The next version fixes this.
+
 ### Added
 - A storage screen on the TV: how full the TV is and what each clip takes, with the biggest first. Choose one or several
   clips to delete them together, after one question. “Your clips” says when less than 300 MB is free.

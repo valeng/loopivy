@@ -28,12 +28,11 @@ when its tests pass **and** the TV check is confirmed.
 - [x] Serve the chosen clip to Projectivy and announce changes. Seen on the owner's Google TV with Projectivy 4.74
       (2026-12-24)
 - [x] Release signing key, made by the owner and stored in GitHub's encrypted secrets (2026-12-24)
-- [ ] `release.yml`: written, and its script is tested with throwaway keys. Still to see: a rehearsal run on GitHub with
-      the real key. On hold since 2026-12-24: GitHub refuses to start any job on the owner's account and names billing as
-      the reason, also while the repo was public
+- [x] `release.yml`: its script is tested with throwaway keys, and a rehearsal on GitHub signed with the real key
+      (2026-12-25, after GitHub Support unlocked the owner's account)
 - [x] First library-format sample and the upgrade test (`UpgradeFromLastReleaseTest`)
 - [x] Install steps in the README for Android TV, Fire TV and boxes without an app store. Not yet tried on a device
-- [ ] The `release: 0.1.0` commit: date the changelog section, and take "There is no release yet" out of the README
+- [x] The `release: 0.1.0` commit: date the changelog section, and take "There is no release yet" out of the README
 - [ ] Install with a number in the Downloader app by AFTVnews. The number belongs to one address, so it stays the same
       only if the address does: every release uploads its APK as `loopivy.apk`, for
       `github.com/valeng/loopivy/releases/latest/download/loopivy.apk`. This still needs a first release
