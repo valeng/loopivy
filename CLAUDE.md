@@ -208,6 +208,7 @@ developer verification. For anything else pick the sensible default, say which, 
   SHA-256 and short notes, and ships only after the owner confirms the TV check.
 - After a push that changes the app, put the APK, `Install on TV.bat` and a short checklist in the owner's Google
   Drive, `Claude/Loopivy`. The Drive connector works when the PC is off, and takes files up to about 7.5 MB.
+  Delete the files these replace, and any marked `old`, in that folder only: to Drive's trash, once the new ones are there.
 
 ## Working here
 
