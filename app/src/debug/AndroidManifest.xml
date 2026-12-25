@@ -6,5 +6,6 @@
     <application
         android:banner="@drawable/debug_banner"
         android:icon="@drawable/debug_icon"
-        tools:replace="android:banner,android:icon" />
+        android:theme="@style/Theme.Loopivy.Debug"
+        tools:replace="android:banner,android:icon,android:theme" />
 </manifest>

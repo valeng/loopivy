@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Hangs from the top edge. The word starts below the part that some TVs cut off. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="124dp"
+    android:height="56dp"
+    android:viewportWidth="124"
+    android:viewportHeight="56">
+    <path
+        android:fillColor="#FFA726"
+        android:pathData="M0,0h124v48a8,8 0,0 1,-8 8h-108a8,8 0,0 1,-8 -8z" />
+    <group
+        android:scaleX="2.4"
+        android:scaleY="2.4"
+        android:translateX="20"
+        android:translateY="29">
+        <path
+            android:pathData="@string/debug_letters"
+            android:strokeWidth="1.7"
+            android:strokeColor="#0B1020" />
+    </group>
+</vector>

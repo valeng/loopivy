@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The word DEBUG in plain lines, so no font is needed. It is 35 wide and 8 high. -->
+    <string name="debug_letters" translatable="false">M0,0h3l2,2v4l-2,2h-3zM12.5,0h-5v8h5M7.5,4h4M15,0h3.5l1.2,1.2v1.6l-1.2,1.2l1.5,1.5v1.2l-1.3,1.3h-3.7zM15,4h3.5M22.5,0v6.5l1.5,1.5h2l1.5,-1.5v-6.5M35,1.5l-1.5,-1.5h-2l-1.5,1.5v5l1.5,1.5h2l1.5,-1.5v-2.5h-2.5</string>
+
+    <!-- Android draws the overlay above every screen. It cannot take the focus. The released app has none. -->
+    <style name="Theme.Loopivy.Debug">
+        <item name="android:windowContentOverlay">@drawable/debug_mark</item>
+    </style>
+</resources>
