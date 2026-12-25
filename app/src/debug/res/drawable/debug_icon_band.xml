@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The word DEBUG in plain lines, so no font is needed. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="80dp"
+    android:height="80dp"
+    android:viewportWidth="80"
+    android:viewportHeight="80">
+    <path
+        android:fillColor="#FFA726"
+        android:pathData="M0,58h80v22h-80z" />
+    <group
+        android:scaleX="1.45"
+        android:scaleY="1.45"
+        android:translateX="14.625"
+        android:translateY="63.2">
+        <path
+            android:pathData="M0,0h3l2,2v4l-2,2h-3zM12.5,0h-5v8h5M7.5,4h4M15,0h3.5l1.2,1.2v1.6l-1.2,1.2l1.5,1.5v1.2l-1.3,1.3h-3.7zM15,4h3.5M22.5,0v6.5l1.5,1.5h2l1.5,-1.5v-6.5M35,1.5l-1.5,-1.5h-2l-1.5,1.5v5l1.5,1.5h2l1.5,-1.5v-2.5h-2.5"
+            android:strokeWidth="1.7"
+            android:strokeColor="#0B1020" />
+    </group>
+</vector>

@@ -7,6 +7,7 @@ P1. Open Loopivy (debug) and move along your clips. Does each clip have a pictur
 P2. Stop on a 4K clip. Does its picture fill the screen, with the right colours? About how long does it take?
 P3. Open Storage, and the phone page. Are the pictures there too?
 P4. Does a video that you filmed upright stand upright?
+P5. The debug app has an orange DEBUG band on its icon and banner. Can you tell the two apps apart from the sofa?
 
 Install
 1. On the TV: Settings > System > About, press OK on "Android TV OS build" seven times.

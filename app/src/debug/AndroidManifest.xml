@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tells the debug app from the released one, because both can be on the same TV. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application
+        android:banner="@drawable/debug_banner"
+        android:icon="@drawable/debug_icon"
+        tools:replace="android:banner,android:icon" />
+</manifest>
