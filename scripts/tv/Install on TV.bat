@@ -1,6 +1,6 @@
 @echo off
 setlocal
-rem Installs the Loopivy APK in this folder on a TV over the network with ADB.
+rem Installs the Loopivy APK in this folder on a TV that is already paired with this PC.
 cd /d "%~dp0"
 
 set "APK="
@@ -18,40 +18,41 @@ if errorlevel 1 (
   goto :failed
 )
 
-rem Started here, not by "adb connect", so that it does not keep the log file open.
+rem ADB finds a paired TV by itself, but needs a few seconds after it starts.
 adb start-server
-set "LOG=%TEMP%\loopivy-adb-connect.txt"
+echo Looking for the TV...
+set "TRIES=0"
 
-:ask
-echo.
+:find
+rem The same TV can be listed twice, and its name can hold spaces: a tab ends the name, and the first one will do.
 set "TV="
-set /p "TV=IP address of the TV, for example 192.168.1.50 (Enter to quit): "
-if not defined TV goto :failed
-set "PORT="
-set /p "PORT=Port shown under Wireless debugging (Enter for 5555): "
-if not defined PORT set "PORT=5555"
+for /f "skip=1 tokens=1,2 delims=	" %%A in ('adb devices') do if not defined TV if "%%B"=="device" set "TV=%%A"
+if defined TV goto :install
+set /a TRIES+=1
+if %TRIES% geq 15 goto :notfound
+ping -n 3 127.0.0.1 >nul
+goto :find
 
-adb connect %TV%:%PORT% >"%LOG%" 2>&1
-type "%LOG%"
-findstr /c:"cannot " /c:"failed to connect" /c:"failed to resolve" /c:"bad port" "%LOG%" >nul
-if not errorlevel 1 (
-  echo.
-  echo Could not connect. On the TV, open Developer options, then Wireless debugging:
-  echo   - Check the IP address and port on that screen. The port changes, for example after a restart.
-  echo   - If they are right, choose "Pair device with pairing code", then run "adb pair IP:PORT"
-  echo     in this folder with the address on the pairing screen.
-  goto :ask
-)
-echo.
-echo If the TV asks to allow debugging, choose Allow, then
-pause
-adb -s %TV%:%PORT% install -r "%APK%"
+:install
+echo Installing %APK%...
+adb -s "%TV%" install -r "%APK%"
 if errorlevel 1 goto :failed
 
 echo.
 echo Installed %APK%. Now open "What to try.txt".
 pause
 exit /b 0
+
+:notfound
+echo.
+echo ADB cannot see the TV. This is what it lists:
+adb devices
+echo - Turn the TV on, and turn on Wireless debugging in its Developer options.
+echo - "unauthorized" in the list: choose Allow on the TV.
+echo - A VPN on this PC can hide the TV.
+echo - Not paired yet: choose "Pair device with pairing code" on the TV, then run "adb pair IP:PORT" in this folder.
+echo - No Wireless debugging on the TV: run "adb connect IP:5555" in this folder.
+echo Then run this file again.
 
 :failed
 echo.
