@@ -40,11 +40,11 @@ when its tests pass **and** the TV check is confirmed.
 
 ## 0.2 Updates and links
 
-- [ ] **Update inside the app**: checks GitHub Releases when the user presses the button; downloads, checks the
+- [x] **Update inside the app**: checks GitHub Releases when the user presses the button; downloads, checks the
       SHA-256 and the signing certificate, then opens Android's own install prompt. Never silent. The library
-      stays as it was. Built, TV check pending. The debug app tests it with the newest real release, which it installs
-      over the released Loopivy. It cannot show Loopivy replacing itself: for that, put a rehearsal APK from before the
-      version bump on the TV, publish 0.2.0, and update from inside the app
+      stays as it was. Checked by the owner on the TV with the debug app, which installs the newest real release over
+      the released Loopivy (2026-12-26). It cannot show Loopivy replacing itself. Still to see on the TV: put the
+      rehearsal APK from before the version bump on it, and update to 0.2.0 from inside the app
 - [x] Direct video links, pasted on the phone page. The TV downloads by itself; https only; a website has to say how
       big the file is. Checked by the owner on the TV, with Cancel on both screens (2026-12-24)
 - [x] Trim by touch on the phone page, snapping to keyframes so nothing is re-encoded. It works on every clip on the
