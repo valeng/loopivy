@@ -68,6 +68,7 @@ allowed `maven-central.storage-download.googleapis.com` on 2026-12-23).
   working, and hold every push until the owner answers.
 - Hosts that must be reachable: `dl.google.com`, `maven.google.com`, `repo1.maven.org`, `services.gradle.org`,
   `plugins.gradle.org`, and any host they redirect to. If one is blocked, say which, and do not work around it.
+  For the APK of a rehearsal also `*.blob.core.windows.net`, where GitHub keeps it (the owner allowed it on 2026-12-26).
 - There is no KVM, so do not count on an Android emulator. Test screens on the JVM (Robolectric, screenshot tests); real
   playback is tested on the owner's TV.
 
