@@ -98,4 +98,11 @@
     <string name="update_no_room">There is not enough room on the TV for the update. Nothing was changed. Free some space and try again.</string>
     <string name="update_damaged">The download was damaged on the way, so Loopivy deleted it. Nothing was changed. Try again.</string>
     <string name="update_not_ours">The download was not signed by Loopivy, so it was deleted. Nothing was changed. Try again later. If it happens again, report it at github.com/valeng/loopivy.</string>
+    <string name="update_not_installed">Android did not install the update. Loopivy and your clips are as they were. Try again, or enter 1838996 in the Downloader app.</string>
+    <string name="update_allow_app">Press “Open settings” and turn on Loopivy.</string>
+    <string name="update_allow_all">Press “Open settings” and turn on “Unknown sources”.</string>
+    <string name="update_place_app">If the settings do not open: Settings → Apps → Security &amp; restrictions → Unknown sources. Some TVs name them differently.</string>
+    <string name="update_place_all">If the settings do not open: Settings → Security &amp; restrictions → Unknown sources. Some TVs name them differently.</string>
+    <string name="update_place_fire_app">If the settings do not open: Settings → My Fire TV → Developer options → Install unknown apps. No Developer options there? Open About and press OK on the device name seven times.</string>
+    <string name="update_place_fire_all">In the settings: My Fire TV → Developer options → Apps from Unknown Sources. No Developer options there? Open About and press OK on the device name seven times.</string>
 </resources>

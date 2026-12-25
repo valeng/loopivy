@@ -6,6 +6,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
 
+    <!-- Only for the update that the user starts in Loopivy. Android still asks before it installs anything. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <!-- Media3 asks for these to play videos from the internet. Loopivy only reads and writes files with it. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
     <uses-permission android:name="android.permission.WAKE_LOCK" tools:node="remove" />
@@ -35,5 +38,9 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- Only Android answers here, through the PendingIntent that Loopivy gives it for one install. -->
+        <receiver
+            android:name=".InstallAnswer"
+            android:exported="false" />
     </application>
 </manifest>

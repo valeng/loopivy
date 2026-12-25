@@ -30,6 +30,7 @@ enum class UpdateProblem(@StringRes val text: Int) {
     NO_ROOM(R.string.update_no_room),
     DAMAGED(R.string.update_damaged),
     NOT_OURS(R.string.update_not_ours),
+    NOT_INSTALLED(R.string.update_not_installed),
 }
 
 class UpdateException(val problem: UpdateProblem, cause: Throwable? = null) : IOException("Update: $problem", cause)

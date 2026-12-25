@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The debug app cannot replace itself with a release. It installs the newest one next to itself, for the TV test. -->
+    <bool name="update_offers_same_version">true</bool>
+</resources>

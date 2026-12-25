@@ -19,7 +19,11 @@ class PermissionsTest {
             .filterNot { it.startsWith(app.packageName) } // AndroidX makes one for the app's own use.
 
         assertEquals(
-            setOf("android.permission.INTERNET", "android.permission.ACCESS_LOCAL_NETWORK"),
+            setOf(
+                "android.permission.INTERNET",
+                "android.permission.ACCESS_LOCAL_NETWORK",
+                "android.permission.REQUEST_INSTALL_PACKAGES",
+            ),
             asked.toSet(),
         )
     }
