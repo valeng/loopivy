@@ -69,9 +69,9 @@ private fun versionOf(file: File, pictures: List<Pair<Int, Int>>, steps: (Float)
 /** The video and how long it lasts, or null when the file does not say. */
 @OptIn(UnstableApi::class)
 private fun videoIn(file: File): Pair<Format, Long>? = try {
-    readVideo(file) { _, format ->
+    readVideo(file) { extractor, format ->
         if (format.containsKey(MediaFormat.KEY_DURATION)) {
-            videoOf(format) to format.getLong(MediaFormat.KEY_DURATION)
+            videoOf(extractor, format) to format.getLong(MediaFormat.KEY_DURATION)
         } else {
             null
         }

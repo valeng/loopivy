@@ -94,6 +94,16 @@ class PlayableVersionTest {
         assertEquals(3840 to 4, full.width to full.keepsOneIn)
     }
 
+    /** The owner's TV worked for minutes on a WebM file with 60, and then refused the result (2026-12-26). */
+    @Test
+    fun `a file that does not say how fast it is gets measured`() {
+        addPictureDecoder(speed = 30)
+        ShadowPictureDecoder.frame = { frameOf(color = ::grey) }
+        val (usual, full) = playableVersionsOf(clip(H264_4K_120_SILENT, video(H264, 3840, 2160, null)))
+        assertEquals(1920 to 2, usual.width to usual.keepsOneIn)
+        assertEquals(3840 to 4, full.width to full.keepsOneIn)
+    }
+
     @Test
     fun `there is none when the decoder gives no picture, or only a part of it`() {
         addDecoder(H264, profile = CodecProfileLevel.AVCProfileHigh)

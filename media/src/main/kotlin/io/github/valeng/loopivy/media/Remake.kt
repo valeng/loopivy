@@ -17,6 +17,9 @@ private const val MICROS_PER_SECOND = 1_000_000L
 
 private const val USUAL_SPEED = 30f
 
+/** Pictures to look at for the speed. Enough to even out times in whole milliseconds. */
+private const val MEASURED = 240
+
 /** This TV cannot make a clip anew. [code] says where it went wrong, for a bug report. */
 class RemakeException(val code: String, cause: Throwable? = null) : IOException("Not made anew: $code", cause)
 
@@ -37,7 +40,7 @@ internal class Remake(
     private val endMicros: Long,
     target: (Format) -> Target,
 ) : Cut {
-    private val source = readVideo(file) { _, format -> videoOf(format) }
+    private val source = readVideo(file, ::videoOf)
     private val aim = target(source)
     private val video = source.buildUpon().setWidth(aim.width).setHeight(aim.height)
         .setFrameRate(source.frameRate / aim.keepsOneIn).build()
@@ -86,8 +89,19 @@ internal class Remake(
 
 private fun logged(problem: RemakeException) = problem.also { Log.w(LOG_TAG, it.message, it) }
 
-/** The clip's video, with a usual speed when the file does not say. */
+/** The clip's video, with its measured speed when the file does not say it, as WebM files do not. */
 @OptIn(UnstableApi::class)
-internal fun videoOf(format: MediaFormat): Format = MediaFormatUtil.createFormatFromMediaFormat(format).run {
-    if (frameRate > 0) this else buildUpon().setFrameRate(USUAL_SPEED).build()
+internal fun videoOf(extractor: MediaExtractorCompat, format: MediaFormat): Format =
+    MediaFormatUtil.createFormatFromMediaFormat(format).run {
+        if (frameRate > 0) this else buildUpon().setFrameRate(extractor.measuredSpeed() ?: USUAL_SPEED).build()
+    }
+
+/** Pictures per second at the start of the video. Null when there is only one. Leaves the extractor further on. */
+@OptIn(UnstableApi::class)
+internal fun MediaExtractorCompat.measuredSpeed(): Float? {
+    val times = generateSequence { sampleTime.takeIf { it >= 0 }?.also { advance() } }.take(MEASURED).sorted().toList()
+    // They are not stored in the order they show, so some of the last ones are missing.
+    val whole = times.take((times.size + 1) / 2)
+    val micros = if (whole.isEmpty()) 0 else whole.last() - whole.first()
+    return if (micros == 0L) null else (whole.size - 1) * MICROS_PER_SECOND.toFloat() / micros
 }

@@ -19,6 +19,9 @@ internal const val H264_120 = "h264-120-fps.mp4"
 /** 12 grey frames in 4K. */
 internal const val H264_4K_120 = "h264-4k-120-fps.mp4"
 
+/** The same in a file that does not say how fast it is. */
+internal const val H264_4K_120_SILENT = "h264-4k-120-fps.mkv"
+
 internal fun resource(name: String) = File(ClipCutTest::class.java.classLoader!!.getResource(name)!!.toURI())
 
 /** What is in each frame of the video, by the time it shows. */

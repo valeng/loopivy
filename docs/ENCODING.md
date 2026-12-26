@@ -73,6 +73,8 @@ exception. That makes the part again as H.264 with x264, on the TV's processor. 
   fewer. After that a smaller picture comes before fewer frames. Where the TV plays H.264 in 4K, a version of at most 4K is
   a second choice (owner, 2026-12-26): four times the pixels, so about four times the time and the room. HDR is not
   offered: without tone mapping the colours are wrong.
+  A file that does not say how fast it is, such as WebM, is measured first: on the owner's TV, 4K AV1 at 60 fps was made
+  in 155 seconds (599 frames) and then refused, because the TV plays H.264 in 4K at 30 only (2026-12-26).
 - **Only offered** when the TV's H.264 decoder plays that size and speed. A 4K clip at 60 fps can often only be copied.
 
 Measured on 2026-12-26 on the owner's Chromecast with Google TV 4K (Amlogic, 32-bit, 2 GB), for four seconds of a 1080p

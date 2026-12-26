@@ -3,9 +3,12 @@ package io.github.valeng.loopivy.media
 import android.media.MediaCodecInfo.CodecProfileLevel
 import android.media.MediaExtractor
 import android.media.MediaFormat
+import androidx.annotation.OptIn
+import androidx.media3.common.util.UnstableApi
 import java.io.File
 import java.io.IOException
 import kotlin.math.ceil
+import kotlin.math.roundToInt
 
 /**
  * Refuses a clip that this TV cannot show as a wallpaper.
@@ -28,9 +31,15 @@ internal fun playsAsH264(video: MediaFormat, target: Target): Boolean {
     return !video.isHdr && problemWith(made) == null
 }
 
-/** What Android says about the video. Null when it finds none. */
+/** What Android says about the video, and its measured speed when Android does not know that. Null without a video. */
+@OptIn(UnstableApi::class)
 internal fun videoTrackOrNull(file: File): MediaFormat? = try {
-    videoTrackOf(file)
+    videoTrackOf(file).also { track ->
+        val speed = if (track.framesPerSecond == null) readVideo(file) { video, _ -> video.measuredSpeed() } else null
+        if (speed != null) track.setInteger(MediaFormat.KEY_FRAME_RATE, speed.roundToInt())
+    }
+} catch (_: ClipCutException) {
+    null
 } catch (_: ClipCannotPlayException) {
     null
 }
