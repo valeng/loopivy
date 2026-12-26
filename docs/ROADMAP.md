@@ -7,7 +7,6 @@ when its tests pass **and** the TV check is confirmed.
 
 | Decision | Needed before | Recommendation |
 |---|---|---|
-| Whether "Make it smaller" and "Make it play here" may keep 4K. The owner prefers 4K (2026-12-26) | 0.3.0 | Not for "Make it smaller": 4K in H.264 saves little or nothing. For "Make it play here", as a second choice where the TV plays H.264 in 4K; it takes about four times as long |
 | Android developer verification (on hold since 2026-12-24) | The first public APK | Full account, $25. See below |
 
 ## 0.0 Skeleton (now)
@@ -75,7 +74,8 @@ when its tests pass **and** the TV check is confirmed.
 - [ ] Offer the same for a clip from the phone that the TV refuses, when it can still be read: "Make it play here". The
       refused file waits while "Add from phone" is open, and goes without an answer. Built on 2026-12-26 and tried on the
       owner's TV by Claude the same day with 1080p AV1: the offer, Back, the question before stopping, and the result work.
-      Open: the owner's look at such a clip as the wallpaper, and on a TV a clip that is too fast or too large
+      The owner says that the clip looks fine as the wallpaper (2026-12-26). Since then 4K is a second choice, where the TV
+      plays H.264 in 4K. Open: that choice on a TV, and a clip that is too fast or too large
 - [x] Storage screen: what each clip takes, and what to remove when space is low. Built as the owner chose it from
       pictures (2026-12-25): "Storage" on the clips screen, and "Make room" when a clip from the phone does not fit.
       Deleting also works with not one byte free: Loopivy keeps 256 KB aside for it. Checked by the owner on the TV,
@@ -143,6 +143,8 @@ Add new ones here first; they move up when they get a version.
 
 ## Decided
 
+- 2026-12-26: "Make it play here" offers 4K as a second choice, because the owner prefers it. "Make it smaller" stays at
+  1080p at most: 4K in H.264 saves little or nothing.
 - 2026-12-25: "Update" is the last button under the clips, chosen by the owner from pictures. It is also there without
   clips, and when the clips were saved by a newer Loopivy.
 - 2026-12-25: the debug app tests the updater by installing the newest release over the released Loopivy, so nothing has to

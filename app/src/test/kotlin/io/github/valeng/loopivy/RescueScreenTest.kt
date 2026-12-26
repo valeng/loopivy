@@ -47,11 +47,12 @@ class RescueScreenTest {
     private val folder = File(app.filesDir, "library")
     private val making = FakeCut()
     private var plays = true
+    private var versions = listOf(Shrink(1920, 1080, making, keepsOneIn = 2))
     private val clips = Clips(
         app,
         LibraryStore.open(folder),
         verify = { if (!plays) throw ClipCannotPlayException(ClipProblem.FrameRate(3840, 2160, 120)) },
-        findPlayable = { Shrink(1920, 1080, making, keepsOneIn = 2) },
+        findPlayable = { versions },
         onChange = {},
     )
     private lateinit var scenario: ActivityScenario<MainActivity>
@@ -99,6 +100,28 @@ class RescueScreenTest {
         compose.text(R.string.phone_show_clips).assertIsFocused()
         press(Key.DirectionCenter)
         compose.text(R.string.library_title).assertIsDisplayed()
+    }
+
+    @Test
+    fun `4K is a second choice, with what it costs, and the remote starts on the first`() {
+        val full = FakeCut(sizeBytes = 8_000_000)
+        full.steps.release(STEPS)
+        versions = versions + Shrink(3840, 2160, full, keepsOneIn = 4)
+        refuse("Beach")
+        compose.press(R.string.rescue_open)
+
+        compose.text(R.string.rescue_detail_two).assertIsDisplayed()
+        compose.text(R.string.rescue_fewer_each, 2, 4).assertIsDisplayed()
+        compose.onNodeWithText("2.0 MB or 8.0 MB at most").assertIsDisplayed()
+        compose.text(R.string.making_picture, 1920, 1080).assertIsFocused()
+        val bounds = compose.text(R.string.rescue_no).assertIsDisplayed().getBoundsInRoot()
+        assertTrue("$bounds", bounds.bottom <= 513.dp && bounds.right <= 912.dp)
+
+        press(Key.DirectionRight)
+        compose.text(R.string.making_picture, 3840, 2160).assertIsFocused()
+        press(Key.DirectionCenter)
+        compose.waitForText(R.string.phone_added, "Beach")
+        assertTrue("the 1080p version was not made", !making.ended && full.ended)
     }
 
     @Test
@@ -160,7 +183,8 @@ class RescueScreenTest {
         compose.waitForText(R.string.rescue_failed, "DECODER")
         compose.text(R.string.rescue_back).assertIsFocused()
         press(Key.DirectionCenter)
-        compose.waitUntil(5_000) { waitingNames().isEmpty() }
+        compose.waitForText(R.string.phone_step_scan)
+        assertEquals("another try is possible", listOf("Beach"), waitingNames())
         assertEquals(1, clips.library.clips.size)
     }
 

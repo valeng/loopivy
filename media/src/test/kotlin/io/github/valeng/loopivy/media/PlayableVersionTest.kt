@@ -7,7 +7,6 @@ import java.io.File
 import java.io.FileOutputStream
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -40,7 +39,7 @@ class PlayableVersionTest {
         addPictureDecoder(software = true, maxWidth = 720, maxHeight = 720)
         ShadowPictureDecoder.frame = { frameOf { x, y -> Yuv(16 + x / 20, 128, 64 + y / 20) } }
         val large = clip(LARGE, video(H264, 3840, 2160, 10))
-        val file = written(playableVersionOf(large)!!)
+        val file = written(playableVersionsOf(large).single())
 
         assertEquals(1920 to 1080, formatsOf(file).single().run { width to height })
         assertEquals(framesOf(large).keys.sorted(), framesOf(file).keys.sorted())
@@ -53,7 +52,7 @@ class PlayableVersionTest {
         addPictureDecoder(maxWidth = 128, maxHeight = 96, takes = takes)
         ShadowPictureDecoder.frame = { frameOf(width = 128, height = 96) { x, y -> Yuv(16 + x, 128, 64 + y) } }
         val fast = clip(H264_120, video(H264, 128, 96, 120))
-        val file = written(playableVersionOf(fast)!!)
+        val file = written(playableVersionsOf(fast).single())
 
         val video = formatsOf(file).single()
         assertEquals(128 to 96, video.width to video.height)
@@ -65,26 +64,49 @@ class PlayableVersionTest {
     fun `a TV with room for more speed still gets no more than its screen shows`() {
         addPictureDecoder()
         ShadowPictureDecoder.frame = { frameOf(width = 128, height = 96, color = ::grey) }
-        val version = playableVersionOf(clip(H264_120, video(H264, 128, 96, 120)))!!
+        val version = playableVersionsOf(clip(H264_120, video(H264, 128, 96, 120))).single()
         assertEquals(2, version.keepsOneIn)
         ShadowPictureDecoder.frame = { frameOf(color = ::grey) }
-        val usual = playableVersionOf(clip(LARGE, video(H264, 3840, 2160, 60)))!!
+        val usual = playableVersionsOf(clip(LARGE, video(H264, 3840, 2160, 60))).first()
         assertEquals(1, usual.keepsOneIn)
+    }
+
+    @Test
+    fun `a TV that plays more than 1080p can keep 4K`() {
+        addPictureDecoder()
+        ShadowPictureDecoder.frame = { frameOf { x, y -> Yuv(16 + x / 20, 128, 64 + y / 20) } }
+        val large = clip(LARGE, video(H264, 3840, 2160, 60))
+        val (usual, full) = playableVersionsOf(large)
+
+        assertEquals(1920 to 1080, usual.width to usual.height)
+        assertEquals(3840 to 2160, full.width to full.height)
+        assertEquals("four times the dots", usual.sizeBytes * 4.0, full.sizeBytes.toDouble(), 100.0)
+        assertEquals(3840 to 2160, formatsOf(written(full)).single().run { width to height })
+    }
+
+    /** Like the TVs that play H.264 in 4K at 30 pictures per second, and in 1080p at 60. */
+    @Test
+    fun `4K can need fewer pictures per second than 1080p`() {
+        addPictureDecoder(speed = 30)
+        ShadowPictureDecoder.frame = { frameOf(color = ::grey) }
+        val (usual, full) = playableVersionsOf(clip(H264_4K_120, video(H264, 3840, 2160, 120)))
+        assertEquals(1920 to 2, usual.width to usual.keepsOneIn)
+        assertEquals(3840 to 4, full.width to full.keepsOneIn)
     }
 
     @Test
     fun `there is none when the decoder gives no picture, or only a part of it`() {
         addDecoder(H264, profile = CodecProfileLevel.AVCProfileHigh)
         addPictureDecoder(software = true, maxWidth = 720, maxHeight = 720)
-        assertNull(playableVersionOf(clip(LARGE, video(H264, 3840, 2160, 10))))
+        assertNone(playableVersionsOf(clip(LARGE, video(H264, 3840, 2160, 10))))
         ShadowPictureDecoder.frame = { frameOf(width = 2048, height = 2048, color = ::grey) }
-        assertNull(playableVersionOf(clip(LARGE, video(H264, 3840, 2160, 10))))
+        assertNone(playableVersionsOf(clip(LARGE, video(H264, 3840, 2160, 10))))
     }
 
     @Test
     fun `there is none when nothing on the TV can read the clip`() {
         addDecoder(H264, profile = CodecProfileLevel.AVCProfileHigh)
-        assertNull(playableVersionOf(clip(LARGE, video(H264, 3840, 2160, 10))))
+        assertNone(playableVersionsOf(clip(LARGE, video(H264, 3840, 2160, 10))))
     }
 
     @Test
@@ -92,7 +114,7 @@ class PlayableVersionTest {
         addDecoder(H264, maxWidth = 640, maxHeight = 480, profile = CodecProfileLevel.AVCProfileHigh)
         addPictureDecoder(software = true)
         ShadowPictureDecoder.frame = { frameOf(color = ::grey) }
-        assertNull(playableVersionOf(clip(LARGE, video(H264, 3840, 2160, 10))))
+        assertNone(playableVersionsOf(clip(LARGE, video(H264, 3840, 2160, 10))))
     }
 
     @Test
@@ -101,12 +123,12 @@ class PlayableVersionTest {
         ShadowPictureDecoder.frame = { frameOf(color = ::grey) }
         val hdr = video(H264, 3840, 2160, 10)
         hdr.setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_ST2084)
-        assertNull(playableVersionOf(clip(LARGE, hdr)))
+        assertNone(playableVersionsOf(clip(LARGE, hdr)))
     }
 
     @Test
     fun `there is none of what is not a video`() =
-        assertNull(playableVersionOf(folder.newFile().apply { writeText("not a video") }))
+        assertNone(playableVersionsOf(folder.newFile().apply { writeText("not a video") }))
 
     @Suppress("UNUSED_PARAMETER") // The same everywhere.
     private fun grey(x: Int, y: Int) = Yuv(128, 128, 128)
@@ -116,6 +138,8 @@ class PlayableVersionTest {
         resource(name).copyTo(it, overwrite = true)
         ShadowMediaExtractor.addTrack(DataSource.toDataSource(it.path), format, ByteArray(1))
     }
+
+    private fun assertNone(versions: List<Shrink>) = assertEquals(emptyList<Shrink>(), versions)
 
     private fun written(cut: Cut): File = folder.newFile().also { file ->
         FileOutputStream(file).use { cut.writeTo(it) {} }

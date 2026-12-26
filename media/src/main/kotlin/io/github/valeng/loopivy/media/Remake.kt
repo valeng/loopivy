@@ -27,8 +27,8 @@ class RemakeException(val code: String, cause: Throwable? = null) : IOException(
 internal class Target(val width: Int, val height: Int, val pixelsPerBit: Int, val keepsOneIn: Int = 1)
 
 /**
- * Makes a part of a clip anew, as H.264. Use [exactCut], [shrinkOf] or [playableVersionOf], which avoid it when it does
- * not help.
+ * Makes a part of a clip anew, as H.264. Use [exactCut], [shrinkOf] or [playableVersionsOf], which avoid it when it
+ * does not help.
  */
 @OptIn(UnstableApi::class)
 internal class Remake(

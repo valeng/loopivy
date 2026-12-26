@@ -38,10 +38,16 @@ class MakingWords(
     @StringRes val back: Int,
 )
 
-/** A new [version] of a video that takes [sizeBytes] now. [run] makes it, away from the main thread. */
-class Making(val name: String, val sizeBytes: Long, val version: Shrink, val run: (onProgress: (Int) -> Unit) -> Clip)
+/** A new version of a video that takes [sizeBytes] now. [run] makes the one that the user chose from [versions]. */
+class Making(
+    val name: String,
+    val sizeBytes: Long,
+    val versions: List<Shrink>,
+    /** Not for the main thread. */
+    val run: (version: Shrink, onProgress: (Int) -> Unit) -> Clip,
+)
 
-/** Back leads to [onLeave]. [onNo] is a no to the offer, also after a failure. */
+/** Back leads to [onLeave], also after a failure. [onNo] is a no to the offer. */
 class MakingWays(val onLeave: () -> Unit, val onNo: () -> Unit)
 
 private sealed interface MakingState {
@@ -56,21 +62,31 @@ private class MakingWork(private val making: Making) {
     var state by mutableStateOf<MakingState>(MakingState.Offered)
         private set
 
+    /** The chosen one, or all of them while the user chooses. */
+    var versions by mutableStateOf(making.versions)
+        private set
+
     @Volatile
     private var cancelled = false
 
-    fun begin() {
+    fun begin(version: Shrink) {
         cancelled = false
+        versions = listOf(version)
         state = MakingState.Running(0)
     }
 
     /** After [begin], and not on the main thread. */
     fun run() {
         state = try {
-            MakingState.Done(making.run(::show))
+            MakingState.Done(making.run(versions.single(), ::show))
         } catch (e: IOException) {
-            if (cancelled) MakingState.Offered else MakingState.Failed(e)
+            if (cancelled) offerAgain() else MakingState.Failed(e)
         }
+    }
+
+    private fun offerAgain(): MakingState {
+        versions = making.versions
+        return MakingState.Offered
     }
 
     private fun show(percent: Int) {
@@ -102,18 +118,19 @@ fun MakingScreen(
 
     TvScreen(stringResource(words.title), if (running) Modifier.keepScreenOn() else Modifier) {
         rememberLeaving(running, stopQuestion(words), ways.onLeave)
-        val atMost = stringResource(R.string.shrink_at_most, shortSize(making.version.sizeBytes))
-        SizeChange(making, if (state is MakingState.Done) shortSize(state.clip.sizeBytes) else atMost)
+        SizeChange(making, if (state is MakingState.Done) shortSize(state.clip.sizeBytes) else atMost(work.versions))
         when (state) {
             MakingState.Offered -> {
                 offer()
                 HintText(stringResource(R.string.shrink_time))
-                val start = {
-                    work.begin()
-                    scope.launch(Dispatchers.IO) { work.run() }
-                    Unit
+                val starts = making.versions.map { version ->
+                    startText(version, isOnly = making.versions.size == 1) to {
+                        work.begin(version)
+                        scope.launch(Dispatchers.IO) { work.run() }
+                        Unit
+                    }
                 }
-                Choices(R.string.shrink_start to start, words.no to ways.onNo)
+                ChoicesIn(starts + (stringResource(words.no) to ways.onNo))
             }
             is MakingState.Running -> {
                 Progress(stringResource(words.running), state.percent)
@@ -122,10 +139,25 @@ fun MakingScreen(
             is MakingState.Done -> result(state.clip)
             is MakingState.Failed -> {
                 BodyText(reasonOf(state.problem, clips, words), ReadingWidth)
-                Choices(words.back to ways.onNo)
+                Choices(words.back to ways.onLeave)
             }
         }
     }
+}
+
+@Composable
+private fun startText(version: Shrink, isOnly: Boolean) =
+    if (isOnly) stringResource(R.string.shrink_start) else pictureOf(version)
+
+/** Such as "3840 × 2160". */
+@Composable
+private fun pictureOf(version: Shrink) = stringResource(R.string.making_picture, version.width, version.height)
+
+@Composable
+private fun atMost(versions: List<Shrink>): String {
+    val sizes = versions.map { shortSize(it.sizeBytes) }
+    val size = if (sizes.size == 1) sizes.single() else stringResource(R.string.making_or, sizes.first(), sizes.last())
+    return stringResource(R.string.shrink_at_most, size)
 }
 
 @Composable

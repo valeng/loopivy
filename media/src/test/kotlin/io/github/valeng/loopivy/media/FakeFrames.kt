@@ -46,9 +46,11 @@ internal fun addPictureDecoder(
     software: Boolean = false,
     maxWidth: Int = 4096,
     maxHeight: Int = 2176,
+    speed: Int = 60,
     takes: (MediaFormat) -> Boolean = { true },
 ) {
-    addDecoder(H264, maxWidth, maxHeight, profile = CodecProfileLevel.AVCProfileHigh, software = software)
+    val profile = CodecProfileLevel.AVCProfileHigh
+    addDecoder(H264, maxWidth, maxHeight, profile = profile, software = software, speed = speed)
     val codec = object : ShadowMediaCodec.CodecConfig.Codec {
         override fun process(input: ByteBuffer, output: ByteBuffer) {
             samples += input.remaining()

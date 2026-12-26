@@ -53,13 +53,17 @@ private fun WhiteWhenFocused(
     ) { Text(text, width, textAlign = TextAlign.Center, style = Look.Label) }
 }
 
+@Composable
+fun Choices(vararg choices: Pair<Int, () -> Unit>) =
+    ChoicesIn(choices.map { (text, onClick) -> stringResource(text) to onClick })
+
 /** Buttons in a row. The focus is on the first one when they appear. */
 @Composable
-fun Choices(vararg choices: Pair<Int, () -> Unit>) {
+fun ChoicesIn(choices: List<Pair<String, () -> Unit>>) {
     val first = rememberFirstFocus()
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         choices.forEachIndexed { index, (text, onClick) ->
-            TvButton(stringResource(text), if (index == 0) Modifier.focusRequester(first) else Modifier, onClick)
+            TvButton(text, if (index == 0) Modifier.focusRequester(first) else Modifier, onClick)
         }
     }
 }

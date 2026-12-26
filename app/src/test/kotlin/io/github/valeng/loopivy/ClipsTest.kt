@@ -47,7 +47,7 @@ class ClipsTest {
         LibraryStore.open(File(app.filesDir, "library")),
         verify = { problem?.let { throw it } },
         repair = { repairs(it) },
-        findPlayable = { version },
+        findPlayable = { listOfNotNull(version) },
         onChange = { changes++ },
     )
 
@@ -109,7 +109,7 @@ class ClipsTest {
 
         problem = null
         val sea = clips.rescues.waiting.first()
-        assertEquals("Sea", clips.rescue(sea) {}.name)
+        assertEquals("Sea", clips.rescue(sea, version!!) {}.name)
         assertEquals(1L, clips.library.clips.single().sizeBytes)
         assertFalse(sea.video.file.exists())
         assertEquals(listOf("Forest"), clips.rescues.waiting.map { it.video.name })
@@ -125,7 +125,7 @@ class ClipsTest {
         version = Shrink(1920, 1080, FixedCut(byteArrayOf(7)))
         assertThrows(RescueException::class.java) { add("Sea") }
         // The TV does not play the result either.
-        assertThrows(ClipCannotPlayException::class.java) { clips.rescue(clips.rescues.waiting.single()) {} }
+        assertThrows(ClipCannotPlayException::class.java) { clips.rescue(clips.rescues.waiting.single(), version!!) {} }
         assertTrue(clips.rescues.waiting.single().video.file.exists())
         assertEquals(emptyList<TvClip>(), clips.clips)
     }

@@ -19,13 +19,17 @@ private val WORDS = MakingWords(
 @Composable
 fun RescueScreen(clips: Clips, rescue: Rescue, onBack: () -> Unit, onDrop: () -> Unit, onShowClips: () -> Unit) {
     val video = rescue.video
-    val making = remember { Making(video.name, video.file.length(), rescue.version) { clips.rescue(rescue, it) } }
+    val making = remember {
+        Making(video.name, video.file.length(), rescue.versions) { version, onProgress ->
+            clips.rescue(rescue, version, onProgress)
+        }
+    }
     MakingScreen(
         clips = clips,
         making = making,
         words = WORDS,
         ways = MakingWays(onLeave = onBack, onNo = onDrop),
-        offer = { Offer(rescue.version) },
+        offer = { Offer(rescue.versions) },
         result = { clip ->
             BodyText(stringResource(R.string.phone_added, clip.name), ReadingWidth)
             Choices(R.string.phone_show_clips to onShowClips, R.string.rescue_back to onBack)
@@ -34,9 +38,20 @@ fun RescueScreen(clips: Clips, rescue: Rescue, onBack: () -> Unit, onDrop: () ->
 }
 
 @Composable
-private fun Offer(version: Shrink) {
-    BodyText(stringResource(R.string.rescue_detail, version.width, version.height), ReadingWidth)
-    if (version.keepsOneIn > 1) HintText(stringResource(R.string.rescue_fewer, version.keepsOneIn), ReadingWidth)
+private fun Offer(versions: List<Shrink>) {
+    val usual = versions.first()
+    val full = versions.last()
+    val detail = if (full == usual) {
+        stringResource(R.string.rescue_detail, usual.width, usual.height)
+    } else {
+        stringResource(R.string.rescue_detail_two)
+    }
+    BodyText(detail, ReadingWidth)
+    if (full.keepsOneIn > usual.keepsOneIn) {
+        HintText(stringResource(R.string.rescue_fewer_each, usual.keepsOneIn, full.keepsOneIn), ReadingWidth)
+    } else if (usual.keepsOneIn > 1) {
+        HintText(stringResource(R.string.rescue_fewer, usual.keepsOneIn), ReadingWidth)
+    }
 }
 
 /** Which videos wait for an answer, if any. */

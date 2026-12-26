@@ -23,7 +23,7 @@ private val TOP_LEVELS = mapOf(
 internal fun decoderName(software: Boolean) = if (software) "c2.android.video" else "OMX.vendor.video"
 
 /**
- * Gives the fake TV a decoder that plays its largest size at 60 frames per second.
+ * Gives the fake TV a decoder that plays its largest size at [speed] frames per second.
  * Call it before the first check: Android reads the list of decoders once per process.
  */
 internal fun addDecoder(
@@ -34,6 +34,7 @@ internal fun addDecoder(
     profile: Int = 1,
     software: Boolean = false,
     encoder: Boolean = false,
+    speed: Int = FULL_SPEED,
 ) {
     val blocks = (maxWidth / BLOCK) * (maxHeight / BLOCK)
     val limits = MediaFormat.createVideoFormat(mimeType, maxWidth, maxHeight).apply {
@@ -41,7 +42,7 @@ internal fun addDecoder(
         setString("alignment", "${alignment}x$alignment")
         setString("block-size", "${BLOCK}x$BLOCK")
         setString("block-count-range", "1-$blocks")
-        setString("blocks-per-second-range", "1-${blocks * FULL_SPEED}")
+        setString("blocks-per-second-range", "1-${blocks * speed}")
     }
     val capabilities = CodecCapabilitiesBuilder.newBuilder()
         .setMediaFormat(limits)

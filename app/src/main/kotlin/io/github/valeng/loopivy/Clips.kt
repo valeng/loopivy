@@ -34,7 +34,7 @@ import io.github.valeng.loopivy.media.describe
 import io.github.valeng.loopivy.media.exactCut
 import io.github.valeng.loopivy.media.makePlayable
 import io.github.valeng.loopivy.media.pictureOf
-import io.github.valeng.loopivy.media.playableVersionOf
+import io.github.valeng.loopivy.media.playableVersionsOf
 import io.github.valeng.loopivy.media.repairSpeed
 import io.github.valeng.loopivy.media.shrinkOf
 import io.github.valeng.loopivy.media.what
@@ -54,7 +54,7 @@ class Clips(
     private val verify: (File) -> Unit = ::makePlayable,
     private val repair: (File) -> Boolean = ::repairSpeed,
     val findShrink: (File) -> Shrink? = ::shrinkOf,
-    findPlayable: (File) -> Shrink? = ::playableVersionOf,
+    findPlayable: (File) -> List<Shrink> = ::playableVersionsOf,
     private val onChange: () -> Unit,
 ) : ClipTarget {
     var library: Library by mutableStateOf(store.library)

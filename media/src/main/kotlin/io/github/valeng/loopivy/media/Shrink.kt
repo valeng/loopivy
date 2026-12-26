@@ -5,7 +5,6 @@ import androidx.annotation.OptIn
 import androidx.media3.common.Format
 import androidx.media3.common.util.UnstableApi
 import java.io.File
-import kotlin.math.ceil
 import kotlin.math.roundToInt
 
 /** 6 Mbit/s at 1080p and 30 frames per second. See `docs/ENCODING.md`. */
@@ -19,6 +18,9 @@ private const val SCREEN_SPEED = 60
 /** The long and the short side of the picture. The first one that the TV plays is used. */
 private val PICTURES = listOf(1920 to 1080, 1280 to 720)
 
+/** 4K has four times the pixels, so it takes longer to make and more room. Only when the user asks for it. */
+private val FULL_PICTURE = listOf(3840 to 2160)
+
 /**
  * A whole clip made anew, in a file of at most [sizeBytes]. Its picture is [width] x [height], as it is stored. It has
  * the first of every [keepsOneIn] pictures.
@@ -30,17 +32,17 @@ class Shrink(val width: Int, val height: Int, private val cut: Cut, val keepsOne
  * this TV cannot play it. Reads the file, so not from the main thread.
  */
 fun shrinkOf(file: File): Shrink? =
-    versionOf(file) { listOf(1) }?.takeIf { it.sizeBytes < file.length() * WORTHWHILE }
+    versionOf(file, PICTURES) { listOf(1) }?.takeIf { it.sizeBytes < file.length() * WORTHWHILE }
 
 /**
- * A version that plays of a clip that this TV refuses: H.264 of at most 1080p, with fewer pictures per second when it
- * is too fast. Null when the TV cannot even read the clip slowly. HDR is left out: its colours would come out wrong.
- * Reads the file, so not from the main thread.
+ * Versions that play of a clip that this TV refuses: H.264 of at most 1080p, and of at most 4K where that is more and
+ * the TV plays it. With fewer pictures per second when it is too fast. Empty when the TV cannot even read the clip
+ * slowly, and for HDR, whose colours would come out wrong. Reads the file, so not from the main thread.
  */
-fun playableVersionOf(file: File): Shrink? = try {
-    if (isInHdr(file)) null else versionOf(file, ::evenSteps)?.takeIf { givesWholePicture(file) }
-} catch (_: ClipCannotPlayException) {
-    null
+fun playableVersionsOf(file: File): List<Shrink> {
+    val usual = versionOf(file, PICTURES, ::evenSteps)
+    val full = usual?.let { versionOf(file, FULL_PICTURE, ::evenSteps) }?.takeIf { it.width > usual.width }
+    return listOfNotNull(usual, full).takeIf { it.isNotEmpty() && givesWholePicture(file) }.orEmpty()
 }
 
 /**
@@ -54,19 +56,14 @@ private fun evenSteps(speed: Float): List<Int> {
 
 /** The best one that this TV plays: rather a smaller picture than fewer of them. */
 @OptIn(UnstableApi::class)
-private fun versionOf(file: File, steps: (Float) -> List<Int>): Shrink? {
+private fun versionOf(file: File, pictures: List<Pair<Int, Int>>, steps: (Float) -> List<Int>): Shrink? {
     val (video, duration) = videoIn(file) ?: return null
+    val track = videoTrackOrNull(file)
     val targets = steps(video.frameRate).flatMap { step ->
-        PICTURES.map { (long, short) -> video.within(long, short, step) }
+        pictures.map { (long, short) -> video.within(long, short, step) }
     }
-    val best = targets.find { target -> playsAsH264(file) { it.become(target) } }
+    val best = targets.find { track != null && playsAsH264(track, it) }
     return best?.run { Shrink(width, height, Remake(file, 0, duration) { this }, keepsOneIn) }
-}
-
-private fun MediaFormat.become(target: Target) {
-    setInteger(MediaFormat.KEY_WIDTH, target.width)
-    setInteger(MediaFormat.KEY_HEIGHT, target.height)
-    framesPerSecond?.let { setInteger(MediaFormat.KEY_FRAME_RATE, ceil(it / target.keepsOneIn.toFloat()).toInt()) }
 }
 
 /** The video and how long it lasts, or null when the file does not say. */

@@ -38,4 +38,5 @@ fun exactCut(file: File, startMicros: Long, endMicros: Long): Cut {
 }
 
 /** Whether this TV can play the clip once it is H.264, which is what an exact start makes of it. */
-fun canCutExactly(file: File): Boolean = playsAsH264(file) {}
+fun canCutExactly(file: File): Boolean =
+    videoTrackOrNull(file)?.let { playsAsH264(it, Target(it.width, it.height, PIXELS_PER_BIT)) } ?: false

@@ -18,7 +18,11 @@ private val WORDS = MakingWords(
 /** Makes a smaller version of [clip]. [onLeave] gets it when it is to take the place of [clip]. */
 @Composable
 fun ShrinkScreen(clips: Clips, clip: Clip, shrink: Shrink, onLeave: (Clip?) -> Unit) {
-    val making = remember { Making(clip.name, clip.sizeBytes, shrink) { clips.shrink(clip, shrink, it) } }
+    val making = remember {
+        Making(clip.name, clip.sizeBytes, listOf(shrink)) { version, onProgress ->
+            clips.shrink(clip, version, onProgress)
+        }
+    }
     val leave = { onLeave(null) }
     MakingScreen(
         clips = clips,

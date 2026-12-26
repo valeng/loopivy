@@ -13,8 +13,8 @@ import java.io.File
 import java.io.IOException
 import kotlin.concurrent.thread
 
-/** A [video] that this TV refused, and a [version] of it that would play. */
-class Rescue(val video: RefusedVideo, val version: Shrink)
+/** A [video] that this TV refused, and the [versions] of it that would play. The larger one comes last. */
+class Rescue(val video: RefusedVideo, val versions: List<Shrink>)
 
 /** The video was refused, and waits as a [Rescue]. */
 class RescueException(val problem: ClipProblem, cause: Throwable) :
@@ -24,7 +24,7 @@ class RescueException(val problem: ClipProblem, cause: Throwable) :
 class Rescues(
     private val room: WaitingRoom,
     private val verify: (File) -> Unit,
-    private val findPlayable: (File) -> Shrink?,
+    private val findPlayable: (File) -> List<Shrink>,
 ) {
     /** The oldest first. */
     var waiting: List<Rescue> by mutableStateOf(emptyList())
@@ -35,12 +35,12 @@ class Rescues(
         verify(file)
     } catch (e: ClipCannotPlayException) {
         val video = room.add(name, file)
-        val version = findPlayable(video.file)
-        if (version == null) {
+        val versions = findPlayable(video.file)
+        if (versions.isEmpty()) {
             room.drop(video)
             throw e
         }
-        update(Rescue(video, version))
+        update(Rescue(video, versions))
         throw RescueException(e.problem, e)
     }
 
@@ -62,6 +62,6 @@ class Rescues(
     }
 }
 
-/** Adds the version that plays, and drops the video. */
-fun Clips.rescue(rescue: Rescue, onProgress: (Int) -> Unit): Clip =
-    make(rescue.video.name, rescue.version, onProgress).also { rescues.drop(listOf(rescue)) }
+/** Adds one of the versions that play, and drops the video. */
+fun Clips.rescue(rescue: Rescue, version: Shrink, onProgress: (Int) -> Unit): Clip =
+    make(rescue.video.name, version, onProgress).also { rescues.drop(listOf(rescue)) }

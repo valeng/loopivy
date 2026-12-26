@@ -69,8 +69,10 @@ exception. That makes the part again as H.264 with x264, on the TV's processor. 
   The TV's decoder chip reads the clip if it can, at its own pace, because then the speed does not matter. Otherwise one
   of Android's software decoders does, which not every TV has. Their size limits are about real time and do not count: the
   owner's TV says that its AV1 decoder ends at 720 x 720, and it read three seconds of 1080p in 9 seconds (2026-12-26).
-  So Loopivy offers this only after the decoder has given one whole picture. More than 60 frames per second becomes 60 or fewer. After
-  that a smaller picture comes before fewer frames. HDR is not offered: without tone mapping the colours are wrong.
+  So Loopivy offers this only after the decoder has given one whole picture. More than 60 frames per second becomes 60 or
+  fewer. After that a smaller picture comes before fewer frames. Where the TV plays H.264 in 4K, a version of at most 4K is
+  a second choice (owner, 2026-12-26): four times the pixels, so about four times the time and the room. HDR is not
+  offered: without tone mapping the colours are wrong.
 - **Only offered** when the TV's H.264 decoder plays that size and speed. A 4K clip at 60 fps can often only be copied.
 
 Measured on 2026-12-26 on the owner's Chromecast with Google TV 4K (Amlogic, 32-bit, 2 GB), for four seconds of a 1080p

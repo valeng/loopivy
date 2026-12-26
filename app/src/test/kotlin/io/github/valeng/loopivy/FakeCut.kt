@@ -9,14 +9,12 @@ private const val MB = 1_000_000
 internal const val STEPS = 10
 
 /** Goes one step for each permit in [steps], and makes 1 MB. */
-internal class FakeCut : Cut {
+internal class FakeCut(override val sizeBytes: Long = 2L * MB) : Cut {
     val steps = Semaphore(0)
     var problem: RemakeException? = null
 
     @Volatile
     var ended = false
-
-    override val sizeBytes = 2L * MB
 
     override fun writeTo(output: FileOutputStream, onProgress: (Long) -> Unit) = try {
         for (step in 1..STEPS) {

@@ -5,6 +5,7 @@ import android.media.MediaExtractor
 import android.media.MediaFormat
 import java.io.File
 import java.io.IOException
+import kotlin.math.ceil
 
 /**
  * Refuses a clip that this TV cannot show as a wallpaper.
@@ -18,18 +19,21 @@ internal fun requirePlayable(file: File) {
     throw ClipCannotPlayException(problem)
 }
 
-/** Whether this TV can play the clip once it is H.264, after a [change] to the video, such as a smaller size. */
-internal fun playsAsH264(file: File, change: (MediaFormat) -> Unit): Boolean = try {
-    val video = videoTrackOf(file)
-    video.setString(MediaFormat.KEY_MIME, MediaFormat.MIMETYPE_VIDEO_AVC)
-    video.setInteger(MediaFormat.KEY_PROFILE, CodecProfileLevel.AVCProfileHigh)
-    change(video)
-    problemWith(video) == null
-} catch (_: ClipCannotPlayException) {
-    false
+/** Whether this TV plays [video] once it is made anew as H.264 like [target]. */
+internal fun playsAsH264(video: MediaFormat, target: Target): Boolean {
+    val made = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, target.width, target.height)
+    made.setInteger(MediaFormat.KEY_PROFILE, CodecProfileLevel.AVCProfileHigh)
+    val speed = video.framesPerSecond?.let { ceil(it / target.keepsOneIn.toFloat()).toInt() }
+    if (speed != null) made.setInteger(MediaFormat.KEY_FRAME_RATE, speed)
+    return !video.isHdr && problemWith(made) == null
 }
 
-internal fun isInHdr(file: File): Boolean = videoTrackOf(file).isHdr
+/** What Android says about the video. Null when it finds none. */
+internal fun videoTrackOrNull(file: File): MediaFormat? = try {
+    videoTrackOf(file)
+} catch (_: ClipCannotPlayException) {
+    null
+}
 
 private fun videoTrackOf(file: File): MediaFormat {
     val extractor = MediaExtractor()

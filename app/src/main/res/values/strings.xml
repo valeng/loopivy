@@ -81,8 +81,15 @@
     <!-- %1$s is a technical code for a bug report. -->
     <string name="shrink_failed">This TV could not make a smaller version. Your clip is still there as it was. (%1$s)</string>
 
+    <!-- The size of a picture, on a button. -->
+    <string name="making_picture">%1$d\u00A0×\u00A0%2$d</string>
+    <!-- Two sizes of a file: "8.6 MB or 33 MB" -->
+    <string name="making_or">%1$s or %2$s</string>
+
     <string name="rescue_open">Make it play here</string>
     <string name="rescue_detail">Loopivy makes a new version without sound that this TV plays, with a picture of %1$d\u00A0×\u00A0%2$d. It can lose a little sharpness.</string>
+    <string name="rescue_detail_two">Loopivy makes a new version without sound that this TV plays. The larger picture is sharper, but it takes longer to make and needs more room.</string>
+    <string name="rescue_fewer_each">The video is too fast for this TV, so the new version has fewer pictures per second: 1 of every %1$d, or with the larger picture 1 of every %2$d. Movement can look a little less smooth.</string>
     <string name="rescue_fewer">The video is too fast for this TV, so the new version has fewer pictures per second: 1 of every %1$d. Movement can look a little less smooth.</string>
     <string name="rescue_no">Do without it</string>
     <string name="rescue_running">Making a version that plays…</string>
