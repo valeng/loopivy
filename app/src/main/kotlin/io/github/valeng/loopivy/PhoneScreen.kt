@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -44,13 +43,43 @@ private const val CODE_GROUP = 4
 /** In squares of the code. Scanners need this much white around it. */
 private const val QR_MARGIN = 4
 
-/** The phone page is open while this shows, and not a moment longer. */
+/** Adds clips from the phone, and makes the ones play that this TV refuses. */
 @Composable
 fun PhoneScreen(
     clips: Clips,
     onLeave: () -> Unit,
     onMakeRoom: (RoomFor) -> Unit,
     findAddress: () -> InetAddress? = ::homeNetworkAddress,
+) {
+    var rescuing by remember { mutableStateOf<Rescue?>(null) }
+    // Refused videos can be large, so they wait only while someone is here to answer.
+    LifecycleStartEffect(clips) {
+        onStopOrDispose {
+            rescuing = null
+            clips.rescues.run { dropLater(waiting) }
+        }
+    }
+    val rescue = rescuing
+    if (rescue == null) {
+        PageOnPhone(clips, onLeave, onMakeRoom, onRescue = { rescuing = it }, findAddress)
+    } else {
+        val back = { rescuing = null }
+        val drop = {
+            back()
+            clips.rescues.dropLater(listOf(rescue))
+        }
+        RescueScreen(clips, rescue, onBack = back, onDrop = drop, onShowClips = onLeave)
+    }
+}
+
+/** The phone page is open while this shows, and not a moment longer. */
+@Composable
+private fun PageOnPhone(
+    clips: Clips,
+    onLeave: () -> Unit,
+    onMakeRoom: (RoomFor) -> Unit,
+    onRescue: (Rescue) -> Unit,
+    findAddress: () -> InetAddress?,
 ) {
     val context = LocalContext.current
     var attempt by remember { mutableIntStateOf(0) }
@@ -66,8 +95,11 @@ fun PhoneScreen(
         val code = open?.state?.code
         when {
             open == null -> Message(R.string.phone_no_network, R.string.phone_try_again) { attempt++ }
-            code != null -> CodeToScan(open, code, onLeave)
-            else -> Connected(open, onLeave, onMakeRoom.takeIf { clips.library.clips.isNotEmpty() })
+            code != null -> CodeToScan(open, code, clips.rescues.waiting, onLeave, onRescue)
+            else -> {
+                val makeRoom = onMakeRoom.takeIf { clips.library.clips.isNotEmpty() }
+                Connected(open, clips.rescues.waiting, onLeave, makeRoom, onRescue)
+            }
         }
     }
 }
@@ -75,26 +107,34 @@ fun PhoneScreen(
 /** One thing to read and one thing to do. */
 @Composable
 fun Message(text: Int, button: Int, onClick: () -> Unit) {
-    BodyText(stringResource(text), Modifier.width(720.dp))
+    BodyText(stringResource(text), ReadingWidth)
     TvButton(stringResource(button), Modifier.focusRequester(rememberFirstFocus()), onClick)
 }
 
 @Composable
-private fun CodeToScan(session: PhoneSession, code: String, onLeave: () -> Unit) {
+private fun CodeToScan(
+    session: PhoneSession,
+    code: String,
+    rescues: List<Rescue>,
+    onLeave: () -> Unit,
+    onRescue: (Rescue) -> Unit,
+) {
     Row(horizontalArrangement = Arrangement.spacedBy(48.dp)) {
         QrPicture(session.urlWith(code))
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             BodyText(stringResource(R.string.phone_step_network))
             BodyText(stringResource(R.string.phone_step_scan))
             CodeToType(session.url, code)
-            HintText(
-                stringResource(if (session.state.knowsPhone) R.string.phone_linked_hint else R.string.phone_leave_hint),
-            )
-            TvButton(
-                text = stringResource(R.string.phone_show_clips),
-                modifier = Modifier.focusRequester(rememberFirstFocus()),
-                onClick = onLeave,
-            )
+            val hint = if (session.state.knowsPhone) R.string.phone_linked_hint else R.string.phone_leave_hint
+            if (rescues.isEmpty()) HintText(stringResource(hint)) else Waiting(rescues)
+            Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                TvButton(
+                    text = stringResource(R.string.phone_show_clips),
+                    modifier = Modifier.focusRequester(rememberFirstFocus()),
+                    onClick = onLeave,
+                )
+                rescues.firstOrNull()?.let { TvButton(stringResource(R.string.rescue_open)) { onRescue(it) } }
+            }
         }
     }
 }
@@ -130,7 +170,13 @@ private fun QrPicture(text: String) {
 }
 
 @Composable
-private fun Connected(session: PhoneSession, onLeave: () -> Unit, onMakeRoom: ((RoomFor) -> Unit)?) {
+private fun Connected(
+    session: PhoneSession,
+    rescues: List<Rescue>,
+    onLeave: () -> Unit,
+    onMakeRoom: ((RoomFor) -> Unit)?,
+    onRescue: (Rescue) -> Unit,
+) {
     val transfer = session.state.transfer
     val moving = transfer is Transfer.Moving
     val question = Question(
@@ -142,13 +188,16 @@ private fun Connected(session: PhoneSession, onLeave: () -> Unit, onMakeRoom: ((
     val leave = rememberLeaving(moving, question, onLeave)
 
     TransferStatus(transfer)
-    ConnectedButtons(
-        transfer = transfer,
-        onLeave = leave,
-        onCancel = session::cancelTransfer,
-        onMakeRoom = onMakeRoom,
-        onAnotherPhone = session::renewCode,
+    Waiting(rescues)
+    val roomFor = transfer.roomNeeded()
+    val ways = ConnectedWays(
+        toLeave = leave,
+        toCancel = session::cancelTransfer,
+        toMakeRoom = if (roomFor != null && onMakeRoom != null) ({ onMakeRoom(roomFor) }) else null,
+        toRescue = rescues.firstOrNull()?.let { { onRescue(it) } },
+        toAnotherPhone = session::renewCode,
     )
+    ConnectedButtons(transfer, ways)
 }
 
 @Composable
@@ -171,15 +220,18 @@ private fun statusOf(transfer: Transfer?): String = when (transfer) {
 private fun Transfer?.roomNeeded(): RoomFor? =
     (this as? Transfer.Failed)?.run { neededBytes?.let { RoomFor(name, it) } }
 
+/** Where the buttons lead. Those without a way do not show. */
+private class ConnectedWays(
+    val toLeave: () -> Unit,
+    val toCancel: () -> Unit,
+    val toMakeRoom: (() -> Unit)?,
+    val toRescue: (() -> Unit)?,
+    val toAnotherPhone: () -> Unit,
+)
+
 /** The first button never changes, so that OK does the same thing while clips come and go. */
 @Composable
-private fun ConnectedButtons(
-    transfer: Transfer?,
-    onLeave: () -> Unit,
-    onCancel: () -> Unit,
-    onMakeRoom: ((RoomFor) -> Unit)?,
-    onAnotherPhone: () -> Unit,
-) {
+private fun ConnectedButtons(transfer: Transfer?, ways: ConnectedWays) {
     val first = rememberFirstFocus()
     var focused by remember { mutableStateOf(false) }
     val moving = transfer is Transfer.Moving
@@ -187,15 +239,13 @@ private fun ConnectedButtons(
         modifier = Modifier.onFocusChanged { focused = it.hasFocus },
         horizontalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        TvButton(stringResource(R.string.phone_show_clips), Modifier.focusRequester(first), onLeave)
+        TvButton(stringResource(R.string.phone_show_clips), Modifier.focusRequester(first), ways.toLeave)
         if (moving) {
-            TvButton(stringResource(R.string.phone_cancel), onClick = onCancel)
+            TvButton(stringResource(R.string.phone_cancel), onClick = ways.toCancel)
         } else if (!transfer.isRunning) {
-            val roomFor = transfer.roomNeeded()
-            if (roomFor != null && onMakeRoom != null) {
-                TvButton(stringResource(R.string.phone_make_room)) { onMakeRoom(roomFor) }
-            }
-            TvButton(stringResource(R.string.phone_another), onClick = onAnotherPhone)
+            ways.toMakeRoom?.let { TvButton(stringResource(R.string.phone_make_room), onClick = it) }
+            ways.toRescue?.let { TvButton(stringResource(R.string.rescue_open), onClick = it) }
+            TvButton(stringResource(R.string.phone_another), onClick = ways.toAnotherPhone)
         }
     }
     // The second button takes the focus with it when it goes.

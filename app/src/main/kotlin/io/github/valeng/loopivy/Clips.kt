@@ -28,15 +28,16 @@ import io.github.valeng.loopivy.media.Cut
 import io.github.valeng.loopivy.media.PictureSize
 import io.github.valeng.loopivy.media.RemakeException
 import io.github.valeng.loopivy.media.Shrink
-import io.github.valeng.loopivy.media.ShrinkException
 import io.github.valeng.loopivy.media.canCutExactly
 import io.github.valeng.loopivy.media.cutPointsOf
 import io.github.valeng.loopivy.media.describe
 import io.github.valeng.loopivy.media.exactCut
 import io.github.valeng.loopivy.media.makePlayable
 import io.github.valeng.loopivy.media.pictureOf
+import io.github.valeng.loopivy.media.playableVersionOf
 import io.github.valeng.loopivy.media.repairSpeed
 import io.github.valeng.loopivy.media.shrinkOf
+import io.github.valeng.loopivy.media.what
 import io.github.valeng.loopivy.media.R as MediaText
 import io.github.valeng.loopivy.provider.PlayingClip
 import java.io.ByteArrayOutputStream
@@ -53,12 +54,15 @@ class Clips(
     private val verify: (File) -> Unit = ::makePlayable,
     private val repair: (File) -> Boolean = ::repairSpeed,
     val findShrink: (File) -> Shrink? = ::shrinkOf,
+    findPlayable: (File) -> Shrink? = ::playableVersionOf,
     private val onChange: () -> Unit,
 ) : ClipTarget {
     var library: Library by mutableStateOf(store.library)
         private set
 
     val playing: PlayingClip? get() = store.library.chosenClip?.let { PlayingClip(it.name, fileOf(it)) }
+
+    val rescues = Rescues(store.waitingRoom, verify, findPlayable)
 
     /** Measured each time. */
     val storage: Storage get() = store.storage()
@@ -69,7 +73,12 @@ class Clips(
     fun fileOf(clip: Clip): File = store.fileOf(clip)
 
     override fun add(source: ClipSource, onProgress: (Long) -> Unit) {
-        change { import(source, onProgress, verify) }
+        try {
+            change { import(source, onProgress) { rescues.verifyOrKeep(source.name, it) } }
+        } finally {
+            // Some may have made room for this one.
+            rescues.update()
+        }
     }
 
     override fun fileOf(clipId: String): File? = store.library.clips.find { it.id == clipId }?.let(store::fileOf)
@@ -107,10 +116,10 @@ class Clips(
 
     override fun explain(problem: IOException): String = when (problem) {
         is ClipCannotPlayException -> problem.problem.describe(context.resources)
+        is RescueException -> context.getString(R.string.rescue_reason, problem.problem.what(context.resources))
         is NotAVideoException -> ClipProblem.NoVideo.describe(context.resources)
         is ClipCutException -> context.getString(MediaText.string.clip_cannot_cut)
         is RemakeException -> context.getString(MediaText.string.clip_cannot_cut_exactly, problem.code)
-        is ShrinkException -> context.getString(MediaText.string.clip_cannot_shrink, problem.code)
         is LinkException -> context.getString(problem.problem.text)
         is NotEnoughSpaceException -> context.getString(
             R.string.transfer_no_space,

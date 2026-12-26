@@ -6,8 +6,13 @@ import android.os.Build
 
 /** Only hardware counts: a wallpaper decoded by the processor would slow the whole launcher down. */
 internal fun hardwareDecodersFor(mimeType: String): List<MediaCodecInfo> =
+    allDecodersFor(mimeType).filter { it.isHardware }
+
+/** With the slow ones that use the processor. The hardware comes first. */
+internal fun allDecodersFor(mimeType: String): List<MediaCodecInfo> =
     MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos
-        .filter { !it.isEncoder && it.isHardware && mimeType in it.supportedTypes }
+        .filter { !it.isEncoder && mimeType in it.supportedTypes }
+        .sortedByDescending { it.isHardware }
 
 private val MediaCodecInfo.isHardware: Boolean
     get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) isHardwareAccelerated else !isSoftwareName(name)

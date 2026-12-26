@@ -15,12 +15,17 @@ import io.github.valeng.loopivy.core.WrongSizeException
 import io.github.valeng.loopivy.media.ClipCannotPlayException
 import io.github.valeng.loopivy.media.ClipCutException
 import io.github.valeng.loopivy.media.ClipProblem
-import io.github.valeng.loopivy.media.RemakeException
+import io.github.valeng.loopivy.media.Cut
 import io.github.valeng.loopivy.media.PictureSize
+import io.github.valeng.loopivy.media.RemakeException
+import io.github.valeng.loopivy.media.Shrink
+import io.github.valeng.loopivy.media.describe
 import io.github.valeng.loopivy.provider.CLIPS_PATH
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -35,12 +40,14 @@ class ClipsTest {
     private val app = ApplicationProvider.getApplicationContext<LoopivyApp>()
     private var changes = 0
     private var problem: IOException? = null
+    private var version: Shrink? = null
     private var repairs: (File) -> Boolean = { false }
     private val clips = Clips(
         app,
         LibraryStore.open(File(app.filesDir, "library")),
         verify = { problem?.let { throw it } },
         repair = { repairs(it) },
+        findPlayable = { version },
         onChange = { changes++ },
     )
 
@@ -86,6 +93,41 @@ class ClipsTest {
         assertThrows(ClipCannotPlayException::class.java) { add("Sunset") }
         assertTrue(clips.library.clips.isEmpty())
         assertEquals(0, changes)
+    }
+
+    @Test
+    fun `a refused video waits when Loopivy can make a version that plays`() {
+        problem = ClipCannotPlayException(ClipProblem.FrameRate(3840, 2160, 120))
+        version = Shrink(1920, 1080, FixedCut(byteArrayOf(7)))
+        val refusal = assertThrows(RescueException::class.java) { add("Sea") }
+        val text = "The frame rate of this clip, 120, is too high for this TV at 3840 × 2160. " +
+            "Loopivy can make a version that plays: choose “Make it play here” on the TV."
+        assertEquals(text, clips.explain(refusal))
+        assertThrows(RescueException::class.java) { add("Forest") }
+        assertEquals(listOf("Sea", "Forest"), clips.rescues.waiting.map { it.video.name })
+        assertEquals("nothing to announce", 0, changes)
+
+        problem = null
+        val sea = clips.rescues.waiting.first()
+        assertEquals("Sea", clips.rescue(sea) {}.name)
+        assertEquals(1L, clips.library.clips.single().sizeBytes)
+        assertFalse(sea.video.file.exists())
+        assertEquals(listOf("Forest"), clips.rescues.waiting.map { it.video.name })
+
+        clips.rescues.run { drop(waiting) }
+        assertEquals(emptyList<Rescue>(), clips.rescues.waiting)
+        assertEquals(0, File(app.filesDir, "library/incoming").list()!!.size)
+    }
+
+    @Test
+    fun `a version that does not work out leaves the video waiting`() {
+        problem = ClipCannotPlayException(ClipProblem.Codec("AV1"))
+        version = Shrink(1920, 1080, FixedCut(byteArrayOf(7)))
+        assertThrows(RescueException::class.java) { add("Sea") }
+        // The TV does not play the result either.
+        assertThrows(ClipCannotPlayException::class.java) { clips.rescue(clips.rescues.waiting.single()) {} }
+        assertTrue(clips.rescues.waiting.single().video.file.exists())
+        assertEquals(emptyList<TvClip>(), clips.clips)
     }
 
     @Test
@@ -162,8 +204,8 @@ class ClipsTest {
 
     @Test
     fun `each problem says what to do`() {
-        val hdr = app.getString(io.github.valeng.loopivy.media.R.string.clip_hdr)
-        val noVideo = app.getString(io.github.valeng.loopivy.media.R.string.clip_no_video)
+        val hdr = ClipProblem.Hdr.describe(app.resources)
+        val noVideo = ClipProblem.NoVideo.describe(app.resources)
 
         assertEquals(hdr, clips.explain(ClipCannotPlayException(ClipProblem.Hdr)))
         assertEquals(noVideo, clips.explain(NotAVideoException()))
@@ -198,4 +240,10 @@ class ClipsTest {
     private fun add(name: String) = clips.add(source(name)) {}
 
     private fun source(name: String) = ClipSource(name, 3, byteArrayOf(1, 2, 3).inputStream())
+}
+
+private class FixedCut(private val content: ByteArray) : Cut {
+    override val sizeBytes = content.size.toLong()
+
+    override fun writeTo(output: FileOutputStream, onProgress: (Long) -> Unit) = output.write(content)
 }

@@ -9,6 +9,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - “Make it smaller” in Storage, for one clip that takes a lot of room. The TV makes a new version of at most 1080p without
   sound, and shows the size before and after. Both stay until you choose to delete the large one; the small one then
   takes its place, also as your wallpaper. Only offered when it saves at least a quarter.
+- “Make it play here”, after “Add from phone”. When your TV cannot play a video as it is, because it is too large, too fast
+  or in a form that the TV does not know, Loopivy can often make a version that does play. You decide, and the video waits
+  on the TV until you leave that screen. Not for HDR.
 - “Exact start” when you trim a clip on the phone page. The new clip starts right where you choose, also when the video
   can only be cut at a few places. The TV then makes that part again, which takes longer and costs a little quality.
   Only offered when your TV can play the result.

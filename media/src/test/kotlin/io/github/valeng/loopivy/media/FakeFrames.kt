@@ -43,9 +43,12 @@ class ShadowPictureDecoder : ShadowMediaCodec() {
 /** Each sample that reaches the decoder is noted in [samples]. */
 internal fun addPictureDecoder(
     samples: MutableList<Int> = mutableListOf(),
+    software: Boolean = false,
+    maxWidth: Int = 4096,
+    maxHeight: Int = 2176,
     takes: (MediaFormat) -> Boolean = { true },
 ) {
-    addDecoder(H264, maxWidth = 4096, maxHeight = 2176, profile = CodecProfileLevel.AVCProfileHigh)
+    addDecoder(H264, maxWidth, maxHeight, profile = CodecProfileLevel.AVCProfileHigh, software = software)
     val codec = object : ShadowMediaCodec.CodecConfig.Codec {
         override fun process(input: ByteBuffer, output: ByteBuffer) {
             samples += input.remaining()
@@ -55,7 +58,7 @@ internal fun addPictureDecoder(
         override fun onConfigured(format: MediaFormat, surface: Surface?, crypto: MediaCrypto?, flags: Int) =
             require(takes(format))
     }
-    ShadowMediaCodec.addDecoder("OMX.vendor.video", ShadowMediaCodec.CodecConfig(1 shl 16, 1 shl 16, codec))
+    ShadowMediaCodec.addDecoder(decoderName(software), ShadowMediaCodec.CodecConfig(1 shl 16, 1 shl 16, codec))
 }
 
 /** A frame in the layout of most hardware decoders, 4K unless told otherwise. A 10-bit one has its high byte last. */

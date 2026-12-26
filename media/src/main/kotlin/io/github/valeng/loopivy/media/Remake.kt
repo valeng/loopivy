@@ -20,10 +20,16 @@ private const val USUAL_SPEED = 30f
 /** This TV cannot make a clip anew. [code] says where it went wrong, for a bug report. */
 class RemakeException(val code: String, cause: Throwable? = null) : IOException("Not made anew: $code", cause)
 
-/** What a clip becomes when it is made anew. More [pixelsPerBit] make a smaller file, and cost some quality. */
-internal class Target(val width: Int, val height: Int, val pixelsPerBit: Int)
+/**
+ * What a clip becomes when it is made anew. More [pixelsPerBit] make a smaller file, and cost some quality. Of every
+ * [keepsOneIn] pictures it keeps the first.
+ */
+internal class Target(val width: Int, val height: Int, val pixelsPerBit: Int, val keepsOneIn: Int = 1)
 
-/** Makes a part of a clip anew, as H.264. Use [exactCut] or [shrinkOf], which avoid it when it does not help. */
+/**
+ * Makes a part of a clip anew, as H.264. Use [exactCut], [shrinkOf] or [playableVersionOf], which avoid it when it does
+ * not help.
+ */
 @OptIn(UnstableApi::class)
 internal class Remake(
     private val file: File,
@@ -33,8 +39,9 @@ internal class Remake(
 ) : Cut {
     private val source = readVideo(file) { _, format -> videoOf(format) }
     private val aim = target(source)
-    private val video = source.buildUpon().setWidth(aim.width).setHeight(aim.height).build()
-    private val maxBitsPerSecond = (aim.width.toLong() * aim.height * source.frameRate).toLong() / aim.pixelsPerBit
+    private val video = source.buildUpon().setWidth(aim.width).setHeight(aim.height)
+        .setFrameRate(source.frameRate / aim.keepsOneIn).build()
+    private val maxBitsPerSecond = (aim.width.toLong() * aim.height * video.frameRate).toLong() / aim.pixelsPerBit
 
     /** At most. The encoder may use up one second's worth more at the start. */
     override val sizeBytes: Long = maxBitsPerSecond * (endMicros - startMicros + MICROS_PER_SECOND) / MICROS_PER_BYTE
@@ -65,8 +72,7 @@ internal class Remake(
                 }.use { encoder ->
                     track = mp4.addTrack(encoder.format())
                     reader.forEachFrame(startMicros until endMicros) { frame, time ->
-                        encoder.add(frame, time - startMicros)
-                        frames++
+                        if (frames++ % aim.keepsOneIn == 0) encoder.add(frame, time - startMicros)
                         onProgress(sizeBytes * (time - startMicros) / (endMicros - startMicros))
                     }
                     encoder.finish()

@@ -10,9 +10,6 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
-import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.semantics.getOrNull
-import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onAllNodesWithText
@@ -279,26 +276,15 @@ class PhoneScreenTest {
         compose.waitForIdle()
     }
 
-    private fun shown(pattern: Regex): String {
-        val matcher = SemanticsMatcher("shows $pattern") { node ->
-            node.config.getOrNull(SemanticsProperties.Text).orEmpty().any { pattern.containsMatchIn(it.text) }
-        }
-        val text = compose.onNode(matcher).fetchSemanticsNode().config[SemanticsProperties.Text].joinToString()
-        return pattern.find(text)!!.value
-    }
+    private fun url() = compose.pageAddress()
 
-    private fun url() = shown(Regex("""http://\S+/"""))
-
-    private fun code() = shown(Regex("""^[A-Z2-9]{4} [A-Z2-9]{4}$""")).replace(" ", "")
+    private fun code() = compose.codeToType()
 
     private var pageUrl = ""
 
     private fun connect(): String {
         pageUrl = url()
-        val connection = URL(pageUrl + "session").openConnection() as HttpURLConnection
-        connection.requestMethod = "POST"
-        connection.setRequestProperty("X-Loopivy-Code", code())
-        return connection.inputStream.use { String(it.readBytes()) }
+        return compose.connectPhone()
     }
 
     private fun startUpload(session: String): Socket {

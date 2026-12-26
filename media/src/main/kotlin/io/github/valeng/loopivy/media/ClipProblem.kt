@@ -24,7 +24,10 @@ sealed interface ClipProblem {
 }
 
 /** What happened and what to do next, for the user. */
-fun ClipProblem.describe(resources: Resources): String = when (this) {
+fun ClipProblem.describe(resources: Resources): String = "${what(resources)} ${resources.getString(advice)}"
+
+/** Only what happened. */
+fun ClipProblem.what(resources: Resources): String = when (this) {
     ClipProblem.NoVideo -> resources.getString(R.string.clip_no_video)
     ClipProblem.Hdr -> resources.getString(R.string.clip_hdr)
     is ClipProblem.Codec -> resources.getString(R.string.clip_codec, codec)
@@ -32,6 +35,16 @@ fun ClipProblem.describe(resources: Resources): String = when (this) {
     is ClipProblem.Size -> resources.getString(R.string.clip_size, width, height)
     is ClipProblem.FrameRate -> resources.getString(R.string.clip_frame_rate, width, height, framesPerSecond)
 }
+
+private val ClipProblem.advice: Int
+    get() = when (this) {
+        ClipProblem.NoVideo -> R.string.clip_no_video_advice
+        ClipProblem.Hdr -> R.string.clip_hdr_advice
+        is ClipProblem.Codec -> R.string.clip_codec_advice
+        is ClipProblem.Profile -> R.string.clip_profile_advice
+        is ClipProblem.Size -> R.string.clip_size_advice
+        is ClipProblem.FrameRate -> R.string.clip_frame_rate_advice
+    }
 
 class ClipCannotPlayException(val problem: ClipProblem, cause: Throwable? = null) :
     IOException("The clip cannot play on this TV: $problem", cause)

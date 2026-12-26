@@ -30,6 +30,9 @@ private val NumberSpace = 20.dp
 /** Where the text of a [NumberedStep] starts. */
 val StepTextStart = NumberWidth + NumberSpace
 
+/** Longer lines are hard to read. */
+val ReadingWidth = Modifier.width(720.dp)
+
 /** Text to read from the sofa. */
 @Composable
 fun BodyText(text: String, modifier: Modifier = Modifier) = Text(text, modifier, style = Look.Body)

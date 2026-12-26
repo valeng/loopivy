@@ -97,7 +97,7 @@ class ShrinkTest {
     fun `a TV that cannot do it says where it went wrong`() {
         addPictureDecoder()
         val shrink = shrinkOf(tooBig(LARGE))!!
-        val problem = assertThrows(ShrinkException::class.java) {
+        val problem = assertThrows(RemakeException::class.java) {
             FileOutputStream(folder.newFile()).use { shrink.writeTo(it) {} }
         }
         assertEquals("NO_PICTURE", problem.code)

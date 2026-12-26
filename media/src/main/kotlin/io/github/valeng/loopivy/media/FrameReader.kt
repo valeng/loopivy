@@ -21,13 +21,15 @@ private const val WAITS = 2_000
  */
 @OptIn(UnstableApi::class)
 internal class FrameReader(private val video: MediaExtractorCompat, format: MediaFormat) : Closeable {
-    val name = hardwareDecodersFor(format.mimeType).firstOrNull()?.name ?: throw RemakeException("NO_DECODER")
+    val name = readerOf(format) ?: throw RemakeException("NO_DECODER")
     private val decoder = MediaCodec.createByCodecName(name)
     private val info = MediaCodec.BufferInfo()
     private var allRead = false
 
     init {
         format.setInteger(MediaFormat.KEY_COLOR_FORMAT, CodecCapabilities.COLOR_FormatYUV420Flexible)
+        // Nobody watches, so the real speed does not matter, and some decoders refuse it. See fitSpeed.
+        format.setFloat(MediaFormat.KEY_FRAME_RATE, FILM_SPEED)
         try {
             decoder.configure(format, null, null, 0)
             decoder.start()

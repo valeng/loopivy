@@ -33,6 +33,8 @@ The rates are starting targets, to be tuned on real TVs. Loops are sized as rate
 - **24 or 30 fps.** 60 fps costs more and adds little to slow scenes. Never change a clip's frame rate: that
   causes judder. One exception (owner, 2026-12-25): a clip up to 1% above a whole speed that the TV's decoder refuses,
   such as 60.02 from a phone, plays that much slower. It keeps every frame and is not re-encoded, so there is no judder.
+  A second one: "Make it play here" keeps every second or fourth frame of a clip that is too fast for the TV. The steps
+  stay even, so there is no judder either. Only for a clip that the TV refuses, and the screen says so before it starts.
 - **10-bit** matters for skies, fog and water, even from an 8-bit source. See the test below.
 - **HDR**: keep out until a TV test shows that Projectivy displays it correctly. Planned for 0.3.
 - **File layout**: MP4 with the index at the front (fast start), a first frame that is a keyframe, and a
@@ -63,6 +65,10 @@ exception. That makes the part again as H.264 with x264, on the TV's processor. 
   In the cloud session on 2026-12-26, with two computer-made 1080p clips full of detail and grain, half the limit cost
   0.01 to 0.03 SSIM, and the slower presets won back at most 0.01. On the owner's TV the same day, five seconds of a 4K HEVC
   clip from a phone (60 fps, 56 Mbit/s) went from 35 to 8.3 MB in 61 seconds, which is 4.8 frames per second.
+- **Making a refused clip play** ("Make it play here", after "Add from phone") uses the settings of "Make it smaller".
+  The TV's decoder chip reads the clip if it can, at its own pace, because then the speed does not matter. Otherwise one
+  of Android's software decoders does, which not every TV has. More than 60 frames per second becomes 60 or fewer. After
+  that a smaller picture comes before fewer frames. HDR is not offered: without tone mapping the colours are wrong.
 - **Only offered** when the TV's H.264 decoder plays that size and speed. A 4K clip at 60 fps can often only be copied.
 
 Measured on 2026-12-26 on the owner's Chromecast with Google TV 4K (Amlogic, 32-bit, 2 GB), for four seconds of a 1080p

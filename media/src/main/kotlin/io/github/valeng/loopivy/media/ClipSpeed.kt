@@ -10,7 +10,7 @@ import kotlin.math.ceil
 import kotlin.math.floor
 
 /** Slowed down by more than this, a clip would be a different one. The owner's phone is off by 1.0004. */
-private const val JUST_OVER = 1.01f
+internal const val JUST_OVER = 1.01f
 
 /** Films have it, so a decoder that refuses even this does so for another reason. */
 internal const val FILM_SPEED = 24f

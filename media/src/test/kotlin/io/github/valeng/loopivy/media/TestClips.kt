@@ -13,6 +13,9 @@ internal const val HEVC_OPEN = "hevc-open.mkv"
  */
 internal const val H264_JUST_OVER_10 = "h264-just-over-10-fps.mp4"
 
+/** 24 frames of 128 x 96, stored in the order they show: the fake decoder does not sort them. */
+internal const val H264_120 = "h264-120-fps.mp4"
+
 internal fun resource(name: String) = File(ClipCutTest::class.java.classLoader!!.getResource(name)!!.toURI())
 
 /** What is in each frame of the video, by the time it shows. */

@@ -78,6 +78,23 @@
     <string name="shrink_keep_both">Keep both</string>
     <string name="shrink_replace">Delete the large one</string>
     <string name="shrink_back">Back to Storage</string>
+    <!-- %1$s is a technical code for a bug report. -->
+    <string name="shrink_failed">This TV could not make a smaller version. Your clip is still there as it was. (%1$s)</string>
+
+    <string name="rescue_open">Make it play here</string>
+    <string name="rescue_detail">Loopivy makes a new version without sound that this TV plays, with a picture of %1$d\u00A0×\u00A0%2$d. It can lose a little sharpness.</string>
+    <string name="rescue_fewer">The video is too fast for this TV, so the new version has fewer pictures per second: 1 of every %1$d. Movement can look a little less smooth.</string>
+    <string name="rescue_no">Do without it</string>
+    <string name="rescue_running">Making a version that plays…</string>
+    <string name="rescue_stop_detail">The new version is not ready yet. If you stop now, nothing is added. You can start again while “Add from phone” is open.</string>
+    <!-- %1$s is a technical code for a bug report. -->
+    <string name="rescue_failed">This TV could not make a version that plays, so nothing was added. The video is still where you sent it from. (%1$s)</string>
+    <string name="rescue_back">Back to “Add from phone”</string>
+    <string name="rescue_reason">%1$s Loopivy can make a version that plays: choose “Make it play here” on the TV.</string>
+    <plurals name="rescue_waiting">
+        <item quantity="one">“%2$s” waits here until you leave this screen.</item>
+        <item quantity="other">%1$d videos wait here until you leave this screen. The first is “%2$s”.</item>
+    </plurals>
 
     <string name="phone_title">Add from phone</string>
     <string name="phone_step_network">Connect your phone to the same home network as this TV.</string>

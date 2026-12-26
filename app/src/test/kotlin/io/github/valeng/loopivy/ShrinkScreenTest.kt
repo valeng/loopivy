@@ -17,12 +17,9 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.LibraryStore
-import io.github.valeng.loopivy.media.Cut
 import io.github.valeng.loopivy.media.RemakeException
 import io.github.valeng.loopivy.media.Shrink
 import java.io.File
-import java.io.FileOutputStream
-import java.util.concurrent.Semaphore
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -32,10 +29,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import io.github.valeng.loopivy.media.R as MediaText
 
 private const val MB = 1_000_000
-private const val STEPS = 10
 
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -202,7 +197,7 @@ class ShrinkScreenTest {
         making.problem = RemakeException("DECODER")
         start()
         making.steps.release(STEPS)
-        val reason = string(MediaText.string.clip_cannot_shrink, "DECODER")
+        val reason = string(R.string.shrink_failed, "DECODER")
         compose.waitUntil(5_000) { compose.onNodeWithText(reason).isDisplayed() }
         compose.text(R.string.shrink_back).assertIsFocused().press(Key.DirectionCenter)
         compose.waitForText(R.string.storage_title)
@@ -257,26 +252,4 @@ class ShrinkScreenTest {
     }
 
     private fun size(megabytes: Int) = Formatter.formatShortFileSize(app, megabytes.toLong() * MB)
-}
-
-/** Goes one step for each permit in [steps], and makes 1 MB. */
-private class FakeCut : Cut {
-    val steps = Semaphore(0)
-    var problem: RemakeException? = null
-
-    @Volatile
-    var ended = false
-
-    override val sizeBytes = 2L * MB
-
-    override fun writeTo(output: FileOutputStream, onProgress: (Long) -> Unit) = try {
-        for (step in 1..STEPS) {
-            steps.acquire()
-            problem?.let { throw it }
-            onProgress(sizeBytes * step / STEPS)
-        }
-        output.write(ByteArray(MB))
-    } finally {
-        ended = true
-    }
 }

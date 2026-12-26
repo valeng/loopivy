@@ -20,6 +20,8 @@ private val TOP_LEVELS = mapOf(
     HEVC to CodecProfileLevel.HEVCMainTierLevel52,
 )
 
+internal fun decoderName(software: Boolean) = if (software) "c2.android.video" else "OMX.vendor.video"
+
 /**
  * Gives the fake TV a decoder that plays its largest size at 60 frames per second.
  * Call it before the first check: Android reads the list of decoders once per process.
@@ -49,7 +51,7 @@ internal fun addDecoder(
         .build()
     ShadowMediaCodecList.addCodec(
         MediaCodecInfoBuilder.newBuilder()
-            .setName(if (software) "c2.android.video" else "OMX.vendor.video")
+            .setName(decoderName(software))
             .setIsEncoder(encoder)
             .setIsSoftwareOnly(software)
             .setIsHardwareAccelerated(!software)
