@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 - “Exact start” when you trim a clip on the phone page. The new clip starts right where you choose, also when the video
   can only be cut at a few places. The TV then makes that part again, which takes longer and costs a little quality.
+  Only offered when your TV can play the result.
 - The trim screen marks the places where a clip can start without that.
 - The TV's own log says how an exact start was made, or why it failed, for a bug report.
 

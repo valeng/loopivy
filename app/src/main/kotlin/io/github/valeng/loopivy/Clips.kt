@@ -25,6 +25,7 @@ import io.github.valeng.loopivy.media.ClipCutException
 import io.github.valeng.loopivy.media.ClipProblem
 import io.github.valeng.loopivy.media.ExactCutException
 import io.github.valeng.loopivy.media.PictureSize
+import io.github.valeng.loopivy.media.canCutExactly
 import io.github.valeng.loopivy.media.cutPointsOf
 import io.github.valeng.loopivy.media.describe
 import io.github.valeng.loopivy.media.exactCut
@@ -74,13 +75,15 @@ class Clips(
         return jpeg.toByteArray()
     }
 
-    override fun trimPointsOf(clipId: String): TrimPoints =
-        cutPointsOf(existing(clipId)).run { TrimPoints(durationMicros, startsMicros) }
+    override fun trimPointsOf(clipId: String): TrimPoints {
+        val clip = existing(clipId)
+        return cutPointsOf(clip).run { TrimPoints(durationMicros, startsMicros, canCutExactly(clip)) }
+    }
 
     override fun trim(trim: Trim, onProgress: (Int) -> Unit) = change {
         val whole = existing(trim.clipId)
         val cut = trim.run {
-            if (isExact) exactCut(context, whole, startMicros, endMicros) else ClipCut(whole, startMicros, endMicros)
+            if (isExact) exactCut(whole, startMicros, endMicros) else ClipCut(whole, startMicros, endMicros)
         }
         val write = ClipWriter { file -> cut.writeTo(file) { onProgress((it * PERCENT / cut.sizeBytes).toInt()) } }
         store.create(trim.name, cut.sizeBytes, write, verify)

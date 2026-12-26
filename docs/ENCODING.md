@@ -46,26 +46,35 @@ in Projectivy** on that kind of device, not only appear in the decoder list.
 | Place | Quality per megabyte | Use |
 |---|---|---|
 | Nowhere (copy the stream) | Perfect | Default for cut, trim and import |
-| TV's own encoder chip | Lowest; H.264 is common, HEVC less so | Only when a clip cannot play, is too big, or needs a crossfade |
+| TV's own encoder chip | Lowest, and not reliable: see below | Nowhere |
+| TV's processor, with x264 | Good, at 2 to 3 times the length of a 1080p clip | Only when the user picks something that needs it |
 | Phone's browser | Possibly better | Not on the home network page: browsers allow their encoder (WebCodecs) only on secure (HTTPS) pages |
 | A PC, by the user | Best | Commands below, for people who want the smallest files |
 
 A cut without re-encoding must start on a keyframe. The trim screen snaps to keyframes, and offers "Exact start" as the
-exception. That makes the part again on the TV, always as H.264: every TV can make and play it, while an HEVC encoder may
-be missing or only take small pictures. It gets 0.1 bit per pixel (6 Mbit/s at 1080p and 30 fps), but never more than
-twice the rate of the original. A start on a keyframe is still copied. An encoder that does not take 4K makes 1080p, with
-the rate meant for 4K.
+exception. That makes the part again as H.264 with x264, on the TV's processor. A start on a keyframe is still copied.
 
-**Not good enough to release.** On the owner's Chromecast with Google TV 4K (Amlogic, 2 GB, 2026-12-26), for four seconds
-of a 1080p clip at 30 fps:
+- **Settings**: `superfast`, quality (CRF) 23, High, no B-frames, a keyframe every 2 seconds, at most 0.2 bit per pixel
+  (12 Mbit/s at 1080p and 30 fps). The clip keeps its size, its speed and its colour tags. A 10-bit clip becomes 8-bit.
+- **Only offered** when the TV's H.264 decoder plays that size and speed. A 4K clip at 60 fps can often only be copied.
 
-- Its H.264 encoder made a poor picture at 6 Mbit/s. It ran out of video memory in 3 of 3 later tries, and at 1904 pixels
-  wide it made only stripes. It takes sizes in steps of 16, so Media3 stretched 1080 lines to 1088.
-- Its HEVC encoder finished 3 of 3, but at 9.4 Mbit/s it is softer than the original and turns greens to orange
-  (luma SSIM 0.93, measured on the cut without stretching).
-- x264 `superfast` in the cloud, at 6.1 Mbit/s: luma SSIM 0.95, right colours, the full 1080 lines. Its speed on a TV
-  is not measured.
-- 4K cannot be made again there: decoding it fills the video memory, and both encoders stop at 1080p.
+Measured on 2026-12-26 on the owner's Chromecast with Google TV 4K (Amlogic, 32-bit, 2 GB), for four seconds of a 1080p
+HEVC clip at 30 fps and 4.2 Mbit/s:
+
+| Encoder | Time | Rate | Luma SSIM |
+|---|---|---|---|
+| **x264 superfast, CRF 23** | 10 s | 9.0 Mbit/s | 0.967 |
+| x264 superfast, CRF 20 | 10 s | 14.8 Mbit/s | 0.980 |
+| x264 veryfast, CRF 20 | 14 s | 13.3 Mbit/s | 0.978 |
+| x264 faster, CRF 20 | 20 s | 12.2 Mbit/s | not measured |
+| TV's HEVC encoder, asked for 10 Mbit/s | 4 s | 9.4 Mbit/s | 0.93, and greens turn to orange |
+| TV's H.264 encoder | | | failed |
+
+- Its H.264 encoder ran out of video memory in 3 of 3 tries, and at 1904 pixels wide it made only stripes. When it
+  worked, 6 Mbit/s looked poor, and Media3 had to stretch 1080 lines to 1088.
+- 4K fits in memory with x264, at 3.5 frames per second. With the TV's encoder it does not: decoding 4K fills the video
+  memory.
+- Almost half of x264's time goes into reading the decoder's memory, so a slower preset costs less than it seems.
 
 ## The test behind this
 
@@ -86,7 +95,7 @@ Film grain is expensive. With light grain added to the sky, one step up in H.264
 
 **Limits of this test.** Two clips are few, and the sky is unusually easy to compress. The workspace only runs
 x264 at its fast preset, so a slow H.264 encode would narrow the gap. SSIM is not the same as a viewer's eye.
-The TV's own encoder was not tested. Trust the order (AV1, HEVC, H.264), not the exact percentages.
+Trust the order (AV1, HEVC, H.264), not the exact percentages.
 
 ## Commands for a PC
 
@@ -104,6 +113,6 @@ ffmpeg -ss 5 -t 20 -i in.mp4 -an -vf "scale=-2:1080" -c:v libx264 -preset slower
 
 - Which codecs Projectivy plays as a wallpaper on an Android TV, a Fire TV and a projector or box.
 - Whether the restart at the loop point is visible, and whether a longer loop hides it.
-- How good each TV's encoder chip is, and how fast.
+- How long x264 takes on the slowest boxes.
 - HDR: whether colours look right, menus stay readable, and the TV goes black or changes brightness when the home
   screen opens.

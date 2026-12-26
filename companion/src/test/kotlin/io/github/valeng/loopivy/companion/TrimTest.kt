@@ -40,6 +40,7 @@ internal class TrimTest : PhonePageFixture() {
 
         assertEquals(6_000_000, clip.getLong("duration"))
         assertEquals("[0,2000000]", clip.getJSONArray("starts").toString())
+        assertTrue("may start anywhere", clip.getBoolean("exact"))
         val video = request("GET", clip.getString("video"))
         assertEquals(200, video.status)
         assertEquals(text, video.text)

@@ -21,8 +21,8 @@ private const val WIDTH = 3840
 private const val HEIGHT = 2160
 
 /** Decoders leave space after each line and below the picture. Nobody may see what is in it. */
-private const val STRIDE = WIDTH + 64
-private const val LINES = HEIGHT + 16
+private const val SPARE_DOTS = 64
+private const val SPARE_LINES = 16
 
 private const val YUV_PICTURE = 1
 private const val PLANES = 3
@@ -57,28 +57,35 @@ internal fun addPictureDecoder(
     ShadowMediaCodec.addDecoder("OMX.vendor.video", ShadowMediaCodec.CodecConfig(1 shl 16, 1 shl 16, codec))
 }
 
-/** A 4K frame in the layout of most hardware decoders. A 10-bit one has its high byte last. */
-internal fun frameOf(bytes: Int = 1, color: (x: Int, y: Int) -> Yuv): Image {
-    val data = ByteBuffer.allocateDirect(STRIDE * LINES * bytes * 3 / 2)
+/** A frame in the layout of most hardware decoders, 4K unless told otherwise. A 10-bit one has its high byte last. */
+internal fun frameOf(
+    bytes: Int = 1,
+    width: Int = WIDTH,
+    height: Int = HEIGHT,
+    color: (x: Int, y: Int) -> Yuv,
+): Image {
+    val stride = width + SPARE_DOTS
+    val lines = height + SPARE_LINES
+    val data = ByteBuffer.allocateDirect(stride * lines * bytes * 3 / 2)
     fun put(at: Int, value: Int) {
         if (bytes == 2) data.put(at, 0x40)
         data.put(at + bytes - 1, value.toByte())
     }
-    val chroma = STRIDE * LINES * bytes
-    for (y in 0 until HEIGHT) for (x in 0 until WIDTH) put((y * STRIDE + x) * bytes, color(x, y).y)
-    for (y in 0 until HEIGHT step 2) for (x in 0 until WIDTH step 2) {
-        val at = chroma + (y / 2 * STRIDE + x) * bytes
+    val chroma = stride * lines * bytes
+    for (y in 0 until height) for (x in 0 until width) put((y * stride + x) * bytes, color(x, y).y)
+    for (y in 0 until height step 2) for (x in 0 until width step 2) {
+        val at = chroma + (y / 2 * stride + x) * bytes
         put(at, color(x, y).u)
         put(at + bytes, color(x, y).v)
     }
     val info = ByteBuffer.allocate(INFO_BYTES).order(ByteOrder.nativeOrder())
     val depth = if (bytes == 2) 10 else 8
     val planes = listOf(
-        listOf(0, bytes, STRIDE * bytes, 1, 1),
-        listOf(chroma, 2 * bytes, STRIDE * bytes, 2, 2),
-        listOf(chroma + bytes, 2 * bytes, STRIDE * bytes, 2, 2),
+        listOf(0, bytes, stride * bytes, 1, 1),
+        listOf(chroma, 2 * bytes, stride * bytes, 2, 2),
+        listOf(chroma + bytes, 2 * bytes, stride * bytes, 2, 2),
     )
-    (listOf(YUV_PICTURE, PLANES, WIDTH, HEIGHT, depth, bytes * 8) + planes.flatten()).forEach(info::putInt)
+    (listOf(YUV_PICTURE, PLANES, width, height, depth, bytes * 8) + planes.flatten()).forEach(info::putInt)
     info.rewind()
     return ReflectionHelpers.callConstructor(
         Class.forName("android.media.MediaCodec\$MediaImage"),
@@ -88,6 +95,6 @@ internal fun frameOf(bytes: Int = 1, color: (x: Int, y: Int) -> Yuv): Image {
         from(Long::class.javaPrimitiveType, 0L),
         from(Int::class.javaPrimitiveType, 0),
         from(Int::class.javaPrimitiveType, 0),
-        from(Rect::class.java, Rect(0, 0, WIDTH, HEIGHT)),
+        from(Rect::class.java, Rect(0, 0, width, height)),
     ) as Image
 }

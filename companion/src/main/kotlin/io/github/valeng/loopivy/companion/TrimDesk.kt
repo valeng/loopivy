@@ -7,7 +7,7 @@ import org.json.JSONObject
 private const val CANNOT_CUT = 422
 
 /** Where a clip can start without re-encoding it, in microseconds. The end is free. */
-class TrimPoints(val durationMicros: Long, val startsMicros: List<Long>)
+class TrimPoints(val durationMicros: Long, val startsMicros: List<Long>, val canBeExact: Boolean)
 
 /** The part of a clip to keep, as a new clip with this [name]. With [isExact] it may start anywhere. */
 data class Trim(
@@ -41,6 +41,7 @@ internal class TrimDesk(private val target: ClipTarget) {
             .put("video", address)
             .put("duration", points.durationMicros)
             .put("starts", JSONArray(points.startsMicros))
+            .put("exact", points.canBeExact)
         return jsonResponse(json)
     }
 

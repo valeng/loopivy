@@ -45,7 +45,8 @@
     <string name="page_trim_back">Back</string>
     <string name="page_trim_hint">The start jumps between the marks, where the video can be cut without losing quality. The end can move by a few frames. The sound is left out, and the whole clip stays on the TV.</string>
     <string name="page_trim_exact">Exact start</string>
-    <string name="page_trim_exact_hint">The clip starts right where you choose. For that the TV makes the video again, which takes longer and costs a little quality. A 4K clip may come out in 1080p. The sound is left out, and the whole clip stays on the TV.</string>
+    <string name="page_trim_exact_hint">The clip starts and ends right where you choose. For that the TV makes the video again. That takes a few times as long as the clip, much longer for 4K, and costs a little quality. The sound is left out, and the whole clip stays on the TV.</string>
+    <string name="page_trim_exact_no">Not for this clip: your TV could not play it after making it again. It is too large or too fast for that.</string>
     <string name="transfer_unnamed">Clip</string>
 
     <string name="link_not_a_link">Loopivy cannot use that link. Paste the whole link to a video file. It starts with https://.</string>

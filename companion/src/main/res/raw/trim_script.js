@@ -114,6 +114,8 @@ const handles = {
 
 function draw() {
   at('exact').checked = trim.isExact;
+  at('exact').disabled = !trim.exact;
+  at('exact-no').hidden = trim.exact;
   at('marks').style.visibility = trim.isExact ? 'hidden' : '';
   at('copy-hint').hidden = trim.isExact;
   at('exact-hint').hidden = !trim.isExact;

@@ -1,14 +1,15 @@
 Loopivy (debug), start of 0.3 - what to try
 
-"Exact start" gave a poor picture (T4) and failed on a 4K clip (T5). This version changes neither yet: it writes down
-why, so that both can be fixed.
+"Exact start" now makes the video with its own encoder instead of the TV's. It should look nearly like the original.
 
-L1. In platform-tools, run "Install on TV.bat". Your clips in Loopivy (debug) stay.
-L2. Run "Save TV log.bat", and leave its window open when it says "Now try on the TV".
-L3. With "Exact start" on, trim the 10-second clip again, the one that looked poor. Wait until it is done.
-L4. With "Exact start" on, trim the 4K clip again, the one that failed. Wait for the message.
-L5. Go back to that window and press a key. It saves tv-log.txt in this folder. It holds lines from other apps too.
-L6. Report back: how many MB the 10-second clip and its new part are. The phone page shows it.
+X1. In platform-tools, run "Install on TV.bat". Your clips in Loopivy (debug) stay.
+X2. With "Exact start" on, trim the 10-second clip, from about 0:03 to 0:07. About 10 seconds is normal.
+X3. Choose the new clip and go to Projectivy's home screen. Does it look right now? Are the colours the same as in the
+    whole clip? Does it play smoothly, and start on the right picture?
+X4. Open "Trim" for a 4K clip from your phone. "Exact start" should be grey, with the reason under it. The marks should
+    still work.
+X5. Start an exact cut of a longer part and press "Cancel" on the TV. Is nothing added?
+If the TV says that it could not do it, note the code in brackets at the end of the message.
 
 The steps below are for a first install, with the debug app.
 

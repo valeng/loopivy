@@ -113,7 +113,7 @@ internal abstract class PhonePageFixture {
 
         override fun trimPointsOf(clipId: String): TrimPoints {
             refuse?.let { throw it }
-            return TrimPoints(6_000_000, listOf(0, 2_000_000))
+            return TrimPoints(6_000_000, listOf(0, 2_000_000), canBeExact = true)
         }
 
         override fun trim(trim: Trim, onProgress: (Int) -> Unit) {

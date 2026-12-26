@@ -43,7 +43,7 @@ private fun MediaExtractorCompat.open(file: File) = try {
 
 /** For the files that the phone page lets in. */
 @OptIn(UnstableApi::class)
-internal fun extractors(): Array<Extractor> = arrayOf(
+private fun extractors(): Array<Extractor> = arrayOf(
     Mp4Extractor(SubtitleParser.Factory.UNSUPPORTED),
     FragmentedMp4Extractor(SubtitleParser.Factory.UNSUPPORTED),
     MatroskaExtractor(SubtitleParser.Factory.UNSUPPORTED),

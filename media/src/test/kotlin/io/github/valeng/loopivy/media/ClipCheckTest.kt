@@ -9,6 +9,7 @@ import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.LibraryStore
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -38,10 +39,21 @@ class ClipCheckTest {
     }
 
     @Test
+    fun `an exact start is offered when the TV also plays the clip as H_264`() {
+        addDecoder(HEVC, maxWidth = 3840, maxHeight = 2176)
+        addDecoder(H264, profile = CodecProfileLevel.AVCProfileHigh)
+
+        assertTrue(canCutExactly(file(video(HEVC, 1920, 1080, 30))))
+        assertFalse("too large", canCutExactly(file(video(HEVC, 3840, 2160, 30))))
+        assertFalse("too fast", canCutExactly(file(video(HEVC, 1920, 1080, 120))))
+    }
+
+    @Test
     fun `a file that is not media at all is refused`() {
         val notMedia = folder.newFile()
 
         assertEquals(ClipProblem.NoVideo, problemOf(notMedia))
+        assertFalse(canCutExactly(notMedia))
     }
 
     @Test

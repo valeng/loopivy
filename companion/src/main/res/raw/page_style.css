@@ -132,5 +132,6 @@ video { display: block; width: 100%; max-height: 50vh; border-radius: 0.75rem; b
 .steps output { text-align: center; font-weight: 400; font-variant-numeric: tabular-nums; }
 #exact-choice { display: flex; align-items: center; gap: 0.75rem; min-height: 3rem; margin-top: 0.625rem; font-weight: 500; }
 #exact { flex: none; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--teal); }
+#exact-choice:has(:disabled) { color: var(--quiet); }
 #length { margin: 1rem 0 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 #leave { margin-top: 0.75rem; }

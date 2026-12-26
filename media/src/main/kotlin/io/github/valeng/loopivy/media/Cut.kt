@@ -1,6 +1,5 @@
 package io.github.valeng.loopivy.media
 
-import android.content.Context
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.math.abs
@@ -26,10 +25,10 @@ interface Cut {
  *
  * @throws ClipCutException when there is nothing to cut.
  */
-fun exactCut(context: Context, file: File, startMicros: Long, endMicros: Long): Cut {
+fun exactCut(file: File, startMicros: Long, endMicros: Long): Cut {
     val copyFrom = cutPointsOf(file).startsMicros.find { abs(it - startMicros) < SAME_START_MICROS }
     return if (copyFrom == null) {
-        ExactCut(context, file, startMicros, endMicros)
+        ExactCut(file, startMicros, endMicros)
     } else {
         ClipCut(file, copyFrom, endMicros)
     }
