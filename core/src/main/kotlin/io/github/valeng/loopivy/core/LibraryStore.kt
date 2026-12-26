@@ -24,7 +24,7 @@ public fun interface ClipWriter {
  * The clips on this TV. Everything is in one directory:
  * - `library.json`: the list of clips and the choice
  * - `clips/<id>`: the videos
- * - `incoming/<id>`: imports that are not finished
+ * - `incoming/<id>`: imports that are not finished, and refused videos that wait
  * - `spare`: room that is given up to save the list when the TV is completely full
  *
  * The list is saved before memory changes, so a failed write leaves both as they were. Open one store per process.
@@ -41,6 +41,8 @@ public class LibraryStore internal constructor(
     private val incomingDirectory = File(directory, "incoming")
     private val libraryFile = File(directory, "library.json")
     private val spareRoom = SpareRoom(File(directory, "spare"), write)
+
+    public val waitingRoom: WaitingRoom = WaitingRoom(incomingDirectory)
 
     @Volatile
     public var library: Library = read()
@@ -64,8 +66,10 @@ public class LibraryStore internal constructor(
      * [verify] gets the whole file. Throw from it to refuse the clip. It may also correct the file, and then has to
      * make sure that it is on the disk.
      */
-    public fun import(source: ClipSource, onProgress: (Long) -> Unit, verify: (File) -> Unit): Clip =
-        create(source.name, source.sizeBytes, { copy(source, it, onProgress) }, verify)
+    public fun import(source: ClipSource, onProgress: (Long) -> Unit, verify: (File) -> Unit): Clip {
+        waitingRoom.makeRoom(source.sizeBytes + RESERVED_BYTES, freeBytes)
+        return create(source.name, source.sizeBytes, { copy(source, it, onProgress) }, verify)
+    }
 
     /**
      * The same for a clip that is made on the TV. It takes up about [neededBytes].
@@ -191,6 +195,6 @@ private inline fun File.writeSynced(write: (FileOutputStream) -> Unit) = FileOut
 private fun writeSynced(file: File, bytes: ByteArray) = file.writeSynced { it.write(bytes) }
 
 /** Replaces [target] in one step. */
-private fun File.moveTo(target: File) {
+internal fun File.moveTo(target: File) {
     if (!renameTo(target)) throw IOException("Could not move $this to $target")
 }
