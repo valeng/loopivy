@@ -56,8 +56,16 @@ be missing or only take small pictures. It gets 0.1 bit per pixel (6 Mbit/s at 1
 twice the rate of the original. A start on a keyframe is still copied. An encoder that does not take 4K makes 1080p, with
 the rate meant for 4K.
 
-Tried on 2026-12-26 in software emulators, because the JVM tests have no video chip: see the commit. No TV has done it
-yet.
+**Not good enough to release.** On the owner's Chromecast with Google TV 4K (Amlogic, 2 GB, 2026-12-26), for four seconds
+of a 1080p clip at 30 fps:
+
+- Its H.264 encoder made a poor picture at 6 Mbit/s. It ran out of video memory in 3 of 3 later tries, and at 1904 pixels
+  wide it made only stripes. It takes sizes in steps of 16, so Media3 stretched 1080 lines to 1088.
+- Its HEVC encoder finished 3 of 3, but at 9.4 Mbit/s it is softer than the original and turns greens to orange
+  (luma SSIM 0.93, measured on the cut without stretching).
+- x264 `superfast` in the cloud, at 6.1 Mbit/s: luma SSIM 0.95, right colours, the full 1080 lines. Its speed on a TV
+  is not measured.
+- 4K cannot be made again there: decoding it fills the video memory, and both encoders stop at 1080p.
 
 ## The test behind this
 
