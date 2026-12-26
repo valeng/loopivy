@@ -33,6 +33,7 @@ dependencies {
     implementation(libs.media3.container)
     implementation(libs.media3.inspector)
     implementation(libs.media3.muxer)
+    implementation(libs.media3.transformer)
 
     testImplementation(project(":core"))
     testImplementation(libs.junit)

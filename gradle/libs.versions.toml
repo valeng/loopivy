@@ -42,6 +42,7 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 media3-container = { module = "androidx.media3:media3-container", version.ref = "media3" }
 media3-inspector = { module = "androidx.media3:media3-inspector", version.ref = "media3" }
 media3-muxer = { module = "androidx.media3:media3-muxer", version.ref = "media3" }
+media3-transformer = { module = "androidx.media3:media3-transformer", version.ref = "media3" }
 tv-material = { module = "androidx.tv:tv-material", version.ref = "tvMaterial" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 
