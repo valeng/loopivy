@@ -79,7 +79,7 @@ Kotlin, Compose for TV, Media3. Ship 32-bit and 64-bit ARM and x86 whenever nati
 | Module | Holds | May use |
 |---|---|---|
 | `core` | Pure Kotlin rules: library, playlists, schedules, link parsing, releases on GitHub | nothing |
-| `media` | What this TV can play (decoder checks), and cutting a clip without re-encoding | nothing of ours |
+| `media` | What this TV can play (decoder checks), and cutting a clip: copied, or re-encoded for an exact start | nothing of ours |
 | `companion` | The phone page: a small web server, its web page, the one-time code, the QR code, downloads from links and the trim screen | `core` |
 | `provider` | The service Projectivy calls | `core`, `projectivy-api` |
 | `app` | TV screens and wiring | all of ours |
