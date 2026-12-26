@@ -20,3 +20,16 @@ public data class Library(
 ) {
     val chosenClip: Clip? get() = clips.find { it.id == chosenClipId }
 }
+
+internal fun Library.existing(clipId: String): Clip =
+    requireNotNull(clips.find { it.id == clipId }) { "No clip $clipId in the library" }
+
+/** Without the first clip, and with the other one in its place, under its name. The choice goes along. */
+internal fun Library.replacing(clipId: String, withId: String): Library {
+    val old = existing(clipId)
+    val new = existing(withId)
+    return Library(
+        clips = (clips - new).map { if (it == old) new.copy(name = old.name) else it },
+        chosenClipId = if (chosenClipId == clipId) withId else chosenClipId,
+    )
+}

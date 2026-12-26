@@ -38,7 +38,7 @@
     <string name="storage_other">Everything else %1$s</string>
     <string name="storage_free">Free %1$s</string>
     <string name="storage_choose">Choose what to delete</string>
-    <string name="storage_choose_hint">Press OK on a clip to choose it or leave it. You are asked before anything is deleted.</string>
+    <string name="storage_choose_hint">Press OK on a clip to choose it or leave it. A big clip can often be made smaller instead. You are asked before anything is deleted.</string>
     <plurals name="storage_chosen">
         <item quantity="one">%1$d clip chosen</item>
         <item quantity="other">%1$d clips chosen</item>
@@ -58,6 +58,26 @@
     <string name="storage_keep">Keep all clips</string>
     <string name="storage_room_now">There is room now</string>
     <string name="storage_send_again">Send “%1$s” from your phone again.</string>
+
+    <string name="shrink_open">Make it smaller</string>
+    <string name="shrink_title">Make a clip smaller</string>
+    <string name="shrink_before">%1$s now</string>
+    <string name="shrink_at_most">%1$s at most</string>
+    <string name="shrink_detail">Loopivy makes a new version without sound, with a picture of %1$d\u00A0×\u00A0%2$d. It can lose a little sharpness. Your clip stays as it is until you have seen the result.</string>
+    <string name="shrink_time">It can take several minutes. Leave this screen open until it is done.</string>
+    <string name="shrink_start">Start</string>
+    <string name="shrink_not_now">Not now</string>
+    <string name="shrink_running">Making the smaller version…</string>
+    <string name="shrink_cancel">Cancel</string>
+    <string name="shrink_stop_question">Stop before it is done?</string>
+    <string name="shrink_stop_detail">The smaller version is not ready yet. If you leave now, your clip stays as it was.</string>
+    <string name="shrink_stop_keep">Keep going</string>
+    <string name="shrink_stop_confirm">Stop and leave</string>
+    <string name="shrink_done">Both versions are on this TV now. Keep both to compare them as your wallpaper first. You can delete one later in Storage.</string>
+    <string name="shrink_done_detail">“Delete the large one” keeps only the small one, in its place. This cannot be undone.</string>
+    <string name="shrink_keep_both">Keep both</string>
+    <string name="shrink_replace">Delete the large one</string>
+    <string name="shrink_back">Back to Storage</string>
 
     <string name="phone_title">Add from phone</string>
     <string name="phone_step_network">Connect your phone to the same home network as this TV.</string>

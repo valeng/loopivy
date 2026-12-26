@@ -63,7 +63,10 @@ when its tests pass **and** the TV check is confirmed.
       10-second HEVC sample could start at 0:00 or 0:08 and nowhere else (owner, 2026-12-24). Without the choice, marks
       on the trim screen show where a clip can start. The owner approved x264 (GPL-2.0-or-later) for it on 2026-12-26,
       because the encoder of his TV is not good enough: see `docs/ENCODING.md`. Checked on the owner's TV (2026-12-26)
-- [ ] Offer to shrink a clip that is too big or cannot play, and show the size before and after
+- [ ] Shrink a clip that is on the TV and too big: "Make it smaller" in Storage shows the size before and after, and the
+      large one goes only when the user says so. Built on 2026-12-26, TV check pending
+- [ ] Offer the same for a clip from the phone that the TV refuses, when it can still be read: too fast, too large, or a
+      codec that only Android's software decoders know. The refused file has to wait for the answer, and go without one
 - [x] Storage screen: what each clip takes, and what to remove when space is low. Built as the owner chose it from
       pictures (2026-12-25): "Storage" on the clips screen, and "Make room" when a clip from the phone does not fit.
       Deleting also works with not one byte free: Loopivy keeps 256 KB aside for it. Checked by the owner on the TV,

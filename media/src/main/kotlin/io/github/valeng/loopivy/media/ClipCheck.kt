@@ -21,11 +21,12 @@ internal fun requirePlayable(file: File) {
     throw ClipCannotPlayException(problem)
 }
 
-/** Whether this TV can play the clip once it is H.264, which is what an exact start makes of it. See [exactCut]. */
-fun canCutExactly(file: File): Boolean = try {
+/** Whether this TV can play the clip once it is H.264, after a [change] to the video, such as a smaller size. */
+internal fun playsAsH264(file: File, change: (MediaFormat) -> Unit): Boolean = try {
     val video = videoTrackOf(file)
     video.setString(MediaFormat.KEY_MIME, MediaFormat.MIMETYPE_VIDEO_AVC)
     video.setInteger(MediaFormat.KEY_PROFILE, CodecProfileLevel.AVCProfileHigh)
+    change(video)
     problemWith(video) == null
 } catch (_: ClipCannotPlayException) {
     false

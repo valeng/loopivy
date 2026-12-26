@@ -5,6 +5,7 @@ private const val PACKET_BYTES = 188
 private const val PACKET_MARKER: Byte = 0x47
 private const val MAX_NAME_LENGTH = 100
 private const val SHORT_NAME_LENGTH = 24
+private const val SMALL = " (small)"
 private const val MICROS_PER_SECOND = 1_000_000
 private const val SECONDS_PER_MINUTE = 60
 
@@ -45,6 +46,9 @@ public fun trimmedNameOf(clipName: String, startMicros: Long, endMicros: Long): 
     val part = " ${clockTime(startMicros)}–${clockTime(endMicros)}"
     return clipName.replace(TRIMMED_PART, "").shortenedTo(MAX_NAME_LENGTH - part.length) + part
 }
+
+/** For a version of a clip that takes less storage, while both are on the TV. */
+public fun smallNameOf(clipName: String): String = clipName.shortenedTo(MAX_NAME_LENGTH - SMALL.length) + SMALL
 
 private fun clockTime(micros: Long): String {
     val seconds = micros / MICROS_PER_SECOND

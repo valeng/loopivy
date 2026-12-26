@@ -93,17 +93,34 @@ public class LibraryStore internal constructor(
 
     @Synchronized
     public fun choose(clipId: String) {
-        requireNotNull(find(clipId)) { "No clip $clipId in the library" }
-        save(library.copy(chosenClipId = clipId))
+        save(library.copy(chosenClipId = library.existing(clipId).id))
     }
 
     /** All of them or none. Ask the user first. This cannot be undone. */
     @Synchronized
     public fun delete(vararg clipIds: String) {
-        val (gone, kept) = library.clips.partition { it.id in clipIds }
-        if (gone.isEmpty()) return
+        val kept = library.clips.filter { it.id !in clipIds }
+        if (kept != library.clips) remove(Library(kept, library.chosenClipId.takeIf { it !in clipIds }))
+    }
+
+    /**
+     * Deletes a clip and puts another one in its place, with its name. If it was chosen, the other one is now.
+     * Ask the user first. This cannot be undone.
+     */
+    @Synchronized
+    public fun replace(clipId: String, withId: String): Unit = remove(library.replacing(clipId, withId))
+
+    /** The clips that are not in [changed] go. Works also when the TV is completely full. */
+    private fun remove(changed: Library) {
+        val kept = changed.clips.map(Clip::id)
+        val gone = library.clips.filter { it.id !in kept }
         try {
-            saveInSpareRoom(Library(kept, library.chosenClipId.takeIf { it !in clipIds }))
+            try {
+                save(changed)
+            } catch (_: IOException) {
+                spareRoom.giveUp()
+                save(changed)
+            }
             gone.forEach { fileOf(it).delete() }
         } finally {
             spareRoom.keep()
@@ -112,8 +129,6 @@ public class LibraryStore internal constructor(
 
     /** Measured now, because other apps fill the TV too. */
     public fun storage(): Storage = Storage(library.clips.sumOf(Clip::sizeBytes), freeBytes(), totalBytes())
-
-    private fun find(clipId: String): Clip? = library.clips.find { it.id == clipId }
 
     @Synchronized
     private fun add(clip: Clip, incoming: File) {
@@ -132,13 +147,6 @@ public class LibraryStore internal constructor(
         write(temporary, encodeLibrary(changed).toByteArray())
         temporary.moveTo(libraryFile)
         library = changed
-    }
-
-    private fun saveInSpareRoom(changed: Library) = try {
-        save(changed)
-    } catch (_: IOException) {
-        spareRoom.giveUp()
-        save(changed)
     }
 
     private fun read(): Library = when {

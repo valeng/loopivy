@@ -15,7 +15,7 @@ import io.github.valeng.loopivy.core.WrongSizeException
 import io.github.valeng.loopivy.media.ClipCannotPlayException
 import io.github.valeng.loopivy.media.ClipCutException
 import io.github.valeng.loopivy.media.ClipProblem
-import io.github.valeng.loopivy.media.ExactCutException
+import io.github.valeng.loopivy.media.RemakeException
 import io.github.valeng.loopivy.media.PictureSize
 import io.github.valeng.loopivy.provider.CLIPS_PATH
 import java.io.File
@@ -133,7 +133,7 @@ class ClipsTest {
         val part = Trim(before.clips.single().id, "Part", 3_000_000, 4_000_000, isExact = true)
 
         // The JVM has no video chip.
-        val problem = assertThrows(ExactCutException::class.java) { clips.trim(part) {} }
+        val problem = assertThrows(RemakeException::class.java) { clips.trim(part) {} }
 
         val text = app.getString(io.github.valeng.loopivy.media.R.string.clip_cannot_cut_exactly, problem.code)
         assertEquals(text, clips.explain(problem))

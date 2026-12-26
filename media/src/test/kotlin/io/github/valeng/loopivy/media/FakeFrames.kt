@@ -3,6 +3,7 @@ package io.github.valeng.loopivy.media
 import android.graphics.Rect
 import android.media.Image
 import android.media.MediaCodec
+import android.media.MediaCodecInfo.CodecProfileLevel
 import android.media.MediaCrypto
 import android.media.MediaFormat
 import android.view.Surface
@@ -44,7 +45,7 @@ internal fun addPictureDecoder(
     samples: MutableList<Int> = mutableListOf(),
     takes: (MediaFormat) -> Boolean = { true },
 ) {
-    addDecoder(H264, maxWidth = 4096, maxHeight = 2176)
+    addDecoder(H264, maxWidth = 4096, maxHeight = 2176, profile = CodecProfileLevel.AVCProfileHigh)
     val codec = object : ShadowMediaCodec.CodecConfig.Codec {
         override fun process(input: ByteBuffer, output: ByteBuffer) {
             samples += input.remaining()

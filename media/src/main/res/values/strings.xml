@@ -9,4 +9,5 @@
     <string name="clip_cannot_cut">Loopivy cannot cut this clip. It is still on the TV as it was. Trim the video on your phone instead, and send it again.</string>
     <!-- %1$s is a technical code for a bug report. -->
     <string name="clip_cannot_cut_exactly">This TV could not make a clip with an exact start. The whole clip is still on the TV. Trim it again with “Exact start” off. (%1$s)</string>
+    <string name="clip_cannot_shrink">This TV could not make a smaller version. Your clip is still there as it was. (%1$s)</string>
 </resources>

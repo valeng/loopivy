@@ -56,6 +56,12 @@ exception. That makes the part again as H.264 with x264, on the TV's processor. 
 
 - **Settings**: `superfast`, quality (CRF) 23, High, no B-frames, a keyframe every 2 seconds, at most 0.2 bit per pixel
   (12 Mbit/s at 1080p and 30 fps). The clip keeps its size, its speed and its colour tags. A 10-bit clip becomes 8-bit.
+- **Making a clip smaller** ("Make it smaller" in Storage) uses the same settings with half the limit, 0.1 bit per pixel
+  (6 Mbit/s at 1080p and 30 fps), and a picture of at most 1080p, or 720p where the TV plays no more. Each new pixel is the
+  average of those it covers. Only offered when it saves at least a quarter, counted with the most it can take. That
+  is one second more than the length, because the encoder may use up a second's worth at once at the start.
+  In the cloud session on 2026-12-26, with two computer-made 1080p clips full of detail and grain, half the limit cost
+  0.01 to 0.03 SSIM, and the slower presets won back at most 0.01. Not yet measured on a TV.
 - **Only offered** when the TV's H.264 decoder plays that size and speed. A 4K clip at 60 fps can often only be copied.
 
 Measured on 2026-12-26 on the owner's Chromecast with Google TV 4K (Amlogic, 32-bit, 2 GB), for four seconds of a 1080p

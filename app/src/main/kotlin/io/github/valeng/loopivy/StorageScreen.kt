@@ -4,7 +4,6 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -34,7 +33,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
@@ -48,35 +46,39 @@ import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import io.github.valeng.loopivy.core.Clip
 import io.github.valeng.loopivy.core.Storage
-import io.github.valeng.loopivy.core.shortNameOf
-import java.io.Serializable
 
-private val PanelWidth = 276.dp
-
-/** The clip that did not fit, and how much has to be free for it. */
-class RoomFor(val name: String, val neededBytes: Long) : Serializable {
-    private companion object {
-        const val serialVersionUID = 1L
+/** What each clip takes, and what to delete or make smaller. */
+@Composable
+fun StorageScreen(clips: Clips, roomFor: RoomFor?, onLeave: () -> Unit) {
+    val changes = rememberLibraryChanges()
+    var shrinking by remember { mutableStateOf<Smaller?>(null) }
+    val now = shrinking
+    if (now == null) {
+        ClipsToDelete(clips, roomFor, changes, onShrink = { shrinking = it }, onLeave)
+    } else {
+        ShrinkScreen(clips, now.clip, now.shrink) { small ->
+            shrinking = null
+            if (small != null) changes.save { clips.replace(now.clip, small) }
+        }
     }
 }
 
-/** What each clip takes, and what to delete. Nothing is chosen for the user, and nothing goes without a question. */
+/** Nothing is chosen for the user, and nothing goes without a question. */
 @Composable
-fun StorageScreen(
+private fun ClipsToDelete(
     clips: Clips,
     roomFor: RoomFor?,
+    changes: LibraryChanges,
+    onShrink: (Smaller) -> Unit,
     onLeave: () -> Unit,
 ) = TvScreen(stringResource(R.string.storage_title)) {
     val library = clips.library
-    val changes = rememberLibraryChanges()
     val pictures = rememberClipPictures(clips)
     val leaveButton = remember { FocusRequester() }
     var ticked by remember { mutableStateOf(emptySet<String>()) }
     var asking by remember { mutableStateOf(false) }
     val doomed = library.clips.filter { it.id in ticked }
-
     val storage = rememberStorage(clips)
-    val missing = roomFor?.let { storage.missingFor(it.neededBytes) }
 
     StorageBar(storage)
     Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
@@ -84,12 +86,15 @@ fun StorageScreen(
             ticked = if (clip.id in ticked) ticked - clip.id else ticked + clip.id
         }
         Column(Modifier.width(PanelWidth), Arrangement.spacedBy(22.dp)) {
-            when {
-                changes.failed -> Advice(null, stringResource(R.string.library_save_failed))
-                roomFor != null -> AdviceFor(roomFor, storage, doomed)
-                else -> AdviceAbout(doomed, isEmpty = library.clips.isEmpty())
+            if (changes.failed) {
+                Advice(null, stringResource(R.string.library_save_failed))
+            } else {
+                AdviceOn(storage, roomFor, doomed, isEmpty = library.clips.isEmpty())
             }
-            PanelButtons(doomed.size, leaveButton, leaveText(missing), onDelete = { asking = true }, onLeave)
+            val missing = roomFor?.let { storage.missingFor(it.neededBytes) }
+            val smaller = rememberSmaller(clips, doomed.singleOrNull(), helps = (missing ?: 0) <= storage.clipsBytes)
+            val ways = PanelWays({ asking = true }, smaller?.let { { onShrink(it) } }, onLeave)
+            PanelButtons(doomed.size, leaveButton, leaveText(missing), ways)
         }
     }
     if (asking) {
@@ -215,72 +220,5 @@ private fun Tick(isOn: Boolean) {
     val look = if (isOn) Modifier.background(Look.Blue, shape) else Modifier.border(2.dp, Look.Quiet, shape)
     Box(Modifier.size(28.dp).then(look)) {
         if (isOn) Image(painterResource(R.drawable.ic_tick), contentDescription = null, Modifier.fillMaxSize())
-    }
-}
-
-@Composable
-private fun AdviceAbout(doomed: List<Clip>, isEmpty: Boolean) = when {
-    isEmpty -> Advice(null, stringResource(R.string.storage_empty))
-    doomed.isEmpty() -> Advice(stringResource(R.string.storage_choose), stringResource(R.string.storage_choose_hint))
-    else -> Advice(
-        title = pluralStringResource(R.plurals.storage_chosen, doomed.size, doomed.size),
-        detail = stringResource(R.string.storage_frees, shortSize(doomed.sumOf(Clip::sizeBytes))),
-    )
-}
-
-@Composable
-private fun AdviceFor(clip: RoomFor, storage: Storage, doomed: List<Clip>) {
-    val name = shortNameOf(clip.name)
-    val missing = storage.missingFor(clip.neededBytes)
-    if (missing == 0L) {
-        return Advice(stringResource(R.string.storage_room_now), stringResource(R.string.storage_send_again, name))
-    }
-    val detail = if (storage.clipsBytes >= missing) R.string.storage_needs else R.string.storage_never_fits
-    Advice(
-        title = stringResource(R.string.storage_did_not_fit, name),
-        detail = stringResource(detail, shortSize(missing)),
-    )
-    val chosen = doomed.sumOf(Clip::sizeBytes)
-    when {
-        chosen >= missing ->
-            ColorSign(Look.Mint, stringResource(R.string.storage_enough, shortSize(chosen)), Look.Mint)
-        chosen > 0 -> ColorSign(Look.Blue, stringResource(R.string.storage_not_enough, shortSize(chosen)))
-    }
-}
-
-@Composable
-private fun Advice(title: String?, detail: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (title != null) Text(title, style = Look.Question)
-        HintText(detail)
-    }
-}
-
-/** [missing] is null when no clip is waiting for room. */
-@Composable
-private fun leaveText(missing: Long?) = stringResource(
-    when (missing) {
-        null -> R.string.storage_leave
-        0L -> R.string.library_add
-        else -> R.string.storage_keep
-    },
-)
-
-@Composable
-private fun PanelButtons(
-    chosen: Int,
-    leaveButton: FocusRequester,
-    leaveText: String,
-    onDelete: () -> Unit,
-    onLeave: () -> Unit,
-) {
-    val deleteButton = remember { FocusRequester() }
-    val first = if (chosen > 0) deleteButton else leaveButton
-    Column(Modifier.focusRestorer(first).focusGroup(), Arrangement.spacedBy(14.dp)) {
-        if (chosen > 0) {
-            val text = pluralStringResource(R.plurals.storage_delete, chosen, chosen)
-            WideTvButton(text, Modifier.focusRequester(deleteButton), onDelete)
-        }
-        WideTvButton(leaveText, Modifier.focusRequester(leaveButton), onLeave)
     }
 }

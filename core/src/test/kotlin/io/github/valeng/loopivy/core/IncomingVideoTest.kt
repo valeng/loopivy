@@ -89,4 +89,12 @@ class IncomingVideoTest {
         assertEquals("a".repeat(23) + "…", shortNameOf("a".repeat(25)))
         assertEquals("a".repeat(22) + "…", shortNameOf("a".repeat(22) + "🌊🌊"))
     }
+
+    @Test
+    fun `a smaller version says so, and a long name stays within the limit`() {
+        assertEquals("Beach (small)", smallNameOf("Beach"))
+        val long = smallNameOf("x".repeat(100))
+        assertEquals(100, long.length)
+        assertTrue(long.endsWith("x (small)"))
+    }
 }

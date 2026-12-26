@@ -32,8 +32,7 @@ internal object X264 {
         System.loadLibrary("loopivy_x264")
     }
 
-    @Suppress("LongParameterList") // One call, for the numbers that x264 needs.
-    external fun open(width: Int, height: Int, speed: Float, quality: Float, maxKilobits: Int, colors: IntArray): Long
+    external fun open(sizes: IntArray, speed: Float, quality: Float, maxKilobits: Int, colors: IntArray): Long
 
     external fun parameters(handle: Long, type: Int): ByteArray?
 
@@ -49,17 +48,19 @@ internal object X264 {
  * Makes H.264 on the TV's processor. The encoder chips of TVs differ too much: the first one tried ran out of memory,
  * made stripes or lost sharpness, and changed colours.
  *
- * @throws ExactCutException when it cannot start.
+ * The frames to [add] have the size of [source]. [video] has the same size, or a smaller one of the same shape.
+ *
+ * @throws RemakeException when it cannot start.
  */
 @OptIn(UnstableApi::class)
 internal class H264Encoder(
+    private val source: Format,
     private val video: Format,
     maxBitsPerSecond: Int,
     private val onFrame: (ByteBuffer, BufferInfo) -> Unit,
 ) : Closeable {
     private val handle = X264.open(
-        video.width,
-        video.height,
+        intArrayOf(video.width, video.height, source.width, source.height),
         video.frameRate,
         QUALITY,
         maxBitsPerSecond / KILO,
@@ -69,7 +70,7 @@ internal class H264Encoder(
     private val about = LongArray(3)
 
     init {
-        if (handle == 0L) throw ExactCutException("ENCODER_START")
+        if (handle == 0L) throw RemakeException("ENCODER_START")
     }
 
     /** What a file needs to know before the first frame. */
@@ -80,8 +81,8 @@ internal class H264Encoder(
         .build()
 
     fun add(frame: Image, timeMicros: Long) {
-        val isExpected = frame.cropRect.run { width() == video.width && height() == video.height }
-        if (!isExpected) throw ExactCutException("FRAME_SIZE")
+        val isExpected = frame.cropRect.run { width() == source.width && height() == source.height }
+        if (!isExpected) throw RemakeException("FRAME_SIZE")
         val bytes = if (frame.format == ImageFormat.YCBCR_P010) 2 else 1
         val (luma, blue, red) = frame.planes
         val left = frame.cropRect.left
@@ -106,7 +107,7 @@ internal class H264Encoder(
 
     private fun encode(timeMicros: Long) {
         val size = X264.encode(handle, timeMicros, out, about)
-        if (size < 0) throw ExactCutException("ENCODER")
+        if (size < 0) throw RemakeException("ENCODER")
         if (size == 0) return
         out.position(0).limit(size)
         val flags = if (about[1] == 1L) C.BUFFER_FLAG_KEY_FRAME else 0

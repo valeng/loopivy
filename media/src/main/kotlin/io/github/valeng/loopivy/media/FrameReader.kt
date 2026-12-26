@@ -17,11 +17,11 @@ private const val WAITS = 2_000
 /**
  * The frames of [video] as the TV's own decoder gives them, one after the other.
  *
- * @throws ExactCutException when it gives none.
+ * @throws RemakeException when it gives none.
  */
 @OptIn(UnstableApi::class)
 internal class FrameReader(private val video: MediaExtractorCompat, format: MediaFormat) : Closeable {
-    val name = hardwareDecodersFor(format.mimeType).firstOrNull()?.name ?: throw ExactCutException("NO_DECODER")
+    val name = hardwareDecodersFor(format.mimeType).firstOrNull()?.name ?: throw RemakeException("NO_DECODER")
     private val decoder = MediaCodec.createByCodecName(name)
     private val info = MediaCodec.BufferInfo()
     private var allRead = false
@@ -56,7 +56,7 @@ internal class FrameReader(private val video: MediaExtractorCompat, format: Medi
                 waits++
             }
         }
-        throw ExactCutException("DECODER_STUCK")
+        throw RemakeException("DECODER_STUCK")
     }
 
     private fun feed() {
@@ -73,11 +73,11 @@ internal class FrameReader(private val video: MediaExtractorCompat, format: Medi
     }
 
     private fun use(buffer: Int, action: (Image) -> Unit) =
-        (decoder.getOutputImage(buffer) ?: throw ExactCutException("NO_PICTURE")).use(action)
+        (decoder.getOutputImage(buffer) ?: throw RemakeException("NO_PICTURE")).use(action)
 
-    private fun giveUp(cause: Exception): ExactCutException {
+    private fun giveUp(cause: Exception): RemakeException {
         close()
-        return ExactCutException("DECODER", cause)
+        return RemakeException("DECODER", cause)
     }
 
     override fun close() = decoder.release()

@@ -19,12 +19,16 @@ import io.github.valeng.loopivy.core.Library
 import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.NotEnoughSpaceException
 import io.github.valeng.loopivy.core.Storage
+import io.github.valeng.loopivy.core.smallNameOf
 import io.github.valeng.loopivy.media.ClipCannotPlayException
 import io.github.valeng.loopivy.media.ClipCut
 import io.github.valeng.loopivy.media.ClipCutException
 import io.github.valeng.loopivy.media.ClipProblem
-import io.github.valeng.loopivy.media.ExactCutException
+import io.github.valeng.loopivy.media.Cut
 import io.github.valeng.loopivy.media.PictureSize
+import io.github.valeng.loopivy.media.RemakeException
+import io.github.valeng.loopivy.media.Shrink
+import io.github.valeng.loopivy.media.ShrinkException
 import io.github.valeng.loopivy.media.canCutExactly
 import io.github.valeng.loopivy.media.cutPointsOf
 import io.github.valeng.loopivy.media.describe
@@ -32,6 +36,7 @@ import io.github.valeng.loopivy.media.exactCut
 import io.github.valeng.loopivy.media.makePlayable
 import io.github.valeng.loopivy.media.pictureOf
 import io.github.valeng.loopivy.media.repairSpeed
+import io.github.valeng.loopivy.media.shrinkOf
 import io.github.valeng.loopivy.media.R as MediaText
 import io.github.valeng.loopivy.provider.PlayingClip
 import java.io.ByteArrayOutputStream
@@ -47,6 +52,7 @@ class Clips(
     private val store: LibraryStore,
     private val verify: (File) -> Unit = ::makePlayable,
     private val repair: (File) -> Boolean = ::repairSpeed,
+    val findShrink: (File) -> Shrink? = ::shrinkOf,
     private val onChange: () -> Unit,
 ) : ClipTarget {
     var library: Library by mutableStateOf(store.library)
@@ -62,8 +68,8 @@ class Clips(
 
     fun fileOf(clip: Clip): File = store.fileOf(clip)
 
-    override fun add(source: ClipSource, onProgress: (Long) -> Unit) = change {
-        store.import(source, onProgress, verify)
+    override fun add(source: ClipSource, onProgress: (Long) -> Unit) {
+        change { import(source, onProgress, verify) }
     }
 
     override fun fileOf(clipId: String): File? = store.library.clips.find { it.id == clipId }?.let(store::fileOf)
@@ -80,13 +86,18 @@ class Clips(
         return cutPointsOf(clip).run { TrimPoints(durationMicros, startsMicros, canCutExactly(clip)) }
     }
 
-    override fun trim(trim: Trim, onProgress: (Int) -> Unit) = change {
+    override fun trim(trim: Trim, onProgress: (Int) -> Unit) {
         val whole = existing(trim.clipId)
         val cut = trim.run {
             if (isExact) exactCut(whole, startMicros, endMicros) else ClipCut(whole, startMicros, endMicros)
         }
+        make(trim.name, cut, onProgress)
+    }
+
+    /** Adds a clip that the TV makes itself. */
+    fun make(name: String, cut: Cut, onProgress: (Int) -> Unit): Clip {
         val write = ClipWriter { file -> cut.writeTo(file) { onProgress((it * PERCENT / cut.sizeBytes).toInt()) } }
-        store.create(trim.name, cut.sizeBytes, write, verify)
+        return change { create(name, cut.sizeBytes, write, verify) }
     }
 
     /** For clips that an earlier version let in. Opens every clip, so not from the main thread. */
@@ -94,17 +105,12 @@ class Clips(
         if (store.library.clips.count { repair(fileOf(it)) } > 0) onChange()
     }
 
-    /** Writes to the disk, so not from the main thread. The same goes for [delete]. */
-    fun choose(clip: Clip) = change { store.choose(clip.id) }
-
-    /** All of them or none. Ask the user first. This cannot be undone. */
-    fun delete(doomed: List<Clip>) = change { store.delete(*doomed.map(Clip::id).toTypedArray()) }
-
     override fun explain(problem: IOException): String = when (problem) {
         is ClipCannotPlayException -> problem.problem.describe(context.resources)
         is NotAVideoException -> ClipProblem.NoVideo.describe(context.resources)
         is ClipCutException -> context.getString(MediaText.string.clip_cannot_cut)
-        is ExactCutException -> context.getString(MediaText.string.clip_cannot_cut_exactly, problem.code)
+        is RemakeException -> context.getString(MediaText.string.clip_cannot_cut_exactly, problem.code)
+        is ShrinkException -> context.getString(MediaText.string.clip_cannot_shrink, problem.code)
         is LinkException -> context.getString(problem.problem.text)
         is NotEnoughSpaceException -> context.getString(
             R.string.transfer_no_space,
@@ -114,12 +120,30 @@ class Clips(
         else -> context.getString(R.string.transfer_cut_off)
     }
 
-    private inline fun change(action: () -> Unit) {
-        action()
+    /** Writes to the disk, so not from the main thread. */
+    fun <T> change(action: LibraryStore.() -> T): T {
+        val result = store.action()
         library = store.library
         onChange()
+        return result
     }
 }
+
+/** Not from the main thread, like all the others here. */
+fun Clips.choose(clip: Clip) = change { choose(clip.id) }
+
+/** All of them or none. Ask the user first. This cannot be undone. */
+fun Clips.delete(doomed: List<Clip>) = change { delete(*doomed.map(Clip::id).toTypedArray()) }
+
+/** Deletes [large], and [small] takes its place. Ask the user first. This cannot be undone. */
+fun Clips.replace(large: Clip, small: Clip) = change { replace(large.id, small.id) }
+
+/** Null when making the clip smaller does not help. */
+fun Clips.shrinkOf(clip: Clip): Shrink? = findShrink(fileOf(clip))
+
+/** Adds the smaller version as a clip of its own. [clip] stays until [replace]. */
+fun Clips.shrink(clip: Clip, shrink: Shrink, onProgress: (Int) -> Unit): Clip =
+    make(smallNameOf(clip.name), shrink, onProgress)
 
 private fun Clips.existing(clipId: String): File =
     fileOf(clipId) ?: throw ClipCutException("Clip $clipId is gone")

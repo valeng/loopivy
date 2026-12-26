@@ -96,12 +96,13 @@ class ExactCutTest {
     fun `a decoder that does not start is named, and the TV's log says why`() {
         addPictureDecoder { false }
         assertEquals("DECODER", code())
-        assertTrue(ShadowLog.getLogsForTag("Loopivy").last().throwable is ExactCutException)
+        assertTrue(ShadowLog.getLogsForTag("Loopivy").last().throwable is RemakeException)
     }
 
     @Test
     fun `makes room for a second of video by its size and speed`() {
-        assertEquals(192L * 108 * 25 / 5 / 8, exactCut(resource(H264_TURNED), 3 * SECOND, 4 * SECOND).sizeBytes)
+        // And one more second, which the encoder may use up at once at the start.
+        assertEquals(2 * 192L * 108 * 25 / 5 / 8, exactCut(resource(H264_TURNED), 3 * SECOND, 4 * SECOND).sizeBytes)
     }
 
     @Test
@@ -116,7 +117,7 @@ class ExactCutTest {
         FileOutputStream(file).use { cut.writeTo(it, onProgress) }
     }
 
-    private fun code(): String = assertThrows(ExactCutException::class.java) {
+    private fun code(): String = assertThrows(RemakeException::class.java) {
         written(exactCut(resource(FILMED_UPRIGHT), 200_000, 800_000))
     }.code
 }

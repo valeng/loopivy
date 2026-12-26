@@ -286,6 +286,64 @@ class LibraryStoreTest {
     }
 
     @Test
+    fun `a clip takes the place of another, with its name and the choice`() {
+        val store = open()
+        val (first, large, last) =
+            listOf("First", "Large", "Last").map { store.import(source(byteArrayOf(1), it), {}, {}) }
+        store.choose(large.id)
+        val small = store.create("Large (small)", 1, { it.write(1) }, {})
+
+        store.replace(large.id, small.id)
+
+        assertEquals(listOf(first, small.copy(name = "Large"), last), open().library.clips)
+        assertEquals(small.id, open().library.chosenClipId)
+        assertFalse(store.fileOf(large).exists())
+        assertTrue(store.fileOf(small).exists())
+    }
+
+    @Test
+    fun `replacing a clip that is not chosen leaves the choice alone`() {
+        val store = open()
+        val (first, large) = listOf("First", "Large").map { store.import(source(byteArrayOf(1), it), {}, {}) }
+        val small = store.create("Small", 1, { it.write(1) }, {})
+
+        store.replace(large.id, small.id)
+        assertEquals(first.id, store.library.chosenClipId)
+    }
+
+    @Test
+    fun `the new clip stays the choice when it was chosen already`() {
+        val store = open()
+        val large = store.import(source(byteArrayOf(1)), {}, {})
+        val small = store.create("Small", 1, { it.write(1) }, {})
+        store.choose(small.id)
+
+        store.replace(large.id, small.id)
+        assertEquals(small.id, store.library.chosenClipId)
+    }
+
+    @Test
+    fun `when the library file cannot be written, both clips stay`() {
+        val store = open()
+        val large = store.import(source(byteArrayOf(1)), {}, {})
+        val small = store.create("Small", 1, { it.write(1) }, {})
+        blockLibraryFile()
+
+        assertThrows(IOException::class.java) { store.replace(large.id, small.id) }
+        assertEquals(listOf(large, small), store.library.clips)
+        assertTrue(store.fileOf(large).exists())
+    }
+
+    @Test
+    fun `only a clip in the library can take the place of another`() {
+        val store = open()
+        val clip = store.import(source(byteArrayOf(1)), {}, {})
+        assertThrows(IllegalArgumentException::class.java) { store.replace(clip.id, "gone") }
+        assertThrows(IllegalArgumentException::class.java) { store.replace("gone", clip.id) }
+        assertEquals(listOf(clip), store.library.clips)
+    }
+
+    @Test
     fun `the storage is measured again each time`() {
         var free = 500L
         val store = LibraryStore.open(directory, { Long.MAX_VALUE }, { 0L })
