@@ -105,7 +105,6 @@ class RescueScreenTest {
     @Test
     fun `4K is a second choice, with what it costs, and the remote starts on the first`() {
         val full = FakeCut(sizeBytes = 8_000_000)
-        full.steps.release(STEPS)
         versions = versions + Shrink(3840, 2160, full, keepsOneIn = 4)
         refuse("Beach")
         compose.press(R.string.rescue_open)
@@ -120,8 +119,23 @@ class RescueScreenTest {
         press(Key.DirectionRight)
         compose.text(R.string.making_picture, 3840, 2160).assertIsFocused()
         press(Key.DirectionCenter)
+        full.steps.release(1)
+        compose.waitForText(R.string.phone_percent, 10)
+        assertTrue("the remote is on Cancel", scenario.shows(compose.text(R.string.shrink_cancel)))
+        full.steps.release(STEPS)
         compose.waitForText(R.string.phone_added, "Beach")
+        assertTrue("the remote is on the first button", scenario.shows(compose.text(R.string.phone_show_clips)))
         assertTrue("the 1080p version was not made", !making.ended && full.ended)
+    }
+
+    @Test
+    fun `it says when only 4K is too fast`() {
+        versions = listOf(Shrink(1920, 1080, making), Shrink(3840, 2160, making, keepsOneIn = 2))
+        refuse("Beach")
+        compose.press(R.string.rescue_open)
+        compose.text(R.string.rescue_fewer_full, 2).assertIsDisplayed()
+        val bounds = compose.text(R.string.rescue_no).assertIsDisplayed().getBoundsInRoot()
+        assertTrue("$bounds", bounds.bottom <= 513.dp)
     }
 
     @Test

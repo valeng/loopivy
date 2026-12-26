@@ -7,10 +7,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -38,14 +42,17 @@ private fun WhiteWhenFocused(
     focusedScale: Float,
     onClick: () -> Unit,
 ) {
+    // The button itself can miss that it has the focus: when the one before it goes away, Android moves the focus here
+    // before the button listens.
+    var isFocused by remember { mutableStateOf(false) }
     Button(
         onClick = onClick,
-        modifier = modifier.then(width),
-        scale = ButtonDefaults.scale(focusedScale = focusedScale),
+        modifier = modifier.onFocusChanged { isFocused = it.isFocused }.then(width),
+        scale = ButtonDefaults.scale(if (isFocused) focusedScale else 1f, focusedScale),
         shape = ButtonDefaults.shape(Look.ButtonShape),
         colors = ButtonDefaults.colors(
-            containerColor = Look.Raised,
-            contentColor = Look.Text,
+            containerColor = if (isFocused) Color.White else Look.Raised,
+            contentColor = if (isFocused) Look.Night else Look.Text,
             focusedContainerColor = Color.White,
             focusedContentColor = Look.Night,
         ),

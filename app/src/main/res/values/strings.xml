@@ -89,6 +89,7 @@
     <string name="rescue_open">Make it play here</string>
     <string name="rescue_detail">Loopivy makes a new version without sound that this TV plays, with a picture of %1$d\u00A0×\u00A0%2$d. It can lose a little sharpness.</string>
     <string name="rescue_detail_two">Loopivy makes a new version without sound that this TV plays. The larger picture is sharper, but it takes longer to make and needs more room.</string>
+    <string name="rescue_fewer_full">With the larger picture the video is too fast for this TV, so that version has fewer pictures per second: 1 of every %1$d. Movement can look a little less smooth.</string>
     <string name="rescue_fewer_each">The video is too fast for this TV, so the new version has fewer pictures per second: 1 of every %1$d, or with the larger picture 1 of every %2$d. Movement can look a little less smooth.</string>
     <string name="rescue_fewer">The video is too fast for this TV, so the new version has fewer pictures per second: 1 of every %1$d. Movement can look a little less smooth.</string>
     <string name="rescue_no">Do without it</string>

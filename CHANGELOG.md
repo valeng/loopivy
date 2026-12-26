@@ -19,6 +19,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The TV's own log says how a video was made anew, or why it failed, for a bug report.
 
 ### Fixed
+- A button that has the remote on it is always white. After “Start”, for example, “Cancel” stayed dark on a TV.
 - In Storage, “right” from a clip you ticked goes to “Delete”. On a TV it went to “Back to your clips”.
 
 ## [0.2.0] - 2026-12-26

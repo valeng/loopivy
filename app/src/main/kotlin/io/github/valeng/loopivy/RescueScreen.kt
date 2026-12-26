@@ -47,11 +47,16 @@ private fun Offer(versions: List<Shrink>) {
         stringResource(R.string.rescue_detail_two)
     }
     BodyText(detail, ReadingWidth)
-    if (full.keepsOneIn > usual.keepsOneIn) {
-        HintText(stringResource(R.string.rescue_fewer_each, usual.keepsOneIn, full.keepsOneIn), ReadingWidth)
-    } else if (usual.keepsOneIn > 1) {
-        HintText(stringResource(R.string.rescue_fewer, usual.keepsOneIn), ReadingWidth)
-    }
+    fewerPictures(usual.keepsOneIn, full.keepsOneIn)?.let { HintText(it, ReadingWidth) }
+}
+
+/** Null when no version leaves any out. */
+@Composable
+private fun fewerPictures(usual: Int, full: Int): String? = when {
+    full == 1 -> null
+    full == usual -> stringResource(R.string.rescue_fewer, usual)
+    usual == 1 -> stringResource(R.string.rescue_fewer_full, full)
+    else -> stringResource(R.string.rescue_fewer_each, usual, full)
 }
 
 /** Which videos wait for an answer, if any. */
