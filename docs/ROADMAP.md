@@ -62,7 +62,8 @@ when its tests pass **and** the TV check is confirmed.
 - [ ] Exact start when trimming, as a choice that re-encodes. Some files have a keyframe only every 8 seconds or so: a
       10-second HEVC sample could start at 0:00 or 0:08 and nowhere else (owner, 2026-12-24). Without the choice, marks
       on the trim screen show where a clip can start. Built on 2026-12-26. The marks passed the TV check; the exact start
-      did not: poor picture, and an error for 4K. Measurements are in `docs/ENCODING.md`
+      did not: poor picture, and an error for 4K. Measurements are in `docs/ENCODING.md`. The owner approved x264
+      (GPL-2.0-or-later) in its place on 2026-12-26, after a test of its speed on his TV
 - [ ] Offer to shrink a clip that is too big or cannot play, and show the size before and after
 - [x] Storage screen: what each clip takes, and what to remove when space is low. Built as the owner chose it from
       pictures (2026-12-25): "Storage" on the clips screen, and "Make room" when a clip from the phone does not fit.
