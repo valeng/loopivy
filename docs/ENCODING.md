@@ -61,7 +61,8 @@ exception. That makes the part again as H.264 with x264, on the TV's processor. 
   average of those it covers. Only offered when it saves at least a quarter, counted with the most it can take. That
   is one second more than the length, because the encoder may use up a second's worth at once at the start.
   In the cloud session on 2026-12-26, with two computer-made 1080p clips full of detail and grain, half the limit cost
-  0.01 to 0.03 SSIM, and the slower presets won back at most 0.01. Not yet measured on a TV.
+  0.01 to 0.03 SSIM, and the slower presets won back at most 0.01. On the owner's TV the same day, five seconds of a 4K HEVC
+  clip from a phone (60 fps, 56 Mbit/s) went from 35 to 8.3 MB in 61 seconds, which is 4.8 frames per second.
 - **Only offered** when the TV's H.264 decoder plays that size and speed. A 4K clip at 60 fps can often only be copied.
 
 Measured on 2026-12-26 on the owner's Chromecast with Google TV 4K (Amlogic, 32-bit, 2 GB), for four seconds of a 1080p

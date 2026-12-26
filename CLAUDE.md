@@ -210,8 +210,12 @@ developer verification. For anything else pick the sensible default, say which, 
 - SemVer: minor = a finished feature or a library-format change, patch = fixes only, 1.0.0 = the first
   stable release. Every release uses the same key, or TVs cannot update in place. A release has a signed APK, its
   SHA-256 and short notes, and ships only after the owner confirms the TV check.
-- After a push that changes the app, put the APK, `Install on TV.bat` and a short checklist in the owner's Google
-  Drive, `Claude/Loopivy`. The Drive connector works when the PC is off, and takes files up to about 7.5 MB.
+- After a push that changes the app, Claude tests it on the owner's TV (owner, 2026-12-26): put the APK in
+  `Claude/Loopivy/platform-tools` in his Google Drive, start `Run TV tests.bat` there on his laptop unless it runs already,
+  and give it steps as `test/steps-NNN.txt`. Look at the TV first, and do not interrupt someone who watches. Leave his
+  clips as they were, and never delete one. The owner judges how a video looks in Projectivy: a screenshot does not show it.
+- When the laptop is off, or for what only the owner can judge, put the APK, `Install on TV.bat` and a short checklist in
+  `Claude/Loopivy`. The Drive connector works when the PC is off, and takes files up to about 7.5 MB.
   Delete the files these replace, and any marked `old`, in that folder only: to Drive's trash, once the new ones are there.
 
 ## Working here

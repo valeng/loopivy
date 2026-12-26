@@ -1,0 +1,69 @@
+@echo off
+setlocal EnableDelayedExpansion
+rem Runs the steps in "test\steps-*.txt" on a TV that is already paired with this PC, and saves what the TV shows next
+rem to them. It knows only the steps below, and touches only Loopivy (debug). Close this window to stop.
+cd /d "%~dp0"
+set "BOX=%~dp0..\test"
+set "APP=io.github.valeng.loopivy.debug"
+if not exist "%BOX%" mkdir "%BOX%"
+
+adb start-server
+echo Looking for the TV...
+:find
+rem A tab ends the name, which can hold spaces.
+set "TV="
+for /f "skip=1 tokens=1,2 delims=	" %%A in ('adb devices') do if not defined TV if "%%B"=="device" set "TV=%%A"
+if not defined TV (
+  ping -n 4 127.0.0.1 >nul
+  goto :find
+)
+echo Connected to %TV%. Waiting for tests. Close this window to stop.
+echo %TV%> "%BOX%\ready.txt"
+
+:watch
+for %%F in ("%BOX%\steps-*.txt") do if not exist "%BOX%\%%~nF\done.txt" call :run "%%~nF"
+ping -n 3 127.0.0.1 >nul
+goto :watch
+
+:run
+set "OUT=%BOX%\%~1"
+if not exist "%OUT%" mkdir "%OUT%"
+echo %~1
+for /f "usebackq tokens=1,2" %%A in ("%BOX%\%~1.txt") do (
+  set "STEP=%%A"
+  set "ARG=%%B"
+  call :check
+)
+echo done> "%OUT%\done.txt"
+exit /b 0
+
+:check
+rem Letters, digits, _ and - only, so nothing in the file can become another command.
+set "BAD="
+for /f "delims=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-" %%X in ("!STEP!!ARG!") do set "BAD=1"
+if defined BAD (
+  echo Refused a step.>> "%OUT%\steps.log"
+  exit /b 1
+)
+echo %STEP% %ARG%
+call :step >> "%OUT%\steps.log" 2>&1
+exit /b 0
+
+:step
+echo [%TIME%] %STEP% %ARG%
+if "%STEP%"=="install" for %%F in (loopivy-*debug.apk) do adb -s "%TV%" install -r "%%F"
+if "%STEP%"=="open" adb -s "%TV%" shell am start -n %APP%/io.github.valeng.loopivy.MainActivity
+if "%STEP%"=="stop" adb -s "%TV%" shell am force-stop %APP%
+if "%STEP%"=="key" adb -s "%TV%" shell input keyevent KEYCODE_%ARG%
+if "%STEP%"=="wait" ping -n %ARG% 127.0.0.1 >nul
+if "%STEP%"=="front" adb -s "%TV%" shell "dumpsys window | grep mCurrentFocus; dumpsys power | grep mWakefulness=; dumpsys media_session | grep state=PlaybackState"
+if "%STEP%"=="log" adb -s "%TV%" logcat -d -v time -s Loopivy:V AndroidRuntime:E > "%OUT%\%ARG%.txt"
+if "%STEP%"=="text" (
+  adb -s "%TV%" shell uiautomator dump /data/local/tmp/loopivy.xml
+  adb -s "%TV%" pull /data/local/tmp/loopivy.xml "%OUT%\%ARG%.xml"
+)
+if "%STEP%"=="picture" (
+  adb -s "%TV%" shell screencap -p /data/local/tmp/loopivy.png
+  adb -s "%TV%" pull /data/local/tmp/loopivy.png "%OUT%\%ARG%.png"
+)
+exit /b 0
