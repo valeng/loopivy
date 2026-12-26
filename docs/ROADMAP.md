@@ -59,10 +59,10 @@ when its tests pass **and** the TV check is confirmed.
 - [ ] HDR clips, once the owner's TV test shows that Projectivy displays them well (Overflight's HDR formats can show it
       before Loopivy does). Accept one only when the hardware decoder and the screen (`Display.getHdrCapabilities()`)
       both report that kind of HDR. Everywhere else keep refusing it with a clear message
-- [ ] Exact start when trimming, as a choice that re-encodes. Some files have a keyframe only every 8 seconds or so: a
+- [x] Exact start when trimming, as a choice that re-encodes. Some files have a keyframe only every 8 seconds or so: a
       10-second HEVC sample could start at 0:00 or 0:08 and nowhere else (owner, 2026-12-24). Without the choice, marks
       on the trim screen show where a clip can start. The owner approved x264 (GPL-2.0-or-later) for it on 2026-12-26,
-      because the encoder of his TV is not good enough: see `docs/ENCODING.md`. Built; the TV check is pending
+      because the encoder of his TV is not good enough: see `docs/ENCODING.md`. Checked on the owner's TV (2026-12-26)
 - [ ] Offer to shrink a clip that is too big or cannot play, and show the size before and after
 - [x] Storage screen: what each clip takes, and what to remove when space is low. Built as the owner chose it from
       pictures (2026-12-25): "Storage" on the clips screen, and "Make room" when a clip from the phone does not fit.
