@@ -11,8 +11,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -110,7 +110,9 @@ class PanelWays(val toDelete: () -> Unit, val toSmaller: (() -> Unit)?, val toLe
 fun PanelButtons(chosen: Int, leaveButton: FocusRequester, leaveText: String, ways: PanelWays) {
     val deleteButton = remember { FocusRequester() }
     val first = if (chosen > 0) deleteButton else leaveButton
-    Column(Modifier.focusRestorer(first).focusGroup(), Arrangement.spacedBy(14.dp)) {
+    // Always the first one, not the last one used: when the screen opens, Android itself focuses one here for a moment.
+    val fromTheClips = Modifier.focusProperties { onEnter = { first.requestFocus() } }
+    Column(fromTheClips.focusGroup(), Arrangement.spacedBy(14.dp)) {
         if (chosen > 0) {
             val text = pluralStringResource(R.plurals.storage_delete, chosen, chosen)
             WideTvButton(text, Modifier.focusRequester(deleteButton), ways.toDelete)

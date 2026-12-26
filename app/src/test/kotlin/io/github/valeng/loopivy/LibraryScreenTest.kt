@@ -5,7 +5,6 @@ import android.view.ViewGroup.LayoutParams
 import androidx.activity.compose.setContent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -36,7 +35,7 @@ import org.robolectric.shadows.ShadowDialog
 @Config(qualifiers = "w960dp-h540dp-land-television-xhdpi")
 class LibraryScreenTest {
     @get:Rule
-    val compose = createEmptyComposeRule()
+    val compose = createTvRule()
 
     private val app = ApplicationProvider.getApplicationContext<LoopivyApp>()
     private val folder = File(app.filesDir, "library")

@@ -8,7 +8,6 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.isFocused
-import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.lifecycle.Lifecycle
@@ -35,7 +34,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(qualifiers = "w960dp-h540dp-land-television-xhdpi")
 class UpdateScreenTest {
     @get:Rule
-    val compose = createEmptyComposeRule()
+    val compose = createTvRule()
 
     private val app = ApplicationProvider.getApplicationContext<LoopivyApp>()
     private val gitHub = FakeWebsite()

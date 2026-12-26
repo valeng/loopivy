@@ -7,7 +7,6 @@ import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.getBoundsInRoot
-import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -43,7 +42,7 @@ private const val STEPS = 10
 @Config(qualifiers = "w960dp-h540dp-land-television-xhdpi")
 class ShrinkScreenTest {
     @get:Rule
-    val compose = createEmptyComposeRule()
+    val compose = createTvRule()
 
     private val app = ApplicationProvider.getApplicationContext<LoopivyApp>()
     private var free = 1_000L * MB

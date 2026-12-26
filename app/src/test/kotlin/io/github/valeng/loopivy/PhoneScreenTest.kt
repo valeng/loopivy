@@ -15,7 +15,6 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -50,7 +49,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(qualifiers = "w960dp-h540dp-land-television-xhdpi")
 class PhoneScreenTest {
     @get:Rule
-    val compose = createEmptyComposeRule()
+    val compose = createTvRule()
 
     private val app = ApplicationProvider.getApplicationContext<LoopivyApp>()
     private var free = Long.MAX_VALUE

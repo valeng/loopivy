@@ -12,7 +12,6 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.isFocused
-import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -40,7 +39,7 @@ private const val MB = 1_000_000
 @Config(qualifiers = "w960dp-h540dp-land-television-xhdpi")
 class StorageScreenTest {
     @get:Rule
-    val compose = createEmptyComposeRule()
+    val compose = createTvRule()
 
     private val app = ApplicationProvider.getApplicationContext<LoopivyApp>()
     private val folder = File(app.filesDir, "library")

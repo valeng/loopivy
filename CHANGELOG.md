@@ -15,6 +15,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The trim screen marks the places where a clip can start without that.
 - The TV's own log says how a video was made anew, or why it failed, for a bug report.
 
+### Fixed
+- In Storage, “right” from a clip you ticked goes to “Delete”. On a TV it went to “Back to your clips”.
+
 ## [0.2.0] - 2026-12-26
 
 ### Added

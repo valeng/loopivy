@@ -6,8 +6,8 @@ import androidx.activity.compose.setContent
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.isFocused
-import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -35,7 +35,7 @@ import org.robolectric.annotation.GraphicsMode
 @Config(qualifiers = "w960dp-h540dp-land-television-xhdpi")
 class MainActivityTest {
     @get:Rule
-    val compose = createEmptyComposeRule()
+    val compose = createTvRule()
 
     private val app = ApplicationProvider.getApplicationContext<Application>()
 
@@ -114,6 +114,22 @@ class MainActivityTest {
             compose.text(R.string.storage_choose).assertIsDisplayed()
             scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
             compose.text(R.string.library_title).assertIsDisplayed()
+        }
+    }
+
+    /** The button that opened the screen goes away with its focus, and Android then gives that to anything it finds. */
+    @Test
+    fun `in the storage screen the remote goes from a chosen clip to the button that deletes it`() {
+        installProjectivy()
+        val sea = ClipSource("Sea", 1, byteArrayOf(1).inputStream())
+        LibraryStore.open(File(app.filesDir, "library")).import(sea, {}, {})
+        ActivityScenario.launch(MainActivity::class.java).use {
+            compose.press(R.string.setup_done)
+            openStorage()
+            compose.onNode(isFocused()).assertTextContains("Sea")
+                .performKeyInput { pressKey(Key.DirectionCenter) }
+                .performKeyInput { pressKey(Key.DirectionRight) }
+            compose.onNodeWithText(app.resources.getQuantityString(R.plurals.storage_delete, 1, 1)).assertIsFocused()
         }
     }
 

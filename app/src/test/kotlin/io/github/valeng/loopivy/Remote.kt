@@ -6,12 +6,23 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.platform.app.InstrumentationRegistry
+
+/**
+ * For a TV with a remote. Without touch, Android itself finds a new place for the focus when the button that had it is
+ * gone. Tests start as if someone had touched the screen, and then that does not happen.
+ */
+internal fun createTvRule(): ComposeTestRule {
+    InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+    return createEmptyComposeRule()
+}
 
 /** What the user does with the remote, and what is on the screen. */
 internal fun string(@StringRes id: Int, vararg arguments: Any): String =
