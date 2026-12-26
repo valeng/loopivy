@@ -1,18 +1,19 @@
-Loopivy 0.1.1 rehearsal - what to try
+Loopivy (debug), start of 0.3 - what to try
 
-This is the real Loopivy, not the debug app: signed with the release key, still numbered 0.1.1, and already with "Update".
-Loopivy 0.2.0 is on GitHub. This shows the one thing the debug app could not: Loopivy replacing itself.
+This is the debug app, so it sits next to your Loopivy with clips of its own. New: "Exact start" when you trim.
 
 Try this first
-R1. On the PC, open github.com/valeng/loopivy/actions/runs/51858569971 while signed in to GitHub. Under Artifacts,
-    download loopivy.apk (it stays there until 2027-01-01). Save it next to adb.exe as loopivy-rehearsal.apk, and delete
-    the older loopivy-...-debug.apk there. Then run "Install on TV.bat". Open Loopivy: are your clips still there?
-R2. Open Loopivy (no DEBUG mark) and press "Update". It should say "Loopivy 0.2.0 is ready" and "This TV has 0.1.1".
-R3. Press "Download and install". Android has not allowed this Loopivy yet, so press "Open settings", turn on Loopivy
-    and go back. If Loopivy closed, open it and press "Update" again.
-R4. Choose Update or Install when Android asks. Loopivy closes, because it is being replaced. That is right.
-R5. Open Loopivy again and press "Update". Does it say "You have the newest version, 0.2.0"?
-R6. Are all your clips there, is the same one your wallpaper, and does it still play on Projectivy's home screen?
+T1. Delete loopivy-rehearsal.apk next to adb.exe, then run "Install on TV.bat". Open "Loopivy (debug)" and choose "Add from phone". Open the page on the phone.
+T2. Add the 10-second clip that could only start at 0:00 or 0:08, and press "Trim". Do the marks under the bar show
+    those two places?
+T3. Turn on "Exact start". Set the start to about 0:03 and the end to about 0:07, and press "Save as a new clip".
+    About how long does the TV take? Does the progress move on both screens?
+T4. Choose the new clip and go to Projectivy's home screen. Does it start on the right picture and play smoothly?
+    Does it look clearly worse than the whole clip? How many MB is each?
+T5. Do the same with a long 4K clip. Is the new one still sharp enough?
+T6. Start another one with "Exact start" and press "Cancel" on the TV. Is nothing added?
+T7. Trim once with "Exact start" off. Is that as quick as before?
+If the TV says that it could not do it, note the code in brackets at the end of the message.
 
 The steps below are for a first install, with the debug app.
 
