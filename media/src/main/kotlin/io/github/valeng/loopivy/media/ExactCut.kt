@@ -5,6 +5,7 @@ import android.media.MediaFormat
 import android.net.Uri
 import android.os.Handler
 import android.os.HandlerThread
+import android.util.Log
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.Format
@@ -37,6 +38,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
 
+private const val LOG_TAG = "Loopivy"
 private const val MICROS_PER_BYTE = 8_000_000L
 private const val PERCENT = 100
 private const val LOOK_EVERY_MILLIS = 200L
@@ -73,6 +75,7 @@ internal class ExactCut(
         val seconds = format.getLong(MediaFormat.KEY_DURATION).toDouble() / C.MICROS_PER_SECOND
         val video = MediaFormatUtil.createFormatFromMediaFormat(format)
         bitsPerSecond(video, (file.length() * Byte.SIZE_BITS / seconds).toLong())
+            .also { Log.i(LOG_TAG, "Exact cut of ${Format.toLogString(video)} at $it bit/s") }
     }
 
     override val sizeBytes: Long = bitsPerSecond * (endMicros - startMicros) / MICROS_PER_BYTE
@@ -135,6 +138,11 @@ private class Mp4FileFactory(private val output: FileOutputStream, private val l
         if (trackType == C.TRACK_TYPE_VIDEO) Mp4Muxer.SUPPORTED_VIDEO_SAMPLE_MIME_TYPES else ImmutableList.of()
 }
 
+/** For the TV's log: which encoder did it, and what came out. */
+@OptIn(UnstableApi::class)
+private fun ExportResult.summary(): String =
+    "$videoEncoderName, ${width}x$height, $videoFrameCount frames, $averageVideoBitrate bit/s"
+
 /** One run of a [Transformer], which only listens on a thread of its own. Closing it stops the run. */
 @OptIn(UnstableApi::class)
 private class Export(create: () -> Transformer) : Transformer.Listener, Closeable {
@@ -162,9 +170,13 @@ private class Export(create: () -> Transformer) : Transformer.Listener, Closeabl
         if (transformer.getProgress(progress) == Transformer.PROGRESS_STATE_AVAILABLE) progress.progress else 0
     }
 
-    override fun onCompleted(composition: Composition, exportResult: ExportResult) = ended.countDown()
+    override fun onCompleted(composition: Composition, exportResult: ExportResult) {
+        Log.i(LOG_TAG, "Exact cut: ${exportResult.summary()}")
+        ended.countDown()
+    }
 
     override fun onError(composition: Composition, exportResult: ExportResult, exportException: ExportException) {
+        Log.w(LOG_TAG, "No exact cut: ${exportResult.summary()}", exportException)
         problem = exportException
         ended.countDown()
     }

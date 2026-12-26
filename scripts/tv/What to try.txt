@@ -1,19 +1,14 @@
 Loopivy (debug), start of 0.3 - what to try
 
-This is the debug app, so it sits next to your Loopivy with clips of its own. New: "Exact start" when you trim.
+"Exact start" gave a poor picture (T4) and failed on a 4K clip (T5). This version changes neither yet: it writes down
+why, so that both can be fixed.
 
-Try this first
-T1. Delete loopivy-rehearsal.apk next to adb.exe, then run "Install on TV.bat". Open "Loopivy (debug)" and choose "Add from phone". Open the page on the phone.
-T2. Add the 10-second clip that could only start at 0:00 or 0:08, and press "Trim". Do the marks under the bar show
-    those two places?
-T3. Turn on "Exact start". Set the start to about 0:03 and the end to about 0:07, and press "Save as a new clip".
-    About how long does the TV take? Does the progress move on both screens?
-T4. Choose the new clip and go to Projectivy's home screen. Does it start on the right picture and play smoothly?
-    Does it look clearly worse than the whole clip? How many MB is each?
-T5. Do the same with a long 4K clip. Is the new one still sharp enough?
-T6. Start another one with "Exact start" and press "Cancel" on the TV. Is nothing added?
-T7. Trim once with "Exact start" off. Is that as quick as before?
-If the TV says that it could not do it, note the code in brackets at the end of the message.
+L1. In platform-tools, run "Install on TV.bat". Your clips in Loopivy (debug) stay.
+L2. Run "Save TV log.bat", and leave its window open when it says "Now try on the TV".
+L3. With "Exact start" on, trim the 10-second clip again, the one that looked poor. Wait until it is done.
+L4. With "Exact start" on, trim the 4K clip again, the one that failed. Wait for the message.
+L5. Go back to that window and press a key. It saves tv-log.txt in this folder. It holds lines from other apps too.
+L6. Report back: how many MB the 10-second clip and its new part are. The phone page shows it.
 
 The steps below are for a first install, with the debug app.
 

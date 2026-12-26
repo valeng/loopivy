@@ -13,6 +13,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -20,6 +21,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowLog
 
 private const val SECOND = 1_000_000L
 
@@ -55,6 +57,8 @@ class ExactCutTest {
                     cut(it, 3 * SECOND, 4 * SECOND).writeTo(output) {}
                 }
                 assertTrue("$it: ${problem.code}", problem.code.startsWith("ERROR_CODE_"))
+                val logged = ShadowLog.getLogsForTag("Loopivy").last()
+                assertSame("the TV's log says why", problem.cause, logged.throwable)
                 output.fd.sync()
             }
         }
