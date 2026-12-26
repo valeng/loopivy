@@ -14,7 +14,7 @@ internal fun allDecodersFor(mimeType: String): List<MediaCodecInfo> =
         .filter { !it.isEncoder && mimeType in it.supportedTypes }
         .sortedByDescending { it.isHardware }
 
-private val MediaCodecInfo.isHardware: Boolean
+internal val MediaCodecInfo.isHardware: Boolean
     get() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) isHardwareAccelerated else !isSoftwareName(name)
 
 /** Before Android 10 only the name tells them apart. These are the software decoders that TVs came with. */

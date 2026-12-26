@@ -8,6 +8,8 @@ import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.inspector.MediaExtractorCompat
 import java.io.Closeable
+import java.io.File
+import java.io.IOException
 
 private const val WAIT_MICROS = 5_000L
 
@@ -83,4 +85,24 @@ internal class FrameReader(private val video: MediaExtractorCompat, format: Medi
     }
 
     override fun close() = decoder.release()
+}
+
+/** Whether a decoder on this TV really reads the video, by its first picture. */
+@OptIn(UnstableApi::class)
+internal fun givesWholePicture(file: File): Boolean = try {
+    readVideo(file) { video, format ->
+        val first = video.sampleTime
+        var isWhole = false
+        FrameReader(video, format).use { reader ->
+            reader.forEachFrame(first..first) { frame, _ ->
+                isWhole = frame.cropRect.run { width() == format.width && height() == format.height }
+            }
+        }
+        isWhole
+    }
+} catch (_: IOException) {
+    false
+} catch (_: IllegalStateException) {
+    // What Android's decoders throw when they break down.
+    false
 }

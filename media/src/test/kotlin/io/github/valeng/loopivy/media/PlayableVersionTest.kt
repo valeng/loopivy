@@ -33,10 +33,11 @@ class PlayableVersionTest {
         ShadowPictureDecoder.frame = null
     }
 
+    /** The owner's TV says that its AV1 decoder ends at 720 x 720, and that decoder reads 1080p (2026-12-26). */
     @Test
-    fun `a clip too large for the TV's hardware is read by its processor, and gets a size that plays`() {
+    fun `a clip too large for the TV's hardware is read by its processor, whatever that says about its size`() {
         addDecoder(H264, profile = CodecProfileLevel.AVCProfileHigh)
-        addPictureDecoder(software = true)
+        addPictureDecoder(software = true, maxWidth = 720, maxHeight = 720)
         ShadowPictureDecoder.frame = { frameOf { x, y -> Yuv(16 + x / 20, 128, 64 + y / 20) } }
         val large = clip(LARGE, video(H264, 3840, 2160, 10))
         val file = written(playableVersionOf(large)!!)
@@ -63,10 +64,21 @@ class PlayableVersionTest {
     @Test
     fun `a TV with room for more speed still gets no more than its screen shows`() {
         addPictureDecoder()
+        ShadowPictureDecoder.frame = { frameOf(width = 128, height = 96, color = ::grey) }
         val version = playableVersionOf(clip(H264_120, video(H264, 128, 96, 120)))!!
         assertEquals(2, version.keepsOneIn)
+        ShadowPictureDecoder.frame = { frameOf(color = ::grey) }
         val usual = playableVersionOf(clip(LARGE, video(H264, 3840, 2160, 60)))!!
         assertEquals(1, usual.keepsOneIn)
+    }
+
+    @Test
+    fun `there is none when the decoder gives no picture, or only a part of it`() {
+        addDecoder(H264, profile = CodecProfileLevel.AVCProfileHigh)
+        addPictureDecoder(software = true, maxWidth = 720, maxHeight = 720)
+        assertNull(playableVersionOf(clip(LARGE, video(H264, 3840, 2160, 10))))
+        ShadowPictureDecoder.frame = { frameOf(width = 2048, height = 2048, color = ::grey) }
+        assertNull(playableVersionOf(clip(LARGE, video(H264, 3840, 2160, 10))))
     }
 
     @Test
@@ -79,12 +91,14 @@ class PlayableVersionTest {
     fun `there is none when the TV would not play that either`() {
         addDecoder(H264, maxWidth = 640, maxHeight = 480, profile = CodecProfileLevel.AVCProfileHigh)
         addPictureDecoder(software = true)
+        ShadowPictureDecoder.frame = { frameOf(color = ::grey) }
         assertNull(playableVersionOf(clip(LARGE, video(H264, 3840, 2160, 10))))
     }
 
     @Test
     fun `there is none in HDR, because the colours would be wrong`() {
         addPictureDecoder()
+        ShadowPictureDecoder.frame = { frameOf(color = ::grey) }
         val hdr = video(H264, 3840, 2160, 10)
         hdr.setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_ST2084)
         assertNull(playableVersionOf(clip(LARGE, hdr)))
@@ -93,6 +107,9 @@ class PlayableVersionTest {
     @Test
     fun `there is none of what is not a video`() =
         assertNull(playableVersionOf(folder.newFile().apply { writeText("not a video") }))
+
+    @Suppress("UNUSED_PARAMETER") // The same everywhere.
+    private fun grey(x: Int, y: Int) = Yuv(128, 128, 128)
 
     /** Android's own reader is a fake here, and says that the video is like [format]. */
     private fun clip(name: String, format: MediaFormat): File = folder.newFile().also {

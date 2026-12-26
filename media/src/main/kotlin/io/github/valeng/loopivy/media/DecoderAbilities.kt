@@ -6,10 +6,14 @@ import android.media.MediaCodecInfo.CodecProfileLevel
 import android.media.MediaCodecInfo.VideoCapabilities
 import android.media.MediaFormat
 
-/** What gives the pictures of [video] when it does not have to keep up with them. Null when nothing can. */
+/**
+ * What gives the pictures of [video] when it does not have to keep up with them. Null when nothing can. The software
+ * decoders come last, and the sizes that they report do not count: those are about keeping up. See [givesWholePicture].
+ */
 internal fun readerOf(video: MediaFormat): String? = allDecodersFor(video.mimeType).firstOrNull {
     val capabilities = it.getCapabilitiesForType(video.mimeType)
-    capabilities.playsProfileOf(video) && capabilities.videoCapabilities?.playsSizeOf(video) == true
+    val fits = !it.isHardware || capabilities.videoCapabilities?.playsSizeOf(video) == true
+    fits && capabilities.playsProfileOf(video)
 }?.name
 
 /**

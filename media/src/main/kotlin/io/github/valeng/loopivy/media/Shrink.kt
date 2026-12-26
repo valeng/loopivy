@@ -5,7 +5,6 @@ import androidx.annotation.OptIn
 import androidx.media3.common.Format
 import androidx.media3.common.util.UnstableApi
 import java.io.File
-import java.io.IOException
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
@@ -38,14 +37,9 @@ fun shrinkOf(file: File): Shrink? =
  * is too fast. Null when the TV cannot even read the clip slowly. HDR is left out: its colours would come out wrong.
  * Reads the file, so not from the main thread.
  */
-@OptIn(UnstableApi::class)
 fun playableVersionOf(file: File): Shrink? = try {
-    if (isInHdr(file) || readVideo(file) { _, format -> readerOf(format) } == null) {
-        null
-    } else {
-        versionOf(file, ::evenSteps)
-    }
-} catch (_: IOException) {
+    if (isInHdr(file)) null else versionOf(file, ::evenSteps)?.takeIf { givesWholePicture(file) }
+} catch (_: ClipCannotPlayException) {
     null
 }
 
