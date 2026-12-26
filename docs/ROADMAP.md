@@ -7,6 +7,7 @@ when its tests pass **and** the TV check is confirmed.
 
 | Decision | Needed before | Recommendation |
 |---|---|---|
+| Whether "Make it smaller" and "Make it play here" may keep 4K. The owner prefers 4K (2026-12-26) | 0.3.0 | Not for "Make it smaller": 4K in H.264 saves little or nothing. For "Make it play here", as a second choice where the TV plays H.264 in 4K; it takes about four times as long |
 | Android developer verification (on hold since 2026-12-24) | The first public APK | Full account, $25. See below |
 
 ## 0.0 Skeleton (now)
@@ -65,12 +66,16 @@ when its tests pass **and** the TV check is confirmed.
       because the encoder of his TV is not good enough: see `docs/ENCODING.md`. Checked on the owner's TV (2026-12-26)
 - [ ] Shrink a clip that is on the TV and too big: "Make it smaller" in Storage shows the size before and after, and the
       large one goes only when the user says so. Built on 2026-12-26 and tried on the owner's TV by Claude the same day: the
-      offer, the result, "Keep both" and stopping halfway work. Open: the owner's look at the picture as the wallpaper, and
-      "Delete the large one" on a TV, which only the tests cover
-- [ ] On the TV, "Right" from the clips in Storage lands on "Back to your clips", and in the tests on "Delete 1 clip". Find
-      out why they differ (seen in `f0a9145`)
-- [ ] Offer the same for a clip from the phone that the TV refuses, when it can still be read: too fast, too large, or a
-      codec that only Android's software decoders know. The refused file has to wait for the answer, and go without one
+      offer, the result, "Keep both" and stopping halfway work. The owner on the small version of a 4K clip, as the
+      wallpaper: "not too bad, but 4K is better" (2026-12-26). Open: "Delete the large one" on a TV, which only the tests
+      cover
+- [x] On the TV, "Right" from the clips in Storage landed on "Back to your clips", and in the tests on "Delete 1 clip".
+      Without touch, Android gives the focus to the first thing it finds when the screen opens, and the panel remembered
+      that. The screen tests now run without touch too. Checked on the owner's TV by Claude (`f033d87`, 2026-12-26)
+- [ ] Offer the same for a clip from the phone that the TV refuses, when it can still be read: "Make it play here". The
+      refused file waits while "Add from phone" is open, and goes without an answer. Built on 2026-12-26 and tried on the
+      owner's TV by Claude the same day with 1080p AV1: the offer, Back, the question before stopping, and the result work.
+      Open: the owner's look at such a clip as the wallpaper, and on a TV a clip that is too fast or too large
 - [x] Storage screen: what each clip takes, and what to remove when space is low. Built as the owner chose it from
       pictures (2026-12-25): "Storage" on the clips screen, and "Make room" when a clip from the phone does not fit.
       Deleting also works with not one byte free: Loopivy keeps 256 KB aside for it. Checked by the owner on the TV,
