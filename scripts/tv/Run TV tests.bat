@@ -8,15 +8,7 @@ set "APP=io.github.valeng.loopivy.debug"
 if not exist "%BOX%" mkdir "%BOX%"
 
 adb start-server
-echo Looking for the TV...
-:find
-rem A tab ends the name, which can hold spaces.
-set "TV="
-for /f "skip=1 tokens=1,2 delims=	" %%A in ('adb devices') do if not defined TV if "%%B"=="device" set "TV=%%A"
-if not defined TV (
-  ping -n 4 127.0.0.1 >nul
-  goto :find
-)
+call :find
 echo Connected to %TV%. Waiting for tests. Close this window to stop.
 echo %TV%> "%BOX%\ready.txt"
 
@@ -29,6 +21,8 @@ goto :watch
 set "OUT=%BOX%\%~1"
 if not exist "%OUT%" mkdir "%OUT%"
 echo %~1
+rem It can have been off since the last test, and then come back under another name.
+call :find
 for /f "usebackq tokens=1,2" %%A in ("%BOX%\%~1.txt") do (
   set "STEP=%%A"
   set "ARG=%%B"
@@ -36,6 +30,26 @@ for /f "usebackq tokens=1,2" %%A in ("%BOX%\%~1.txt") do (
 )
 echo done> "%OUT%\done.txt"
 exit /b 0
+
+:find
+echo Looking for the TV...
+set "TRIES=0"
+:again
+rem A tab ends the name, which can hold spaces.
+set "TV="
+for /f "skip=1 tokens=1,2 delims=	" %%A in ('adb devices') do if not defined TV if "%%B"=="device" set "TV=%%A"
+if defined TV exit /b 0
+ping -n 4 127.0.0.1 >nul
+rem After a long time, adb can miss a TV that comes back.
+set /a TRIES+=1
+if %TRIES% geq 5 (
+  adb devices
+  adb mdns services
+  adb kill-server
+  adb start-server
+  set "TRIES=0"
+)
+goto :again
 
 :check
 rem Letters, digits, _ and - only, so nothing in the file can become another command.
