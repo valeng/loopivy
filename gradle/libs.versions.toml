@@ -4,6 +4,8 @@
 compileSdk = "37"
 minSdk = "23"
 targetSdk = "37"
+# For x264. scripts/setup_env.sh installs the same one.
+ndk = "30.0.16248370"
 
 agp = "9.5.3"
 kotlin = "2.5.0"

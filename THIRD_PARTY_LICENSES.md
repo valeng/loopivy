@@ -9,7 +9,8 @@ Update this file in the same commit that adds or removes a dependency.
 | Projectivy wallpaper provider API, by spocky, vendored unchanged in `vendor/projectivy-api` | [Apache-2.0](vendor/projectivy-api/LICENSE) |
 | AndroidX: Activity, Annotation, Core, Compose, TV Material and the AndroidX libraries they bring in | Apache-2.0 |
 | Kotlin standard library, kotlinx.coroutines, kotlinx.serialization, JetBrains annotations | Apache-2.0 |
-| AndroidX Media3, cuts clips, and re-encodes one only for an exact start | Apache-2.0 |
+| AndroidX Media3, cuts clips | Apache-2.0 |
+| [x264](https://code.videolan.org/videolan/x264), the H.264 encoder for an exact start, from commit `31e19f92f00c7003fa115047ce50978bc98c3a0d`, vendored unchanged in `vendor/x264` | [GPL-2.0-or-later](vendor/x264/COPYING), used here as GPL-3.0 |
 | Guava, which Media3 brings in | Apache-2.0 |
 | JSpecify | Apache-2.0 |
 | ZXing core, draws the QR code | Apache-2.0 |
@@ -25,6 +26,7 @@ is not in the app.
 | detekt | Apache-2.0 |
 | PMD (CPD, the duplicate-code finder) | BSD-style |
 | PIT and its Gradle plugin | Apache-2.0 |
+| Android NDK, compiles x264 | Its own [terms](https://developer.android.com/studio/terms), and LLVM's Apache-2.0 with exceptions |
 | JUnit 4 | EPL-1.0 |
 | Hamcrest | BSD-3-Clause |
 | Robolectric | MIT |

@@ -24,8 +24,9 @@ unchanged() {
     diff - <(awk '{print $2}' "$dir/$sums") || fail "files were added to or removed from $dir/$tree"
 }
 
-echo "== vendored Projectivy API and Claude skills are unchanged"
+echo "== vendored Projectivy API, x264 and Claude skills are unchanged"
 unchanged vendor projectivy-api projectivy-api.sha256
+unchanged vendor x264 x264.sha256
 unchanged .claude skills skills.sha256
 
 echo "== no skipped tests, no lint baseline, no signing material"

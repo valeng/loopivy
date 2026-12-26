@@ -79,11 +79,12 @@ Kotlin, Compose for TV, Media3. Ship 32-bit and 64-bit ARM and x86 whenever nati
 | Module | Holds | May use |
 |---|---|---|
 | `core` | Pure Kotlin rules: library, playlists, schedules, link parsing, releases on GitHub | nothing |
-| `media` | What this TV can play (decoder checks), and cutting a clip: copied, or re-encoded for an exact start | nothing of ours |
+| `media` | What this TV can play (decoder checks), and cutting a clip: copied, or re-encoded with x264 for an exact start | nothing of ours |
 | `companion` | The phone page: a small web server, its web page, the one-time code, the QR code, downloads from links and the trim screen | `core` |
 | `provider` | The service Projectivy calls | `core`, `projectivy-api` |
 | `app` | TV screens and wiring | all of ours |
 | `vendor/projectivy-api` | Third-party API, commit `60ec7b4306ab16dac83ea10ed9b81f5670b51ee3` | — |
+| `vendor/x264` | H.264 encoder in C, commit `31e19f92f00c7003fa115047ce50978bc98c3a0d`. `scripts/build_x264.sh` builds it with the bridge in `media/src/main/cpp` | — |
 
 Create these when their first code lands, not before: `source-youtube` (optional; the app
 must build and be useful without it), `phone` (the optional Android phone app, a separate APK; the TV app must build
@@ -136,7 +137,7 @@ Copied into `.claude/skills`, so every session that opens this repo has them. Us
 ## Licence
 
 Loopivy is GPL-3.0-only (`LICENSE`). A new dependency must be GPL-3.0 compatible: Apache-2.0, MIT, BSD and
-GPL-3.0-or-later are fine.
+GPL-3.0-or-later are fine. The owner approved x264, which is GPL-2.0-or-later, on 2026-12-26.
 
 ## Ask the owner first
 
