@@ -70,6 +70,7 @@
     <p id="no-picture" class="hint" hidden>{{no_picture}}</p>
     <div id="track">
       <div id="frames"></div>
+      <svg id="marks" viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
       <div id="now"></div>
       <div id="start" class="handle" role="slider" tabindex="0" aria-label="{{trim_start}}"></div>
       <div id="end" class="handle" role="slider" tabindex="0" aria-label="{{trim_end}}"></div>
@@ -86,10 +87,12 @@
       <output id="end-time"></output>
       <button id="end-on" type="button" aria-label="{{trim_end_later}}">+</button>
     </div>
+    <label id="exact-choice"><input id="exact" type="checkbox" aria-describedby="exact-hint">{{trim_exact}}</label>
     <p id="length"></p>
     <button id="save" class="main" type="button">{{trim_save}}</button>
     <button id="leave" type="button">{{trim_back}}</button>
-    <p class="hint">{{trim_hint}}</p>
+    <p id="copy-hint" class="hint">{{trim_hint}}</p>
+    <p id="exact-hint" class="hint" hidden>{{trim_exact_hint}}</p>
   </section>
 </main>
 <script src="page.js"></script>

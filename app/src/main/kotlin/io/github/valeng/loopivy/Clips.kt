@@ -23,9 +23,11 @@ import io.github.valeng.loopivy.media.ClipCannotPlayException
 import io.github.valeng.loopivy.media.ClipCut
 import io.github.valeng.loopivy.media.ClipCutException
 import io.github.valeng.loopivy.media.ClipProblem
+import io.github.valeng.loopivy.media.ExactCutException
 import io.github.valeng.loopivy.media.PictureSize
 import io.github.valeng.loopivy.media.cutPointsOf
 import io.github.valeng.loopivy.media.describe
+import io.github.valeng.loopivy.media.exactCut
 import io.github.valeng.loopivy.media.makePlayable
 import io.github.valeng.loopivy.media.pictureOf
 import io.github.valeng.loopivy.media.repairSpeed
@@ -76,7 +78,10 @@ class Clips(
         cutPointsOf(existing(clipId)).run { TrimPoints(durationMicros, startsMicros) }
 
     override fun trim(trim: Trim, onProgress: (Int) -> Unit) = change {
-        val cut = ClipCut(existing(trim.clipId), trim.startMicros, trim.endMicros)
+        val whole = existing(trim.clipId)
+        val cut = trim.run {
+            if (isExact) exactCut(context, whole, startMicros, endMicros) else ClipCut(whole, startMicros, endMicros)
+        }
         val write = ClipWriter { file -> cut.writeTo(file) { onProgress((it * PERCENT / cut.sizeBytes).toInt()) } }
         store.create(trim.name, cut.sizeBytes, write, verify)
     }
@@ -96,6 +101,7 @@ class Clips(
         is ClipCannotPlayException -> problem.problem.describe(context.resources)
         is NotAVideoException -> ClipProblem.NoVideo.describe(context.resources)
         is ClipCutException -> context.getString(MediaText.string.clip_cannot_cut)
+        is ExactCutException -> context.getString(MediaText.string.clip_cannot_cut_exactly, problem.code)
         is LinkException -> context.getString(problem.problem.text)
         is NotEnoughSpaceException -> context.getString(
             R.string.transfer_no_space,

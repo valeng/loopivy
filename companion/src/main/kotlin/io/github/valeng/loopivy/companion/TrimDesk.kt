@@ -9,8 +9,14 @@ private const val CANNOT_CUT = 422
 /** Where a clip can start without re-encoding it, in microseconds. The end is free. */
 class TrimPoints(val durationMicros: Long, val startsMicros: List<Long>)
 
-/** The part of a clip to keep, as a new clip with this [name]. */
-data class Trim(val clipId: String, val name: String, val startMicros: Long, val endMicros: Long)
+/** The part of a clip to keep, as a new clip with this [name]. With [isExact] it may start anywhere. */
+data class Trim(
+    val clipId: String,
+    val name: String,
+    val startMicros: Long,
+    val endMicros: Long,
+    val isExact: Boolean = false,
+)
 
 /**
  * Shows the phone the clip that is being trimmed. A `<video>` cannot send the phone's secret along, so the clip gets an

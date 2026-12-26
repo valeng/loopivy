@@ -149,6 +149,16 @@ internal class TrimTest : PhonePageFixture() {
     }
 
     @Test
+    fun `the phone can ask for an exact start`() {
+        val session = connect()
+        val exact = JSONObject(cut(1_500_000, 4_000_000)).put("exact", true).toString()
+        assertEquals(202, request("POST", "trim", session, body = exact.toByteArray()).status)
+        waitFor { page.state.transfer is Transfer.Added }
+
+        assertEquals(Trim("sea", "Sea 0:01–0:04", 1_500_000, 4_000_000, isExact = true), library.trimmed)
+    }
+
+    @Test
     fun `a cut can be cancelled, and nothing else runs meanwhile`() {
         val session = connect()
         library.duringTrim = {

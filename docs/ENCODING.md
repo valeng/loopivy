@@ -50,8 +50,14 @@ in Projectivy** on that kind of device, not only appear in the decoder list.
 | Phone's browser | Possibly better | Not on the home network page: browsers allow their encoder (WebCodecs) only on secure (HTTPS) pages |
 | A PC, by the user | Best | Commands below, for people who want the smallest files |
 
-A cut without re-encoding must start on a keyframe. The trim screen should snap to keyframes, and offer
-"exact cut (re-encodes)" as the exception.
+A cut without re-encoding must start on a keyframe. The trim screen snaps to keyframes, and offers "Exact start" as the
+exception. That makes the part again on the TV, always as H.264: every TV can make and play it, while an HEVC encoder may
+be missing or only take small pictures. It gets 0.1 bit per pixel (6 Mbit/s at 1080p and 30 fps), but never more than
+twice the rate of the original. A start on a keyframe is still copied. An encoder that does not take 4K makes 1080p, with
+the rate meant for 4K.
+
+Tried on 2026-12-26 in software emulators, because the JVM tests have no video chip: see the commit. No TV has done it
+yet.
 
 ## The test behind this
 

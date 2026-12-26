@@ -15,6 +15,7 @@ import io.github.valeng.loopivy.core.WrongSizeException
 import io.github.valeng.loopivy.media.ClipCannotPlayException
 import io.github.valeng.loopivy.media.ClipCutException
 import io.github.valeng.loopivy.media.ClipProblem
+import io.github.valeng.loopivy.media.ExactCutException
 import io.github.valeng.loopivy.media.PictureSize
 import io.github.valeng.loopivy.provider.CLIPS_PATH
 import java.io.File
@@ -122,6 +123,25 @@ class ClipsTest {
         assertEquals(video.length(), clips.fileOf(whole).length())
         assertEquals(100, progress.last())
         assertEquals(2, changes)
+    }
+
+    @Test
+    fun `a TV that cannot make an exact start says so, and the library stays as it was`() {
+        val video = File(javaClass.classLoader!!.getResource("h264-turned.mp4")!!.toURI())
+        clips.add(ClipSource("Wave", video.length(), video.inputStream())) {}
+        val before = clips.library
+        val part = Trim(before.clips.single().id, "Part", 3_000_000, 4_000_000, isExact = true)
+
+        // The JVM has no video chip.
+        val problem = assertThrows(ExactCutException::class.java) { clips.trim(part) {} }
+
+        val text = app.getString(io.github.valeng.loopivy.media.R.string.clip_cannot_cut_exactly, problem.code)
+        assertEquals(text, clips.explain(problem))
+        assertTrue(text, problem.code in text)
+        assertEquals(before, clips.library)
+
+        clips.trim(part.copy(startMicros = 2_000_000)) {}
+        assertEquals("a copy will do", 2, clips.library.clips.size)
     }
 
     @Test

@@ -158,7 +158,7 @@ internal class ClipReceiver(
 
 /** Null when the text is not from our page. The name comes from the clip, not from the phone. */
 private fun trimIn(text: String): Trim? = try {
-    JSONObject(text).run { Trim(getString("clip"), "", getLong("start"), getLong("end")) }
+    JSONObject(text).run { Trim(getString("clip"), "", getLong("start"), getLong("end"), optBoolean("exact")) }
         .takeIf { it.startMicros in 0 until it.endMicros }
 } catch (_: JSONException) {
     null

@@ -7,4 +7,6 @@
     <string name="clip_size">The picture size of this clip, %1$d × %2$d, is more than this TV can play. Try a smaller version.</string>
     <string name="clip_frame_rate">The frame rate of this clip, %3$d, is too high for this TV at %1$d × %2$d. Try a lower frame rate or a smaller version.</string>
     <string name="clip_cannot_cut">Loopivy cannot cut this clip. It is still on the TV as it was. Trim the video on your phone instead, and send it again.</string>
+    <!-- %1$s is a technical code for a bug report. -->
+    <string name="clip_cannot_cut_exactly">This TV could not make a clip with an exact start. The whole clip is still on the TV. Trim it again with “Exact start” off. (%1$s)</string>
 </resources>

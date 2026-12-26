@@ -5,12 +5,10 @@ import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.util.MediaFormatUtil
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.container.Mp4OrientationData
 import androidx.media3.inspector.MediaExtractorCompat
 import androidx.media3.muxer.BufferInfo
-import androidx.media3.muxer.Mp4Muxer
+import androidx.media3.muxer.Muxer
 import androidx.media3.muxer.MuxerException
-import androidx.media3.muxer.SeekableMuxerOutput
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -44,44 +42,35 @@ private class Frame(val time: Long, val size: Int)
 
 /**
  * The part of a clip from the last keyframe at or before the wanted start, to the wanted end. The video is copied as it
- * is, and the sound is left out: a wallpaper is silent.
+ * is.
  *
  * @throws ClipCutException when there is nothing to cut.
  */
 @OptIn(UnstableApi::class)
-class ClipCut(private val file: File, private val startMicros: Long, endMicros: Long) {
+class ClipCut(private val file: File, private val startMicros: Long, endMicros: Long) : Cut {
     private val frames = readVideo(file) { video, _ ->
         video.seekTo(startMicros, MediaExtractorCompat.SEEK_TO_PREVIOUS_SYNC)
         framesUntil(endMicros, video).completeUntil(endMicros)
     }
 
     /** Of the video itself. The list of frames in the new file comes on top, and is small. */
-    val sizeBytes: Long = frames.sumOf { it.size.toLong() }
+    override val sizeBytes: Long = frames.sumOf { it.size.toLong() }
 
     init {
         if (frames.isEmpty()) throw ClipCutException("No frames from $startMicros to $endMicros in $file")
     }
 
-    /**
-     * Writes an MP4 file and leaves [output] open. [onProgress] gets the bytes written so far, up to [sizeBytes]. Throw
-     * from it to stop.
-     */
-    fun writeTo(output: FileOutputStream, onProgress: (Long) -> Unit): Unit = readVideo(file) { video, format ->
+    override fun writeTo(output: FileOutputStream, onProgress: (Long) -> Unit) = readVideo(file) { video, format ->
         video.seekTo(startMicros, MediaExtractorCompat.SEEK_TO_PREVIOUS_SYNC)
         try {
-            // Media3 would keep 400 kB free at the start of the file, for a web stream that starts sooner.
-            Mp4Muxer.Builder(KeptOpen(output)).setAttemptStreamableOutputEnabled(false).build()
-                .use { copy(video, format, it, onProgress) }
+            Mp4File(output).use { copy(video, format, it, onProgress) }
         } catch (e: MuxerException) {
             throw ClipCutException("Cannot write this video", e)
         }
     }
 
-    private fun copy(video: MediaExtractorCompat, format: MediaFormat, muxer: Mp4Muxer, onProgress: (Long) -> Unit) {
-        val kept = MediaFormatUtil.createFormatFromMediaFormat(format)
-        val track = muxer.addTrack(kept)
-        // The muxer does not take this one from the format. A phone turns most of its videos this way.
-        muxer.addMetadataEntry(Mp4OrientationData(kept.rotationDegrees))
+    private fun copy(video: MediaExtractorCompat, format: MediaFormat, muxer: Muxer, onProgress: (Long) -> Unit) {
+        val track = muxer.addTrack(MediaFormatUtil.createFormatFromMediaFormat(format))
         val first = frames.first().time
         val buffer = ByteBuffer.allocateDirect(frames.maxOf { it.size })
         var written = 0L
@@ -132,10 +121,4 @@ private fun List<Frame>.completeUntil(end: Long): List<Frame> {
         if (lastShown < minOf(end, shownAfter[index])) count = index + 1
     }
     return take(count)
-}
-
-/** The caller still has to make sure that the file is on the disk. */
-@OptIn(UnstableApi::class)
-private class KeptOpen(output: FileOutputStream) : SeekableMuxerOutput by SeekableMuxerOutput.of(output) {
-    override fun close() = Unit
 }

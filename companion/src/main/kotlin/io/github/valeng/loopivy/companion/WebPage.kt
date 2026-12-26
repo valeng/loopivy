@@ -62,6 +62,8 @@ private val TEXTS = mapOf(
     "trim_save" to R.string.page_trim_save,
     "trim_back" to R.string.page_trim_back,
     "trim_hint" to R.string.page_trim_hint,
+    "trim_exact" to R.string.page_trim_exact,
+    "trim_exact_hint" to R.string.page_trim_exact_hint,
 )
 
 private fun withTexts(resources: Resources): String =
