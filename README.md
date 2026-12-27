@@ -4,6 +4,9 @@ Turns short videos into moving wallpapers for Projectivy Launcher on your TV.
 
 > **Early development.** You can add clips from a phone and choose one as the wallpaper. This is confirmed on
 > [one Google TV](docs/DEVICES.md) so far. See the [roadmap](docs/ROADMAP.md).
+>
+> Does it work on your TV? [Tell us](https://github.com/valeng/loopivy/issues/new): the TV or box, its Android or Fire OS
+> version, the Projectivy version, and what worked or did not.
 
 ## What you need
 
