@@ -1,10 +1,9 @@
 @echo off
 setlocal EnableDelayedExpansion
 rem Runs the steps in "test\steps-*.txt" on a TV that is already paired with this PC, and saves what the TV shows next
-rem to them. It knows only the steps below, for Loopivy (debug) and Overflight. Close it to stop.       
+rem to them. It knows only the steps below, for Loopivy and Overflight. Close it to stop.       
 cd /d "%~dp0"
 set "BOX=%~dp0..\test"
-set "APP=io.github.valeng.loopivy.debug"
 if not exist "%BOX%" mkdir "%BOX%"
 
 adb start-server
@@ -19,6 +18,8 @@ goto :watch
 
 :run
 set "OUT=%BOX%\%~1"
+rem The debug app, unless the steps ask for the real one.
+set "APP=io.github.valeng.loopivy.debug"
 if not exist "%OUT%" mkdir "%OUT%"
 echo %~1
 rem It can have been off since the last test, and then come back under another name.
@@ -79,6 +80,9 @@ echo [%TIME%] %STEP% %ARG%
 if "%STEP%"=="install" for %%F in (loopivy-*debug.apk) do adb -s "%TV%" install -r "%%F"
 rem With the part for YouTube links, which a plain install removes.
 if "%STEP%"=="install-part" for %%F in (loopivy-*debug.apk) do adb -s "%TV%" install-multiple -r "%%F" youtube-part.apk
+rem The app that a rehearsal of release.yml signed, with its part.
+if "%STEP%"=="install-rehearsal" for %%F in (loopivy-*rehearsal.apk) do adb -s "%TV%" install-multiple -r "%%F" youtube-part-rehearsal.apk
+if "%STEP%"=="app" if "%ARG%"=="real" set "APP=io.github.valeng.loopivy"
 if "%STEP%"=="open" adb -s "%TV%" shell am start -n %APP%/io.github.valeng.loopivy.MainActivity
 if "%STEP%"=="stop" adb -s "%TV%" shell am force-stop %APP%
 if "%STEP%"=="key" adb -s "%TV%" shell input keyevent KEYCODE_%ARG%

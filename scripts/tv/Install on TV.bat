@@ -40,11 +40,13 @@ exit /b 0
 
 :install
 echo Installing %APK%...
-rem The test build comes with the part for YouTube links, which a plain install would remove.
+rem Both kinds of test build come with a part for YouTube links, which a plain install would remove.
 set "PART="
-if exist youtube-part.apk echo %APK%| findstr /i "debug" >nul && set "PART=1"
+echo %APK%| findstr /i "debug" >nul && set "PART=youtube-part.apk"
+echo %APK%| findstr /i "rehearsal" >nul && set "PART=youtube-part-rehearsal.apk"
+if defined PART if not exist "%PART%" set "PART="
 if defined PART (
-  adb -s "%TV%" install-multiple -r "%APK%" youtube-part.apk
+  adb -s "%TV%" install-multiple -r "%APK%" "%PART%"
 ) else (
   adb -s "%TV%" install -r "%APK%"
 )

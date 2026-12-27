@@ -1,16 +1,17 @@
-Loopivy 0.4 - what to try with YouTube links
+Loopivy 0.4 - what to try before the release
 
-"loopivy-0.4-debug.apk" is the test app, with the DEBUG mark. "youtube-part.apk" is its part for YouTube links.
+"loopivy-0.4-rehearsal.apk" is the real Loopivy, signed with the release key, not the debug app. It still says 0.3.0, so
+that it can update itself to 0.4.0 later. "youtube-part-rehearsal.apk" is its part for YouTube links, for the 32-bit
+Chromecast with Google TV. All of 0.4 was tried in the debug app. This checks the real one.
 
-Y1. In platform-tools, run "Install on TV.bat". It installs both.
-Y2. Open Loopivy (debug) and "Add from phone". On the phone, paste a link to a YouTube video that is yours or free,
-    such as https://www.youtube.com/watch?v=aqz-KE-bpKQ, and press "Get the video". Read the notice and go on.
-Y3. The first time takes about two minutes. Do the TV and the phone both say what they are doing?
-Y4. When the video is on the TV, Trim opens on the phone. Save a short part and make it your wallpaper.
-Y5. Does it look right in Projectivy, with Loopivy (debug) as the wallpaper source?
-Y6. Paste the link again, and press Back or Home on the TV while it looks. Does Loopivy say what happens?
-Adding the part from inside Loopivy can only be tried with the released 0.4.0.
+S1. In platform-tools, run "Install on TV.bat". It installs both over your Loopivy 0.3.0.
+S2. Open Loopivy, the one without the DEBUG mark. Are all your clips there, and is the same one your wallpaper?
+S3. In Projectivy, with Loopivy (not debug) as the wallpaper source: does the wallpaper play on the home screen?
+S4. Open "Add from phone". On the phone, paste a link to a YouTube video that is yours or free, such as
+    https://www.youtube.com/watch?v=aqz-KE-bpKQ, read the notice and go on. The first time takes about two minutes.
+S5. Trim opens on the phone. Save a short part and make it your wallpaper. Does it look right in Projectivy?
 If the TV says that it could not do something, note its words.
+Adding the part from inside Loopivy, and an update that brings it along, can only be tried with the released 0.4.0.
 
 The steps below are for a first install, with the debug app.
 
