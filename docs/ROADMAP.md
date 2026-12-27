@@ -200,6 +200,18 @@ Add new ones here first; they move up when they get a version.
 - Pause heavy clips on weak devices
 - Loopivy's own dimming or colour filter for text that is hard to read over a clip
 - More languages
+- **Stream YouTube videos as wallpapers, and whole YouTube playlists**, in order or at random (owner, 2026-12-27). It uses
+  the rule for order and random from 0.5, and a clip stored on the TV plays whenever YouTube does not answer. Before it
+  gets a version:
+  - A trial on the TV: whether Projectivy plays the addresses that a look gives, or Loopivy has to pass the video on as
+    `content://`. The Overflight plugin shows that Projectivy plays videos from the web, but not that it plays these
+  - The addresses expire after some hours, and a new look takes about 18 seconds, or 100 after YouTube changes its player.
+    `getWallpapers()` never waits, so Loopivy has to look ahead by itself, also when its screen is closed. Weigh what
+    that costs a weak TV
+  - A wallpaper that repeats all day would fetch the same video again and again. Keep a temporary copy with a size limit,
+    as for the phone in 0.5
+  - A decision by the owner: today every download starts with the user's press, and a stream would start by itself.
+    YouTube's terms also have to be read again for this
 
 ## Decided
 
