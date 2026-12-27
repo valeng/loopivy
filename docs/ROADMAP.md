@@ -71,15 +71,17 @@ when its tests pass **and** the TV check is confirmed.
 - [x] On the TV, "Right" from the clips in Storage landed on "Back to your clips", and in the tests on "Delete 1 clip".
       Without touch, Android gives the focus to the first thing it finds when the screen opens, and the panel remembered
       that. The screen tests now run without touch too. Checked on the owner's TV by Claude (`f033d87`, 2026-12-26)
-- [ ] Offer the same for a clip from the phone that the TV refuses, when it can still be read: "Make it play here". The
+- [x] Offer the same for a clip from the phone that the TV refuses, when it can still be read: "Make it play here". The
       refused file waits while "Add from phone" is open, and goes without an answer. Built on 2026-12-26 and tried on the
       owner's TV by Claude the same day with 1080p AV1: the offer, Back, the question before stopping, and the result work.
       The owner says that the clip looks fine as the wallpaper (2026-12-26). Since then 4K is a second choice, where the TV
       plays H.264 in 4K. Tried on the owner's TV with 4K AV1 at 60 pictures per second: it
       reads the video and offers both sizes, but the 4K result was refused after 155 seconds, because the WebM file does not
-      say its speed. Fixed in `4f730f6`. Open on a TV: that 4K result (every second picture, so 30), "Cancel" in white
-      while it works (`d964117`), and a clip that is too fast. The link for it:
-      <https://www.elecard.com/storage/video/CityHall_3840x2160.webm>
+      say its speed. Fixed in `4f730f6`. Tried again by Claude on 2026-12-27 (`1a4e58b`): the 4K result
+      has every second picture, is accepted and took 124 seconds (19 to 29 MB), and "Cancel" is white. A 4K H.264 clip
+      at 60 is refused as too fast, and its 1080p version keeps all 60 (51 to 16 MB, 124 seconds). The links:
+      <https://www.elecard.com/storage/video/CityHall_3840x2160.webm> and
+      <https://www.elecard.com/storage/video/TheaterSquare_3840x2160.mp4>
 - [x] Storage screen: what each clip takes, and what to remove when space is low. Built as the owner chose it from
       pictures (2026-12-25): "Storage" on the clips screen, and "Make room" when a clip from the phone does not fit.
       Deleting also works with not one byte free: Loopivy keeps 256 KB aside for it. Checked by the owner on the TV,
