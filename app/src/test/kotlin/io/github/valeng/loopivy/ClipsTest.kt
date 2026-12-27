@@ -8,6 +8,7 @@ import io.github.valeng.loopivy.companion.LinkProblem
 import io.github.valeng.loopivy.companion.NotAVideoException
 import io.github.valeng.loopivy.companion.Trim
 import io.github.valeng.loopivy.companion.TvClip
+import io.github.valeng.loopivy.core.ClipDraft
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.NotEnoughSpaceException
@@ -132,6 +133,22 @@ class ClipsTest {
         clips.rescues.run { drop(waiting) }
         assertEquals(emptyList<Rescue>(), clips.rescues.waiting)
         assertEquals(0, File(app.filesDir, "library/incoming").list()!!.size)
+    }
+
+    @Test
+    fun `a clip that comes ready to be written is checked, and added when it plays`() {
+        val sea = ClipDraft(3) { it.write(byteArrayOf(1, 2, 3)) }
+        clips.add("Sea") { makeRoom -> sea.also { makeRoom(3) } }
+        assertEquals("Sea", clips.library.clips.single().name)
+
+        val tooLarge = Long.MAX_VALUE / 2
+        assertThrows(NotEnoughSpaceException::class.java) {
+            clips.add("Film") { makeRoom -> sea.also { makeRoom(tooLarge) } }
+        }
+
+        problem = ClipCannotPlayException(ClipProblem.NoVideo)
+        assertThrows(ClipCannotPlayException::class.java) { clips.add("Rain") { sea } }
+        assertEquals(1, clips.library.clips.size)
     }
 
     @Test

@@ -141,22 +141,34 @@ const sizeOf = (bytes) => (bytes < 1e9 ? `${Math.round(bytes / 1e6)} MB` : `${(b
 const RESOLUTIONS = { 2160: '4K', 4320: '8K' };
 
 /** Lets the user choose from what YouTube has. The sharpest one that fits is chosen at first. */
-function askForVersion({ name, versions }) {
-  const best = versions.find(({ fits }) => fits);
+function askForVersion({ name, versions, room, duration, stills }) {
   at('found').textContent = name;
   at('choices').replaceChildren(...versions.map((version) => {
-    const { id, lines, speed, bytes, fits } = version;
+    const { id, lines, speed } = version;
     const choice = document.createElement('input');
-    Object.assign(choice, { type: 'radio', name: 'version', value: id, required: true, disabled: !fits, checked: version === best });
-    const size = document.createElement('span');
-    size.textContent = fits ? sizeOf(bytes) : `${sizeOf(bytes)}, ${texts.versionsFull}`;
+    Object.assign(choice, { type: 'radio', name: 'version', value: id, required: true });
     const label = document.createElement('label');
-    label.append(choice, (RESOLUTIONS[lines] || `${lines}p`) + (speed > 30 ? `, ${speed} fps` : ''), size);
+    label.append(choice, (RESOLUTIONS[lines] || `${lines}p`) + (speed > 30 ? `, ${speed} fps` : ''), document.createElement('span'));
     return label;
   }));
+  openExcerpt(duration, stills, () => showSizes(versions, room));
+  showCard('versions');
+}
+
+/** What each version takes depends on the part. One that does not fit any more cannot stay chosen. */
+function showSizes(versions, room) {
+  const choices = [...at('choices').querySelectorAll('input')];
+  versions.forEach(({ bytes }, index) => {
+    const { size, needed } = excerptOf(bytes);
+    const isLarge = needed > room;
+    const text = size === bytes ? '%s' : texts.versionsAbout;
+    choices[index].disabled = isLarge;
+    choices[index].parentNode.lastChild.textContent = (isLarge ? `%s, ${texts.versionsFull}` : text).replace('%s', sizeOf(size));
+  });
+  const best = choices.find(({ disabled }) => !disabled);
+  if (best && !choices.some(({ checked, disabled }) => checked && !disabled)) best.checked = true;
   at('versions-none').hidden = Boolean(best);
   at('versions').querySelector('.main').hidden = !best;
-  showCard('versions');
 }
 
 /** Returns whether the clip is on the TV. */
@@ -305,11 +317,11 @@ at('link').addEventListener('submit', async (event) => {
 });
 at('versions').addEventListener('submit', async (event) => {
   event.preventDefault();
-  const version = new FormData(event.target).get('version');
+  const choice = JSON.stringify({ id: new FormData(event.target).get('version'), ...chosenExcerpt() });
   showCard('');
   const known = new Set(JSON.parse(shownOnTv).map(({ id }) => id));
-  await sendAll([[at('found').textContent, (row) => get('version', version, row)]], texts.linkStay);
-  // Always a whole video, and a wallpaper is a short part of it.
+  await sendAll([[at('found').textContent, (row) => get('version', choice, row)]], texts.linkStay);
+  // It starts some seconds early, or is a whole video. The exact cut comes now.
   const added = JSON.parse(shownOnTv).find(({ id }) => !known.has(id));
   if (added) await openTrim(added);
 });

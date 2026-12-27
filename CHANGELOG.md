@@ -7,9 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 - Paste a link to a YouTube video on the phone page, and the TV looks for it. You choose how sharp it should be, up to
-  the most that your TV plays, such as 4K, and see how much room each version takes. The TV then gets the video, and
-  Trim opens by itself, to keep the part you want. Only for videos that are yours or that you may download: a notice says so first.
+  the most that your TV plays, such as 4K, and see how much room each version takes. Trim opens by itself afterwards.
+  Only for videos that are yours or that you may download: a notice says so first.
   Needs Android 7 or newer.
+- Choose the part of a YouTube video before the TV gets it, with small pictures from the video. The TV gets only that
+  part and a few seconds around it, so even a part of a long film in 4K takes seconds and little room.
 - The first YouTube link offers an extra part of Loopivy of about 17 MB. An update brings it along.
 - When YouTube does not give a video, Loopivy says why, and the phone page shows how to save your own video from YouTube.
 

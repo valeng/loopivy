@@ -12,6 +12,7 @@ internal class WebPage(resources: Resources, target: ClipTarget) {
             "GET /page.css" to HttpResponse(OK, "text/css", resources.readRaw(R.raw.page_style)),
             "GET /page.js" to HttpResponse(OK, "text/javascript", resources.readRaw(R.raw.page_script)),
             "GET /trim.js" to HttpResponse(OK, "text/javascript", resources.readRaw(R.raw.trim_script)),
+            "GET /excerpt.js" to HttpResponse(OK, "text/javascript", resources.readRaw(R.raw.excerpt_script)),
             "GET /mark.svg" to HttpResponse(OK, "image/svg+xml", resources.readRaw(R.raw.mark)),
             "GET /screen.svg" to HttpResponse(OK, "image/svg+xml", resources.readRaw(R.raw.screen)),
         )
@@ -45,6 +46,10 @@ private val TEXTS = mapOf(
     "part_title" to R.string.page_part_title,
     "part_text" to R.string.page_part_text,
     "versions_text" to R.string.page_versions_text,
+    "versions_about" to R.string.page_versions_about,
+    "excerpt_text" to R.string.page_excerpt_text,
+    "excerpt_hint" to R.string.page_excerpt_hint,
+    "still" to R.string.page_still,
     "versions_full" to R.string.page_versions_full,
     "versions_none" to R.string.page_versions_none,
     "versions_get" to R.string.page_versions_get,

@@ -1,5 +1,6 @@
 package io.github.valeng.loopivy.companion
 
+import io.github.valeng.loopivy.core.ClipDraft
 import java.io.Closeable
 import java.io.InputStream
 
@@ -49,10 +50,42 @@ interface YouTubeVideo : Closeable {
      * @throws YouTubeException also while reading, when YouTube breaks off.
      */
     fun open(version: VideoVersion): InputStream
+
+    /**
+     * Fetches only [excerpt] of a version. It starts at the last place before it where the video can be cut. [onFetch]
+     * gets the bytes that this takes so far, before they are fetched. Throw from it to stop.
+     *
+     * @throws YouTubeException when YouTube does not give it.
+     */
+    fun excerpt(version: VideoVersion, excerpt: Excerpt, onFetch: (Long) -> Unit): ClipDraft
+
+    /** One of the sheets with [Stills], as a picture file. */
+    fun sheet(number: Int): ByteArray
 }
 
-/** [versions] has at least one, the sharpest first. This TV plays them all. */
-class FoundVideo(val name: String, val versions: List<VideoVersion>)
+/**
+ * [versions] has at least one, the sharpest first. This TV plays them all. [durationMicros] is null when YouTube does
+ * not say it, and then no part can be chosen.
+ */
+class FoundVideo(
+    val name: String,
+    val versions: List<VideoVersion>,
+    val durationMicros: Long? = null,
+    val stills: Stills? = null,
+)
+
+/** A part of a video. */
+data class Excerpt(val startMicros: Long, val endMicros: Long)
+
+/** YouTube's small pictures of a video, one for [everyMicros] of it, side by side on [sheets]. Sizes are of one. */
+class Stills(
+    val width: Int,
+    val height: Int,
+    val columns: Int,
+    val rows: Int,
+    val sheets: Int,
+    val everyMicros: Long,
+)
 
 /** [lines] is what people call the resolution, such as 1080, and [speed] is in pictures per second. */
 data class VideoVersion(val id: String, val lines: Int, val speed: Int, val sizeBytes: Long)

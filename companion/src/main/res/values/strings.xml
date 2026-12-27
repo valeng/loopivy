@@ -24,9 +24,14 @@
     <string name="page_notice_refuse">Not now</string>
     <string name="page_part_title">Go on at the TV</string>
     <string name="page_part_text">YouTube links need an extra part of Loopivy. Your TV now shows how to add it. When it is there, open “Add from phone” on the TV if it is closed, and press “Get the video” here again.</string>
-    <string name="page_versions_text">How sharp should it be? A sharper video takes more room and more time. The TV gets the whole video, and then you trim it here.</string>
+    <string name="page_versions_text">How sharp should it be? A sharper video takes more room and more time.</string>
+    <string name="page_excerpt_text">Which part do you want? The TV gets only that part, and up to a few seconds before it. Then you can trim it here exactly.</string>
+    <string name="page_excerpt_hint">Moving the start moves the whole part. Move the end to make it longer or shorter. The pictures are a few seconds apart.</string>
+    <string name="page_still">Picture from the video at this time</string>
+    <!-- %s is a size, such as 14 MB. The page fills it in. -->
+    <string name="page_versions_about" formatted="false">about %s</string>
     <string name="page_versions_full">too large</string>
-    <string name="page_versions_none">None of these fits on the TV now. Delete a clip on the TV, then press “Get the video” again.</string>
+    <string name="page_versions_none">None of these fits on the TV now. Choose a shorter part, or delete a clip on the TV and press “Get the video” again.</string>
     <string name="page_versions_get">Get this one</string>
     <string name="page_versions_gone">The TV has let go of this video. Press “Get the video” again.</string>
     <string name="page_guide_title">Get your own video from YouTube</string>

@@ -22,6 +22,7 @@
   data-gone="{{gone}}"
   data-unlinked="{{unlinked}}"
   data-wallpaper="{{wallpaper}}"
+  data-versions-about="{{versions_about}}"
   data-versions-full="{{versions_full}}"
   data-versions-gone="{{versions_gone}}"
   data-trim="{{trim}}"
@@ -69,6 +70,29 @@
     </div>
     <form id="versions" class="card" role="region" tabindex="-1" aria-labelledby="found" hidden>
       <h2 id="found"></h2>
+      <div id="excerpt">
+        <p>{{excerpt_text}}</p>
+        <canvas id="still" role="img" aria-label="{{still}}"></canvas>
+        <div id="reel">
+          <div id="reel-frames"></div>
+          <div id="from" class="handle" role="slider" tabindex="0" aria-label="{{trim_start}}"></div>
+          <div id="to" class="handle" role="slider" tabindex="0" aria-label="{{trim_end}}"></div>
+        </div>
+        <div class="steps">
+          <span>{{trim_start}}</span>
+          <button id="from-back" type="button" aria-label="{{trim_start_earlier}}">−</button>
+          <output id="from-time"></output>
+          <button id="from-on" type="button" aria-label="{{trim_start_later}}">+</button>
+        </div>
+        <div class="steps">
+          <span>{{trim_end}}</span>
+          <button id="to-back" type="button" aria-label="{{trim_end_earlier}}">−</button>
+          <output id="to-time"></output>
+          <button id="to-on" type="button" aria-label="{{trim_end_later}}">+</button>
+        </div>
+        <p id="excerpt-length"></p>
+        <p class="hint">{{excerpt_hint}}</p>
+      </div>
       <p id="versions-hint">{{versions_text}}</p>
       <div id="choices" role="radiogroup" aria-labelledby="versions-hint"></div>
       <p id="versions-none">{{versions_none}}</p>
@@ -132,5 +156,6 @@
 </main>
 <script src="page.js"></script>
 <script src="trim.js"></script>
+<script src="excerpt.js"></script>
 </body>
 </html>

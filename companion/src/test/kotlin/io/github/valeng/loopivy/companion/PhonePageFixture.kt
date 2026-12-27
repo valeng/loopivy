@@ -2,8 +2,10 @@ package io.github.valeng.loopivy.companion
 
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
+import io.github.valeng.loopivy.core.ClipDraft
 import io.github.valeng.loopivy.core.ClipSource
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.io.InputStream
 import java.net.HttpURLConnection
@@ -116,6 +118,15 @@ internal abstract class PhonePageFixture {
             return change
         }
 
+        override fun add(name: String, draft: (makeRoom: (Long) -> Unit) -> ClipDraft) {
+            refuse?.let { throw it }
+            val ready = draft { if (it > roomBytes) throw IOException("No room for $it") }
+            val file = File.createTempFile("draft", null)
+            FileOutputStream(file).use(ready.writer::write)
+            receivedName = name
+            received = file.readBytes()
+        }
+
         override fun fileOf(clipId: String): File? = files[clipId]
 
         override fun pictureOf(clipId: String): ByteArray? = pictures[clipId]
@@ -153,6 +164,13 @@ internal abstract class PhonePageFixture {
 
         @Volatile var fetched: VideoVersion? = null
 
+        @Volatile var excerpt: Excerpt? = null
+
+        /** What is asked for on the way to an excerpt, in bytes. */
+        @Volatile var steps: List<Long> = emptyList()
+
+        val sheets = mutableMapOf<Int, ByteArray>()
+
         override fun agree() {
             need = null
         }
@@ -171,6 +189,17 @@ internal abstract class PhonePageFixture {
                 fetched = version
                 return fetch()
             }
+
+            override fun excerpt(version: VideoVersion, excerpt: Excerpt, onFetch: (Long) -> Unit): ClipDraft {
+                fetched = version
+                this@FakeYouTube.excerpt = excerpt
+                steps.forEach(onFetch)
+                val video = fetch().use { it.readBytes() }
+                return ClipDraft(video.size.toLong()) { it.write(video) }
+            }
+
+            override fun sheet(number: Int): ByteArray =
+                sheets[number] ?: throw YouTubeException(YouTubeProblem.NO_CONNECTION)
 
             override fun close() {
                 closed = true

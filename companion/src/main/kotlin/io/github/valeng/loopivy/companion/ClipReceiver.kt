@@ -2,6 +2,7 @@ package io.github.valeng.loopivy.companion
 
 import android.content.res.Resources
 import android.net.Uri
+import io.github.valeng.loopivy.core.ClipDraft
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.VIDEO_START_BYTES
 import io.github.valeng.loopivy.core.WebLink
@@ -24,7 +25,7 @@ import org.json.JSONObject
 
 private const val LENGTH_REQUIRED = 411
 private const val TOO_LARGE = 413
-private const val BAD_REQUEST = 400
+internal const val BAD_REQUEST = 400
 private const val MAX_TEXT_BYTES = 4_096
 private const val PERCENT = 100
 
@@ -49,6 +50,14 @@ interface ClipTarget {
      * @throws IOException when it does not work out. Nothing may be left behind then.
      */
     fun add(source: ClipSource, onProgress: (Long) -> Unit): String?
+
+    /**
+     * Writes, checks and adds the clip that [draft] gets ready. [draft] calls the function that it is given with the
+     * size of the clip so far. That makes room, or stops it when the clip does not fit.
+     *
+     * @throws IOException when it does not work out. Nothing may be left behind then.
+     */
+    fun add(name: String, draft: (makeRoom: (Long) -> Unit) -> ClipDraft)
 
     /** The video itself, or null when the clip is not on the TV any more. */
     fun fileOf(clipId: String): File?
@@ -79,7 +88,8 @@ internal class ClipReceiver(
     onChange: () -> Unit,
 ) {
     private val running = RunningTransfer(target::explain, onChange)
-    private val youTubeDesk = YouTubeDesk(youTube, running, resources.getString(R.string.transfer_youtube), ::receive)
+    private val youTubeDesk =
+        YouTubeDesk(youTube, running, target, resources.getString(R.string.transfer_youtube), ::receive)
 
     val transfer: Transfer? get() = running.latest
 
@@ -99,7 +109,6 @@ internal class ClipReceiver(
     /** Answers at once. The TV goes on by itself, also while the phone sleeps. */
     fun order(request: HttpRequest): Int = when (request.route) {
         "POST /link" -> withText(request, ::fetch)
-        // The id of a version that the TV just found.
         "POST /version" -> withText(request, youTubeDesk::get)
         "POST /trim" -> withText(request, ::trim)
         else -> NOT_FOUND
@@ -156,6 +165,9 @@ internal class ClipReceiver(
         running.begin(Transfer.Receiving(name, 0), source)
         return name
     }
+
+    /** One sheet of still pictures of the video that YouTube has, or null. */
+    fun sheet(number: Int?): ByteArray? = youTubeDesk.sheet(number)
 
     fun cancel() = running.cancel()
 }

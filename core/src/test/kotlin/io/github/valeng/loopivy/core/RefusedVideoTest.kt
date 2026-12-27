@@ -61,6 +61,24 @@ class RefusedVideoTest {
     }
 
     @Test
+    fun `they also make room for a clip that is still being made`() {
+        val store = open()
+        for (name in listOf("Beach", "Rain", "Sea")) refuse(store, name, 30)
+
+        store.room.make(10)
+        assertEquals("there was room", 3, store.waitingRoom.videos.size)
+        store.room.make(40)
+        assertEquals(listOf("Rain", "Sea"), store.waitingRoom.videos.map { it.name })
+
+        val problem = assertThrows(NotEnoughSpaceException::class.java) { store.room.make(101) }
+        assertEquals(RESERVE + 101, problem.neededBytes)
+        assertEquals(RESERVE + 40, problem.freeBytes)
+        assertEquals("none go for nothing", 2, store.waitingRoom.videos.size)
+        store.room.make(100)
+        assertEquals("this one just fits", 0, store.waitingRoom.videos.size)
+    }
+
+    @Test
     fun `the oldest make room for a new video, and no more than it needs`() {
         val store = open()
         for (name in listOf("Beach", "Rain", "Sea")) refuse(store, name, 30)
@@ -89,7 +107,7 @@ class RefusedVideoTest {
         val store = open()
         refuse(store, "Beach", 30)
 
-        assertEquals(100, store.roomBytes)
+        assertEquals(100, store.room.bytes)
         assertEquals("asking changes nothing", 1, store.waitingRoom.videos.size)
     }
 

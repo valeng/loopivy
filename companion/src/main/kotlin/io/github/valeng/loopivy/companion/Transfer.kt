@@ -20,9 +20,10 @@ sealed interface Transfer {
         override val percent get() = 0
     }
 
-    /** YouTube has it. The TV waits for the user to choose one of [versions], and does nothing meanwhile. */
-    data class Found(override val name: String, val versions: List<VideoVersion>, internal val video: YouTubeVideo) :
-        Transfer
+    /** YouTube has it. The TV waits for the user to choose a version and a part, and does nothing meanwhile. */
+    class Found(internal val about: FoundVideo, internal val video: YouTubeVideo) : Transfer {
+        override val name get() = about.name
+    }
 
     /** The TV is cutting it out of another clip. */
     data class Trimming(override val name: String, override val percent: Int) : Moving
@@ -77,16 +78,22 @@ internal fun Transfer?.toResponse(roomBytes: Long): HttpResponse {
         .put("looking", this is Transfer.Looking)
         .put("guide", (this as? Transfer.Failed)?.youTube != null)
     if (this is Transfer.Moving && this !is Transfer.Looking) json.put("percent", percent)
-    if (this is Transfer.Found) json.put("name", name).put("versions", versions.toJson(roomBytes))
+    if (this is Transfer.Found) about.addTo(json.put("room", roomBytes))
     return jsonResponse(json)
 }
 
-private fun List<VideoVersion>.toJson(roomBytes: Long) = JSONArray(
-    map {
-        JSONObject().put("id", it.id).put("lines", it.lines).put("speed", it.speed)
-            .put("bytes", it.sizeBytes).put("fits", it.sizeBytes <= roomBytes)
-    },
-)
+/** Leaves out what YouTube did not say. */
+private fun FoundVideo.addTo(json: JSONObject) {
+    val choices = versions.map {
+        JSONObject().put("id", it.id).put("lines", it.lines).put("speed", it.speed).put("bytes", it.sizeBytes)
+    }
+    json.put("name", name).put("versions", JSONArray(choices)).putOpt("duration", durationMicros)
+    val pictures = stills?.run {
+        JSONObject().put("width", width).put("height", height).put("columns", columns).put("rows", rows)
+            .put("sheets", sheets).put("every", everyMicros)
+    }
+    json.putOpt("stills", pictures)
+}
 
 internal fun List<TvClip>.toResponse(): HttpResponse = jsonResponse(
     JSONArray(

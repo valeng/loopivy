@@ -85,7 +85,7 @@ ul { margin: 0; padding: 0; list-style: none; }
 #clips li:not(.now) progress { display: none; }
 
 /* A row of small screens, as in the icon. --part is how far it is. */
-progress, #frames { -webkit-mask: url(screen.svg) 0 0 / 8.3333% 100%; mask: url(screen.svg) 0 0 / 8.3333% 100%; }
+progress, #frames, #reel-frames { -webkit-mask: url(screen.svg) 0 0 / 8.3333% 100%; mask: url(screen.svg) 0 0 / 8.3333% 100%; }
 progress {
   appearance: none;
   width: 100%;
@@ -114,7 +114,7 @@ progress::-webkit-progress-value { background: none; }
 .card p { margin: 0.75rem 0; }
 .card ol { margin: 0; padding-inline-start: 1.5rem; }
 .card li { margin-top: 0.5rem; }
-.card button { margin-top: 0.75rem; }
+.card > button { margin-top: 0.75rem; }
 #found { overflow-wrap: anywhere; }
 #choices label { display: flex; align-items: center; gap: 0.75rem; min-height: 3rem; }
 #choices label:has(:disabled) { color: var(--quiet); }
@@ -123,10 +123,11 @@ progress::-webkit-progress-value { background: none; }
 .card a { color: var(--text); }
 
 #trim h2 { margin: 0 0 1.25rem; font-size: 1.5rem; overflow-wrap: anywhere; }
-video { display: block; width: 100%; max-height: 50vh; border-radius: 0.75rem; background: #000; }
+video, #still { display: block; width: 100%; max-height: 50vh; border-radius: 0.75rem; background: #000; }
 /* The sides leave room for a handle at the very start or end. A finger on it does not scroll the page. */
 #track { position: relative; height: 3.5rem; margin: 1.375rem 0.75rem; touch-action: none; }
-#frames {
+#reel { position: relative; height: 3.5rem; margin: 1.375rem 1.5rem; touch-action: none; }
+#frames, #reel-frames {
   position: absolute;
   inset: 0.5rem 0;
   background:
@@ -142,11 +143,16 @@ video { display: block; width: 100%; max-height: 50vh; border-radius: 0.75rem; b
 #now { width: 3px; border-radius: 2px; background: #fff; }
 .handle { width: 1.5rem; margin-left: -0.75rem; border-radius: 0.5rem; background: #fff; cursor: ew-resize; }
 .handle::after { content: ''; position: absolute; inset: 1.0625rem 0.625rem; border-radius: 2px; background: var(--night); }
+/* On the outside, because a part of a long film is narrower than a handle. */
+#from { margin-left: -1.5rem; border-radius: 0.5rem 0 0 0.5rem; }
+#to { margin-left: 0; border-radius: 0 0.5rem 0.5rem 0; }
+#still { object-fit: contain; }
+#excerpt { margin-bottom: 1.5rem; }
 .steps { display: grid; grid-template-columns: 1fr 3.25rem 5rem 3.25rem; align-items: center; margin-top: 0.625rem; font-weight: 500; }
 .steps button { min-height: 3rem; padding: 0; font-size: 1.5rem; line-height: 1; }
 .steps output { text-align: center; font-weight: 400; font-variant-numeric: tabular-nums; }
 #exact-choice { display: flex; align-items: center; gap: 0.75rem; min-height: 3rem; margin-top: 0.625rem; font-weight: 500; }
 #exact { flex: none; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--teal); }
 #exact-choice:has(:disabled) { color: var(--quiet); }
-#length { margin: 1rem 0 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+#length, #excerpt-length { margin: 1rem 0 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 #leave { margin-top: 0.75rem; }

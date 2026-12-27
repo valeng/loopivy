@@ -4,21 +4,14 @@ import android.content.Context
 import android.media.MediaFormat
 import android.os.Build
 import androidx.core.content.edit
-import io.github.valeng.loopivy.companion.FoundVideo
 import io.github.valeng.loopivy.companion.VideoVersion
 import io.github.valeng.loopivy.companion.YouTube
 import io.github.valeng.loopivy.companion.YouTubeException
 import io.github.valeng.loopivy.companion.YouTubeNeed
 import io.github.valeng.loopivy.companion.YouTubeProblem
 import io.github.valeng.loopivy.companion.YouTubeVideo
-import io.github.valeng.loopivy.core.clipNameOf
-import io.github.valeng.loopivy.media.playsVideo
-import java.io.Closeable
 import java.io.File
-import java.io.InputStream
 import kotlin.math.abs
-import org.json.JSONArray
-import org.json.JSONException
 import org.json.JSONObject
 
 private const val NOTICE_READ = "notice_read"
@@ -58,26 +51,8 @@ class TvYouTube(
         val installed = context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
         val folder = programs() ?: throw YouTubeException(YouTubeProblem.BROKEN)
         home.mkdirs()
-        return YtDlpVideo(YtDlp(folder, home, installed.toString()), address)
+        return YtDlpVideo(YtDlp(folder, home, installed.toString()), File(home, "fetched"), address)
     }
-}
-
-private class YtDlpVideo(private val ytDlp: YtDlp, private val address: String) : YouTubeVideo, Closeable by ytDlp {
-    /** Set by [lookUp]. */
-    private lateinit var about: File
-
-    override fun lookUp(): FoundVideo = try {
-        about = ytDlp.lookUp(address)
-        val video = JSONObject(about.readText())
-        val versions = versionsIn(video, ::playsVideo).ifEmpty { throw YouTubeException(YouTubeProblem.NO_FORMAT) }
-        // A title is no file name, so it can hold a slash and has no ending.
-        val name = clipNameOf(video.optString("title").replace('/', ' ').replace('\\', ' ') + ".mp4")
-        FoundVideo(name, versions)
-    } catch (e: JSONException) {
-        throw YouTubeException(YouTubeProblem.BROKEN, e)
-    }
-
-    override fun open(version: VideoVersion): InputStream = ytDlp.download(about, version.id)
 }
 
 /** What people call the resolutions. A wide film has fewer lines than its name says. */
@@ -118,8 +93,7 @@ internal fun versionsIn(
     video: JSONObject,
     plays: (kind: String, width: Int, height: Int, speed: Int) -> Boolean,
 ): List<VideoVersion> {
-    val formats = video.optJSONArray("formats") ?: JSONArray()
-    val versions = (0 until formats.length()).map { Format(formats.getJSONObject(it)) }
+    val versions = formatsIn(video).map(::Format)
         .filter { it.isUsable && plays(it.kind, it.width, it.height, it.speed) }
         .sortedWith(compareByDescending<Format> { it.speed }.thenByDescending { it.isH264 }.thenBy { it.hasSound })
         .map { it.version }.distinctBy { it.lines }.sortedByDescending { it.lines }

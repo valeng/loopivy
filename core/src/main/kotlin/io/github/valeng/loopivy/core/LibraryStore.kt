@@ -20,6 +20,9 @@ public fun interface ClipWriter {
     public fun write(output: FileOutputStream)
 }
 
+/** A clip that is ready to be written. It takes up about [sizeBytes]. */
+public class ClipDraft(public val sizeBytes: Long, public val writer: ClipWriter)
+
 /**
  * The clips on this TV. Everything is in one directory:
  * - `library.json`: the list of clips and the choice
@@ -44,6 +47,8 @@ public class LibraryStore internal constructor(
 
     public val waitingRoom: WaitingRoom = WaitingRoom(incomingDirectory)
 
+    public val room: FreeRoom = FreeRoom(waitingRoom, freeBytes)
+
     @Volatile
     public var library: Library = read()
         private set
@@ -67,7 +72,7 @@ public class LibraryStore internal constructor(
      * make sure that it is on the disk.
      */
     public fun import(source: ClipSource, onProgress: (Long) -> Unit, verify: (File) -> Unit): Clip {
-        waitingRoom.makeRoom(source.sizeBytes + RESERVED_BYTES, freeBytes)
+        room.make(source.sizeBytes)
         return create(source.name, source.sizeBytes, { copy(source, it, onProgress) }, verify)
     }
 
@@ -80,9 +85,7 @@ public class LibraryStore internal constructor(
         writer: ClipWriter,
         verify: (File) -> Unit,
     ): Clip {
-        val withReserve = neededBytes + RESERVED_BYTES
-        val free = freeBytes()
-        if (withReserve > free) throw NotEnoughSpaceException(withReserve, free)
+        room.check(neededBytes)
 
         val id = UUID.randomUUID().toString()
         val incoming = File(incomingDirectory, id)
@@ -131,9 +134,6 @@ public class LibraryStore internal constructor(
         }
     }
 
-    /** The largest video that [import] has room for now. */
-    public val roomBytes: Long get() = freeBytes() + waitingRoom.sizeBytes - RESERVED_BYTES
-
     /** Measured now, because other apps fill the TV too. */
     public fun storage(): Storage = Storage(library.clips.sumOf(Clip::sizeBytes), freeBytes(), totalBytes())
 
@@ -163,9 +163,6 @@ public class LibraryStore internal constructor(
     }
 
     public companion object {
-        /** Kept free, because a full TV misbehaves and Projectivy needs room too. */
-        private const val RESERVED_BYTES = 100L * 1024 * 1024
-
         /** @throws LibraryUnreadableException when there is a library this app must not touch. */
         public fun open(
             directory: File,

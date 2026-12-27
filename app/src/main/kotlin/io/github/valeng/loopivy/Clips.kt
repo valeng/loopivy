@@ -14,6 +14,7 @@ import io.github.valeng.loopivy.companion.Trim
 import io.github.valeng.loopivy.companion.TrimPoints
 import io.github.valeng.loopivy.companion.TvClip
 import io.github.valeng.loopivy.core.Clip
+import io.github.valeng.loopivy.core.ClipDraft
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.ClipWriter
 import io.github.valeng.loopivy.core.Library
@@ -77,7 +78,7 @@ class Clips(
 
     override val bestVideo: String get() = bestVideoHere(context.resources)
 
-    override val roomBytes: Long get() = store.roomBytes
+    override val roomBytes: Long get() = store.room.bytes
 
     fun fileOf(clip: Clip): File = store.fileOf(clip)
 
@@ -95,6 +96,15 @@ class Clips(
             rescues.update()
         }
         return hdr?.let { context.getString(R.string.phone_without_dolby, it) }
+    }
+
+    override fun add(name: String, draft: (makeRoom: (Long) -> Unit) -> ClipDraft) {
+        try {
+            val ready = draft(store.room::make)
+            change { create(name, ready.sizeBytes, ready.writer, verify) }
+        } finally {
+            rescues.update()
+        }
     }
 
     override fun fileOf(clipId: String): File? = store.library.clips.find { it.id == clipId }?.let(store::fileOf)
@@ -133,22 +143,7 @@ class Clips(
     override fun explain(problem: IOException): String {
         // The user gets our words. A bug report needs the real ones.
         Log.w("Loopivy", problem)
-        return textFor(problem)
-    }
-
-    private fun textFor(problem: IOException): String = when (problem) {
-        is ClipCannotPlayException -> problem.problem.describe(context.resources)
-        is RescueException -> context.getString(R.string.rescue_reason, problem.problem.what(context.resources))
-        is NotAVideoException -> ClipProblem.NoVideo.describe(context.resources)
-        is ClipCutException -> context.getString(MediaText.string.clip_cannot_cut)
-        is RemakeException -> context.getString(MediaText.string.clip_cannot_cut_exactly, problem.code)
-        is ExplainedException -> context.getString(problem.text)
-        is NotEnoughSpaceException -> context.getString(
-            R.string.transfer_no_space,
-            Formatter.formatShortFileSize(context, problem.neededBytes),
-            Formatter.formatShortFileSize(context, problem.freeBytes),
-        )
-        else -> context.getString(R.string.transfer_cut_off)
+        return context.textFor(problem)
     }
 
     /** Writes to the disk, so not from the main thread. */
@@ -178,3 +173,18 @@ fun Clips.shrink(clip: Clip, shrink: Shrink, onProgress: (Int) -> Unit): Clip =
 
 private fun Clips.existing(clipId: String): File =
     fileOf(clipId) ?: throw ClipCutException("Clip $clipId is gone")
+
+private fun Context.textFor(problem: IOException): String = when (problem) {
+    is ClipCannotPlayException -> problem.problem.describe(resources)
+    is RescueException -> getString(R.string.rescue_reason, problem.problem.what(resources))
+    is NotAVideoException -> ClipProblem.NoVideo.describe(resources)
+    is ClipCutException -> getString(MediaText.string.clip_cannot_cut)
+    is RemakeException -> getString(MediaText.string.clip_cannot_cut_exactly, problem.code)
+    is ExplainedException -> getString(problem.text)
+    is NotEnoughSpaceException -> getString(
+        R.string.transfer_no_space,
+        Formatter.formatShortFileSize(this, problem.neededBytes),
+        Formatter.formatShortFileSize(this, problem.freeBytes),
+    )
+    else -> getString(R.string.transfer_cut_off)
+}

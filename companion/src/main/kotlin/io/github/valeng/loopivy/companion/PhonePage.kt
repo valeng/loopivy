@@ -83,6 +83,9 @@ class PhonePage(
         "GET /transfer" -> receiver.transfer.toResponse(target.roomBytes)
         "GET /trim" -> trimDesk.open(request.clip)
         "GET /picture" -> target.pictureOf(request.clip)?.let(::pictureResponse) ?: HttpResponse(NOT_FOUND)
+        "GET /stills" ->
+            receiver.sheet(request.headers["x-loopivy-sheet"]?.toIntOrNull())?.let(::pictureResponse)
+                ?: HttpResponse(NOT_FOUND)
         else -> HttpResponse(NOT_FOUND)
     }
 

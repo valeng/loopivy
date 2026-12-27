@@ -69,6 +69,7 @@ android {
     sourceSets.getByName("test").resources.srcDir("../media/src/test/resources")
     // The fake website.
     sourceSets.getByName("test").kotlin.srcDir("../companion/src/testShared/kotlin")
+    sourceSets.getByName("test").resources.srcDir("../media/src/test/resources")
 
     lint {
         warningsAsErrors = true

@@ -141,7 +141,7 @@ The owner chose yt-dlp on 2026-12-27, through `youtubedl-android` (GPL-3.0), and
       Built on 2026-12-27, with VP9 up to 4K (`ClipCutTest` cuts it). On the owner's TV the same day: five resolutions of a
       film of 10:34, with 4K (1.5 GB) and 1440p (522 MB) marked as too large for its free room, and 1080p chosen at first.
       480p then came as chosen, 32 MB in seconds, and Trim opened
-- [ ] Fetch only the wanted part (owner, 2026-12-27). First a trial on the TV, because none of this is proved yet:
+- [ ] Fetch only the wanted part (owner, 2026-12-27; built the same day, TV check pending). First a trial on the TV, because none of this is proved yet:
       yt-dlp cuts with ffmpeg, which the part does not have, so Loopivy has to fetch the bytes itself. The files without
       sound are in pieces of some seconds (`mp4_dash`), and should have a list of them at the start (`sidx`): read that,
       then ask only for the pieces around the choice. Without such a list, fetch the whole video as now.
@@ -153,9 +153,12 @@ The owner chose yt-dlp on 2026-12-27, through `youtubedl-android` (GPL-3.0), and
       60 fps: 12 and 14 of 282 MB, cut and saved in 4 and 6 seconds. In 4K at 60 fps (VP9): 42 and 54 of 1469 MB, in 8 and
       13 seconds. YouTube answered every request, and each part had its picture and its keyframes. So a TV without room for
       a whole film in 4K can still have a part of it. The start moves back to a keyframe, by 0.7 to 2.5 seconds here. The trial
-      code is in the Claude project, `claude/youtube-part-trial.md`
+      took a lost connection for the end of the video, because Media3 does. `WebVideo` now remembers the problem, so no
+      shortened clip gets in. What it fetched stays on the disk until the clip is written, so a part needs twice its room
 - [ ] Choose that part on the phone before the download, with a start and an end over YouTube's own small still pictures
-      (`storyboard` in the look). They are some seconds apart, so Trim still opens afterwards for the exact cut
+      (`storyboard` in the look; built on 2026-12-27, TV check pending). They are some seconds apart, so Trim still opens
+      afterwards for the exact cut. At first 15 seconds are chosen, or all of a video of up to a minute. Moving the start
+      takes the end along. The pictures come through the TV, so the phone asks YouTube for nothing
 - [ ] A second rehearsal and TV check after these, then 0.4.0
 - [ ] Check on the owner's TV, once 0.4.0 is out: adding the part from GitHub, and an update that brings it along. The debug
       app cannot do either, because the parts on GitHub only fit the release

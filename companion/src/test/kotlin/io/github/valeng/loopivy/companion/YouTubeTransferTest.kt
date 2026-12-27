@@ -20,12 +20,16 @@ internal class YouTubeTransferTest : PhonePageFixture() {
     private val small = VideoVersion("136", lines = 720, speed = 30, sizeBytes = video.size.toLong())
     private val large = VideoVersion("315", lines = 2160, speed = 60, sizeBytes = 2_000_000_000)
 
+    private val stills =
+        Stills(width = 160, height = 90, columns = 5, rows = 4, sheets = 2, everyMicros = 2_000_000)
+    private val sea = FoundVideo("Sea", listOf(large, small), durationMicros = 65_000_000, stills)
+
     @Test
     fun `the TV looks for the video, and the phone gets what there is to choose from`() {
         val found = CountDownLatch(1)
         youTube.look = {
             found.await()
-            FoundVideo("Sea", listOf(large, small))
+            sea
         }
         library.roomBytes = 1_000_000_000
         val session = connect()
@@ -44,9 +48,15 @@ internal class YouTubeTransferTest : PhonePageFixture() {
         assertEquals("found", answer.getString("status"))
         assertEquals("Sea", answer.getString("name"))
         assertEquals(
-            """[{"id":"315","lines":2160,"speed":60,"bytes":2000000000,"fits":false},""" +
-                """{"id":"136","lines":720,"speed":30,"bytes":${video.size},"fits":true}]""",
+            """[{"id":"315","lines":2160,"speed":60,"bytes":2000000000},""" +
+                """{"id":"136","lines":720,"speed":30,"bytes":${video.size}}]""",
             answer.getJSONArray("versions").toString(),
+        )
+        assertEquals(1_000_000_000, answer.getLong("room"))
+        assertEquals(65_000_000, answer.getLong("duration"))
+        assertEquals(
+            """{"width":160,"height":90,"columns":5,"rows":4,"sheets":2,"every":2000000}""",
+            answer.getJSONObject("stills").toString(),
         )
         assertNull("nothing is fetched yet", youTube.fetched)
         assertFalse("the look is still of use", youTube.closed)
@@ -63,6 +73,87 @@ internal class YouTubeTransferTest : PhonePageFixture() {
         assertTrue(states.any { it.transfer == Transfer.Receiving("Sea", 0) })
         assertTrue("the program has ended", youTube.closed)
         assertTrue("YouTube was not asked for a file", website.requests.isEmpty())
+    }
+
+    @Test
+    fun `the TV gets only the chosen part, and names the clip after it`() {
+        // 5 of 65 seconds, and up to 5 more to where the video can be cut.
+        youTube.steps = listOf(0, small.sizeBytes / 13, small.sizeBytes / 13 * 2, small.sizeBytes)
+        val session = find()
+
+        assertEquals(202, choose(session, "136", 10_000_000, 15_000_000).status)
+        waitFor { page.state.transfer == Transfer.Added("Sea 0:10–0:15") }
+        assertEquals(small, youTube.fetched)
+        assertEquals(Excerpt(10_000_000, 15_000_000), youTube.excerpt)
+        assertArrayEquals(video, library.received)
+        assertEquals("Sea 0:10–0:15", library.receivedName)
+        val percents = states.mapNotNull { (it.transfer as? Transfer.Receiving)?.percent }.distinct()
+        assertEquals("never done before it is written", listOf(0, 49, 99), percents)
+        assertTrue(states.any { it.transfer is Transfer.Checking })
+        assertTrue("the program has ended", youTube.closed)
+    }
+
+    @Test
+    fun `a part that needs too much room stops on the way`() {
+        library.roomBytes = 50_000
+        youTube.steps = listOf(20_000, 40_000, 60_000, 80_000)
+        choose(find(), "136", 0, 5_000_000)
+
+        waitFor { page.state.transfer is Transfer.Failed }
+        assertNull(library.received)
+        assertTrue(youTube.closed)
+    }
+
+    @Test
+    fun `a part can be cancelled`() {
+        val session = find()
+        youTube.fetch = {
+            waitFor { youTube.closed }
+            throw IOException("Ended")
+        }
+        choose(session, "136", 0, 5_000_000)
+        waitFor { page.state.transfer is Transfer.Receiving }
+
+        page.cancelTransfer()
+        waitFor { page.state.transfer == Transfer.Cancelled("Sea 0:00–0:05") }
+        assertNull(library.received)
+    }
+
+    @Test
+    fun `a part has to be in the video`() {
+        val session = find()
+
+        for ((start, end) in listOf(-1L to 5L, 5L to 5L, 6L to 5L, 0L to 65_000_001L)) {
+            assertEquals("$start to $end", 400, choose(session, "136", start, end).status)
+        }
+        assertEquals(400, request("POST", "version", session, body = "136".toByteArray()).status)
+        assertNull(youTube.fetched)
+        assertTrue(page.state.transfer is Transfer.Found)
+    }
+
+    @Test
+    fun `the phone gets the still pictures through the TV, only for what was found`() {
+        youTube.sheets[1] = byteArrayOf(1, 2, 3)
+        val session = connect()
+        assertEquals("nothing was looked up", 404, sheet(session, "1").status)
+
+        find(session)
+        assertEquals(200, sheet(session, "1").status)
+        assertEquals("YouTube did not give it", 404, sheet(session, "0").status)
+        for (wrong in listOf("-1", "2", "", "x")) assertEquals(wrong, 404, sheet(session, wrong).status)
+        assertEquals(403, sheet("guess", "1").status)
+        assertTrue(page.state.transfer is Transfer.Found)
+    }
+
+    @Test
+    fun `a video without still pictures can still be chosen from`() {
+        youTube.look = { FoundVideo("Sea", listOf(small), durationMicros = 65_000_000, stills = null) }
+        val session = connect()
+        send(session)
+        waitFor { page.state.transfer is Transfer.Found }
+
+        assertFalse(transferSeenBy(session).has("stills"))
+        assertEquals(404, sheet(session, "0").status)
     }
 
     @Test
@@ -190,14 +281,21 @@ internal class YouTubeTransferTest : PhonePageFixture() {
 
     /** Up to where the user can choose. */
     private fun find(session: String = connect()): String {
-        youTube.look = { FoundVideo("Sea", listOf(large, small)) }
+        youTube.look = { sea }
         youTube.fetch = video::inputStream
         assertEquals(202, send(session).status)
         waitFor { page.state.transfer is Transfer.Found }
         return session
     }
 
-    private fun choose(session: String, id: String) = request("POST", "version", session, body = id.toByteArray())
+    private fun choose(session: String, id: String) =
+        request("POST", "version", session, body = """{"id":"$id"}""".toByteArray())
+
+    private fun choose(session: String, id: String, start: Long, end: Long) =
+        request("POST", "version", session, body = """{"id":"$id","start":$start,"end":$end}""".toByteArray())
+
+    private fun sheet(session: String, number: String) =
+        request("GET", "stills", session, headers = mapOf("X-Loopivy-Sheet" to number))
 
     private fun send(session: String, link: String = LINK) =
         request("POST", "link", session, body = link.toByteArray())
