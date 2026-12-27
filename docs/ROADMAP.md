@@ -132,7 +132,7 @@ The owner chose yt-dlp on 2026-12-27, through `youtubedl-android` (GPL-3.0), and
 - [x] Check on the owner's TV (2026-12-27, debug app with the part): the notice, a first look of about two minutes, a film
       of 10:34 in 1080p at 60 fps, Trim opening by itself, a cut of 10 seconds, the text and the guide for a video that is
       not there, and leaving Loopivy during a look. The phone came back without a code
-- [ ] The owner judges the cut as a wallpaper in Projectivy
+- [x] The owner judged the cut as a wallpaper in Projectivy: it looks good (2026-12-27)
 - [ ] Check on the owner's TV, once 0.4.0 is out: adding the part from GitHub, and an update that brings it along. The debug
       app cannot do either, because the parts on GitHub only fit the release
 

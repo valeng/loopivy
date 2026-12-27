@@ -35,7 +35,7 @@ object Look {
     val Edge = Color.White.copy(alpha = 0.22f)
 
     val Title = TextStyle(color = Text, fontSize = 32.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold)
-    val ClipName = TextStyle(color = Text, fontSize = 36.sp, lineHeight = 44.sp, fontWeight = FontWeight.Bold)
+    val ClipName = TextStyle(color = Text, fontSize = 30.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold)
     val Question = TextStyle(color = Text, fontSize = 26.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold)
     val Body = TextStyle(color = Text, fontSize = 22.sp, lineHeight = 31.sp)
     val Hint = TextStyle(color = Quiet, fontSize = 18.sp, lineHeight = 26.sp)

@@ -205,7 +205,7 @@ private fun ClipToTick(
         ) {
             ClipPicture(picture, Modifier.size(width = 96.dp, height = 54.dp))
             Column(Modifier.weight(1f)) {
-                Text(clip.name, style = Look.Item, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(clip.name, style = Look.Item, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
                 if (isWallpaper) WallpaperSign()
             }
             Text(shortSize(clip.sizeBytes), style = Look.Item)

@@ -175,7 +175,7 @@ class StorageScreenTest {
     @Test
     fun `it does not promise room that deleting every clip cannot make`() {
         open(roomFor = RoomFor("A film of two hours that is far too long", 1_100L * MB))
-        compose.text(R.string.storage_did_not_fit, "A film of two hours tha…").assertIsDisplayed()
+        compose.text(R.string.storage_did_not_fit, "A film of tw…ar too long").assertIsDisplayed()
         compose.text(R.string.storage_never_fits, size(106)).assertIsDisplayed()
     }
 

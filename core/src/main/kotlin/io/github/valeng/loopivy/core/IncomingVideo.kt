@@ -35,9 +35,12 @@ public fun clipNameOf(fileName: String): String {
     return withoutEnding.shortenedTo(MAX_NAME_LENGTH)
 }
 
-/** For a narrow place on the screen. */
-public fun shortNameOf(clipName: String): String =
-    if (clipName.length <= SHORT_NAME_LENGTH) clipName else clipName.shortenedTo(SHORT_NAME_LENGTH - 1) + "…"
+/** For a narrow place on the screen. The end stays, because parts of one clip only differ there. */
+public fun shortNameOf(clipName: String): String {
+    if (clipName.length <= SHORT_NAME_LENGTH) return clipName
+    val end = clipName.takeLast(SHORT_NAME_LENGTH / 2 - 1)
+    return clipName.shortenedTo(SHORT_NAME_LENGTH / 2) + "…" + if (end.first().isLowSurrogate()) end.drop(1) else end
+}
 
 private val TRIMMED_PART = Regex(""" \d+:\d\d–\d+:\d\d$""")
 

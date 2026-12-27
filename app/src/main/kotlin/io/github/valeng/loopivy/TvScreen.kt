@@ -129,7 +129,7 @@ fun ConfirmDialog(question: Question, picture: ImageBitmap? = null, onAnswer: (B
         ) {
             if (picture != null) ClipPicture(picture, Modifier.size(width = 192.dp, height = 108.dp))
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(question.text, style = Look.Question, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(question.text, style = Look.Question, maxLines = 4, overflow = TextOverflow.Ellipsis)
                 HintText(question.detail)
                 Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     TvButton(question.keep, Modifier.focusRequester(rememberFirstFocus())) { onAnswer(false) }

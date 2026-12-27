@@ -3,6 +3,9 @@ package io.github.valeng.loopivy
 import android.view.View.MeasureSpec
 import android.view.ViewGroup.LayoutParams
 import androidx.activity.compose.setContent
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onAllNodesWithText
@@ -10,9 +13,10 @@ import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
-import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -22,6 +26,7 @@ import io.github.valeng.loopivy.core.LibraryStore
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -54,6 +59,22 @@ class LibraryScreenTest {
         tile("Clip 25").assertIsDisplayed().assertIsFocused()
         compose.onNodeWithText("Clip 25").assertIsDisplayed()
         compose.text(R.string.library_wallpaper).assertIsDisplayed()
+    }
+
+    @Test
+    fun `clips whose names differ only at the end can be told apart, also before one is deleted`() {
+        val part = "Big Buck Bunny 60fps 4K - Official Blender Foundation Short Film 0:59–1:10"
+        open(listOf(part, "Sea"))
+        compose.onNodeWithText(part).assertShowsAll()
+
+        askToDelete(part)
+        compose.text(R.string.delete_question, part).assertShowsAll()
+    }
+
+    private fun SemanticsNodeInteraction.assertShowsAll() {
+        val layouts = mutableListOf<TextLayoutResult>()
+        performSemanticsAction(SemanticsActions.GetTextLayoutResult) { read -> assertTrue(read(layouts)) }
+        assertFalse("cut off", layouts.single().hasVisualOverflow)
     }
 
     @Test

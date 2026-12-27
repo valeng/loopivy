@@ -35,12 +35,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Surface
-import androidx.tv.material3.Text
 import io.github.valeng.loopivy.core.Clip
 
 private val SideMargin = Modifier.padding(horizontal = 48.dp)
@@ -145,7 +143,7 @@ private fun Backdrop(picture: ImageBitmap?) {
 @Composable
 private fun ClipFacts(clip: Clip, isWallpaper: Boolean, saveFailed: Boolean, modifier: Modifier) {
     Column(modifier) {
-        Text(clip.name, style = Look.ClipName, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        ClipTitle(clip.name)
         if (saveFailed) {
             BodyText(stringResource(R.string.library_save_failed))
         } else {

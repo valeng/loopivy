@@ -11,6 +11,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The first YouTube link offers an extra part of Loopivy of about 17 MB. An update brings it along.
 - When YouTube does not give a video, Loopivy says why, and the phone page shows how to save your own video from YouTube.
 
+### Fixed
+- A long clip name scrolls on the TV, and is shown whole before you delete the clip. In narrow places its end stays, so
+  that parts of one clip can be told apart.
+
 ## [0.3.0] - 2026-12-27
 
 ### Added

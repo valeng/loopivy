@@ -14,7 +14,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.tv.material3.Text
@@ -179,7 +178,7 @@ private fun stopQuestion(words: MakingWords) = Question(
 @Composable
 private fun SizeChange(making: Making, after: String) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(making.name, style = Look.ClipName, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        ClipTitle(making.name)
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.shrink_before, shortSize(making.sizeBytes)), style = Look.Question)
             Text("→", style = Look.Question, color = Look.Quiet)

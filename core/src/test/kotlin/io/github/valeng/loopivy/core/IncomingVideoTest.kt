@@ -83,11 +83,13 @@ class IncomingVideoTest {
     }
 
     @Test
-    fun `a long name is cut for a narrow place, and never in the middle of an emoji`() {
+    fun `a long name loses its middle in a narrow place, and never half an emoji`() {
         assertEquals("Waterfall", shortNameOf("Waterfall"))
         assertEquals("a".repeat(24), shortNameOf("a".repeat(24)))
-        assertEquals("a".repeat(23) + "…", shortNameOf("a".repeat(25)))
-        assertEquals("a".repeat(22) + "…", shortNameOf("a".repeat(22) + "🌊🌊"))
+        assertEquals("a".repeat(12) + "…" + "b".repeat(11), shortNameOf("a".repeat(13) + "b".repeat(12)))
+        assertEquals("Big Buck Bun…K 0:59–1:10", shortNameOf("Big Buck Bunny 60fps 4K 0:59–1:10"))
+        assertEquals("a".repeat(11) + "…" + "b".repeat(11), shortNameOf("a".repeat(11) + "🌊" + "b".repeat(12)))
+        assertEquals("a".repeat(12) + "…" + "b".repeat(10), shortNameOf("a".repeat(13) + "🌊" + "b".repeat(10)))
     }
 
     @Test

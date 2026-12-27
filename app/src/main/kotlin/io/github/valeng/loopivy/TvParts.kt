@@ -2,6 +2,7 @@ package io.github.valeng.loopivy
 
 import android.text.format.Formatter
 import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -40,6 +41,10 @@ fun BodyText(text: String, modifier: Modifier = Modifier) = Text(text, modifier,
 /** Less important than [BodyText], and still readable. */
 @Composable
 fun HintText(text: String, modifier: Modifier = Modifier) = Text(text, modifier, style = Look.Hint)
+
+/** The name of the one clip that a screen is about. A long one scrolls: parts of one clip only differ at the end. */
+@Composable
+fun ClipTitle(name: String) = Text(name, Modifier.basicMarquee(), style = Look.ClipName, maxLines = 1)
 
 /** What a colour stands for. The small screen is the one from the icon. */
 @Composable
