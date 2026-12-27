@@ -97,6 +97,18 @@ when its tests pass **and** the TV check is confirmed.
 
 ## 0.4 YouTube links from the phone
 
+The owner chose yt-dlp on 2026-12-27, through `youtubedl-android` (GPL-3.0), and a guide where it fails.
+
+- [ ] Trial on the owner's TV, outside Loopivy, with openly licensed videos: does YouTube let a whole download through?
+      Since September 2026 NewPipe users report error 403, often after about a minute
+      ([NewPipe #13824](https://github.com/TeamNewPipe/NewPipe/issues/13824)). If the trial fails, build only the guide
+- [ ] Guide on the phone page for a YouTube link: how to get your own video from YouTube, then upload it. Also shown when
+      a download fails, and on Android 6, where yt-dlp cannot run. minSdk stays 23
+- [ ] Before building: the owner decides how it ships. Inside `loopivy.apk` it adds about 62 MB for all four kinds of
+      processor. Android 10 and newer do not run programs that an app downloads. So an add-on in its own APK fits best,
+      and that needs a permanent application id
+- [ ] Never send a token, cookies or a sign-in, and never fake a region (`--xff never`). By itself yt-dlp tries other
+      ways round an age or sign-in limit, so keep those off (`player_client=default,-web_embedded,-ios_producer`)
 - [ ] Optional module `source-youtube`; the app builds and works without it
 - [ ] Paste a YouTube link on the phone page, pick the part to keep, watch progress on both screens
 - [ ] One-time notice about rights; a download starts only on the user's press
