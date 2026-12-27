@@ -9,7 +9,8 @@ S2. Open Loopivy, the one without the DEBUG mark. Are all your clips there, and 
 S3. In Projectivy, with Loopivy (not debug) as the wallpaper source: does the wallpaper play on the home screen?
 S4. Open "Add from phone". On the phone, paste a link to a YouTube video that is yours or free, such as
     https://www.youtube.com/watch?v=aqz-KE-bpKQ, read the notice and go on. The first time takes about two minutes.
-S5. Trim opens on the phone. Save a short part and make it your wallpaper. Does it look right in Projectivy?
+S5. Choose the resolution, and drag the start and the end over the small pictures. Do they move well under your finger?
+S6. Trim opens by itself. Save, and make the clip your wallpaper. Does it look right in Projectivy?
 If the TV says that it could not do something, note its words.
 Adding the part from inside Loopivy, and an update that brings it along, can only be tried with the released 0.4.0.
 
