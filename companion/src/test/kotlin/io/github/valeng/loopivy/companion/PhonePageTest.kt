@@ -42,6 +42,19 @@ internal class PhonePageTest : PhonePageFixture() {
     }
 
     @Test
+    fun `the page says what plays best on this TV`() {
+        library.bestVideo = "HEVC (up to 4K, 60 fps)"
+
+        val advice = resources.getString(R.string.page_best, "HEVC (up to 4K, 60 fps)")
+        assertTrue(request("GET", "").text.contains(advice))
+    }
+
+    @Test
+    fun `the page leaves the advice out when the TV does not say what it plays`() {
+        assertFalse(request("GET", "").text.contains(resources.getString(R.string.page_best, "").trim()))
+    }
+
+    @Test
     fun `the QR address carries the code where browsers do not send it`() {
         assertEquals("/", URL(page.urlWith("ABCD2345")).path)
         assertEquals("ABCD2345", URL(page.urlWith("ABCD2345")).ref)

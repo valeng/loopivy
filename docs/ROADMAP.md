@@ -55,7 +55,9 @@ when its tests pass **and** the TV check is confirmed.
 
 ## 0.3 Smaller and better video
 
-- [ ] Choose the best codec per TV from the table in [ENCODING.md](ENCODING.md)
+- [ ] Choose the best codec per TV from the table in [ENCODING.md](ENCODING.md). The rule is built (2026-12-27), and the
+      phone page shows it. A file or a direct link has only one version, so the rule first has something to choose from
+      with the links of 0.4. Open on a TV: that line on the phone page, and VP9 as a wallpaper
 - [ ] HDR clips, once the owner's TV test shows that Projectivy displays them well (Overflight's HDR formats can show it
       before Loopivy does). Accept one only when the hardware decoder and the screen (`Display.getHdrCapabilities()`)
       both report that kind of HDR. Everywhere else keep refusing it with a clear message

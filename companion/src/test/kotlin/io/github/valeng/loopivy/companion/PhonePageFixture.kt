@@ -83,6 +83,8 @@ internal abstract class PhonePageFixture {
 
         override var clips: List<TvClip> = emptyList()
 
+        override var bestVideo = ""
+
         val files = mutableMapOf<String, File>()
 
         val pictures = mutableMapOf<String, ByteArray>()

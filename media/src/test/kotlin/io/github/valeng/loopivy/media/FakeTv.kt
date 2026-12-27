@@ -18,6 +18,8 @@ private const val FULL_SPEED = 60
 private val TOP_LEVELS = mapOf(
     H264 to CodecProfileLevel.AVCLevel52,
     HEVC to CodecProfileLevel.HEVCMainTierLevel52,
+    MediaFormat.MIMETYPE_VIDEO_VP9 to CodecProfileLevel.VP9Level52,
+    AV1 to CodecProfileLevel.AV1Level52,
 )
 
 internal fun decoderName(software: Boolean) = if (software) "c2.android.video" else "OMX.vendor.video"

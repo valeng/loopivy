@@ -59,7 +59,7 @@ private fun videoTrackOf(file: File): MediaFormat {
 
 private fun isVideo(track: MediaFormat) = track.mimeType.startsWith("video/")
 
-private fun problemWith(video: MediaFormat): ClipProblem? {
+internal fun problemWith(video: MediaFormat): ClipProblem? {
     val decoders = hardwareDecodersFor(video.mimeType).map { it.getCapabilitiesForType(video.mimeType) }
     val forProfile = decoders.filter { it.playsProfileOf(video) }
     val forSize = forProfile.mapNotNull { it.videoCapabilities }.filter { it.playsSizeOf(video) }

@@ -7,7 +7,7 @@ Decided 2026-12-23. The table under "What to do per TV" is the rule; the rest is
 1. **Do not re-encode a clip that already plays.** Cut it and copy the stream. It costs no quality, and TV
    boxes have weak encoders.
 2. **Pick the right source.** For a link that offers several versions, take the best codec this TV decodes in
-   hardware: AV1, then HEVC, then H.264. That is where most of the saving is.
+   hardware: AV1, then HEVC, then VP9, then H.264. That is where most of the saving is.
 3. **H.264 at 1080p is the version that must always exist as a fallback.** It is the only safe assumption on
    weak devices.
 4. **Drop the sound track by default.** A wallpaper is silent for most people, and sound takes 1 MB a minute
@@ -24,7 +24,11 @@ software would slow the whole launcher down.
 | AV1 10-bit | AV1 Main, 10-bit | 1.5 to 2.5 Mbit/s | 4 to 6 MB |
 | HEVC Main10 | HEVC, 10-bit, tagged `hvc1` | 2 to 3.5 Mbit/s | 5 to 9 MB |
 | HEVC Main only | HEVC, 8-bit | 2.5 to 4 Mbit/s | 6 to 10 MB |
+| VP9 | VP9, 8-bit | Not measured. Expected between HEVC and H.264 | |
 | H.264 only | H.264 High, level 4.1 | 4 to 6 Mbit/s | 10 to 15 MB |
+
+`bestVideoHere` in `media` holds this order. The phone page shows what this TV plays, best first, with the largest picture
+and its speed (4K, 1080p or 720p, at 60 or 30). VP9 is in it because many sites offer 4K only as VP9 or AV1.
 
 The rates are starting targets, to be tuned on real TVs. Loops are sized as rate × 20 s ÷ 8.
 

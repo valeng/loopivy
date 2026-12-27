@@ -30,7 +30,7 @@ class PhonePage(
     openLink: (String) -> HttpURLConnection = ::openWebsite,
     private val onChange: (PhonePageState) -> Unit,
 ) : Closeable {
-    private val page = WebPage(resources)
+    private val page = WebPage(resources, target)
     private val pairing = Pairing(memory)
     private val receiver = ClipReceiver(resources, target, openLink) { announce() }
     private val trimDesk = TrimDesk(target)

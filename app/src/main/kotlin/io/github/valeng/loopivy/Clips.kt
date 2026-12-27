@@ -28,6 +28,7 @@ import io.github.valeng.loopivy.media.Cut
 import io.github.valeng.loopivy.media.PictureSize
 import io.github.valeng.loopivy.media.RemakeException
 import io.github.valeng.loopivy.media.Shrink
+import io.github.valeng.loopivy.media.bestVideoHere
 import io.github.valeng.loopivy.media.canCutExactly
 import io.github.valeng.loopivy.media.cutPointsOf
 import io.github.valeng.loopivy.media.describe
@@ -69,6 +70,8 @@ class Clips(
 
     override val clips: List<TvClip>
         get() = store.library.run { clips.map { TvClip(it.id, it.name, it.sizeBytes, it.id == chosenClipId) } }
+
+    override val bestVideo: String get() = bestVideoHere(context.resources)
 
     fun fileOf(clip: Clip): File = store.fileOf(clip)
 

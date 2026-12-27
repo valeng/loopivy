@@ -4,15 +4,18 @@ import android.content.res.Resources
 import android.text.TextUtils
 
 /** The page that the phone sees. All of it comes from the TV, in the TV's language. */
-internal class WebPage(resources: Resources) {
-    private val files = mapOf(
-        "GET /" to HttpResponse(OK, "text/html", withTexts(resources).toByteArray()),
-        "GET /page.css" to HttpResponse(OK, "text/css", resources.readRaw(R.raw.page_style)),
-        "GET /page.js" to HttpResponse(OK, "text/javascript", resources.readRaw(R.raw.page_script)),
-        "GET /trim.js" to HttpResponse(OK, "text/javascript", resources.readRaw(R.raw.trim_script)),
-        "GET /mark.svg" to HttpResponse(OK, "image/svg+xml", resources.readRaw(R.raw.mark)),
-        "GET /screen.svg" to HttpResponse(OK, "image/svg+xml", resources.readRaw(R.raw.screen)),
-    )
+internal class WebPage(resources: Resources, target: ClipTarget) {
+    /** Made for the first phone that asks, which is never on the main thread. */
+    private val files by lazy {
+        mapOf(
+            "GET /" to HttpResponse(OK, "text/html", withTexts(resources, target.bestVideo).toByteArray()),
+            "GET /page.css" to HttpResponse(OK, "text/css", resources.readRaw(R.raw.page_style)),
+            "GET /page.js" to HttpResponse(OK, "text/javascript", resources.readRaw(R.raw.page_script)),
+            "GET /trim.js" to HttpResponse(OK, "text/javascript", resources.readRaw(R.raw.trim_script)),
+            "GET /mark.svg" to HttpResponse(OK, "image/svg+xml", resources.readRaw(R.raw.mark)),
+            "GET /screen.svg" to HttpResponse(OK, "image/svg+xml", resources.readRaw(R.raw.screen)),
+        )
+    }
 
     /** Null for anything that is not part of the page itself. */
     fun answer(route: String): HttpResponse? = files[route]
@@ -67,9 +70,12 @@ private val TEXTS = mapOf(
     "trim_exact_no" to R.string.page_trim_exact_no,
 )
 
-private fun withTexts(resources: Resources): String =
-    TEXTS.entries.fold(String(resources.readRaw(R.raw.page))) { html, (name, text) ->
-        html.replace("{{$name}}", TextUtils.htmlEncode(resources.getString(text)))
+private fun withTexts(resources: Resources, bestVideo: String): String {
+    val best = if (bestVideo.isEmpty()) "" else resources.getString(R.string.page_best, bestVideo)
+    val texts = TEXTS.mapValues { (_, text) -> resources.getString(text) } + ("best" to best)
+    return texts.entries.fold(String(resources.readRaw(R.raw.page))) { html, (name, text) ->
+        html.replace("{{$name}}", TextUtils.htmlEncode(text))
     }
+}
 
 private fun Resources.readRaw(id: Int): ByteArray = openRawResource(id).use { it.readBytes() }

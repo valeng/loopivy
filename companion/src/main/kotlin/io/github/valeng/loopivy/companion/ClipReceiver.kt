@@ -37,6 +37,9 @@ interface ClipTarget {
     /** What is on the TV now. */
     val clips: List<TvClip>
 
+    /** The kinds of video that suit this TV, the best first, for the user. Empty when the TV does not say. */
+    val bestVideo: String
+
     /**
      * Copies, checks and adds the clip. [onProgress] gets the bytes received so far.
      *

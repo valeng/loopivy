@@ -8,6 +8,8 @@
     <string name="page_code_wrong">That code does not work. Each code works once. Check the TV: if it shows no code, press “Connect another phone” there.</string>
     <string name="page_pick">Choose videos</string>
     <string name="page_pick_hint">MP4 files play on almost every TV. They go straight to your TV and do not leave your home network.</string>
+    <!-- %1$s is a list such as “HEVC (up to 4K, 60 fps), H.264 (up to 4K, 30 fps)”. -->
+    <string name="page_best">This TV plays these kinds of video, the best first: %1$s. A better kind gives a smaller file for the same picture.</string>
     <string name="page_link_label">Or paste a link to a video file</string>
     <string name="page_link_button">Get the video</string>
     <string name="page_link_hint">The TV gets it from that website by itself. The link must lead to the file, not to a page with a player.</string>
