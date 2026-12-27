@@ -103,19 +103,27 @@ The owner chose yt-dlp on 2026-12-27, through `youtubedl-android` (GPL-3.0), and
       whole in 720p H.264, 56 to 90 MB in 6 to 9 seconds, without error 403 and without a token. Finding a video took
       about 100 to 120 seconds, nearly all of it the processor, with yt-dlp's cache off. NewPipe users still report 403
       ([NewPipe #13824](https://github.com/TeamNewPipe/NewPipe/issues/13824)), so the guide stays needed
-- [ ] Make finding a video faster: keep yt-dlp's cache, and look a video up once for both the choice and the download
+- [x] Make finding a video faster (`YtDlp`, on the owner's TV on 2026-12-27, inside Loopivy). Nearly all the time goes into
+      reading YouTube's player, which is the same for all videos until YouTube changes it. yt-dlp can keep the result, but
+      has that switched off because it never deletes old ones, so Loopivy switches it on and deletes them. A look takes
+      about 100 seconds the first time and after each change of the player, and 18 seconds otherwise. The download uses
+      that look instead of a second one: 59 to 95 MB in 11 to 22 seconds
+- [ ] Before it offers the part, check the room for it: about 35 MB for the split, and 70 MB that it unpacks
+- [ ] Android pauses Loopivy when the user leaves it, and yt-dlp with it. Say so on the screen, or end the look
 - [ ] Guide on the phone page for a YouTube link: how to get your own video from YouTube, then upload it. Also shown when
       a download fails, and on Android 6, where yt-dlp cannot run. minSdk stays 23
-- [ ] First an almost empty split on the owner's TV: Loopivy adds it to itself through Android's installer
-      (`MODE_INHERIT_EXISTING`), a program in it runs, and the clips stay
-- [ ] `source-youtube` ships as an optional split APK of Loopivy: the same app, icon and id, offered at the first YouTube
-      link. One per kind of processor, about 17 MB. It is a split because Android 10 and newer do not run programs from
+- [x] First an almost empty split on the owner's TV (2026-12-27): Loopivy added it to itself through Android's installer
+      (`MODE_INHERIT_EXISTING`), a program in it ran, and all clips stayed. With `setDontKillApp` (Android 14 and newer)
+      Loopivy stayed open and could use it at once, from the folder that `PackageManager` names then, not from the one
+      Loopivy started with. A full install of both together kept the split. It needs `useLegacyPackaging` in `app`
+- [ ] `source-youtube` is built, as an optional split APK of Loopivy: the same app, icon and id. Still to do: sign and
+      publish it, and offer it at the first YouTube link. One per kind of processor, about 17 MB. It is a split because Android 10 and newer do not run programs from
       an app's own folder, and all four kinds inside `loopivy.apk` would add about 62 MB
 - [ ] The updater installs Loopivy and its split together: Android wants the same version code and key for both. A full
       install, as with Downloader, removes the split, so Loopivy then offers it again. `loopivy.apk` stays as it is
 - [ ] Never send a token, cookies or a sign-in, and never fake a region (`--xff never`). By itself yt-dlp tries other
       ways round an age or sign-in limit, so keep those off (`player_client=default,-web_embedded,-ios_producer`)
-- [ ] Optional module `source-youtube`; the app builds and works without it
+- [x] Optional module `source-youtube`; the app builds and works without it
 - [ ] Paste a YouTube link on the phone page, pick the part to keep, watch progress on both screens
 - [ ] One-time notice about rights; a download starts only on the user's press
 - [ ] Clear message when YouTube changes and the import breaks, with a link to the updater
