@@ -1,0 +1,8 @@
+#EXTM3U
+# HDR test clips for Overflight, one of each kind. Its own videos are Dolby Vision, which many screens do not have.
+#EXTINF:-1,hlg park
+https://raw.githubusercontent.com/androidx/media/c2ad13e8f34b72c4b4bf63bfa0af811e0f129e14/libraries/test_data/src/test/assets/media/mp4/hlg-1080p.mp4
+#EXTINF:-1,hdr10 bear
+https://raw.githubusercontent.com/chromium/chromium/fc155e1ff634aec1070d162573a6ec7c1655b6c3/media/test/data/bear-1280x720-hevc-10bit-hdr10.mp4
+#EXTINF:-1,sdr bear
+https://raw.githubusercontent.com/chromium/chromium/fc155e1ff634aec1070d162573a6ec7c1655b6c3/media/test/data/bear-1280x720-hevc.mp4

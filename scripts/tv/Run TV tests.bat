@@ -1,7 +1,7 @@
 @echo off
 setlocal EnableDelayedExpansion
 rem Runs the steps in "test\steps-*.txt" on a TV that is already paired with this PC, and saves what the TV shows next
-rem to them. It knows only the steps below, and touches only Loopivy (debug). Close this window to stop.
+rem to them. It knows only the steps below, for Loopivy (debug) and Overflight. Close it to stop.       
 cd /d "%~dp0"
 set "BOX=%~dp0..\test"
 set "APP=io.github.valeng.loopivy.debug"
@@ -80,4 +80,11 @@ if "%STEP%"=="picture" (
   adb -s "%TV%" shell screencap -p /data/local/tmp/loopivy.png
   adb -s "%TV%" pull /data/local/tmp/loopivy.png "%OUT%\%ARG%.png"
 )
+rem What the TV says about HDR: the screen, the layers on it now, and the last videos.
+if "%STEP%"=="hdr" adb -s "%TV%" shell "dumpsys display; dumpsys SurfaceFlinger; dumpsys media.metrics; logcat -d -v time | grep -iE 'color-|dataspace|hdr|dolby' | tail -n 200" > "%OUT%\%ARG%.txt"
+rem Overflight is another wallpaper plugin with HDR videos: "overflight store" is where to install it.
+if "%STEP%"=="overflight" if "%ARG%"=="store" adb -s "%TV%" shell am start -a android.intent.action.VIEW -d "market://details?id=tv.projectivy.plugin.wallpaperprovider.overflight"
+if "%STEP%"=="overflight" if "%ARG%"=="settings" adb -s "%TV%" shell am start -n tv.projectivy.plugin.wallpaperprovider.overflight/.SettingsActivity
+rem Types the address of hdr.m3u over what is in the text field that is open.
+if "%STEP%"=="overflight" if "%ARG%"=="source" adb -s "%TV%" shell "input keycombination 113 29; input keyevent 67; input text https://raw.githubusercontent.com/valeng/loopivy/main/scripts/tv/hdr.m3u"
 exit /b 0
