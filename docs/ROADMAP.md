@@ -55,9 +55,10 @@ when its tests pass **and** the TV check is confirmed.
 
 ## 0.3 Smaller and better video
 
-- [ ] Choose the best codec per TV from the table in [ENCODING.md](ENCODING.md). The rule is built (2026-12-27), and the
+- [x] Choose the best codec per TV from the table in [ENCODING.md](ENCODING.md). The rule is built (2026-12-27), and the
       phone page shows it. A file or a direct link has only one version, so the rule first has something to choose from
-      with the links of 0.4. Open on a TV: that line on the phone page, and VP9 as a wallpaper
+      with the links of 0.4. Checked on the owner's TV (`6a79bea`, 2026-12-27): the page says HEVC, VP9 and H.264, and
+      VP9 in 4K at 60 looks good as the wallpaper
 - [ ] HDR clips, once the owner's TV test shows that Projectivy displays them well (Overflight's HDR formats can show it
       before Loopivy does). Accept one only when the hardware decoder and the screen (`Display.getHdrCapabilities()`)
       both report that kind of HDR. Everywhere else keep refusing it with a clear message
@@ -74,15 +75,15 @@ when its tests pass **and** the TV check is confirmed.
       Without touch, Android gives the focus to the first thing it finds when the screen opens, and the panel remembered
       that. The screen tests now run without touch too. Checked on the owner's TV by Claude (`f033d87`, 2026-12-26)
 - [x] Offer the same for a clip from the phone that the TV refuses, when it can still be read: "Make it play here". The
-      refused file waits while "Add from phone" is open, and goes without an answer. Built on 2026-12-26 and tried on the
-      owner's TV by Claude the same day with 1080p AV1: the offer, Back, the question before stopping, and the result work.
-      The owner says that the clip looks fine as the wallpaper (2026-12-26). Since then 4K is a second choice, where the TV
-      plays H.264 in 4K. Tried on the owner's TV with 4K AV1 at 60 pictures per second: it
-      reads the video and offers both sizes, but the 4K result was refused after 155 seconds, because the WebM file does not
-      say its speed. Fixed in `4f730f6`. Tried again by Claude on 2026-12-27 (`1a4e58b`): the 4K result
-      has every second picture, is accepted and took 124 seconds (19 to 29 MB), and "Cancel" is white. A 4K H.264 clip
-      at 60 is refused as too fast, and its 1080p version keeps all 60 (51 to 16 MB, 124 seconds). The links:
-      <https://www.elecard.com/storage/video/CityHall_3840x2160.webm> and
+      refused file waits while "Add from phone" is open, and goes without an answer. Built on 2026-12-26 and tried on
+      the owner's TV by Claude the same day with 1080p AV1: the offer, Back, the question before stopping, and the
+      result work. The owner says that the clip looks fine as the wallpaper (2026-12-26). Since then 4K is a second
+      choice, where the TV plays H.264 in 4K. Tried on the owner's TV with 4K AV1 at 60 pictures per second: it reads
+      the video and offers both sizes, but the 4K result was refused after 155 seconds, because the WebM file does not
+      say its speed. Fixed in `4f730f6`. Tried again by Claude on 2026-12-27 (`1a4e58b`): the 4K result has every second
+      picture, is accepted and took 124 seconds (19 to 29 MB), and "Cancel" is white. The owner: sharp and smooth as the
+      wallpaper. A 4K H.264 clip at 60 is refused as too fast, and its 1080p version keeps all 60 (51 to 16 MB, 124
+      seconds). The links: <https://www.elecard.com/storage/video/CityHall_3840x2160.webm> and
       <https://www.elecard.com/storage/video/TheaterSquare_3840x2160.mp4>
 - [x] Storage screen: what each clip takes, and what to remove when space is low. Built as the owner chose it from
       pictures (2026-12-25): "Storage" on the clips screen, and "Make room" when a clip from the phone does not fit.

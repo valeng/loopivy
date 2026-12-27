@@ -134,7 +134,8 @@ ffmpeg -ss 5 -t 20 -i in.mp4 -an -vf "scale=-2:1080" -c:v libx264 -preset slower
 
 ## Still to find out on real TVs
 
-- Which codecs Projectivy plays as a wallpaper on an Android TV, a Fire TV and a projector or box.
+- Which codecs Projectivy plays as a wallpaper on a Fire TV and a projector or box. On the owner's Google TV: H.264, HEVC
+  and VP9 (2026-12-27).
 - Whether the restart at the loop point is visible, and whether a longer loop hides it.
 - How long x264 takes on the slowest boxes.
 - HDR: whether colours look right, menus stay readable, and the TV goes black or changes brightness when the home
