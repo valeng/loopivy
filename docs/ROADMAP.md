@@ -168,7 +168,12 @@ The owner chose yt-dlp on 2026-12-27, through `youtubedl-android` (GPL-3.0), and
       phone", for who has the part and agreed to the notice. It looks at a free film, which does all that is the same for
       each video, and stays for all links, with the player loaded in QuickJS. Timed on the owner's TV the same day, with
       three films: 4.5 to 5.3 seconds for a link instead of 18. Getting ready takes about 20 seconds, or 100 with a new
-      player, and YouTube had two players in use at once. While it waits it takes about 82 MB of memory
+      player, and YouTube had two players in use at once. While it waits it takes about 82 MB of memory.
+      The owner tried it with his phone in the debug app: it went well (2026-12-28)
+- [ ] **Next:** type the start and the end of a part with the keyboard (owner, 2026-12-28). In a long video the handles are
+      too sensitive for a finger, and − and + move one small step at a time. For both screens on the phone page: the part
+      of a YouTube video (`excerpt_script.js`) and Trim (`trim_script.js`). The times between − and + become fields. In
+      Trim without an exact start, a typed start can only go to a mark, so show which one it took
 - [ ] Check on the owner's TV, once 0.4.0 is out: adding the part from GitHub, and an update that brings it along. The debug
       app cannot do either, because the parts on GitHub only fit the release
 
