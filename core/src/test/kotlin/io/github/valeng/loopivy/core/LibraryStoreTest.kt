@@ -86,7 +86,7 @@ class LibraryStoreTest {
     @Test
     fun `a clip made on the TV gets the size that its file really has`() {
         val store = open(now = { 42L })
-        val clip = store.create("Wave", 1_000, { it.write(byteArrayOf(1, 2, 3)) }) { file ->
+        val clip = store.create("Wave", ClipDraft(1_000) { it.write(byteArrayOf(1, 2, 3)) }) { file ->
             assertArrayEquals(byteArrayOf(1, 2, 3), file.readBytes())
             assertTrue("already in the library", store.library.clips.isEmpty())
         }
@@ -100,7 +100,9 @@ class LibraryStoreTest {
 
     @Test
     fun `a clip that cannot be made changes nothing`() {
-        importChangesNothing(IOException::class.java) { it.create("Wave", 1, { throw IOException("cannot cut") }) {} }
+        val broken = ClipDraft(1) { throw IOException("cannot cut") }
+
+        importChangesNothing(IOException::class.java) { it.create("Wave", broken) {} }
     }
 
     @Test
@@ -194,7 +196,7 @@ class LibraryStoreTest {
         assertEquals(reserve + 2, error.freeBytes)
         open(freeBytes = reserve + 3).import(source(byteArrayOf(1, 2, 3)), {}) {}
         assertThrows(NotEnoughSpaceException::class.java) {
-            open(freeBytes = reserve + 2).create("Wave", 3, { error("must not start") }) {}
+            open(freeBytes = reserve + 2).create("Wave", ClipDraft(3) { error("must not start") }) {}
         }
     }
 
@@ -291,7 +293,7 @@ class LibraryStoreTest {
         val (first, large, last) =
             listOf("First", "Large", "Last").map { store.import(source(byteArrayOf(1), it), {}, {}) }
         store.choose(large.id)
-        val small = store.create("Large (small)", 1, { it.write(1) }, {})
+        val small = store.create("Large (small)", ClipDraft(1) { it.write(1) }, {})
 
         store.replace(large.id, small.id)
 
@@ -305,7 +307,7 @@ class LibraryStoreTest {
     fun `replacing a clip that is not chosen leaves the choice alone`() {
         val store = open()
         val (first, large) = listOf("First", "Large").map { store.import(source(byteArrayOf(1), it), {}, {}) }
-        val small = store.create("Small", 1, { it.write(1) }, {})
+        val small = store.create("Small", ClipDraft(1) { it.write(1) }, {})
 
         store.replace(large.id, small.id)
         assertEquals(first.id, store.library.chosenClipId)
@@ -315,7 +317,7 @@ class LibraryStoreTest {
     fun `the new clip stays the choice when it was chosen already`() {
         val store = open()
         val large = store.import(source(byteArrayOf(1)), {}, {})
-        val small = store.create("Small", 1, { it.write(1) }, {})
+        val small = store.create("Small", ClipDraft(1) { it.write(1) }, {})
         store.choose(small.id)
 
         store.replace(large.id, small.id)
@@ -326,7 +328,7 @@ class LibraryStoreTest {
     fun `when the library file cannot be written, both clips stay`() {
         val store = open()
         val large = store.import(source(byteArrayOf(1)), {}, {})
-        val small = store.create("Small", 1, { it.write(1) }, {})
+        val small = store.create("Small", ClipDraft(1) { it.write(1) }, {})
         blockLibraryFile()
 
         assertThrows(IOException::class.java) { store.replace(large.id, small.id) }

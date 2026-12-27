@@ -73,24 +73,17 @@ public class LibraryStore internal constructor(
      */
     public fun import(source: ClipSource, onProgress: (Long) -> Unit, verify: (File) -> Unit): Clip {
         room.make(source.sizeBytes)
-        return create(source.name, source.sizeBytes, { copy(source, it, onProgress) }, verify)
+        return create(source.name, ClipDraft(source.sizeBytes) { copy(source, it, onProgress) }, verify)
     }
 
-    /**
-     * The same for a clip that is made on the TV. It takes up about [neededBytes].
-     */
-    public fun create(
-        name: String,
-        neededBytes: Long,
-        writer: ClipWriter,
-        verify: (File) -> Unit,
-    ): Clip {
-        room.check(neededBytes)
+    /** The same for a clip that is made on the TV. */
+    public fun create(name: String, draft: ClipDraft, verify: (File) -> Unit): Clip {
+        room.check(draft.sizeBytes)
 
         val id = UUID.randomUUID().toString()
         val incoming = File(incomingDirectory, id)
         try {
-            incoming.writeSynced(writer::write)
+            incoming.writeSynced(draft.writer::write)
             verify(incoming)
             return Clip(id, name, incoming.length(), now()).also { add(it, incoming) }
         } finally {

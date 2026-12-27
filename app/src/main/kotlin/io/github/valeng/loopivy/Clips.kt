@@ -16,7 +16,6 @@ import io.github.valeng.loopivy.companion.TvClip
 import io.github.valeng.loopivy.core.Clip
 import io.github.valeng.loopivy.core.ClipDraft
 import io.github.valeng.loopivy.core.ClipSource
-import io.github.valeng.loopivy.core.ClipWriter
 import io.github.valeng.loopivy.core.Library
 import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.NotEnoughSpaceException
@@ -101,7 +100,7 @@ class Clips(
     override fun add(name: String, draft: (makeRoom: (Long) -> Unit) -> ClipDraft) {
         try {
             val ready = draft(store.room::make)
-            change { create(name, ready.sizeBytes, ready.writer, verify) }
+            change { create(name, ready, verify) }
         } finally {
             rescues.update()
         }
@@ -131,8 +130,10 @@ class Clips(
 
     /** Adds a clip that the TV makes itself. */
     fun make(name: String, cut: Cut, onProgress: (Int) -> Unit): Clip {
-        val write = ClipWriter { file -> cut.writeTo(file) { onProgress((it * PERCENT / cut.sizeBytes).toInt()) } }
-        return change { create(name, cut.sizeBytes, write, verify) }
+        val draft = ClipDraft(cut.sizeBytes) { file ->
+            cut.writeTo(file) { onProgress((it * PERCENT / cut.sizeBytes).toInt()) }
+        }
+        return change { create(name, draft, verify) }
     }
 
     /** For clips that an earlier version let in. Opens every clip, so not from the main thread. */

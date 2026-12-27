@@ -115,9 +115,9 @@ class RefusedVideoTest {
     fun `a clip made on the TV does not push them out, because it is made from one`() {
         val store = open()
         refuse(store, "Beach", 60)
-        assertThrows(NotEnoughSpaceException::class.java) { store.create("Beach", 41, {}, {}) }
+        assertThrows(NotEnoughSpaceException::class.java) { store.create("Beach", ClipDraft(41) {}, {}) }
         assertEquals(1, store.waitingRoom.videos.size)
-        store.create("Beach", 40, { it.write(ByteArray(40)) }, {})
+        store.create("Beach", ClipDraft(40) { it.write(ByteArray(40)) }, {})
         assertEquals(1, store.waitingRoom.videos.size)
     }
 
