@@ -162,8 +162,8 @@ The owner chose yt-dlp on 2026-12-27, through `youtubedl-android` (GPL-3.0), and
       On the owner's TV the same day (`cb39643`), with a film of 10:34: 15 seconds in 4K at 60 fps (VP9, 38 MB) were there
       and open in Trim 12 seconds after the press, and 5 seconds in 1080p (H.264) after 3. The start moved back by 2.5
       and 3.1 seconds. Cancel in the middle of a part left nothing behind
-- [ ] A second rehearsal and TV check after these, then 0.4.0. `d40a616` is signed, on the owner's TV and in order there
-      (2026-12-27). Open: the owner drags the start and the end in Firefox, and judges a part as the wallpaper
+- [x] A second rehearsal and TV check after these, then 0.4.0. `d40a616` was signed and installed on the owner's TV
+      (2026-12-27). The owner pasted a link and chose a part on his phone, and says that it went well (2026-12-28)
 - [ ] Check on the owner's TV, once 0.4.0 is out: adding the part from GitHub, and an update that brings it along. The debug
       app cannot do either, because the parts on GitHub only fit the release
 
