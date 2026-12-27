@@ -129,7 +129,10 @@ The owner chose yt-dlp on 2026-12-27, through `youtubedl-android` (GPL-3.0), and
       into the library, so it never takes its room twice. H.264 up to 1080p, the sharpest that the TV reports
 - [x] One-time notice about rights; a download starts only on the user's press
 - [x] Clear message when YouTube changes and the import breaks, with a button to the updater
-- [ ] Check on the owner's TV: a video from the phone page to the wallpaper
+- [x] Check on the owner's TV (2026-12-27, debug app with the part): the notice, a first look of about two minutes, a film
+      of 10:34 in 1080p at 60 fps, Trim opening by itself, a cut of 10 seconds, the text and the guide for a video that is
+      not there, and leaving Loopivy during a look. The phone came back without a code
+- [ ] The owner judges the cut as a wallpaper in Projectivy
 - [ ] Check on the owner's TV, once 0.4.0 is out: adding the part from GitHub, and an update that brings it along. The debug
       app cannot do either, because the parts on GitHub only fit the release
 

@@ -76,6 +76,7 @@
     <string name="link_connection_lost">The TV could not get the whole video from that website. Check the link and the TV’s internet connection, then try again.</string>
 
     <string name="youtube_limited">YouTube shows this video only to some people, for example after signing in, and Loopivy does not go around that. If it is your own video, save it on your phone and choose it there.</string>
+    <string name="youtube_gone">YouTube says that this video is not there. It may have been deleted, or a part of the link is missing. Check the link, then paste it again.</string>
     <string name="youtube_no_connection">The TV could not reach YouTube, or lost it on the way. Check the TV’s internet connection, then try again.</string>
     <string name="youtube_no_format">YouTube has no version of this video that Loopivy can use on this TV. Live streams do not work either. If it is your own video, save it on your phone and choose it there.</string>
     <string name="youtube_broken">YouTube did not give this video to Loopivy. YouTube changes often, and an update of Loopivy can help: open “Update” on the TV. If it is your own video, you can also save it on your phone and choose it there.</string>

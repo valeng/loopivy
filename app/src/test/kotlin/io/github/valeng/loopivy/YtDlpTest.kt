@@ -134,6 +134,10 @@ class YtDlpTest {
             "[youtube] x: Unable to download webpage: The read operation timed out" to YouTubeProblem.NO_CONNECTION,
             "[youtube] x: Unable to download API page: HTTP Error 400: Bad Request (caused by <HTTPError 400>)" to
                 YouTubeProblem.BROKEN,
+            "[youtube] x: Video unavailable" to YouTubeProblem.GONE,
+            "[youtube] x: Video unavailable. The uploader has not made this video available in your country" to
+                YouTubeProblem.LIMITED,
+            "[youtube] x: This video has been removed by the uploader" to YouTubeProblem.GONE,
             "[youtube] x: This live event will begin in 3 hours." to YouTubeProblem.NO_FORMAT,
             "[youtube] x: nsig extraction failed" to YouTubeProblem.BROKEN,
         )) {

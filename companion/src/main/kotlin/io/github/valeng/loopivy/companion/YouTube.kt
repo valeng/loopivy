@@ -48,6 +48,7 @@ interface YouTubeVideo : Closeable {
 enum class YouTubeProblem(val text: Int) {
     /** Only for some people. Loopivy never tries a way round that. */
     LIMITED(R.string.youtube_limited),
+    GONE(R.string.youtube_gone),
     NO_CONNECTION(R.string.youtube_no_connection),
     NO_FORMAT(R.string.youtube_no_format),
 
