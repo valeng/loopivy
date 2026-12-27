@@ -28,6 +28,9 @@ private const val PROGRESS_SCREENS = 24
 private val NumberWidth = 44.dp
 private val NumberSpace = 20.dp
 
+/** Per second. Twice as fast as Compose does it by itself, so the end of a name comes soon. */
+private val ScrollSpeed = 60.dp
+
 /** Where the text of a [NumberedStep] starts. */
 val StepTextStart = NumberWidth + NumberSpace
 
@@ -44,7 +47,8 @@ fun HintText(text: String, modifier: Modifier = Modifier) = Text(text, modifier,
 
 /** The name of the one clip that a screen is about. A long one scrolls: parts of one clip only differ at the end. */
 @Composable
-fun ClipTitle(name: String) = Text(name, Modifier.basicMarquee(), style = Look.ClipName, maxLines = 1)
+fun ClipTitle(name: String) =
+    Text(name, Modifier.basicMarquee(velocity = ScrollSpeed), style = Look.ClipName, maxLines = 1)
 
 /** What a colour stands for. The small screen is the one from the icon. */
 @Composable
