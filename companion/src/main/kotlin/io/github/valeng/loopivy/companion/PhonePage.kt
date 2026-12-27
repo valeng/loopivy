@@ -27,12 +27,13 @@ class PhonePage(
     address: InetAddress,
     private val target: ClipTarget,
     memory: PhoneMemory,
+    private val youTube: YouTube,
     openLink: (String) -> HttpURLConnection = ::openWebsite,
     private val onChange: (PhonePageState) -> Unit,
 ) : Closeable {
     private val page = WebPage(resources, target)
     private val pairing = Pairing(memory)
-    private val receiver = ClipReceiver(resources, target, openLink) { announce() }
+    private val receiver = ClipReceiver(resources, target, youTube, openLink) { announce() }
     private val trimDesk = TrimDesk(target)
     private val server = LocalServer(address, ::answer)
 
@@ -91,6 +92,7 @@ class PhonePage(
         "POST /clips" -> receiver.receive(request, socket)
         "POST /link" -> receiver.fetch(request)
         "POST /trim" -> receiver.trim(request)
+        "POST /youtube" -> OK.also { youTube.agree() }
         "DELETE /transfer" -> OK.also { cancelTransfer() }
         else -> NOT_FOUND
     }

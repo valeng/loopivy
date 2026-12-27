@@ -28,7 +28,13 @@ fun bestVideoHere(resources: Resources): String = KINDS.mapNotNull { mostOf(it, 
 private fun mostOf(kind: String, resources: Resources): String? =
     SIZES.flatMap { size -> SPEEDS.map { size to it } }.firstNotNullOfOrNull { (size, speed) ->
         val (name, width, height) = size
-        val video = MediaFormat.createVideoFormat(kind, width, height)
-        video.setInteger(MediaFormat.KEY_FRAME_RATE, speed)
+        val video = videoOf(kind, width, height, speed)
         if (problemWith(video) == null) resources.getString(R.string.best_video, video.codecName, name, speed) else null
     }
+
+/** Whether this TV's hardware plays H.264 of this size, in pixels, with [speed] pictures per second. */
+fun playsH264(width: Int, height: Int, speed: Int): Boolean =
+    problemWith(videoOf(MediaFormat.MIMETYPE_VIDEO_AVC, width, height, speed)) == null
+
+private fun videoOf(kind: String, width: Int, height: Int, speed: Int): MediaFormat =
+    MediaFormat.createVideoFormat(kind, width, height).apply { setInteger(MediaFormat.KEY_FRAME_RATE, speed) }

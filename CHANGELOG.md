@@ -6,7 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
-- Groundwork for YouTube links. No screen uses it yet.
+- Paste a link to a YouTube video on the phone page, and the TV gets the video in up to 1080p. Trim then opens by
+  itself, to keep the part you want. Only for videos that are yours or that you may download: a notice says so first.
+- The first YouTube link offers an extra part of Loopivy of about 17 MB. An update brings it along.
+- When YouTube does not give a video, Loopivy says why, and the phone page shows how to save your own video from YouTube.
 
 ## [0.3.0] - 2026-12-27
 

@@ -42,17 +42,27 @@ internal class RunningTransfer(private val explain: (IOException) -> String, pri
     }
 
     /** [add] returns what the TV changed about the clip, for the user, or null. */
-    fun finish(name: String, add: () -> String?) {
+    fun finish(add: () -> String?) {
         try {
-            latest = Transfer.Added(name, add())
+            val change = add()
+            latest = Transfer.Added(name, change)
         } catch (e: IOException) {
-            val neededBytes = (e as? NotEnoughSpaceException)?.neededBytes
-            latest = if (cancelled) Transfer.Cancelled(name) else Transfer.Failed(name, explain(e), neededBytes)
+            latest = if (cancelled) Transfer.Cancelled(name) else failed(e)
         } finally {
             connection = null
             busy.set(false)
         }
     }
+
+    /** The clip can get its real name on the way. */
+    private val name get() = latest?.name.orEmpty()
+
+    private fun failed(problem: IOException) = Transfer.Failed(
+        name,
+        explain(problem),
+        (problem as? NotEnoughSpaceException)?.neededBytes,
+        (problem as? YouTubeException)?.problem,
+    )
 
     /** Nothing is added, unless the whole clip is already there. */
     fun cancel() {

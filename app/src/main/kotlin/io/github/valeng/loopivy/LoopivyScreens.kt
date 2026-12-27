@@ -67,7 +67,7 @@ fun LoopivyScreens(
         route.screen == Screen.UPDATE -> UpdateScreen(updates, route::goBack)
         clips == null -> UnreadableScreen(opened.reason, toUpdate, onClose)
         route.screen == Screen.PHONE -> LocalNetworkGate {
-            PhoneScreen(clips, route::goBack, route::openStorage, findAddress)
+            PhoneScreen(clips, updates, PhoneWays(route::goBack, route::openStorage, toUpdate), findAddress)
         }
         route.screen == Screen.STORAGE -> StorageScreen(clips, route.roomFor, route::goBack)
         else -> LibraryScreen(

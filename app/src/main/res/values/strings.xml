@@ -115,6 +115,7 @@
     <string name="phone_try_again">Try again</string>
     <string name="phone_connected">Your phone is connected. Add a clip or trim one on the phone.</string>
     <string name="phone_receiving">Receiving “%1$s”</string>
+    <string name="phone_looking">Looking for the video on YouTube. The first time takes about two minutes, later ones about 20 seconds. Stay in Loopivy until it is done: leaving ends it.</string>
     <string name="phone_trimming">Cutting “%1$s”</string>
     <string name="phone_percent">%1$d %%</string>
     <string name="phone_checking">Checking that this TV can play “%1$s”</string>
@@ -152,7 +153,6 @@
     <string name="update_not_now">Not now</string>
     <string name="update_downloading">Downloading Loopivy %1$s…</string>
     <string name="update_cancel">Cancel</string>
-    <string name="update_stop_question">Stop the update?</string>
     <string name="update_stop_detail">Loopivy %1$s is not installed yet. If you leave now, you keep the version you have.</string>
     <string name="update_stop_keep">Keep going</string>
     <string name="update_stop_confirm">Stop and leave</string>
@@ -164,6 +164,17 @@
     <string name="update_not_allowed">Android does not let Loopivy install apps yet. Allow it once, and updates can be installed from here.</string>
     <string name="update_come_back">Press Back to return here. If Loopivy has closed, open it again. Nothing is lost.</string>
     <string name="update_open_settings">Open settings</string>
+    <string name="part_title">YouTube links</string>
+    <string name="part_checking">Looking for the part for YouTube links on GitHub…</string>
+    <string name="part_found">YouTube links need an extra part of Loopivy.</string>
+    <string name="part_found_detail">The download is %1$s, and it takes about 105 MB on this TV. Your clips stay as they are. If Loopivy closes while the part is added, open it again.</string>
+    <string name="part_downloading">Downloading the part for YouTube links…</string>
+    <string name="part_stop_detail">The part for YouTube links is not added yet. If you leave now, everything stays as it is.</string>
+    <string name="part_asking">Android now asks whether to update Loopivy. Say yes to add the part for YouTube links. If Loopivy closes, open it again.</string>
+    <string name="part_installed">The part for YouTube links is there. Press “Get the video” on your phone again.</string>
+    <string name="part_leave">Back to “Add from phone”</string>
+    <string name="part_none">GitHub has no part for YouTube links that fits this version of Loopivy. Nothing was changed. Press Back and look for an update.</string>
+    <string name="part_no_room">The part for YouTube links needs 140 MB of free storage while it is added, and this TV has less. Nothing was changed. Delete a clip or an app you do not use, then try again.</string>
     <string name="update_no_connection">Loopivy could not reach GitHub, where its updates are. Nothing was changed. Check the TV’s internet connection and try again.</string>
     <string name="update_no_answer">GitHub gave no usable answer about updates. Nothing was changed. Try again in an hour, or enter 1838996 in the Downloader app.</string>
     <string name="update_no_room">There is not enough room on the TV for the update. Nothing was changed. Free some space and try again.</string>

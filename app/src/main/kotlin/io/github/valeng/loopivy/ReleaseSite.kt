@@ -6,9 +6,11 @@ import io.github.valeng.loopivy.companion.LinkException
 import io.github.valeng.loopivy.companion.LinkProblem
 import io.github.valeng.loopivy.companion.openWebsite
 import io.github.valeng.loopivy.core.LATEST_RELEASE
+import io.github.valeng.loopivy.core.AppVersion
 import io.github.valeng.loopivy.core.Release
 import io.github.valeng.loopivy.core.WebLink
-import io.github.valeng.loopivy.core.checksumIn
+import io.github.valeng.loopivy.core.ReleaseFile
+import io.github.valeng.loopivy.core.releaseAddress
 import io.github.valeng.loopivy.core.releaseIn
 import io.github.valeng.loopivy.core.webLinkOf
 import java.io.Closeable
@@ -31,6 +33,8 @@ enum class UpdateProblem(@StringRes val text: Int) {
     DAMAGED(R.string.update_damaged),
     NOT_OURS(R.string.update_not_ours),
     NOT_INSTALLED(R.string.update_not_installed),
+    NO_PART(R.string.part_none),
+    NO_ROOM_FOR_PART(R.string.part_no_room),
 }
 
 class UpdateException(val problem: UpdateProblem, cause: Throwable? = null) : IOException("Update: $problem", cause)
@@ -39,16 +43,20 @@ class UpdateException(val problem: UpdateProblem, cause: Throwable? = null) : IO
 class ReleaseSite(open: (String) -> HttpURLConnection = ::openWebsite) : Closeable {
     private val download = LinkDownload(open)
 
-    fun latest(): Release = explained {
-        val link = checkNotNull(webLinkOf(LATEST_RELEASE))
+    fun latest(): Release = releaseAt(LATEST_RELEASE)
+
+    fun release(version: AppVersion): Release = releaseAt(releaseAddress(version))
+
+    private fun releaseAt(address: String) = explained {
+        val link = checkNotNull(webLinkOf(address))
         releaseIn(read(link)) ?: throw UpdateException(UpdateProblem.NO_ANSWER)
     }
 
-    /** Writes the APK of [release] to [file], and ends well only when it is what was published. */
-    fun download(release: Release, file: File, onProgress: (percent: Int) -> Unit) = explained {
-        val expected = checksumIn(read(release.checksum)) ?: throw UpdateException(UpdateProblem.NO_ANSWER)
-        val (size, apk) = download.start(release.apk)
-        val actual = if (size == release.sizeBytes) apk.use { copy(it, size, file, onProgress) } else null
+    /** Writes [published] to [file], and ends well only when it is what was published. */
+    fun download(published: ReleaseFile, file: File, onProgress: (percent: Int) -> Unit) = explained {
+        val expected = published.checksumIn(read(published.checksum)) ?: throw UpdateException(UpdateProblem.NO_ANSWER)
+        val (size, apk) = download.start(published.link)
+        val actual = if (size == published.sizeBytes) apk.use { copy(it, size, file, onProgress) } else null
         if (actual != expected) throw UpdateException(UpdateProblem.DAMAGED)
     }
 

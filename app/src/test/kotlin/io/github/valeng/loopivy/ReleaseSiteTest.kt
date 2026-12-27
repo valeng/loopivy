@@ -33,7 +33,7 @@ class ReleaseSiteTest {
     fun `gets the newest release and shows how far it is`() {
         val release = site.latest()
         val progress = mutableListOf<Int>()
-        site.download(release, file) { progress += it }
+        site.download(release.app, file) { progress += it }
 
         assertEquals("0.2.0", release.version.toString())
         assertArrayEquals(apk, file.readBytes())
@@ -46,7 +46,7 @@ class ReleaseSiteTest {
         val release = site.latest()
         gitHub.put(APK_PATH, apk.copyOf().also { it[200_000]++ })
 
-        assertEquals(UpdateProblem.DAMAGED, problemOf { site.download(release, file) {} })
+        assertEquals(UpdateProblem.DAMAGED, problemOf { site.download(release.app, file) {} })
     }
 
     @Test
@@ -54,7 +54,7 @@ class ReleaseSiteTest {
         val release = site.latest()
         gitHub.put(APK_PATH, apk + 1)
 
-        assertEquals(UpdateProblem.DAMAGED, problemOf { site.download(release, file) {} })
+        assertEquals(UpdateProblem.DAMAGED, problemOf { site.download(release.app, file) {} })
         assertTrue(!file.exists())
     }
 
@@ -63,7 +63,7 @@ class ReleaseSiteTest {
         val release = site.latest()
         gitHub.put(APK_PATH, apk.copyOf(1_000), "HTTP/1.1 200 OK\r\nContent-Length: ${apk.size}")
 
-        assertEquals(UpdateProblem.NO_CONNECTION, problemOf { site.download(release, file) {} })
+        assertEquals(UpdateProblem.NO_CONNECTION, problemOf { site.download(release.app, file) {} })
     }
 
     @Test
@@ -82,7 +82,7 @@ class ReleaseSiteTest {
         val release = site.latest()
         gitHub.put("$APK_PATH.sha256", "Not found".toByteArray())
 
-        assertEquals(UpdateProblem.NO_ANSWER, problemOf { site.download(release, file) {} })
+        assertEquals(UpdateProblem.NO_ANSWER, problemOf { site.download(release.app, file) {} })
         assertTrue(gitHub.requests.none { it.startsWith("GET $APK_PATH ") })
     }
 
@@ -90,7 +90,7 @@ class ReleaseSiteTest {
     fun `a file that cannot be written means no room`() {
         val release = site.latest()
 
-        assertEquals(UpdateProblem.NO_ROOM, problemOf { site.download(release, File(file, "no/folder")) {} })
+        assertEquals(UpdateProblem.NO_ROOM, problemOf { site.download(release.app, File(file, "no/folder")) {} })
     }
 
     @Test
@@ -100,7 +100,7 @@ class ReleaseSiteTest {
         gitHub.put(APK_PATH, apk.copyOf(100_000), "HTTP/1.1 200 OK\r\nContent-Length: ${apk.size}")
         val problems = CopyOnWriteArrayList<UpdateProblem>()
         val started = CopyOnWriteArrayList<Int>()
-        val download = thread { problems += problemOf { site.download(release, file, started::add) } }
+        val download = thread { problems += problemOf { site.download(release.app, file, started::add) } }
         while (started.isEmpty()) Thread.sleep(5)
 
         site.close()

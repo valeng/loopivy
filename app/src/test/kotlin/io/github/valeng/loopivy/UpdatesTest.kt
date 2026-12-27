@@ -22,7 +22,10 @@ import org.robolectric.Shadows.shadowOf
 class UpdatesTest {
     private val app = ApplicationProvider.getApplicationContext<Application>()
     private val gitHub = FakeWebsite()
-    private val updates = Updates(app, gitHub::open)
+    private var programs: File? = null
+    private var freeBytes = Long.MAX_VALUE
+    private val updates = Updates(app, gitHub::open, { programs }, { freeBytes })
+    private val part = ByteArray(50_000) { (it * 7).toByte() }
     private val file = File(app.cacheDir, "update.apk")
     private val apk = ByteArray(200_000) { it.toByte() }
     private val sessions get() = app.packageManager.packageInstaller.mySessions
@@ -60,7 +63,7 @@ class UpdatesTest {
     fun `after the checks Android has the APK and asks the user`() {
         val installing = installing()
 
-        assertEquals("9.0.0", installing.release.version.toString())
+        assertEquals("9.0.0", installing.install.release.version.toString())
         assertEquals(installing.session, sessions.single().sessionId)
         assertEquals(RELEASE_ID, sessions.single().appPackageName)
         assertFalse(file.exists())
@@ -109,7 +112,7 @@ class UpdatesTest {
         app.answerAbout(file, releaseInfo("9.0.0").apply { packageName = "some.other.app" })
         val found = found()
 
-        updates.install(found.release)
+        updates.install(found.install)
 
         assertEquals(UpdateState.Failed(UpdateProblem.NOT_OURS), settled())
         assertTrue(sessions.isEmpty())
@@ -122,10 +125,10 @@ class UpdatesTest {
         val found = found()
         val asked = gitHub.requests.size
 
-        updates.install(found.release)
-        assertEquals(UpdateState.NotAllowed(found.release), updates.state)
+        updates.install(found.install)
+        assertEquals(UpdateState.NotAllowed(found.install), updates.state)
         updates.onReturn()
-        assertEquals(UpdateState.NotAllowed(found.release), updates.state)
+        assertEquals(UpdateState.NotAllowed(found.install), updates.state)
 
         shadowOf(app.packageManager).setCanRequestPackageInstalls(true)
         updates.onReturn()
@@ -139,7 +142,7 @@ class UpdatesTest {
         val path = APK_PATH.replace("0.2.0", "9.0.0")
         gitHub.stalls = true
         gitHub.put(path, apk.copyOf(100_000), "HTTP/1.1 200 OK\r\nContent-Length: ${apk.size}")
-        updates.install(found.release)
+        updates.install(found.install)
         waitUntil { (updates.state as? UpdateState.Downloading)?.percent == 50 }
 
         updates.cancel()
@@ -150,7 +153,7 @@ class UpdatesTest {
 
         gitHub.stalls = false
         gitHub.publish("9.0.0", apk)
-        updates.install(found.release)
+        updates.install(found.install)
         assertEquals(UpdateState.Installing::class, settled()::class)
     }
 
@@ -164,13 +167,79 @@ class UpdatesTest {
         assertEquals(UpdateState.Idle, updates.state)
     }
 
+    @Test
+    fun `an update brings the part for YouTube links along, when it is there`() {
+        gitHub.publish("9.0.0", apk, part)
+        assertEquals(apk.size.toLong(), found().install.sizeBytes)
+
+        programs = File("somewhere")
+        val installing = installing()
+
+        assertEquals(apk.size.toLong() + part.size, installing.install.sizeBytes)
+        assertFalse(installing.install.isPart)
+        assertEquals(RELEASE_ID, sessions.single().appPackageName)
+        assertTrue(app.cacheDir.list().orEmpty().none { it.endsWith(".apk") })
+    }
+
+    @Test
+    fun `the part is added to the version that is installed`() {
+        gitHub.publish(updates.installedVersion, apk, part)
+        gitHub.publish("9.0.0", apk, part)
+        assertFalse(updates.offersPart)
+
+        updates.offerPart()
+
+        assertTrue(updates.offersPart)
+        val found = settled() as UpdateState.Found
+        assertTrue(found.install.isPart)
+        assertEquals(updates.installedVersion, found.install.release.version.toString())
+        assertEquals(part.size.toLong(), found.install.sizeBytes)
+        updates.install(found.install)
+        assertEquals(UpdateState.Installing::class, settled()::class)
+        assertEquals(app.packageName, sessions.single().appPackageName)
+        assertTrue(gitHub.requests.none { it.startsWith("GET /valeng") && "loopivy.apk" in it.lines().first() })
+    }
+
+    @Test
+    fun `asking for the part again does not disturb what is running`() {
+        gitHub.publish(updates.installedVersion, apk, part)
+        updates.offerPart()
+        val found = settled()
+
+        updates.offerPart()
+        assertEquals(found, updates.state)
+
+        updates.leave()
+        assertFalse(updates.offersPart)
+        assertEquals(UpdateState.Idle, updates.state)
+        updates.check()
+        assertFalse(updates.offersPart)
+    }
+
+    @Test
+    fun `a release without the part says so, and so does a full TV`() {
+        gitHub.publish(updates.installedVersion, apk)
+        updates.offerPart()
+        assertEquals(UpdateState.Failed(UpdateProblem.NO_PART), settled())
+        updates.leave()
+
+        gitHub.publish(updates.installedVersion, apk, part)
+        freeBytes = 139_000_000
+        updates.offerPart()
+        assertEquals(UpdateState.Failed(UpdateProblem.NO_ROOM_FOR_PART), settled())
+
+        freeBytes = Long.MAX_VALUE
+        updates.again()
+        assertTrue((settled() as UpdateState.Found).install.isPart)
+    }
+
     private fun found(): UpdateState.Found {
         updates.check()
         return settled() as UpdateState.Found
     }
 
     private fun installing(): UpdateState.Installing {
-        updates.install(found().release)
+        updates.install(found().install)
         return settled() as UpdateState.Installing
     }
 

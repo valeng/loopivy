@@ -6,15 +6,17 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.long
 
+private const val RELEASES = "https://api.github.com/repos/valeng/loopivy/releases"
+
 /** GitHub's answer about the newest finished release. */
-public const val LATEST_RELEASE: String = "https://api.github.com/repos/valeng/loopivy/releases/latest"
+public const val LATEST_RELEASE: String = "$RELEASES/latest"
 
 /** Permanent, like the names of the files in a release. */
 private const val DOWNLOADS = "https://github.com/valeng/loopivy/releases/download"
 private const val APK_NAME = "loopivy.apk"
 
 private val VERSION = Regex("""(\d{1,6})\.(\d{1,6})\.(\d{1,6})""")
-private val CHECKSUM = Regex("""^([0-9a-fA-F]{64})[ *]+loopivy\.apk$""", RegexOption.MULTILINE)
+private const val CHECKSUM = "([0-9a-fA-F]{64})[ *]+"
 
 /** Major, minor and patch, as in 0.2.0. */
 public class AppVersion internal constructor(private val numbers: List<Int>) : Comparable<AppVersion> {
@@ -28,28 +30,44 @@ public class AppVersion internal constructor(private val numbers: List<Int>) : C
 public fun versionOf(text: String): AppVersion? =
     VERSION.matchEntire(text)?.let { match -> AppVersion(match.groupValues.drop(1).map(String::toInt)) }
 
-/** A release of Loopivy on GitHub. Its links are made here, so an answer cannot lead the TV elsewhere. */
-public class Release internal constructor(public val version: AppVersion, public val sizeBytes: Long) {
-    public val apk: WebLink = checkNotNull(webLinkOf("$DOWNLOADS/v$version/$APK_NAME"))
+/** GitHub's answer about the release of [version]. */
+public fun releaseAddress(version: AppVersion): String = "$RELEASES/tags/v$version"
+
+/** An APK in a release. Its links are made here, so an answer cannot lead the TV elsewhere. */
+public class ReleaseFile internal constructor(folder: String, private val name: String, public val sizeBytes: Long) {
+    public val link: WebLink = checkNotNull(webLinkOf("$folder/$name"))
 
     /** What [checksumIn] reads. */
-    public val checksum: WebLink = checkNotNull(webLinkOf("${apk.address}.sha256"))
+    public val checksum: WebLink = checkNotNull(webLinkOf("${link.address}.sha256"))
+
+    /** The SHA-256 of this file in lower case, from what `sha256sum` wrote, or null when it is not there. */
+    public fun checksumIn(text: String): String? {
+        val line = Regex(CHECKSUM + Regex.escape(name))
+        return text.lineSequence().firstNotNullOfOrNull(line::matchEntire)?.run { groupValues[1].lowercase() }
+    }
+}
+
+/** A release of Loopivy on GitHub, with the size of each of its files. */
+public class Release internal constructor(public val version: AppVersion, private val sizes: Map<String, Long>) {
+    public val app: ReleaseFile = checkNotNull(file(APK_NAME))
+
+    /** The part for YouTube links for one kind of processor, by Android's name for it. Older releases have none. */
+    public fun youTubePart(processor: String): ReleaseFile? = file("loopivy-youtube-$processor.apk")
+
+    private fun file(name: String) = sizes[name]?.let { ReleaseFile("$DOWNLOADS/v$version", name, it) }
 }
 
 /** The release in GitHub's [answer], or null when there is none to install. */
 public fun releaseIn(answer: String): Release? = try {
     val root = Json.parseToJsonElement(answer).jsonObject
     val tag = root.getValue("tag_name").jsonPrimitive.content
-    val apk = root.getValue("assets").jsonArray.map { it.jsonObject }
-        .first { it.getValue("name").jsonPrimitive.content == APK_NAME }
-    val size = apk.getValue("size").jsonPrimitive.long
-    versionOf(tag.removePrefix("v")).takeIf { tag.startsWith("v") && size > 0 }?.let { Release(it, size) }
+    val sizes = root.getValue("assets").jsonArray.map { it.jsonObject }
+        .associate { it.getValue("name").jsonPrimitive.content to it.getValue("size").jsonPrimitive.long }
+    versionOf(tag.removePrefix("v")).takeIf { tag.startsWith("v") && sizes.getValue(APK_NAME) > 0 }
+        ?.let { Release(it, sizes) }
 } catch (_: IllegalArgumentException) {
     // Wrong JSON too: SerializationException is an IllegalArgumentException.
     null
 } catch (_: NoSuchElementException) {
     null
 }
-
-/** The SHA-256 of the APK in lower case, from what `sha256sum` wrote, or null when it is not there. */
-public fun checksumIn(text: String): String? = CHECKSUM.find(text)?.run { groupValues[1].lowercase() }

@@ -1,5 +1,6 @@
 package io.github.valeng.loopivy
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
@@ -11,16 +12,37 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
-import io.github.valeng.loopivy.core.Release
 
 /** Text over the whole width of a TV is hard to follow. */
 private val TextWidth = 820.dp
 
-/** Every step of the update. Leaving ends what is running. */
+/** What the same steps say about an update, and about the part for YouTube links. Some name the version. */
+private enum class Words(
+    @StringRes val title: Int,
+    @StringRes val checking: Int,
+    @StringRes val downloading: Int,
+    @StringRes val asking: Int,
+    @StringRes val installed: Int,
+    @StringRes val stop: Int,
+    @StringRes val leave: Int,
+) {
+    UPDATE(
+        R.string.update_title, R.string.update_checking, R.string.update_downloading, R.string.update_asking,
+        R.string.update_installed, R.string.update_stop_detail, R.string.update_leave,
+    ),
+    PART(
+        R.string.part_title, R.string.part_checking, R.string.part_downloading, R.string.part_asking,
+        R.string.part_installed, R.string.part_stop_detail, R.string.part_leave,
+    ),
+}
+
+private val Updates.words get() = if (offersPart) Words.PART else Words.UPDATE
+
+/** Every step of the update, or of adding the part for YouTube links. Leaving ends what is running. */
 @Composable
-fun UpdateScreen(updates: Updates, onLeave: () -> Unit) = TvScreen(stringResource(R.string.update_title)) {
+fun UpdateScreen(updates: Updates, onLeave: () -> Unit) = TvScreen(stringResource(updates.words.title)) {
     val state = updates.state
-    val leave = rememberLeaving(state is UpdateState.Downloading, questionAbout(state)) {
+    val leave = rememberLeaving(state is UpdateState.Downloading, questionAbout(state, updates.words)) {
         updates.cancel()
         onLeave()
     }
@@ -37,20 +59,20 @@ fun UpdateScreen(updates: Updates, onLeave: () -> Unit) = TvScreen(stringResourc
 /** There is a release to install. */
 @Composable
 private fun ReadyStep(state: UpdateState.Ready, updates: Updates, onLeave: () -> Unit) {
-    val version = state.release.version.toString()
-    val install = { updates.install(state.release) }
+    val version = state.install.release.version.toString()
+    val install = { updates.install(state.install) }
     when (state) {
         is UpdateState.Found -> {
-            Found(state.release, updates.installedVersion)
+            Found(state.install, updates.installedVersion)
             Choices(R.string.update_install to install, R.string.update_not_now to onLeave)
         }
         is UpdateState.NotAllowed -> NotAllowed(onLeave)
         is UpdateState.Downloading -> {
-            Progress(stringResource(R.string.update_downloading, version), state.percent)
+            Progress(stringResource(updates.words.downloading, version), state.percent)
             Choices(R.string.update_cancel to updates::cancel)
         }
         is UpdateState.Installing -> {
-            Explanation(stringResource(R.string.update_asking, version))
+            Explanation(stringResource(updates.words.asking, version))
             Choices(R.string.update_ask_again to install, R.string.update_not_now to onLeave)
         }
     }
@@ -58,10 +80,10 @@ private fun ReadyStep(state: UpdateState.Ready, updates: Updates, onLeave: () ->
 
 @Composable
 private fun OtherStep(state: UpdateState, updates: Updates, onLeave: () -> Unit) {
-    val back = R.string.update_leave to onLeave
+    val back = updates.words.leave to onLeave
     when (state) {
         is UpdateState.Checking -> {
-            Explanation(stringResource(R.string.update_checking))
+            Explanation(stringResource(updates.words.checking))
             Choices(R.string.update_cancel to onLeave)
         }
         is UpdateState.UpToDate -> {
@@ -69,12 +91,12 @@ private fun OtherStep(state: UpdateState, updates: Updates, onLeave: () -> Unit)
             Choices(back)
         }
         is UpdateState.Installed -> {
-            Explanation(stringResource(R.string.update_installed, state.release.version.toString()))
+            Explanation(stringResource(updates.words.installed, state.install.release.version.toString()))
             Choices(back)
         }
         is UpdateState.Failed -> {
             Explanation(stringResource(state.problem.text))
-            Choices(R.string.update_try_again to updates::check, back)
+            Choices(R.string.update_try_again to updates::again, back)
         }
         else -> {
             Explanation(stringResource(R.string.update_idle))
@@ -87,12 +109,16 @@ private fun OtherStep(state: UpdateState, updates: Updates, onLeave: () -> Unit)
 private fun Explanation(text: String) = BodyText(text, Modifier.width(TextWidth))
 
 @Composable
-private fun Found(release: Release, installedVersion: String) = Column {
-    Explanation(stringResource(R.string.update_found, release.version.toString()))
-    HintText(
-        text = stringResource(R.string.update_found_detail, installedVersion, shortSize(release.sizeBytes)),
-        modifier = Modifier.width(TextWidth),
-    )
+private fun Found(install: Install, installedVersion: String) = Column {
+    val size = shortSize(install.sizeBytes)
+    val detail = if (install.isPart) {
+        Explanation(stringResource(R.string.part_found))
+        stringResource(R.string.part_found_detail, size)
+    } else {
+        Explanation(stringResource(R.string.update_found, install.release.version.toString()))
+        stringResource(R.string.update_found_detail, installedVersion, size)
+    }
+    HintText(detail, Modifier.width(TextWidth))
 }
 
 @Composable
@@ -109,11 +135,11 @@ private fun NotAllowed(onLeave: () -> Unit) {
 }
 
 @Composable
-private fun questionAbout(state: UpdateState) = Question(
-    text = stringResource(R.string.update_stop_question),
+private fun questionAbout(state: UpdateState, words: Words) = Question(
+    text = stringResource(R.string.phone_stop_question),
     detail = stringResource(
-        R.string.update_stop_detail,
-        (state as? UpdateState.Downloading)?.release?.version?.toString().orEmpty(),
+        words.stop,
+        (state as? UpdateState.Downloading)?.install?.release?.version?.toString().orEmpty(),
     ),
     keep = stringResource(R.string.update_stop_keep),
     confirm = stringResource(R.string.update_stop_confirm),

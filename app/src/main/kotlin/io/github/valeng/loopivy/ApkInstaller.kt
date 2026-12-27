@@ -11,24 +11,38 @@ import androidx.core.app.PendingIntentCompat
 import java.io.File
 import java.io.IOException
 
-/** Hands an APK to Android's own installer, which asks the user before it changes anything. */
+/** Hands APKs of Loopivy to Android's own installer, which asks the user before it changes anything. */
 internal class ApkInstaller(private val context: Context) {
     private val installer = context.packageManager.packageInstaller
 
-    /** Gives Android its own copy of [apk]. Nothing shows until [ask]. */
-    fun prepare(apk: File): Int {
-        val params = SessionParams(SessionParams.MODE_FULL_INSTALL)
-        params.setAppPackageName(RELEASE_ID)
-        params.setSize(apk.length())
+    /** Gives Android its own copies of all [apks]. Nothing shows until [ask]. */
+    fun prepare(apks: List<File>): Int = prepare(apks, SessionParams(SessionParams.MODE_FULL_INSTALL), RELEASE_ID)
+
+    /**
+     * Like [prepare], for a [part] of the Loopivy that is running. Android refuses one with another key or version than
+     * the app has.
+     */
+    fun prepareToAdd(part: File): Int {
+        val params = SessionParams(SessionParams.MODE_INHERIT_EXISTING)
+        // Older versions of Android close Loopivy.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) params.setDontKillApp(true)
+        return prepare(listOf(part), params, context.packageName)
+    }
+
+    private fun prepare(apks: List<File>, params: SessionParams, packageName: String): Int {
+        params.setAppPackageName(packageName)
+        params.setSize(apks.sumOf(File::length))
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             // Never silent, although Android would allow it for an app that updates itself.
             params.setRequireUserAction(SessionParams.USER_ACTION_REQUIRED)
         }
         val id = installer.createSession(params)
         installer.openSession(id).use { session ->
-            session.openWrite("loopivy.apk", 0, apk.length()).use { out ->
-                apk.inputStream().use { it.copyTo(out) }
-                session.fsync(out)
+            for (apk in apks) {
+                session.openWrite(apk.name, 0, apk.length()).use { out ->
+                    apk.inputStream().use { it.copyTo(out) }
+                    session.fsync(out)
+                }
             }
         }
         return id

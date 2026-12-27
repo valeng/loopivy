@@ -7,14 +7,17 @@ import androidx.compose.runtime.setValue
 import io.github.valeng.loopivy.companion.ClipTarget
 import io.github.valeng.loopivy.companion.PhonePage
 import io.github.valeng.loopivy.companion.PhonePageState
+import io.github.valeng.loopivy.companion.YouTube
 import java.io.Closeable
 import java.io.IOException
 import java.net.InetAddress
 
 /** The open phone page, in a form that Compose can watch. */
-class PhoneSession(context: Context, address: InetAddress, clips: ClipTarget) : Closeable {
+class PhoneSession(context: Context, address: InetAddress, clips: ClipTarget, youTube: YouTube) :
+    Closeable {
     private var latest by mutableStateOf<PhonePageState?>(null)
-    private val page = PhonePage(context.resources, address, clips, LinkedPhone(context), onChange = { latest = it })
+    private val page =
+        PhonePage(context.resources, address, clips, LinkedPhone(context), youTube, onChange = { latest = it })
 
     val state: PhonePageState get() = latest ?: page.state
     val url: String get() = page.url
@@ -26,8 +29,13 @@ class PhoneSession(context: Context, address: InetAddress, clips: ClipTarget) : 
 }
 
 /** Null without a home network, or when it goes away at this very moment. */
-fun openPhoneSession(context: Context, address: InetAddress?, clips: ClipTarget): PhoneSession? = try {
-    address?.let { PhoneSession(context, it, clips) }
+fun openPhoneSession(
+    context: Context,
+    address: InetAddress?,
+    clips: ClipTarget,
+    youTube: YouTube,
+): PhoneSession? = try {
+    address?.let { PhoneSession(context, it, clips, youTube) }
 } catch (_: IOException) {
     null
 }

@@ -15,6 +15,11 @@ sealed interface Transfer {
 
     data class Receiving(override val name: String, override val percent: Int) : Moving
 
+    /** The TV is looking for it on YouTube. Nobody can tell how far that is, and [name] is not known yet. */
+    data class Looking(override val name: String) : Moving {
+        override val percent get() = 0
+    }
+
     /** The TV is cutting it out of another clip. */
     data class Trimming(override val name: String, override val percent: Int) : Moving
 
@@ -29,9 +34,14 @@ sealed interface Transfer {
 
     /**
      * Nothing was added. [reason] says why and what to do, for the user.
-     * When the TV is too full, [neededBytes] is what has to be free.
+     * When the TV is too full, [neededBytes] is what has to be free. [youTube] is set when YouTube was the problem.
      */
-    data class Failed(override val name: String, val reason: String, val neededBytes: Long? = null) : Transfer
+    data class Failed(
+        override val name: String,
+        val reason: String,
+        val neededBytes: Long? = null,
+        val youTube: YouTubeProblem? = null,
+    ) : Transfer
 }
 
 val Transfer?.isRunning: Boolean get() = this is Transfer.Moving || this is Transfer.Checking
@@ -57,7 +67,9 @@ internal fun Transfer?.toResponse(): HttpResponse {
         null -> "none"
     }
     val json = JSONObject().put("status", status).put("reason", reason.orEmpty())
-    if (this is Transfer.Moving) json.put("percent", percent)
+        .put("looking", this is Transfer.Looking)
+        .put("guide", (this as? Transfer.Failed)?.youTube != null)
+    if (this is Transfer.Moving && this !is Transfer.Looking) json.put("percent", percent)
     return jsonResponse(json)
 }
 

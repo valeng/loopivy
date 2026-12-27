@@ -3,6 +3,7 @@ package io.github.valeng.loopivy
 import android.app.Application
 import android.content.pm.PackageInfo
 import android.content.pm.Signature
+import android.os.Build
 import io.github.valeng.loopivy.companion.FakeWebsite
 import java.io.File
 import java.security.MessageDigest
@@ -11,13 +12,22 @@ import org.robolectric.Shadows.shadowOf
 internal const val LATEST_PATH = "/repos/valeng/loopivy/releases/latest"
 internal const val APK_PATH = "/valeng/loopivy/releases/download/v0.2.0/loopivy.apk"
 
-/** What GitHub has after a release: its answer about the newest one, and the two files. */
-internal fun FakeWebsite.publish(version: String, apk: ByteArray) {
-    val hash = MessageDigest.getInstance("SHA-256").digest(apk).joinToString("") { "%02x".format(it) }
-    val path = APK_PATH.replace("0.2.0", version)
-    put(path, apk)
-    put("$path.sha256", "$hash  loopivy.apk\n".toByteArray())
-    put(LATEST_PATH, """{"tag_name":"v$version","assets":[{"name":"loopivy.apk","size":${apk.size}}]}""".toByteArray())
+/** The part for YouTube links that fits the processor of the tests. */
+internal val partName = "loopivy-youtube-${Build.SUPPORTED_ABIS.first()}.apk"
+
+/** What GitHub has after a release: its answer about it, also as the newest one, and the files with their checksums. */
+internal fun FakeWebsite.publish(version: String, apk: ByteArray, part: ByteArray? = null) {
+    val files = listOfNotNull("loopivy.apk" to apk, part?.let { partName to it })
+    for ((name, file) in files) {
+        val hash = MessageDigest.getInstance("SHA-256").digest(file).joinToString("") { "%02x".format(it) }
+        val path = "/valeng/loopivy/releases/download/v$version/$name"
+        put(path, file)
+        put("$path.sha256", "$hash  $name\n".toByteArray())
+    }
+    val assets = files.joinToString { (name, file) -> """{"name":"$name","size":${file.size}}""" }
+    val answer = """{"tag_name":"v$version","assets":[$assets]}""".toByteArray()
+    put(LATEST_PATH, answer)
+    put("/repos/valeng/loopivy/releases/tags/v$version", answer)
 }
 
 /** The public half, taken from the released 0.1.1. */

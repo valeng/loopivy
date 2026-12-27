@@ -22,8 +22,9 @@ internal abstract class PhonePageFixture {
     protected val states = CopyOnWriteArrayList<PhonePageState>()
     protected val library = FakeLibrary()
     protected val memory = FakeMemory()
+    protected val youTube = FakeYouTube()
     protected val page =
-        PhonePage(resources, InetAddress.getLoopbackAddress(), library, memory, website::open, states::add)
+        PhonePage(resources, InetAddress.getLoopbackAddress(), library, memory, youTube, website::open, states::add)
 
     @After
     fun tearDown() {
@@ -131,5 +132,37 @@ internal abstract class PhonePageFixture {
 
         override fun explain(problem: IOException): String =
             (problem as? LinkException)?.problem?.name ?: problem.javaClass.simpleName
+    }
+
+    class FakeYouTube : YouTube {
+        @Volatile override var need: YouTubeNeed? = null
+
+        @Volatile var offers = 0
+
+        @Volatile var asked: String? = null
+
+        @Volatile var closed = false
+
+        /** What a look at the video gives. */
+        @Volatile var answer: () -> ClipSource = { throw YouTubeException(YouTubeProblem.BROKEN) }
+
+        override fun agree() {
+            need = null
+        }
+
+        override fun offerPart() {
+            offers++
+        }
+
+        override fun video(address: String) = object : YouTubeVideo {
+            override fun open(): ClipSource {
+                asked = address
+                return answer()
+            }
+
+            override fun close() {
+                closed = true
+            }
+        }
     }
 }

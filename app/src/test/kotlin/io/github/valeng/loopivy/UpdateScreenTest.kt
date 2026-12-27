@@ -135,7 +135,7 @@ class UpdateScreenTest {
     fun `Back asks before it ends a download`() {
         startSlowDownload()
         goBack()
-        compose.text(R.string.update_stop_question).assertIsDisplayed()
+        compose.text(R.string.phone_stop_question).assertIsDisplayed()
         compose.text(R.string.update_stop_keep).assertIsFocused()
         compose.press(R.string.update_stop_keep)
         assertTrue(updates.state is UpdateState.Downloading)

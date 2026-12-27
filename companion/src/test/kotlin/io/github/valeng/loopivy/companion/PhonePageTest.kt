@@ -86,7 +86,7 @@ internal class PhonePageTest : PhonePageFixture() {
         page.close()
 
         val later = mutableListOf<PhonePageState>()
-        PhonePage(resources, InetAddress.getLoopbackAddress(), library, memory, onChange = later::add).use {
+        PhonePage(resources, InetAddress.getLoopbackAddress(), library, memory, youTube, onChange = later::add).use {
             assertTrue(it.state.knowsPhone)
             assertTrue("another phone may still scan", it.state.code != null)
             val connection = URL(it.url + "clips").openConnection() as HttpURLConnection
@@ -307,7 +307,7 @@ internal class PhonePageTest : PhonePageFixture() {
 
     @Test
     fun `a second page finds a free port`() {
-        PhonePage(resources, InetAddress.getLoopbackAddress(), library, memory) {}.use {
+        PhonePage(resources, InetAddress.getLoopbackAddress(), library, memory, youTube) {}.use {
             assertTrue(it.url != page.url)
             assertEquals(200, (URL(it.url).openConnection() as HttpURLConnection).responseCode)
         }

@@ -7,7 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.valeng.loopivy.companion.ClipTarget
-import io.github.valeng.loopivy.companion.LinkException
+import io.github.valeng.loopivy.companion.ExplainedException
 import io.github.valeng.loopivy.companion.NotAVideoException
 import io.github.valeng.loopivy.companion.Trim
 import io.github.valeng.loopivy.companion.TrimPoints
@@ -133,7 +133,7 @@ class Clips(
         is NotAVideoException -> ClipProblem.NoVideo.describe(context.resources)
         is ClipCutException -> context.getString(MediaText.string.clip_cannot_cut)
         is RemakeException -> context.getString(MediaText.string.clip_cannot_cut_exactly, problem.code)
-        is LinkException -> context.getString(problem.problem.text)
+        is ExplainedException -> context.getString(problem.text)
         is NotEnoughSpaceException -> context.getString(
             R.string.transfer_no_space,
             Formatter.formatShortFileSize(context, problem.neededBytes),

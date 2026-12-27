@@ -1,19 +1,27 @@
 package io.github.valeng.loopivy
 
 import android.system.Os
+import io.github.valeng.loopivy.companion.YouTubeException
+import io.github.valeng.loopivy.companion.YouTubeProblem
 import java.io.Closeable
 import java.io.File
+import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
 import java.util.zip.ZipFile
+import kotlin.concurrent.thread
 
-/** What yt-dlp says when it fails, in its own English words. */
-class YtDlpException(message: String) : IOException(message)
-
+/** Starts what yt-dlp says when it fails, in its own English words. */
 private const val ERROR = "ERROR: "
 
-/** Starts every line about the progress of a download. */
-private const val PROGRESS = "loopivy"
+/** What those words mean. The first that fits counts: a check for bots also says "Sign in", and is no limit. */
+private val PROBLEMS = listOf(
+    Regex("not a bot") to YouTubeProblem.BROKEN,
+    Regex("Sign in|Private video|Join this channel|members|your country|age-restricted|payment") to
+        YouTubeProblem.LIMITED,
+    Regex("TransportError|timed out|hostname|unreachable|Connection") to YouTubeProblem.NO_CONNECTION,
+    Regex("live event|Premieres|format is not available") to YouTubeProblem.NO_FORMAT,
+)
 
 /**
  * Starts yt-dlp with its cache for the slowest step of a look at a video: reading YouTube's player, which is the same
@@ -50,24 +58,25 @@ class YtDlp(
     @Volatile
     private var closed = false
 
-    /** All that yt-dlp knows about the video at [address], as JSON for [download]. It expires after some hours. */
+    /**
+     * All that yt-dlp knows about the video at [address], as JSON for [download]. It expires after some hours.
+     *
+     * @throws YouTubeException when YouTube does not give it.
+     */
     fun lookUp(address: String): File {
         unpack()
-        val about = File(home, "about.json").apply { delete() }
-        run("--dump-single-json", "--", address) { if (it.startsWith("{")) about.writeText(it) }
+        val about = File(home, "about.json")
+        start("--dump-single-json", "--", address).use { answer -> about.outputStream().use { answer.copyTo(it) } }
         forgetOldPlayers()
-        if (!about.exists()) throw YtDlpException("No answer about $address")
         return about
     }
 
-    /** Fetches one [format] of a video from [lookUp], without looking it up again. */
-    fun download(about: File, format: String, target: File, onPercent: (Int) -> Unit) {
-        val template = "download:$PROGRESS %(progress._percent_str)s"
-        val options = arrayOf("--load-info-json", about.path, "--format", format, "--output", target.path)
-        run(*options, "--newline", "--progress-template", template) { line ->
-            if (line.startsWith(PROGRESS)) percentIn(line)?.let(onPercent)
-        }
-    }
+    /**
+     * Fetches one [format] of a video from [lookUp], without looking it up again. The end of the stream is the end of
+     * the video: when YouTube breaks off, reading fails with a [YouTubeException].
+     */
+    fun download(about: File, format: String): InputStream =
+        start("--load-info-json", about.path, "--format", format, "--output", "-")
 
     override fun close() {
         closed = true
@@ -75,14 +84,14 @@ class YtDlp(
     }
 
     /** yt-dlp by itself tries other ways round an age limit or a sign-in, so those stay off. */
-    private fun run(vararg options: String, onLine: (String) -> Unit) {
+    private fun start(vararg options: String): InputStream {
         val command = listOf(
             File(programs, "libpython.so").path, "-c", START, "--ignore-config", "--no-playlist", "--no-part",
             "--cache-dir", cache.path, "--xff", "never",
             "--js-runtimes", "quickjs:${File(programs, "libqjs.so")}",
             "--extractor-args", "youtube:player_client=default,-web_embedded,-ios_producer",
         )
-        val builder = ProcessBuilder(command + options).directory(home).redirectErrorStream(true)
+        val builder = ProcessBuilder(command + options).directory(home)
         builder.environment() += mapOf(
             "HOME" to home.path,
             "TMPDIR" to home.path,
@@ -94,12 +103,8 @@ class YtDlp(
         running = process
         // Closed while it started.
         if (closed) process.destroy()
-        var problem = "yt-dlp stopped"
         process.outputStream.close()
-        process.inputStream.bufferedReader().forEachLine { line ->
-            if (line.startsWith(ERROR)) problem = line.removePrefix(ERROR) else onLine(line)
-        }
-        if (process.waitFor() != 0) throw YtDlpException(problem)
+        return Answer(process)
     }
 
     private fun forgetOldPlayers() {
@@ -133,5 +138,34 @@ private fun InputStream.text(): String = bufferedReader().readText()
 
 private fun InputStream.saveTo(file: File) = file.outputStream().use { copyTo(it) }
 
-private fun percentIn(line: String): Int? =
-    line.removePrefix(PROGRESS).trim().removeSuffix("%").toDoubleOrNull()?.toInt()
+/** What a program writes. It only ends like a file when the program ended well. */
+private class Answer(private val process: Process) : FilterInputStream(process.inputStream) {
+    @Volatile
+    private var words = ""
+
+    /** Read all the time, or the program would wait for it. */
+    private val listener = thread(name = "yt-dlp-words", isDaemon = true) {
+        try {
+            process.errorStream.bufferedReader().forEachLine { if (it.startsWith(ERROR)) words = it }
+        } catch (_: IOException) {
+            // It was ended.
+        }
+    }
+
+    override fun read(): Int = super.read().also(::check)
+
+    override fun read(buffer: ByteArray, offset: Int, length: Int): Int =
+        super.read(buffer, offset, length).also(::check)
+
+    private fun check(result: Int) {
+        if (result != -1 || process.waitFor() == 0) return
+        listener.join()
+        val problem = PROBLEMS.firstOrNull { (pattern) -> pattern in words }?.second ?: YouTubeProblem.BROKEN
+        throw YouTubeException(problem, IOException(words))
+    }
+
+    override fun close() {
+        process.destroy()
+        super.close()
+    }
+}

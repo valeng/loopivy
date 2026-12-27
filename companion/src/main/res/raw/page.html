@@ -13,6 +13,7 @@
   data-sending="{{sending}}"
   data-stay="{{stay}}"
   data-getting="{{getting}}"
+  data-looking="{{looking}}"
   data-link-stay="{{link_stay}}"
   data-checking="{{checking}}"
   data-added="{{added}}"
@@ -52,12 +53,34 @@
       <button>{{link_button}}</button>
       <p class="hint">{{link_hint}}</p>
     </form>
+    <div id="notice" class="card" role="region" tabindex="-1" aria-label="{{notice_title}}" hidden>
+      <h2>{{notice_title}}</h2>
+      <p>{{notice_text}}</p>
+      <p>{{notice_terms}} <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">{{notice_link}}</a></p>
+      <button id="agree" class="main" type="button">{{notice_agree}}</button>
+      <button class="close" type="button">{{notice_refuse}}</button>
+    </div>
+    <div id="part" class="card" role="region" tabindex="-1" aria-label="{{part_title}}" hidden>
+      <h2>{{part_title}}</h2>
+      <p>{{part_text}}</p>
+      <button class="close" type="button">{{close}}</button>
+    </div>
     <div id="sending">
       <ul id="clips" aria-live="polite"></ul>
       <div id="running" hidden>
         <p id="stay" class="hint"></p>
         <button id="cancel" type="button">{{cancel}}</button>
       </div>
+    </div>
+    <div id="guide" class="card" role="region" tabindex="-1" aria-label="{{guide_title}}" hidden>
+      <h2>{{guide_title}}</h2>
+      <ol>
+        <li>{{guide_open}}</li>
+        <li>{{guide_save}}</li>
+        <li>{{guide_choose}}</li>
+      </ol>
+      <p class="hint">{{guide_others}} <a href="https://support.google.com/youtube/answer/56100" target="_blank" rel="noopener noreferrer">{{guide_link}}</a></p>
+      <button class="close" type="button">{{close}}</button>
     </div>
     <h2>{{on_tv}}</h2>
     <p id="on-tv-empty" class="hint">{{on_tv_empty}}</p>

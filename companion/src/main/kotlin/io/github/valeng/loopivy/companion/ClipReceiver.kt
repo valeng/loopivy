@@ -9,6 +9,7 @@ import io.github.valeng.loopivy.core.clipNameOf
 import io.github.valeng.loopivy.core.startsLikeVideo
 import io.github.valeng.loopivy.core.trimmedNameOf
 import io.github.valeng.loopivy.core.webLinkOf
+import io.github.valeng.loopivy.core.youTubeAddressOf
 import java.io.ByteArrayInputStream
 import java.io.Closeable
 import java.io.File
@@ -72,6 +73,7 @@ interface ClipTarget {
 internal class ClipReceiver(
     private val resources: Resources,
     private val target: ClipTarget,
+    private val youTube: YouTube,
     private val openLink: (String) -> HttpURLConnection,
     onChange: () -> Unit,
 ) {
@@ -94,7 +96,14 @@ internal class ClipReceiver(
 
     /** Answers at once. The TV goes on by itself, also while the phone sleeps. */
     fun fetch(request: HttpRequest): Int = withText(request) { text ->
-        start { download(webLinkOf(text)) }
+        val address = youTubeAddressOf(text)
+        val need = if (address == null) null else youTube.need
+        if (need == YouTubeNeed.PART) youTube.offerPart()
+        when {
+            need != null -> need.status
+            address != null -> start { lookFor(youTube.video(address)) }
+            else -> start { download(webLinkOf(text)) }
+        }
     }
 
     /** Answers at once, like [fetch]. */
@@ -108,21 +117,12 @@ internal class ClipReceiver(
         }
     }
 
-    private fun withText(request: HttpRequest, answer: (String) -> Int): Int {
-        val size = request.length
-        return when {
-            size == null -> LENGTH_REQUIRED
-            size > MAX_TEXT_BYTES -> TOO_LARGE
-            else -> answer(String(request.body.readBytes()))
-        }
-    }
-
     private fun start(action: () -> Unit): Int =
         if (running.reserve()) ACCEPTED.also { action() } else CONFLICT
 
     private fun take(request: HttpRequest, size: Long, socket: Socket) {
         val name = begin(clipNameOf(Uri.decode(request.headers["x-loopivy-name"].orEmpty())), socket)
-        running.finish(name) { receive(ClipSource(name, size, checkedVideo(request.body, ::NotAVideoException))) }
+        running.finish { receive(ClipSource(name, size, checkedVideo(request.body, ::NotAVideoException))) }
     }
 
     private fun download(link: WebLink?) {
@@ -131,9 +131,23 @@ internal class ClipReceiver(
         val name = begin(link?.name.orEmpty()) { thread(name = "link-cancel", isDaemon = true) { download.close() } }
         thread(name = "link-download", isDaemon = true) {
             download.use {
-                running.finish(name) {
+                running.finish {
                     val (size, video) = it.start(link ?: throw LinkException(LinkProblem.NOT_A_LINK))
                     receive(ClipSource(name, size, checkedVideo(video) { LinkException(LinkProblem.NOT_A_VIDEO) }))
+                }
+            }
+        }
+    }
+
+    private fun lookFor(video: YouTubeVideo) {
+        val unknown = resources.getString(R.string.transfer_youtube)
+        running.begin(Transfer.Looking(unknown), video)
+        thread(name = "youtube", isDaemon = true) {
+            video.use {
+                running.finish {
+                    val source = it.open()
+                    running.show(Transfer.Receiving(source.name, 0))
+                    receive(source)
                 }
             }
         }
@@ -142,7 +156,7 @@ internal class ClipReceiver(
     private fun cut(trim: Trim) {
         running.begin(Transfer.Trimming(trim.name, 0)) {}
         thread(name = "trim", isDaemon = true) {
-            running.finish(trim.name) {
+            running.finish {
                 target.trim(trim) { running.show(Transfer.Trimming(trim.name, it)) }
                 null
             }
@@ -161,6 +175,15 @@ internal class ClipReceiver(
     }
 
     fun cancel() = running.cancel()
+}
+
+private fun withText(request: HttpRequest, answer: (String) -> Int): Int {
+    val size = request.length
+    return when {
+        size == null -> LENGTH_REQUIRED
+        size > MAX_TEXT_BYTES -> TOO_LARGE
+        else -> answer(String(request.body.readBytes()))
+    }
 }
 
 /** Null when the text is not from our page. The name comes from the clip, not from the phone. */

@@ -1,5 +1,7 @@
 package io.github.valeng.loopivy
 
+import io.github.valeng.loopivy.companion.YouTubeException
+import io.github.valeng.loopivy.companion.YouTubeProblem
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -8,6 +10,7 @@ import java.util.zip.ZipOutputStream
 import kotlin.concurrent.thread
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -96,27 +99,48 @@ class YtDlpTest {
     }
 
     @Test
-    fun `a download uses what is known already, and tells how far it is`() {
+    fun `a download uses what is known already, and comes as it arrives`() {
         val about = ytDlp().lookUp(VIDEO)
-        val target = File(folder.root, "video.mp4")
-        python("echo '[download] Destination: x'; echo 'loopivy  12.5%'; echo 'loopivy 100.0%'; echo v > '$target'")
-        val seen = mutableListOf<Int>()
+        python("echo '[download] 12%' >&2; printf video")
 
-        ytDlp().download(about, "136", target, seen::add)
+        val video = ytDlp().download(about, "136").use { it.readBytes() }
 
-        assertEquals(listOf(12, 100), seen)
-        assertEquals("v", target.readText().trim())
-        assertTrue(asked.readText().contains("--load-info-json $about --format 136 --output $target"))
+        assertEquals("video", video.decodeToString())
+        assertTrue(asked.readText().contains("--load-info-json $about --format 136 --output -"))
         assertFalse(asked.readText().contains("youtube.com"))
     }
 
     @Test
-    fun `a refusal comes with the reason that yt-dlp gives`() {
-        python("echo 'WARNING: slow' >&2; echo 'ERROR: [youtube] x: Private video' >&2; exit 1")
+    fun `a download that breaks off does not look like a whole video`() {
+        val about = ytDlp().lookUp(VIDEO)
+        python("printf vid; echo 'ERROR: unable to download video data: HTTP Error 403: Forbidden' >&2; exit 1")
 
-        val problem = assertThrows(YtDlpException::class.java) { ytDlp().lookUp(VIDEO) }
+        val download = ytDlp().download(about, "136")
 
-        assertEquals("[youtube] x: Private video", problem.message)
+        val problem = assertThrows(YouTubeException::class.java) { assertNull(download.readBytes()) }
+        assertEquals(YouTubeProblem.BROKEN, problem.problem)
+    }
+
+    @Test
+    fun `each refusal has its reason`() {
+        for ((words, expected) in listOf(
+            "[youtube] x: Private video. Sign in if you've been granted access" to YouTubeProblem.LIMITED,
+            "[youtube] x: Sign in to confirm your age. This video may be" to YouTubeProblem.LIMITED,
+            "[youtube] x: Join this channel to get access to members-only content" to YouTubeProblem.LIMITED,
+            "[youtube] x: The uploader has not made this video available in your country" to YouTubeProblem.LIMITED,
+            "[youtube] x: Sign in to confirm you’re not a bot. Use --cookies" to YouTubeProblem.BROKEN,
+            "[youtube] x: Unable to download API page: [Errno 7] No address associated with hostname " +
+                "(caused by TransportError(1))" to YouTubeProblem.NO_CONNECTION,
+            "[youtube] x: Unable to download webpage: The read operation timed out" to YouTubeProblem.NO_CONNECTION,
+            "[youtube] x: Unable to download API page: HTTP Error 400: Bad Request (caused by <HTTPError 400>)" to
+                YouTubeProblem.BROKEN,
+            "[youtube] x: This live event will begin in 3 hours." to YouTubeProblem.NO_FORMAT,
+            "[youtube] x: nsig extraction failed" to YouTubeProblem.BROKEN,
+        )) {
+            python("echo 'WARNING: slow' >&2; echo \"ERROR: $words\" >&2; exit 1")
+            val problem = assertThrows(YouTubeException::class.java) { ytDlp().lookUp(VIDEO) }
+            assertEquals(words, expected, problem.problem)
+        }
     }
 
     @Test(timeout = 20_000)

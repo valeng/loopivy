@@ -14,7 +14,8 @@ let session = saved.session;
 let request = null; // The upload that is running.
 let cancelled = false;
 let sending = false;
-let shownOnTv = '';
+let shownOnTv = '[]';
+let isFromYouTube = false; // The video that came last.
 
 function show(part, message = '') {
   at('connect').hidden = part !== 'connect';
@@ -126,9 +127,21 @@ async function outcome(onRunning = () => {}) {
   }
 }
 
+/** What the TV needs before it can get a video from YouTube, by its answer. */
+const CARDS = { 428: 'notice', 424: 'part', 501: 'guide' };
+
+/** Shows one card under the link, or none. */
+function showCard(name) {
+  document.querySelectorAll('.card').forEach((card) => { card.hidden = card.id !== name; });
+  if (!name) return;
+  at(name).focus({ preventScroll: true });
+  at(name).scrollIntoView({ block: 'nearest' });
+}
+
 /** Returns whether the clip is on the TV. */
 async function finish(row, onRunning) {
-  const { status, reason } = await outcome(onRunning);
+  const { status, reason, guide } = await outcome(onRunning);
+  if (guide) showCard('guide');
   cancelled = status === 'cancelled'; // On the TV. The clips that are still waiting stay here too.
   row.finish(status === 'added' ? 'added' : 'failed', reason || texts[status] || texts.gone);
   return status === 'added';
@@ -163,11 +176,22 @@ async function askFor(path, body, row, doing) {
   try {
     ({ status } = await fetch(path, { method: 'POST', headers: { 'X-Loopivy-Session': session }, body }));
   } catch { /* Asking for the outcome would only show the one of the clip before. */ }
+  if (CARDS[status]) {
+    row.drop();
+    showCard(CARDS[status]);
+    return false;
+  }
   if (status !== 202) {
     row.finish('failed', { 404: texts.deleted, 409: texts.busy }[status] || texts.gone);
     return false;
   }
-  return finish(row, ({ percent }) => row.show(percent ?? 100, percent === undefined ? texts.checking : `${doing}: ${percent} %`));
+  return finish(row, ({ percent, looking }) => {
+    if (looking) {
+      isFromYouTube = true;
+      return row.show(0, texts.looking);
+    }
+    row.show(percent ?? 100, percent === undefined ? texts.checking : `${doing}: ${percent} %`);
+  });
 }
 
 async function sendLink(link, row) {
@@ -202,6 +226,9 @@ function addRow(name) {
       bar.value = percent;
       bar.style.setProperty('--part', `${percent}%`);
       status.textContent = text;
+    },
+    drop() {
+      row.remove();
     },
     finish(result, text) {
       row.className = result;
@@ -246,11 +273,24 @@ at('files').addEventListener('change', (event) => {
   event.target.value = ''; // So that the same file can be chosen again.
   if (files.length) sendAll(files.map((file) => [file.name, (row) => send(file, row)]), texts.stay);
 });
-at('link').addEventListener('submit', (event) => {
+at('link').addEventListener('submit', async (event) => {
   event.preventDefault();
   const link = at('address').value.trim();
-  sendAll([[link, (row) => sendLink(link, row)]], texts.linkStay);
+  showCard('');
+  isFromYouTube = false;
+  const known = new Set(JSON.parse(shownOnTv).map(({ id }) => id));
+  await sendAll([[link, (row) => sendLink(link, row)]], texts.linkStay);
+  // Always a whole video, and a wallpaper is a short part of it.
+  const added = isFromYouTube && JSON.parse(shownOnTv).find(({ id }) => !known.has(id));
+  if (added) await openTrim(added);
 });
+at('agree').addEventListener('click', async () => {
+  try {
+    const answer = await fetch('youtube', { method: 'POST', headers: { 'X-Loopivy-Session': session } });
+    if (answer.ok) at('link').requestSubmit();
+  } catch { /* The page says by itself that the TV is away. */ }
+});
+document.querySelectorAll('.card .close').forEach((button) => button.addEventListener('click', () => showCard('')));
 at('cancel').addEventListener('click', () => {
   if (!request) return fetch('transfer', { method: 'DELETE', headers: { 'X-Loopivy-Session': session } }).catch(() => {});
   cancelled = true;

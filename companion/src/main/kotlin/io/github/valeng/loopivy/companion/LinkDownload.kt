@@ -24,7 +24,11 @@ enum class LinkProblem(val text: Int) {
 
 fun openWebsite(address: String): HttpURLConnection = URL(address).openConnection() as HttpURLConnection
 
-class LinkException(val problem: LinkProblem, cause: Throwable? = null) : IOException("Link: $problem", cause)
+/** A problem with a [text] of its own for the user. */
+abstract class ExplainedException(val text: Int, message: String, cause: Throwable?) : IOException(message, cause)
+
+class LinkException(val problem: LinkProblem, cause: Throwable? = null) :
+    ExplainedException(problem.text, "Link: $problem", cause)
 
 /** The file behind one link. [close] ends the download from any thread. */
 class LinkDownload(private val open: (String) -> HttpURLConnection) : Closeable {

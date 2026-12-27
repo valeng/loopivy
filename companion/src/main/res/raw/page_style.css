@@ -108,6 +108,15 @@ progress::-webkit-progress-value { background: none; }
 #on-tv.waiting .small { display: none; }
 .small { width: auto; min-height: 3rem; padding: 0.5rem 1rem; }
 
+.card { margin-top: 1.5rem; padding: 1.25rem; border-radius: 1rem; background: var(--panel); }
+.card:focus { outline: none; }
+.card h2 { margin: 0 0 0.75rem; }
+.card p { margin: 0.75rem 0; }
+.card ol { margin: 0; padding-inline-start: 1.5rem; }
+.card li { margin-top: 0.5rem; }
+.card button { margin-top: 0.75rem; }
+.card a { color: var(--text); }
+
 #trim h2 { margin: 0 0 1.25rem; font-size: 1.5rem; overflow-wrap: anywhere; }
 video { display: block; width: 100%; max-height: 50vh; border-radius: 0.75rem; background: #000; }
 /* The sides leave room for a handle at the very start or end. A finger on it does not scroll the page. */

@@ -12,12 +12,29 @@ class ReleaseTest {
         val release = releaseIn(answer("v0.2.0", """{"name":"loopivy.apk.sha256","size":78}, $APK"""))!!
 
         assertEquals("0.2.0", release.version.toString())
-        assertEquals(1_388_283L, release.sizeBytes)
-        assertEquals("https://github.com/valeng/loopivy/releases/download/v0.2.0/loopivy.apk", release.apk.address)
-        assertEquals(
-            "https://github.com/valeng/loopivy/releases/download/v0.2.0/loopivy.apk.sha256",
-            release.checksum.address,
-        )
+        assertEquals(1_388_283L, release.app.sizeBytes)
+        assertEquals("$DOWNLOADS/v0.2.0/loopivy.apk", release.app.link.address)
+        assertEquals("$DOWNLOADS/v0.2.0/loopivy.apk.sha256", release.app.checksum.address)
+    }
+
+    @Test
+    fun `the part for YouTube links is the one for the processor, when the release has it`() {
+        val part = """{"name":"loopivy-youtube-arm64-v8a.apk","size":17000000}"""
+        val release = releaseIn(answer("v0.4.0", "$APK, $part"))!!
+
+        val file = release.youTubePart("arm64-v8a")!!
+        assertEquals(17_000_000L, file.sizeBytes)
+        assertEquals("$DOWNLOADS/v0.4.0/loopivy-youtube-arm64-v8a.apk", file.link.address)
+        assertEquals("$DOWNLOADS/v0.4.0/loopivy-youtube-arm64-v8a.apk.sha256", file.checksum.address)
+        assertEquals(HASH, file.checksumIn("$HASH  loopivy-youtube-arm64-v8a.apk"))
+        assertNull(file.checksumIn("$HASH  loopivy.apk"))
+        assertNull(release.youTubePart("x86"))
+    }
+
+    @Test
+    fun `an installed version has its own release`() {
+        val address = "https://api.github.com/repos/valeng/loopivy/releases/tags/v0.4.0"
+        assertEquals(address, releaseAddress(versionOf("0.4.0")!!))
     }
 
     @Test
@@ -55,24 +72,28 @@ class ReleaseTest {
 
     @Test
     fun `the checksum is the one for the APK, as sha256sum writes it`() {
-        assertEquals(HASH, checksumIn("$HASH  loopivy.apk\n"))
-        assertEquals(HASH, checksumIn("${HASH.uppercase()} *loopivy.apk"))
-        assertEquals(HASH, checksumIn("${"0".repeat(64)}  other.apk\n$HASH  loopivy.apk\n"))
+        assertEquals(HASH, app.checksumIn("$HASH  loopivy.apk\n"))
+        assertEquals(HASH, app.checksumIn("${HASH.uppercase()} *loopivy.apk"))
+        assertEquals(HASH, app.checksumIn("${"0".repeat(64)}  other.apk\n$HASH  loopivy.apk\n"))
     }
 
     @Test
     fun `a checksum for something else, or a damaged one, is none`() {
         for (text in listOf(
-            "", HASH, "$HASH  other.apk", "$HASH  loopivy.apk.old", "${HASH.drop(1)}  loopivy.apk",
+            "", HASH, "$HASH  other.apk", "$HASH  loopivy.apk.old", "$HASH  loopivyXapk",
+            "${HASH.drop(1)}  loopivy.apk",
             "a$HASH  loopivy.apk", "g${HASH.drop(1)}  loopivy.apk", "<html>Not found</html>",
         )) {
-            assertNull(text, checksumIn(text))
+            assertNull(text, app.checksumIn(text))
         }
     }
+
+    private val app = releaseIn(answer("v0.2.0", APK))!!.app
 
     private fun answer(tag: String, assets: String) = """{"id":1,"tag_name":"$tag","draft":false,"assets":[$assets]}"""
 
     private companion object {
+        const val DOWNLOADS = "https://github.com/valeng/loopivy/releases/download"
         const val APK = """{"name":"loopivy.apk","size":1388283,"state":"uploaded"}"""
         const val HASH = "07177170a4b3e789afa2496f38de4b5983e5b6b5e3a09f3556e3a6fbb25cf28a"
     }

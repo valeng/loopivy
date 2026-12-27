@@ -30,10 +30,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.tv.material3.Text
 import io.github.valeng.loopivy.companion.QrCode
 import io.github.valeng.loopivy.companion.Transfer
+import io.github.valeng.loopivy.companion.YouTubeProblem
 import io.github.valeng.loopivy.companion.homeNetworkAddress
 import io.github.valeng.loopivy.companion.isRunning
 import java.net.InetAddress
@@ -43,12 +45,15 @@ private const val CODE_GROUP = 4
 /** In squares of the code. Scanners need this much white around it. */
 private const val QR_MARGIN = 4
 
+/** Where the phone's screen leads. */
+class PhoneWays(val toClips: () -> Unit, val toStorage: (RoomFor) -> Unit, val toUpdate: () -> Unit)
+
 /** Adds clips from the phone, and makes the ones play that this TV refuses. */
 @Composable
 fun PhoneScreen(
     clips: Clips,
-    onLeave: () -> Unit,
-    onMakeRoom: (RoomFor) -> Unit,
+    updates: Updates,
+    ways: PhoneWays,
     findAddress: () -> InetAddress? = ::homeNetworkAddress,
 ) {
     var rescuing by remember { mutableStateOf<Rescue?>(null) }
@@ -61,14 +66,14 @@ fun PhoneScreen(
     }
     val rescue = rescuing
     if (rescue == null) {
-        PageOnPhone(clips, onLeave, onMakeRoom, onRescue = { rescuing = it }, findAddress)
+        PageOnPhone(clips, updates, ways, onRescue = { rescuing = it }, findAddress)
     } else {
         val back = { rescuing = null }
         val drop = {
             back()
             clips.rescues.dropLater(listOf(rescue))
         }
-        RescueScreen(clips, rescue, onBack = back, onDrop = drop, onShowClips = onLeave)
+        RescueScreen(clips, rescue, onBack = back, onDrop = drop, onShowClips = ways.toClips)
     }
 }
 
@@ -76,8 +81,8 @@ fun PhoneScreen(
 @Composable
 private fun PageOnPhone(
     clips: Clips,
-    onLeave: () -> Unit,
-    onMakeRoom: (RoomFor) -> Unit,
+    updates: Updates,
+    ways: PhoneWays,
     onRescue: (Rescue) -> Unit,
     findAddress: () -> InetAddress?,
 ) {
@@ -85,9 +90,14 @@ private fun PageOnPhone(
     var attempt by remember { mutableIntStateOf(0) }
     var session by remember { mutableStateOf<PhoneSession?>(null) }
     LifecycleStartEffect(attempt) {
-        session = openPhoneSession(context, findAddress(), clips)
+        // The phone asks from its own thread.
+        val offer = { ContextCompat.getMainExecutor(context).execute(updates::offerPart) }
+        session = openPhoneSession(context, findAddress(), clips, TvYouTube(context, offer))
         onStopOrDispose { session?.close() }
     }
+
+    // The page stays open behind this, so the phone waits for its answer.
+    if (updates.offersPart) return UpdateScreen(updates, updates::leave)
 
     // Nobody touches the remote while a clip arrives, and a sleeping TV would end the transfer.
     TvScreen(stringResource(R.string.phone_title), Modifier.keepScreenOn()) {
@@ -95,10 +105,10 @@ private fun PageOnPhone(
         val code = open?.state?.code
         when {
             open == null -> Message(R.string.phone_no_network, R.string.phone_try_again) { attempt++ }
-            code != null -> CodeToScan(open, code, clips.rescues.waiting, onLeave, onRescue)
+            code != null -> CodeToScan(open, code, clips.rescues.waiting, ways.toClips, onRescue)
             else -> {
-                val makeRoom = onMakeRoom.takeIf { clips.library.clips.isNotEmpty() }
-                Connected(open, clips.rescues.waiting, onLeave, makeRoom, onRescue)
+                val makeRoom = ways.toStorage.takeIf { clips.library.clips.isNotEmpty() }
+                Connected(open, clips.rescues.waiting, ways, makeRoom, onRescue)
             }
         }
     }
@@ -173,7 +183,7 @@ private fun QrPicture(text: String) {
 private fun Connected(
     session: PhoneSession,
     rescues: List<Rescue>,
-    onLeave: () -> Unit,
+    phoneWays: PhoneWays,
     onMakeRoom: ((RoomFor) -> Unit)?,
     onRescue: (Rescue) -> Unit,
 ) {
@@ -185,7 +195,7 @@ private fun Connected(
         keep = stringResource(R.string.phone_stop_keep),
         confirm = stringResource(R.string.phone_stop_confirm),
     )
-    val leave = rememberLeaving(moving, question, onLeave)
+    val leave = rememberLeaving(moving, question, phoneWays.toClips)
 
     TransferStatus(transfer)
     Waiting(rescues)
@@ -195,6 +205,8 @@ private fun Connected(
         toCancel = session::cancelTransfer,
         toMakeRoom = if (roomFor != null && onMakeRoom != null) ({ onMakeRoom(roomFor) }) else null,
         toRescue = rescues.firstOrNull()?.let { { onRescue(it) } },
+        // YouTube changed, and a newer Loopivy may know how.
+        toUpdate = phoneWays.toUpdate.takeIf { (transfer as? Transfer.Failed)?.youTube == YouTubeProblem.BROKEN },
         toAnotherPhone = session::renewCode,
     )
     ConnectedButtons(transfer, ways)
@@ -202,13 +214,15 @@ private fun Connected(
 
 @Composable
 private fun TransferStatus(transfer: Transfer?) {
-    if (transfer is Transfer.Moving) Progress(statusOf(transfer), transfer.percent) else BodyText(statusOf(transfer))
+    val measured = (transfer as? Transfer.Moving).takeIf { transfer !is Transfer.Looking }
+    if (measured != null) Progress(statusOf(measured), measured.percent) else BodyText(statusOf(transfer), ReadingWidth)
 }
 
 @Composable
 private fun statusOf(transfer: Transfer?): String = when (transfer) {
     null -> stringResource(R.string.phone_connected)
     is Transfer.Receiving -> stringResource(R.string.phone_receiving, transfer.name)
+    is Transfer.Looking -> stringResource(R.string.phone_looking)
     is Transfer.Trimming -> stringResource(R.string.phone_trimming, transfer.name)
     is Transfer.Checking -> stringResource(R.string.phone_checking, transfer.name)
     is Transfer.Added ->
@@ -227,6 +241,7 @@ private class ConnectedWays(
     val toCancel: () -> Unit,
     val toMakeRoom: (() -> Unit)?,
     val toRescue: (() -> Unit)?,
+    val toUpdate: (() -> Unit)?,
     val toAnotherPhone: () -> Unit,
 )
 
@@ -246,6 +261,7 @@ private fun ConnectedButtons(transfer: Transfer?, ways: ConnectedWays) {
         } else if (!transfer.isRunning) {
             ways.toMakeRoom?.let { TvButton(stringResource(R.string.phone_make_room), onClick = it) }
             ways.toRescue?.let { TvButton(stringResource(R.string.rescue_open), onClick = it) }
+            ways.toUpdate?.let { TvButton(stringResource(R.string.library_update), onClick = it) }
             TvButton(stringResource(R.string.phone_another), onClick = ways.toAnotherPhone)
         }
     }

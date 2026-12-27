@@ -9,8 +9,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.IntentCompat
 import io.github.valeng.loopivy.companion.openWebsite
-import io.github.valeng.loopivy.core.Release
-import io.github.valeng.loopivy.core.versionOf
 import java.io.File
 import java.net.HttpURLConnection
 import kotlinx.coroutines.CoroutineScope
@@ -30,67 +28,107 @@ sealed interface UpdateState {
 
     /** There is something to install. */
     sealed interface Ready : UpdateState {
-        val release: Release
+        val install: Install
     }
 
-    data class Found(override val release: Release) : Ready
+    data class Found(override val install: Install) : Ready
 
     /** Android does not let Loopivy install apps. */
-    data class NotAllowed(override val release: Release) : Ready
-    data class Downloading(override val release: Release, val percent: Int) : Ready
+    data class NotAllowed(override val install: Install) : Ready
+    data class Downloading(override val install: Install, val percent: Int) : Ready
 
     /** Android asks the user, or is about to. */
-    data class Installing(override val release: Release, val session: Int) : Ready
+    data class Installing(override val install: Install, val session: Int) : Ready
 
     /** Only seen when Loopivy did not replace itself. */
-    data class Installed(val release: Release) : UpdateState
+    data class Installed(val install: Install) : UpdateState
     data class Failed(val problem: UpdateProblem) : UpdateState
 }
 
-/** The update inside the app: look, download, check, and let Android ask. For the main thread. */
-class Updates(private val context: Context, private val open: (String) -> HttpURLConnection = ::openWebsite) {
+/**
+ * The update inside the app: look, download, check, and let Android ask. The part for YouTube links goes the same way.
+ * For the main thread.
+ */
+class Updates(
+    private val context: Context,
+    private val open: (String) -> HttpURLConnection = ::openWebsite,
+    private val programs: () -> File? = context::youTubePrograms,
+    private val freeBytes: () -> Long = context.filesDir::getUsableSpace,
+) {
     private val scope = MainScope()
     private val installer = ApkInstaller(context)
-    private val file = File(context.cacheDir, "update.apk")
+    private val installs = Installs(context, installer, programs, freeBytes)
     private var job: Job? = null
     private var site: ReleaseSite? = null
 
     var state by mutableStateOf<UpdateState>(UpdateState.Idle)
         private set
 
+    /** It is about the part for YouTube links, not about an update. */
+    var offersPart by mutableStateOf(false)
+        private set
+
     val installedVersion: String =
         context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
 
-    fun check() = start(UpdateState.Checking) { gitHub ->
-        val release = withContext(Dispatchers.IO) { gitHub.latest() }
-        if (isNews(release)) UpdateState.Found(release) else UpdateState.UpToDate
+    fun check() = look(forPart = false)
+
+    /** For the version that is installed: Android takes no other part. */
+    fun offerPart() {
+        if (!offersPart) look(forPart = true)
     }
 
-    fun install(release: Release) {
+    /** After a problem. */
+    fun again() = look(offersPart)
+
+    private fun look(forPart: Boolean) {
+        offersPart = forPart
+        start(UpdateState.Checking) { gitHub ->
+            val found = withContext(Dispatchers.IO) {
+                val find = if (forPart) installs::partFor else installs::newerThan
+                find(installedVersion, gitHub)
+            }
+            if (found == null) UpdateState.UpToDate else UpdateState.Found(found)
+        }
+    }
+
+    /** The user is done with it. */
+    fun leave() {
+        cancel()
+        offersPart = false
+        state = UpdateState.Idle
+    }
+
+    fun install(install: Install) {
         if (!context.mayInstallApps()) {
-            state = UpdateState.NotAllowed(release)
+            state = UpdateState.NotAllowed(install)
             return
         }
-        start(UpdateState.Downloading(release, 0)) { gitHub ->
+        start(UpdateState.Downloading(install, 0)) { gitHub ->
             val session = withContext(Dispatchers.IO) {
-                fetch(gitHub, release) { launch(Dispatchers.Main) { state = UpdateState.Downloading(release, it) } }
+                installs.fetch(install, gitHub) { percent ->
+                    launch(Dispatchers.Main) { state = UpdateState.Downloading(install, percent) }
+                }
             }
-            UpdateState.Installing(release, session)
+            // First, because the answer can come at once.
+            state = UpdateState.Installing(install, session)
+            explainedByAndroid { installer.ask(session) }
+            UpdateState.Installing(install, session)
         }
     }
 
     /** Nothing was changed, so the update can be started again. */
     fun cancel() {
-        val release = (state as? UpdateState.Ready)?.release
+        val install = (state as? UpdateState.Ready)?.install
         stop()
         installer.forget()
-        state = if (release == null) UpdateState.Idle else UpdateState.Found(release)
+        state = if (install == null) UpdateState.Idle else UpdateState.Found(install)
     }
 
     /** The user may come back from the settings. */
     fun onReturn() {
         val waiting = state as? UpdateState.NotAllowed ?: return
-        if (context.mayInstallApps()) state = UpdateState.Found(waiting.release)
+        if (context.mayInstallApps()) state = UpdateState.Found(waiting.install)
     }
 
     /** Answers about an update that was cancelled in the meantime are ignored. */
@@ -98,18 +136,12 @@ class Updates(private val context: Context, private val open: (String) -> HttpUR
         val running = state as? UpdateState.Installing ?: return
         if (answer.session != running.session) return
         state = when (answer.installStatus) {
-            PackageInstaller.STATUS_PENDING_USER_ACTION -> if (showsQuestion(answer)) running else NotInstalled
-            PackageInstaller.STATUS_SUCCESS -> UpdateState.Installed(running.release)
-            PackageInstaller.STATUS_FAILURE_ABORTED -> UpdateState.Found(running.release)
+            PackageInstaller.STATUS_PENDING_USER_ACTION -> if (context.showsQuestion(answer)) running else NotInstalled
+            PackageInstaller.STATUS_SUCCESS -> UpdateState.Installed(running.install)
+            PackageInstaller.STATUS_FAILURE_ABORTED -> UpdateState.Found(running.install)
             PackageInstaller.STATUS_FAILURE_STORAGE -> UpdateState.Failed(UpdateProblem.NO_ROOM)
             else -> NotInstalled
         }
-    }
-
-    private fun isNews(release: Release): Boolean {
-        val installed = versionOf(installedVersion)
-        return installed == null || release.version > installed ||
-            context.resources.getBoolean(R.bool.update_offers_same_version)
     }
 
     private fun start(first: UpdateState, action: suspend CoroutineScope.(ReleaseSite) -> UpdateState) {
@@ -122,7 +154,7 @@ class Updates(private val context: Context, private val open: (String) -> HttpUR
             // It still uses the file until it has ended.
             previous?.join()
             val next = try {
-                action(gitHub).also(::askAndroid)
+                action(gitHub)
             } catch (e: UpdateException) {
                 UpdateState.Failed(e.problem)
             } finally {
@@ -138,31 +170,14 @@ class Updates(private val context: Context, private val open: (String) -> HttpUR
         job?.cancel()
         site?.close()
     }
+}
 
-    private fun askAndroid(next: UpdateState) {
-        if (next !is UpdateState.Installing) return
-        // First, because the answer can come at once.
-        state = next
-        explainedByAndroid { installer.ask(next.session) }
-    }
-
-    /** Leaves nothing of ours behind: Android has its own copy when all is well. */
-    private fun fetch(gitHub: ReleaseSite, release: Release, onProgress: (Int) -> Unit): Int = try {
-        installer.forget()
-        gitHub.download(release, file, onProgress)
-        if (!context.packageManager.isRelease(file, release.version)) throw UpdateException(UpdateProblem.NOT_OURS)
-        explainedByAndroid { installer.prepare(file) }
-    } finally {
-        file.delete()
-    }
-
-    /** The question is Android's own, made by the system for this one install. */
-    private fun showsQuestion(answer: Intent): Boolean = try {
-        val question = IntentCompat.getParcelableExtra(answer, Intent.EXTRA_INTENT, Intent::class.java)
-        question?.let { context.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } != null
-    } catch (_: ActivityNotFoundException) {
-        false
-    }
+/** The question is Android's own, made by the system for this one install. */
+private fun Context.showsQuestion(answer: Intent): Boolean = try {
+    val question = IntentCompat.getParcelableExtra(answer, Intent.EXTRA_INTENT, Intent::class.java)
+    question?.let { startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } != null
+} catch (_: ActivityNotFoundException) {
+    false
 }
 
 private val NotInstalled = UpdateState.Failed(UpdateProblem.NOT_INSTALLED)

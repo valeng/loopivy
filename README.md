@@ -75,7 +75,9 @@ The APK ends up in `app/build/outputs/apk/debug/`.
 ## Privacy
 
 No analytics, no accounts, no developer server. Clips stay on the TV. When you paste a link, the TV gets the video
-straight from that website. When you press “Update”, it asks GitHub for the newest version, and at no other time. The page
+straight from that website. It asks GitHub for the
+newest version only when you press “Update”, and for the part that reads YouTube links only when you paste such a link
+without having it. The page
 for adding clips is served by the TV itself, on your home network only, to one phone at a time and only while its screen is open. That connection is not
 encrypted, so use it on a network you trust.
 

@@ -10,11 +10,27 @@
     <string name="page_pick_hint">MP4 files play on almost every TV. They go straight to your TV and do not leave your home network.</string>
     <!-- %1$s is a list such as “HEVC (up to 4K, 60 fps), H.264 (up to 4K, 30 fps)”. -->
     <string name="page_best">This TV plays these kinds of video, the best first: %1$s. A better kind gives a smaller file for the same picture.</string>
-    <string name="page_link_label">Or paste a link to a video file</string>
+    <string name="page_link_label">Or paste a link to a video file or a YouTube video</string>
     <string name="page_link_button">Get the video</string>
-    <string name="page_link_hint">The TV gets it from that website by itself. The link must lead to the file, not to a page with a player.</string>
+    <string name="page_link_hint">The TV gets it from that website by itself. Except for YouTube, the link must lead to the file, not to a page with a player.</string>
     <string name="page_link_stay">The TV is getting the video by itself. Keep “Add from phone” open on the TV. Your phone may sleep.</string>
     <string name="page_getting">The TV is getting it</string>
+    <string name="page_looking">The TV is looking for the video. The first time takes about two minutes, later ones about 20 seconds.</string>
+    <string name="page_notice_title">Before the first YouTube video</string>
+    <string name="page_notice_text">Only get videos that are your own, or that you are allowed to download, such as those with a free licence. Keep to the law and to YouTube’s terms. You are responsible for what you download.</string>
+    <string name="page_notice_terms">YouTube’s terms do not allow downloading without permission from YouTube or the owner. Loopivy is not affiliated with YouTube.</string>
+    <string name="page_notice_link">Read the terms</string>
+    <string name="page_notice_agree">I understand, get the video</string>
+    <string name="page_notice_refuse">Not now</string>
+    <string name="page_part_title">Go on at the TV</string>
+    <string name="page_part_text">YouTube links need an extra part of Loopivy. Your TV now shows how to add it. When it is there, open “Add from phone” on the TV if it is closed, and press “Get the video” here again.</string>
+    <string name="page_guide_title">Get your own video from YouTube</string>
+    <string name="page_guide_open">In the YouTube app on your phone, press your profile picture, then “Your videos”.</string>
+    <string name="page_guide_save">Press the menu next to the video, then “Save to device”.</string>
+    <string name="page_guide_choose">Come back to this page, press “Choose videos” and choose it.</string>
+    <string name="page_guide_others">This works for videos that you uploaded yourself.</string>
+    <string name="page_guide_link">Help from YouTube, also for a computer</string>
+    <string name="page_close">Close</string>
     <string name="page_stay">Keep this page open and the phone awake until the videos are on the TV.</string>
     <string name="page_cancel">Cancel</string>
     <string name="page_waiting">Waiting</string>
@@ -50,10 +66,17 @@
     <string name="page_trim_exact_hint">The clip starts and ends right where you choose. For that the TV makes the video again. That takes a few times as long as the clip, much longer for 4K, and costs a little quality. The sound is left out, and the whole clip stays on the TV.</string>
     <string name="page_trim_exact_no">Not for this clip: your TV could not play it after making it again. It is too large or too fast for that.</string>
     <string name="transfer_unnamed">Clip</string>
+    <!-- Until its real name is known. -->
+    <string name="transfer_youtube">YouTube video</string>
 
     <string name="link_not_a_link">Loopivy cannot use that link. Paste the whole link to a video file. It starts with https://.</string>
     <string name="link_refused">The website did not give the video. The link may be old or need you to sign in. Save the video on your phone and choose it there.</string>
     <string name="link_not_a_video">That link opens something other than a video file, such as a web page. Look for a download link, often one that ends in .mp4.</string>
     <string name="link_no_size">The website does not say how big the video is, so Loopivy cannot check that it fits on this TV. Save the video on your phone and choose it there.</string>
     <string name="link_connection_lost">The TV could not get the whole video from that website. Check the link and the TV’s internet connection, then try again.</string>
+
+    <string name="youtube_limited">YouTube shows this video only to some people, for example after signing in, and Loopivy does not go around that. If it is your own video, save it on your phone and choose it there.</string>
+    <string name="youtube_no_connection">The TV could not reach YouTube, or lost it on the way. Check the TV’s internet connection, then try again.</string>
+    <string name="youtube_no_format">YouTube has no version of this video that Loopivy can use on this TV. Live streams do not work either. If it is your own video, save it on your phone and choose it there.</string>
+    <string name="youtube_broken">YouTube did not give this video to Loopivy. YouTube changes often, and an update of Loopivy can help: open “Update” on the TV. If it is your own video, you can also save it on your phone and choose it there.</string>
 </resources>
