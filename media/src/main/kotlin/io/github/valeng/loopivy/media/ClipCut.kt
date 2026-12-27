@@ -47,7 +47,9 @@ private class Frame(val time: Long, val size: Int)
  * @throws ClipCutException when there is nothing to cut.
  */
 @OptIn(UnstableApi::class)
-class ClipCut(private val file: File, private val startMicros: Long, endMicros: Long) : Cut {
+class ClipCut(private val file: VideoPlace, private val startMicros: Long, endMicros: Long) : Cut {
+    constructor(file: File, startMicros: Long, endMicros: Long) : this(placeOf(file), startMicros, endMicros)
+
     private val frames = readVideo(file) { video, _ ->
         video.seekTo(startMicros, MediaExtractorCompat.SEEK_TO_PREVIOUS_SYNC)
         framesUntil(endMicros, video).completeUntil(endMicros)

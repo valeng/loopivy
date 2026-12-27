@@ -11,6 +11,11 @@ internal const val HEVC_OPEN = "hevc-open.mkv"
 internal const val VP9_WEBM = "vp9.webm"
 
 /**
+ * 20 seconds, laid out like the H.264 files that YouTube has: in pieces of 2 seconds, with a list of them at the start.
+ */
+internal const val H264_IN_PIECES = "h264-in-pieces.mp4"
+
+/**
  * A slow clip of 30 seconds at 10.05 frames per second, with its sound before the video. Built like a file from a
  * phone: the index comes last, and the video data and the header use 64-bit numbers.
  */
