@@ -18,12 +18,17 @@ set "TRIES=0"
 :find
 rem The same TV can be listed twice, and its name can hold spaces: a tab ends the name, and the first one will do.
 set "TV="
-for /f "skip=1 tokens=1,2 delims=	" %%A in ('adb devices') do if not defined TV if "%%B"=="device" set "TV=%%A"
+for /f "skip=1 tokens=1,2 delims=	" %%A in ('adb devices') do if not defined TV if "%%B"=="device" call :take "%%A"
 if defined TV goto :log
 set /a TRIES+=1
 if %TRIES% geq 15 goto :notfound
 ping -n 3 127.0.0.1 >nul
 goto :find
+
+:take
+rem A phone can be connected to this PC too. A TV cannot make calls.
+adb -s "%~1" shell pm list features | findstr /c:"android.hardware.telephony" >nul || set "TV=%~1"
+exit /b 0
 
 :log
 adb -s "%TV%" logcat -G 16M

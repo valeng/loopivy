@@ -1,15 +1,16 @@
-Loopivy 0.3 - what to try before the release
+Loopivy 0.4 - what to try with YouTube links
 
-The APK "loopivy-0.3-rehearsal.apk" is the real Loopivy, signed with the release key, not the debug app. It still says
-0.2.0, so that it can update itself to 0.3.0 later. All of 0.3 was tried in the debug app. This checks the real one.
+"loopivy-0.4-debug.apk" is the test app, with the DEBUG mark. "youtube-part.apk" is its part for YouTube links.
 
-S1. In platform-tools, run "Install on TV.bat". It installs over your Loopivy 0.2.0.
-S2. Open Loopivy, the one without the DEBUG mark. Are all your clips there, and is the same one your wallpaper?
-S3. In Projectivy, with Loopivy (not debug) as the wallpaper source: does the wallpaper play on the home screen?
-S4. Add a video from the phone, and trim it with "Exact start". Does it start where you chose, and look right?
-S5. In Storage, press OK on a big clip and choose "Make it smaller", then "Keep both". Does the small one play?
-S6. Restart the TV. Does the wallpaper come back by itself?
-If the TV says that it could not do something, note the code in brackets at the end of the message.
+Y1. In platform-tools, run "Install on TV.bat". It installs both.
+Y2. Open Loopivy (debug) and "Add from phone". On the phone, paste a link to a YouTube video that is yours or free,
+    such as https://www.youtube.com/watch?v=aqz-KE-bpKQ, and press "Get the video". Read the notice and go on.
+Y3. The first time takes about two minutes. Do the TV and the phone both say what they are doing?
+Y4. When the video is on the TV, Trim opens on the phone. Save a short part and make it your wallpaper.
+Y5. Does it look right in Projectivy, with Loopivy (debug) as the wallpaper source?
+Y6. Paste the link again, and press Back or Home on the TV while it looks. Does Loopivy say what happens?
+Adding the part from inside Loopivy can only be tried with the released 0.4.0.
+If the TV says that it could not do something, note its words.
 
 The steps below are for a first install, with the debug app.
 

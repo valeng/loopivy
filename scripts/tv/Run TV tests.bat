@@ -37,12 +37,14 @@ set "TRIES=0"
 :again
 rem A tab ends the name, which can hold spaces.
 set "TV="
-for /f "skip=1 tokens=1,2 delims=	" %%A in ('adb devices') do if not defined TV if "%%B"=="device" set "TV=%%A"
+set "OTHER="
+for /f "skip=1 tokens=1,2 delims=	" %%A in ('adb devices') do if not defined TV if "%%B"=="device" call :take "%%A"
 if defined TV exit /b 0
 ping -n 4 127.0.0.1 >nul
 rem After a long time, adb can miss a TV that comes back.
 set /a TRIES+=1
-if %TRIES% geq 5 (
+rem Starting adb again would cut off whatever else is connected.
+if not defined OTHER if %TRIES% geq 5 (
   adb devices
   adb mdns services
   adb kill-server
@@ -50,6 +52,11 @@ if %TRIES% geq 5 (
   set "TRIES=0"
 )
 goto :again
+
+:take
+rem A phone can be connected to this PC too, and nothing here may ever reach it.
+adb -s "%~1" shell getprop ro.build.characteristics | findstr /i "tv" >nul && set "TV=%~1" || set "OTHER=1"
+exit /b 0
 
 :check
 rem Letters, digits, _ and - only, so nothing in the file can become another command.
@@ -66,6 +73,8 @@ exit /b 0
 :step
 echo [%TIME%] %STEP% %ARG%
 if "%STEP%"=="install" for %%F in (loopivy-*debug.apk) do adb -s "%TV%" install -r "%%F"
+rem With the part for YouTube links, which a plain install removes.
+if "%STEP%"=="install-part" for %%F in (loopivy-*debug.apk) do adb -s "%TV%" install-multiple -r "%%F" youtube-part.apk
 if "%STEP%"=="open" adb -s "%TV%" shell am start -n %APP%/io.github.valeng.loopivy.MainActivity
 if "%STEP%"=="stop" adb -s "%TV%" shell am force-stop %APP%
 if "%STEP%"=="key" adb -s "%TV%" shell input keyevent KEYCODE_%ARG%
