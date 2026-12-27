@@ -1,19 +1,15 @@
-Loopivy (debug), 0.3 - what to try
+Loopivy 0.3 - what to try before the release
 
-New: "Make it smaller" in Storage, for a clip that takes a lot of room.
+The APK "loopivy-0.3-rehearsal.apk" is the real Loopivy, signed with the release key, not the debug app. It still says
+0.2.0, so that it can update itself to 0.3.0 later. All of 0.3 was tried in the debug app. This checks the real one.
 
-S1. In platform-tools, run "Install on TV.bat". Your clips in Loopivy (debug) stay.
-S2. Open Storage and press OK on a big 4K clip from your phone, best one of about 10 seconds. Is there a button
-    "Make it smaller"? A clip that is small already should not have it.
-S3. Press it, then Start. How long does it take, and how long is the clip? Several minutes is normal for 4K.
-S4. When it is done: which sizes does it show, before and after?
-S5. Choose "Keep both", make the "(small)" clip your wallpaper and look at it on Projectivy's home screen. Is it sharp
-    enough? Are the colours the same? Does it play smoothly, and stand the right way up?
-S6. Do it again with a clip that is your wallpaper, and choose "Delete the large one". Does the small one take its place,
-    and does the home screen show it within about 30 seconds?
-S7. Start once more and press Back. Does it ask first? Then stop. Is nothing added?
-S8. Trim a clip with "Exact start" once more. It uses the same code, so it should still look right.
-If the TV says that it could not do it, note the code in brackets at the end of the message.
+S1. In platform-tools, run "Install on TV.bat". It installs over your Loopivy 0.2.0.
+S2. Open Loopivy, the one without the DEBUG mark. Are all your clips there, and is the same one your wallpaper?
+S3. In Projectivy, with Loopivy (not debug) as the wallpaper source: does the wallpaper play on the home screen?
+S4. Add a video from the phone, and trim it with "Exact start". Does it start where you chose, and look right?
+S5. In Storage, press OK on a big clip and choose "Make it smaller", then "Keep both". Does the small one play?
+S6. Restart the TV. Does the wallpaper come back by itself?
+If the TV says that it could not do something, note the code in brackets at the end of the message.
 
 The steps below are for a first install, with the debug app.
 
