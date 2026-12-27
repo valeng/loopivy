@@ -80,7 +80,7 @@ Kotlin, Compose for TV, Media3. Ship 32-bit and 64-bit ARM and x86 whenever nati
 |---|---|---|
 | `core` | Pure Kotlin rules: library, playlists, schedules, link parsing, releases on GitHub | nothing |
 | `media` | What this TV can play (decoder checks), and cutting a clip: copied, or re-encoded with x264 for an exact start, a smaller file or a version that plays | nothing of ours |
-| `companion` | The phone page: a small web server, its web page, the one-time code, the QR code, downloads from links and the trim screen | `core` |
+| `companion` | The phone page: a small web server, its web page, the one-time code, the QR code, downloads from links, the YouTube cards and the trim screen | `core` |
 | `provider` | The service Projectivy calls | `core`, `projectivy-api` |
 | `app` | TV screens and wiring | all of ours |
 | `source-youtube` | Programs only, no code: yt-dlp with Python and QuickJS, as an optional split APK of Loopivy, one per kind of processor. The app builds and is useful without it | nothing |
@@ -210,7 +210,8 @@ developer verification. For anything else pick the sensible default, say which, 
 - Every release uploads its APK as `loopivy.apk`. Never change that name or the address
   `github.com/valeng/loopivy/releases/latest/download/loopivy.apk`: the Downloader code, 1838996, points there.
 - The updater in every installed Loopivy reads the tag `vX.Y.Z`, `loopivy.apk` and `loopivy.apk.sha256` as `sha256sum`
-  writes it. Keep all three as they are, and the version in the APK the same as in the tag, or old versions cannot update.
+  writes it, and the parts for YouTube links, `loopivy-youtube-<processor>.apk`, each with its own `.sha256`. Keep all of
+  them as they are, and the version in the APK the same as in the tag, or old versions cannot update.
 - SemVer: minor = a finished feature or a library-format change, patch = fixes only, 1.0.0 = the first
   stable release. Every release uses the same key, or TVs cannot update in place. A release has a signed APK, its
   SHA-256 and short notes, and ships only after the owner confirms the TV check.
