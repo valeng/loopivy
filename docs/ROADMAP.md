@@ -59,9 +59,10 @@ when its tests pass **and** the TV check is confirmed.
       phone page shows it. A file or a direct link has only one version, so the rule first has something to choose from
       with the links of 0.4. Checked on the owner's TV (`6a79bea`, 2026-12-27): the page says HEVC, VP9 and H.264, and
       VP9 in 4K at 60 looks good as the wallpaper
-- [ ] HDR clips. Accepted when the hardware decoder and the screen (`Display.getHdrCapabilities()`) both report that kind
-      of HDR, and refused by name everywhere else. The owner's TV showed HLG well through Overflight, and HDR10 reaches
-      its screen too (steps 081 to 083, 2026-12-27). Built and tested; the TV check with a clip in Loopivy is pending
+- [x] HDR clips. Accepted when the hardware decoder and the screen (`Display.getHdrCapabilities()`) both report that
+      kind of HDR, and refused by name everywhere else. Checked on the owner's TV (`7e23019`, 2026-12-27): an HLG clip
+      added from the phone plays as real HDR, and a Dolby Vision one is refused by name. HDR10 reached the screen
+      through Overflight. How HDR looks was judged by the owner, with the same HLG video in Overflight
 - [x] Exact start when trimming, as a choice that re-encodes. Some files have a keyframe only every 8 seconds or so: a
       10-second HEVC sample could start at 0:00 or 0:08 and nowhere else (owner, 2026-12-24). Without the choice, marks
       on the trim screen show where a clip can start. The owner approved x264 (GPL-2.0-or-later) for it on 2026-12-26,
