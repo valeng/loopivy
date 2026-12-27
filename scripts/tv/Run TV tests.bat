@@ -87,4 +87,6 @@ if "%STEP%"=="overflight" if "%ARG%"=="store" adb -s "%TV%" shell am start -a an
 if "%STEP%"=="overflight" if "%ARG%"=="settings" adb -s "%TV%" shell am start -n tv.projectivy.plugin.wallpaperprovider.overflight/.SettingsActivity
 rem Types the address of hdr.m3u over what is in the text field that is open.
 if "%STEP%"=="overflight" if "%ARG%"=="source" adb -s "%TV%" shell "input keycombination 113 29; input keyevent 67; input text https://raw.githubusercontent.com/valeng/loopivy/main/scripts/tv/hdr.m3u"
+rem Why Android ended Loopivy, the newest end first, and how much memory the TV has.
+if "%STEP%"=="ends" adb -s "%TV%" shell "dumpsys activity exit-info %APP%; cat /proc/meminfo" > "%OUT%\%ARG%.txt"
 exit /b 0
