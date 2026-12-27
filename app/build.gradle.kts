@@ -22,7 +22,7 @@ android {
         applicationId = "io.github.valeng.loopivy"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 4
+        versionCode = providers.gradleProperty("loopivy.versionCode").get().toInt()
         versionName = "0.3.0"
     }
 
@@ -58,6 +58,10 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    // Android then unpacks the programs in Loopivy, also those in its optional part for YouTube links, which cannot run
+    // from inside an APK.
+    packaging.jniLibs.useLegacyPackaging = true
 
     buildFeatures.compose = true
     testOptions.unitTests.isIncludeAndroidResources = true

@@ -12,12 +12,25 @@ dependencyResolutionManagement {
     repositories {
         google()
         maven("https://repo1.maven.org/maven2/") { name = "MavenCentral" }
+        // Python's packages: yt-dlp and nothing else.
+        exclusiveContent {
+            forRepository {
+                ivy("https://files.pythonhosted.org/packages/py3/y/") {
+                    name = "PyPI"
+                    patternLayout { artifact("[module]/[classifier]-[revision]-py3-none-any.[ext]") }
+                    metadataSources { artifact() }
+                }
+            }
+            filter { includeGroup("pypi") }
+        }
     }
 }
 
 rootProject.name = "loopivy"
 
 include(":core", ":media", ":companion", ":provider", ":app")
+// Optional: Loopivy builds and works without it.
+include(":source-youtube")
 
 // Third-party source, vendored unchanged. scripts/quality_gates.sh checks its hashes.
 include(":projectivy-api")

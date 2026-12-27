@@ -14,15 +14,16 @@ esac
 scripts/quality_gates.sh
 
 # Packaging over an old APK leaves its unused space in the file, so always package from scratch.
-rm -rf app/build/outputs/apk
+rm -rf app/build/outputs/apk source-youtube/build/outputs/apk
 
-echo "== unit and screen tests, Android lint, debug APK"
+echo "== unit and screen tests, Android lint, debug APKs"
 ./gradlew --quiet :core:test :media:testDebugUnitTest :companion:testDebugUnitTest :provider:testDebugUnitTest \
-  :app:testDebugUnitTest :media:lintDebug :companion:lintDebug :provider:lintDebug :app:lintDebug :app:assembleDebug
+  :app:testDebugUnitTest :media:lintDebug :companion:lintDebug :provider:lintDebug :app:lintDebug :source-youtube:lintDebug \
+  :app:assembleDebug :source-youtube:assembleDebug
 
 if [ "$full" = 1 ]; then
   echo "== mutation tests on core, release build"
-  ./gradlew --quiet :core:pitest :app:lintRelease :app:assembleRelease
+  ./gradlew --quiet :core:pitest :app:lintRelease :app:assembleRelease :source-youtube:assembleRelease
 
   echo "== signing and release notes, with throwaway keys"
   scripts/test_release.sh

@@ -83,12 +83,15 @@ Kotlin, Compose for TV, Media3. Ship 32-bit and 64-bit ARM and x86 whenever nati
 | `companion` | The phone page: a small web server, its web page, the one-time code, the QR code, downloads from links and the trim screen | `core` |
 | `provider` | The service Projectivy calls | `core`, `projectivy-api` |
 | `app` | TV screens and wiring | all of ours |
+| `source-youtube` | Programs only, no code: yt-dlp with Python and QuickJS, as an optional split APK of Loopivy, one per kind of processor. The app builds and is useful without it | nothing |
 | `vendor/projectivy-api` | Third-party API, commit `60ec7b4306ab16dac83ea10ed9b81f5670b51ee3` | — |
 | `vendor/x264` | H.264 encoder in C, commit `31e19f92f00c7003fa115047ce50978bc98c3a0d`. `scripts/build_x264.sh` builds it with the bridge in `media/src/main/cpp` | — |
 
-Create these when their first code lands, not before: `source-youtube` (optional, a split APK of Loopivy with yt-dlp; the
-app must build and be useful without it), `phone` (the optional Android phone app, a separate APK; the TV app must build
-and be useful without it).
+Create this when its first code lands, not before: `phone` (the optional Android phone app, a separate APK; the TV app
+must build and be useful without it).
+
+`app` and `source-youtube` share `loopivy.versionCode` in `gradle.properties`: Android only joins them with the same
+version code and key.
 
 ## Skills
 

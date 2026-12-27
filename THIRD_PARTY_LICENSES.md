@@ -18,6 +18,25 @@ Update this file in the same commit that adds or removes a dependency.
 The word "Loopivy" in the TV banner is drawn with the Inter typeface (SIL Open Font License 1.1). The font itself
 is not in the app.
 
+## In the optional part for YouTube links
+
+Separate programs in `source-youtube`, unchanged. `loopivy.apk` does not hold them.
+
+| Program | Licence |
+|---|---|
+| [youtubedl-android](https://github.com/yausername/youtubedl-android) 0.18.1, whose package of Python and QuickJS is used, without its code | GPL-3.0 |
+| [yt-dlp](https://github.com/yt-dlp/yt-dlp) 2026.12.12 | Unlicense |
+| [yt-dlp-ejs](https://github.com/yt-dlp/ejs) 0.9.0 | Unlicense, with parts under MIT and ISC |
+| [CPython](https://www.python.org) 3.12.11, as built by [Termux](https://github.com/termux/termux-packages) | PSF-2.0 |
+| [QuickJS](https://bellard.org/quickjs/) 2025-04-26 | MIT |
+| Mutagen 1.47.0 | GPL-2.0-or-later, used here as GPL-3.0 |
+| PyCryptodomex 3.23.0 | BSD-2-Clause and public domain |
+| GNU Readline and GDBM, which Termux's Python brings along | GPL-3.0-or-later |
+| OpenSSL 3.5.2 | Apache-2.0 |
+| SQLite, xz, bzip2, zlib, libffi, Expat, ncurses, libcrypt | Public domain, 0BSD, bzip2, Zlib, MIT, MIT, X11, and BSD |
+| LLVM's libc++ | Apache-2.0 with exceptions |
+| Mozilla's list of certificate authorities | MPL-2.0 |
+
 ## Only used to build and test
 
 | Tool | Licence |

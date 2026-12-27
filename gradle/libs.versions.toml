@@ -24,6 +24,10 @@ serialization = "1.13.0"
 core = "1.18.0"
 zxing = "3.5.4"
 media3 = "1.11.2"
+# For YouTube links. yt-dlp is newer than the one inside youtubedl-android, and needs its scripts in the version it names.
+youtubedlAndroid = "0.18.1"
+ytDlp = "2026.12.12"
+ytDlpEjs = "0.9.0"
 
 junit = "4.13.2"
 robolectric = "4.18.1"
@@ -45,6 +49,9 @@ media3-container = { module = "androidx.media3:media3-container", version.ref = 
 media3-inspector = { module = "androidx.media3:media3-inspector", version.ref = "media3" }
 media3-muxer = { module = "androidx.media3:media3-muxer", version.ref = "media3" }
 tv-material = { module = "androidx.tv:tv-material", version.ref = "tvMaterial" }
+youtubedl-android = { module = "io.github.junkfood02.youtubedl-android:library", version.ref = "youtubedlAndroid" }
+yt-dlp = { module = "pypi:yt-dlp", version.ref = "ytDlp" }
+yt-dlp-ejs = { module = "pypi:yt-dlp-ejs", version.ref = "ytDlpEjs" }
 zxing-core = { module = "com.google.zxing:core", version.ref = "zxing" }
 
 junit = { module = "junit:junit", version.ref = "junit" }

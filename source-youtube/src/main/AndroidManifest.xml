@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A part of Loopivy with programs and no code of its own. Android adds it to the installed app by this name.
+     The icon is that of the app: Android never shows a part by itself. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    split="youtube">
+
+    <application
+        android:hasCode="false"
+        tools:ignore="MissingApplicationIcon" />
+</manifest>
