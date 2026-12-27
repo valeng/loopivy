@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-27
+
 ### Added
 - HDR clips, in HDR10, HLG or Dolby Vision, on a TV whose decoder and screen both show that kind. On any other TV,
   Loopivy still refuses them and names the kind.
