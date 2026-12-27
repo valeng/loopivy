@@ -6,7 +6,10 @@ cd "$(dirname "$0")/.."
 unsigned="$PWD/app/build/outputs/apk/release/app-release-unsigned.apk"
 release="$PWD/scripts/release.sh"
 version="$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)"
-[ -f "$unsigned" ] || { echo "Build :app:assembleRelease first." >&2; exit 1; }
+parts="$PWD/source-youtube/build/outputs/apk/release"
+for file in "$unsigned" "$parts"/source-youtube-{armeabi-v7a,arm64-v8a,x86,x86_64}-release-unsigned.apk; do
+  [ -f "$file" ] || { echo "Build :app:assembleRelease and :source-youtube:assembleRelease first." >&2; exit 1; }
+done
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
@@ -43,6 +46,22 @@ refuses "a wrong password" "could not sign" \
   env LOOPIVY_KEYSTORE_PASSWORD=wrong-password bash "$tmp/release.sh" sign "$unsigned" "$tmp/out.apk"
 accepts "the release key" bash "$tmp/release.sh" sign "$unsigned" "$tmp/out.apk" "$version"
 [ -s "$tmp/out.apk" ] || fail "no signed APK"
+
+part="$parts/source-youtube-arm64-v8a-release-unsigned.apk"
+refuses "a part with a key that is not the release key" "not signed with the release key" \
+  bash "$release" sign-part "$part" "$tmp/part.apk" "$tmp/out.apk"
+refuses "Loopivy itself as its part" "not the part for YouTube links" \
+  bash "$tmp/release.sh" sign-part "$unsigned" "$tmp/part.apk" "$tmp/out.apk"
+sdk="$(sed -n 's/^sdk\.dir=//p' local.properties)"
+echo "<manifest xmlns:android='http://schemas.android.com/apk/res/android' package='io.github.valeng.loopivy'
+  android:versionCode='9999'/>" >"$tmp/AndroidManifest.xml"
+"$(find "$sdk/build-tools" -name aapt2 | sort -V | tail -n 1)" link --manifest "$tmp/AndroidManifest.xml" \
+  -I "$(find "$sdk/platforms" -name android.jar | sort -V | tail -n 1)" -o "$tmp/other.apk"
+refuses "a part that Android would not join with the app" "another version code" \
+  bash "$tmp/release.sh" sign-part "$part" "$tmp/part.apk" "$tmp/other.apk"
+[ ! -e "$tmp/part.apk" ] || fail "left a wrong part behind"
+accepts "the part" bash "$tmp/release.sh" sign-part "$part" "$tmp/part.apk" "$tmp/out.apk"
+[ -s "$tmp/part.apk" ] || fail "no signed part"
 if grep -qF "$LOOPIVY_KEYSTORE_PASSWORD" "$tmp/log"; then echo "FAILED: printed the password" >&2; exit 1; fi
 
 # Notes are read from the current folder.

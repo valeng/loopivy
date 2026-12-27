@@ -2,7 +2,8 @@
 # The release steps that .github/workflows/release.yml runs. Run it from the root of the repository.
 #   scripts/release.sh notes X.Y.Z                         prints the release notes
 #   scripts/release.sh sign UNSIGNED.apk OUT.apk [X.Y.Z]   signs, and writes OUT.apk only if every check passes
-# `sign` reads LOOPIVY_KEYSTORE_BASE64 and LOOPIVY_KEYSTORE_PASSWORD, and never prints them.
+#   scripts/release.sh sign-part UNSIGNED.apk OUT.apk APP.apk   the same, for a part for YouTube links that fits APP.apk
+# Signing reads LOOPIVY_KEYSTORE_BASE64 and LOOPIVY_KEYSTORE_PASSWORD, and never prints them.
 set -euo pipefail
 
 # The public certificate of the one release key. TVs refuse an update signed by any other.
@@ -31,10 +32,15 @@ notes() {
     "Loopivy is an unofficial app. It is not affiliated with or endorsed by Projectivy, Google or YouTube."
 }
 
-sign() {
-  local unsigned="$1" out="$2" version="${3:-}" tools signed about expected actual
+find_tools() {
+  find "$(sed -n 's/^sdk\.dir=//p' local.properties)/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -n 1
+}
+
+# Leaves the signed file in $signed, and what it says about itself in $about.
+sign_checked() {
+  local unsigned="$1" tools expected actual
   [ -n "${LOOPIVY_KEYSTORE_BASE64:-}" ] && [ -n "${LOOPIVY_KEYSTORE_PASSWORD:-}" ] || fail "the signing secrets are missing"
-  tools="$(find "$(sed -n 's/^sdk\.dir=//p' local.properties)/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -n 1)"
+  tools="$(find_tools)"
 
   work="$(mktemp -d)"
   trap 'rm -rf "$work"' EXIT
@@ -49,9 +55,29 @@ sign() {
     sed -n 's/.*certificate SHA-256 digest: //p' | sort -u)" || fail "the signature is not valid"
   [ "$actual" = "$expected" ] || fail "not signed with the release key, but with: $actual"
 
-  about="$("$tools/aapt2" dump badging "$signed" | grep '^package: ')"
+  about="$(about "$signed")"
   [[ "$about" == *" name='$APPLICATION_ID' "* ]] || fail "wrong application id: $about"
+}
+
+about() { "$(find_tools)/aapt2" dump badging "$1" | grep '^package: '; }
+version_code() { sed -n "s/.* versionCode='\([0-9]*\)'.*/\1/p" <<<"$1"; }
+
+sign() {
+  local out="$2" version="${3:-}"
+  sign_checked "$1"
   [ -z "$version" ] || [[ "$about" == *" versionName='$version' "* ]] || fail "expected $version, but built: $about"
+
+  mv "$signed" "$out"
+  echo "Signed with the release key. $about"
+}
+
+sign_part() {
+  local out="$2" app
+  app="$(about "$3")"
+  sign_checked "$1"
+  [[ "$about" == *" split='youtube' "* ]] || fail "not the part for YouTube links: $about"
+  [ "$(version_code "$about")" = "$(version_code "$app")" ] ||
+    fail "another version code than the app, so Android would not join them: $about"
 
   mv "$signed" "$out"
   echo "Signed with the release key. $about"
@@ -60,5 +86,7 @@ sign() {
 case "${1:-}:$#" in
   notes:2) notes "$2" ;;
   sign:3 | sign:4) sign "${@:2}" ;;
-  *) echo "Usage: release.sh notes X.Y.Z | release.sh sign UNSIGNED.apk OUT.apk [X.Y.Z]" >&2; exit 2 ;;
+  sign-part:4) sign_part "${@:2}" ;;
+  *) echo "Usage: release.sh notes X.Y.Z | sign UNSIGNED.apk OUT.apk [X.Y.Z] | sign-part UNSIGNED.apk OUT.apk APP.apk" >&2
+    exit 2 ;;
 esac
