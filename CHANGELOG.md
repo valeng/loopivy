@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-28
+
 ### Added
 - Paste a link to a YouTube video on the phone page, and the TV looks for it. You choose how sharp it should be, up to
   the most that your TV plays, such as 4K, and see how much room each version takes. Trim opens by itself afterwards.
