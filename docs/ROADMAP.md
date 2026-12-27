@@ -137,11 +137,16 @@ The owner chose yt-dlp on 2026-12-27, through `youtubedl-android` (GPL-3.0), and
       owner's TV the pair installed over 0.3.0, and the clip and the wallpaper choice stayed
 - [ ] Choose the resolution on the phone before the download (owner, 2026-12-27). The look already knows every format and
       its size, so after it the phone lists those that this TV plays, each with its size, with the sharpest one chosen.
-      That splits the look from the download. Above 1080p YouTube has no H.264: first check that a VP9 file can be cut
+      That splits the look from the download. Above 1080p YouTube has no H.264: first check that a VP9 file can be cut.
+      Built on 2026-12-27 and passes the tests, with VP9 up to 4K (`ClipCutTest` cuts it). TV check pending
 - [ ] Fetch only the wanted part (owner, 2026-12-27). First a trial on the TV, because none of this is proved yet:
       yt-dlp cuts with ffmpeg, which the part does not have, so Loopivy has to fetch the bytes itself. The files without
       sound are in pieces of some seconds (`mp4_dash`), and should have a list of them at the start (`sidx`): read that,
-      then ask only for the pieces around the choice. Without such a list, fetch the whole video as now
+      then ask only for the pieces around the choice. Without such a list, fetch the whole video as now.
+      In the cloud session on 2026-12-27, against a small local server: it needs no reader of that list of our own. With
+      a `DataSource` that asks for 1 MB at a time and keeps what it got, `ClipCut` read files laid out like those of
+      YouTube from the web. For 10 seconds out of two minutes it fetched 13 of 90 MB (H.264) and 19 of 133 MB (VP9), and
+      every frame was there. Still open on the TV: whether YouTube answers such requests, and how fast
 - [ ] Choose that part on the phone before the download, with a start and an end over YouTube's own small still pictures
       (`storyboard` in the look). They are some seconds apart, so Trim still opens afterwards for the exact cut
 - [ ] A second rehearsal and TV check after these, then 0.4.0
