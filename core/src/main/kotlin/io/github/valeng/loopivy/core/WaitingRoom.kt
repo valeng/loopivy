@@ -15,6 +15,8 @@ public class WaitingRoom internal constructor(private val directory: File) {
     public var videos: List<RefusedVideo> = emptyList()
         private set
 
+    internal val sizeBytes: Long get() = videos.sumOf { it.file.length() }
+
     /** Keeps the file of a video. For the `verify` step of an import that is about to refuse it. */
     @Synchronized
     public fun add(name: String, incoming: File): RefusedVideo {
@@ -33,7 +35,7 @@ public class WaitingRoom internal constructor(private val directory: File) {
     /** The oldest go until [neededBytes] are free. None go when that is not enough. */
     @Synchronized
     internal fun makeRoom(neededBytes: Long, freeBytes: () -> Long) {
-        if (freeBytes() + videos.sumOf { it.file.length() } < neededBytes) return
+        if (freeBytes() + sizeBytes < neededBytes) return
         while (freeBytes() < neededBytes && videos.isNotEmpty()) drop(videos.first())
     }
 }

@@ -212,25 +212,6 @@ private fun Connected(
     ConnectedButtons(transfer, ways)
 }
 
-@Composable
-private fun TransferStatus(transfer: Transfer?) {
-    val measured = (transfer as? Transfer.Moving).takeIf { transfer !is Transfer.Looking }
-    if (measured != null) Progress(statusOf(measured), measured.percent) else BodyText(statusOf(transfer), ReadingWidth)
-}
-
-@Composable
-private fun statusOf(transfer: Transfer?): String = when (transfer) {
-    null -> stringResource(R.string.phone_connected)
-    is Transfer.Receiving -> stringResource(R.string.phone_receiving, transfer.name)
-    is Transfer.Looking -> stringResource(R.string.phone_looking)
-    is Transfer.Trimming -> stringResource(R.string.phone_trimming, transfer.name)
-    is Transfer.Checking -> stringResource(R.string.phone_checking, transfer.name)
-    is Transfer.Added ->
-        listOfNotNull(stringResource(R.string.phone_added, transfer.name), transfer.change).joinToString(" ")
-    is Transfer.Cancelled -> stringResource(R.string.phone_cancelled, transfer.name)
-    is Transfer.Failed -> stringResource(R.string.phone_failed, transfer.name, transfer.reason)
-}
-
 /** Null unless the last clip did not fit. */
 private fun Transfer?.roomNeeded(): RoomFor? =
     (this as? Transfer.Failed)?.run { neededBytes?.let { RoomFor(name, it) } }

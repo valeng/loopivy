@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.valeng.loopivy.core.ClipSource
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.net.HttpURLConnection
 import java.net.InetAddress
 import java.net.URL
@@ -86,6 +87,8 @@ internal abstract class PhonePageFixture {
 
         override var bestVideo = ""
 
+        override var roomBytes = Long.MAX_VALUE
+
         val files = mutableMapOf<String, File>()
 
         val pictures = mutableMapOf<String, ByteArray>()
@@ -144,7 +147,11 @@ internal abstract class PhonePageFixture {
         @Volatile var closed = false
 
         /** What a look at the video gives. */
-        @Volatile var answer: () -> ClipSource = { throw YouTubeException(YouTubeProblem.BROKEN) }
+        @Volatile var look: () -> FoundVideo = { throw YouTubeException(YouTubeProblem.BROKEN) }
+
+        @Volatile var fetch: () -> InputStream = { throw YouTubeException(YouTubeProblem.BROKEN) }
+
+        @Volatile var fetched: VideoVersion? = null
 
         override fun agree() {
             need = null
@@ -155,9 +162,14 @@ internal abstract class PhonePageFixture {
         }
 
         override fun video(address: String) = object : YouTubeVideo {
-            override fun open(): ClipSource {
+            override fun lookUp(): FoundVideo {
                 asked = address
-                return answer()
+                return look()
+            }
+
+            override fun open(version: VideoVersion): InputStream {
+                fetched = version
+                return fetch()
             }
 
             override fun close() {

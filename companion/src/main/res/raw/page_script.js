@@ -15,7 +15,6 @@ let request = null; // The upload that is running.
 let cancelled = false;
 let sending = false;
 let shownOnTv = '[]';
-let isFromYouTube = false; // The video that came last.
 
 function show(part, message = '') {
   at('connect').hidden = part !== 'connect';
@@ -138,9 +137,37 @@ function showCard(name) {
   at(name).scrollIntoView({ block: 'nearest' });
 }
 
+const sizeOf = (bytes) => (bytes < 1e9 ? `${Math.round(bytes / 1e6)} MB` : `${(bytes / 1e9).toFixed(1)} GB`);
+const RESOLUTIONS = { 2160: '4K', 4320: '8K' };
+
+/** Lets the user choose from what YouTube has. The sharpest one that fits is chosen at first. */
+function askForVersion({ name, versions }) {
+  const best = versions.find(({ fits }) => fits);
+  at('found').textContent = name;
+  at('choices').replaceChildren(...versions.map((version) => {
+    const { id, lines, speed, bytes, fits } = version;
+    const choice = document.createElement('input');
+    Object.assign(choice, { type: 'radio', name: 'version', value: id, required: true, disabled: !fits, checked: version === best });
+    const size = document.createElement('span');
+    size.textContent = fits ? sizeOf(bytes) : `${sizeOf(bytes)}, ${texts.versionsFull}`;
+    const label = document.createElement('label');
+    label.append(choice, (RESOLUTIONS[lines] || `${lines}p`) + (speed > 30 ? `, ${speed} fps` : ''), size);
+    return label;
+  }));
+  at('versions-none').hidden = Boolean(best);
+  at('versions').querySelector('.main').hidden = !best;
+  showCard('versions');
+}
+
 /** Returns whether the clip is on the TV. */
 async function finish(row, onRunning) {
-  const { status, reason, guide } = await outcome(onRunning);
+  const transfer = await outcome(onRunning);
+  const { status, reason, guide } = transfer;
+  if (status === 'found') {
+    row.drop();
+    askForVersion(transfer);
+    return false;
+  }
   if (guide) showCard('guide');
   cancelled = status === 'cancelled'; // On the TV. The clips that are still waiting stay here too.
   row.finish(status === 'added' ? 'added' : 'failed', reason || texts[status] || texts.gone);
@@ -182,20 +209,17 @@ async function askFor(path, body, row, doing) {
     return false;
   }
   if (status !== 202) {
-    row.finish('failed', { 404: texts.deleted, 409: texts.busy }[status] || texts.gone);
+    row.finish('failed', { 404: texts.deleted, 409: texts.busy, 410: texts.versionsGone }[status] || texts.gone);
     return false;
   }
   return finish(row, ({ percent, looking }) => {
-    if (looking) {
-      isFromYouTube = true;
-      return row.show(0, texts.looking);
-    }
+    if (looking) return row.show(0, texts.looking);
     row.show(percent ?? 100, percent === undefined ? texts.checking : `${doing}: ${percent} %`);
   });
 }
 
-async function sendLink(link, row) {
-  if (await askFor('link', link, row, texts.getting)) at('address').value = '';
+async function get(path, body, row) {
+  if (await askFor(path, body, row, texts.getting)) at('address').value = '';
 }
 
 function textRow(name, status) {
@@ -277,12 +301,21 @@ at('link').addEventListener('submit', async (event) => {
   event.preventDefault();
   const link = at('address').value.trim();
   showCard('');
-  isFromYouTube = false;
+  await sendAll([[link, (row) => get('link', link, row)]], texts.linkStay);
+});
+at('versions').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const version = new FormData(event.target).get('version');
+  showCard('');
   const known = new Set(JSON.parse(shownOnTv).map(({ id }) => id));
-  await sendAll([[link, (row) => sendLink(link, row)]], texts.linkStay);
+  await sendAll([[at('found').textContent, (row) => get('version', version, row)]], texts.linkStay);
   // Always a whole video, and a wallpaper is a short part of it.
-  const added = isFromYouTube && JSON.parse(shownOnTv).find(({ id }) => !known.has(id));
+  const added = JSON.parse(shownOnTv).find(({ id }) => !known.has(id));
   if (added) await openTrim(added);
+});
+at('get-none').addEventListener('click', () => {
+  showCard('');
+  stopTransfer();
 });
 at('agree').addEventListener('click', async () => {
   try {
@@ -291,8 +324,9 @@ at('agree').addEventListener('click', async () => {
   } catch { /* The page says by itself that the TV is away. */ }
 });
 document.querySelectorAll('.card .close').forEach((button) => button.addEventListener('click', () => showCard('')));
+const stopTransfer = () => fetch('transfer', { method: 'DELETE', headers: { 'X-Loopivy-Session': session } }).catch(() => {});
 at('cancel').addEventListener('click', () => {
-  if (!request) return fetch('transfer', { method: 'DELETE', headers: { 'X-Loopivy-Session': session } }).catch(() => {});
+  if (!request) return stopTransfer();
   cancelled = true;
   request.abort();
 });
@@ -310,4 +344,15 @@ async function start() {
 }
 window.addEventListener('hashchange', start);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
-window.addEventListener('load', () => start().then(keepWatching)); // After trim.js.
+/** A phone can drop the page while the TV looks for a video. That look took long, so what it found is not lost. */
+async function pickUp() {
+  if (!session) return;
+  const transfer = await outcome();
+  if (transfer.status === 'found' && !sending) askForVersion(transfer);
+}
+window.addEventListener('load', () => { // After trim.js.
+  start().then(() => {
+    keepWatching();
+    pickUp();
+  });
+});

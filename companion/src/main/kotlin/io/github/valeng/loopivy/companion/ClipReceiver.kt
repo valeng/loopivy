@@ -22,8 +22,6 @@ import kotlin.concurrent.thread
 import org.json.JSONException
 import org.json.JSONObject
 
-private const val ACCEPTED = 202
-private const val CONFLICT = 409
 private const val LENGTH_REQUIRED = 411
 private const val TOO_LARGE = 413
 private const val BAD_REQUEST = 400
@@ -40,6 +38,9 @@ interface ClipTarget {
 
     /** The kinds of video that suit this TV, the best first, for the user. Empty when the TV does not say. */
     val bestVideo: String
+
+    /** The largest video that fits now. */
+    val roomBytes: Long
 
     /**
      * Copies, checks and adds the clip. [onProgress] gets the bytes received so far.
@@ -73,11 +74,12 @@ interface ClipTarget {
 internal class ClipReceiver(
     private val resources: Resources,
     private val target: ClipTarget,
-    private val youTube: YouTube,
+    youTube: YouTube,
     private val openLink: (String) -> HttpURLConnection,
     onChange: () -> Unit,
 ) {
     private val running = RunningTransfer(target::explain, onChange)
+    private val youTubeDesk = YouTubeDesk(youTube, running, resources.getString(R.string.transfer_youtube), ::receive)
 
     val transfer: Transfer? get() = running.latest
 
@@ -95,30 +97,25 @@ internal class ClipReceiver(
     }
 
     /** Answers at once. The TV goes on by itself, also while the phone sleeps. */
-    fun fetch(request: HttpRequest): Int = withText(request) { text ->
+    fun order(request: HttpRequest): Int = when (request.route) {
+        "POST /link" -> withText(request, ::fetch)
+        // The id of a version that the TV just found.
+        "POST /version" -> withText(request, youTubeDesk::get)
+        "POST /trim" -> withText(request, ::trim)
+        else -> NOT_FOUND
+    }
+
+    private fun fetch(text: String): Int {
         val address = youTubeAddressOf(text)
-        val need = if (address == null) null else youTube.need
-        if (need == YouTubeNeed.PART) youTube.offerPart()
-        when {
-            need != null -> need.status
-            address != null -> start { lookFor(youTube.video(address)) }
-            else -> start { download(webLinkOf(text)) }
-        }
+        return if (address == null) running.start { download(webLinkOf(text)) } else youTubeDesk.lookFor(address)
     }
 
-    /** Answers at once, like [fetch]. */
-    fun trim(request: HttpRequest): Int = withText(request) { text ->
-        val wanted = trimIn(text)
-        val clip = target.clips.find { it.id == wanted?.clipId }
-        when {
-            wanted == null -> BAD_REQUEST
-            clip == null -> NOT_FOUND
-            else -> start { cut(wanted.copy(name = trimmedNameOf(clip.name, wanted.startMicros, wanted.endMicros))) }
-        }
+    private fun trim(text: String): Int {
+        val wanted = trimIn(text) ?: return BAD_REQUEST
+        val clip = target.clips.find { it.id == wanted.clipId }
+        val name = trimmedNameOf(clip?.name.orEmpty(), wanted.startMicros, wanted.endMicros)
+        return if (clip == null) NOT_FOUND else running.start { cut(wanted.copy(name = name)) }
     }
-
-    private fun start(action: () -> Unit): Int =
-        if (running.reserve()) ACCEPTED.also { action() } else CONFLICT
 
     private fun take(request: HttpRequest, size: Long, socket: Socket) {
         val name = begin(clipNameOf(Uri.decode(request.headers["x-loopivy-name"].orEmpty())), socket)
@@ -134,20 +131,6 @@ internal class ClipReceiver(
                 running.finish {
                     val (size, video) = it.start(link ?: throw LinkException(LinkProblem.NOT_A_LINK))
                     receive(ClipSource(name, size, checkedVideo(video) { LinkException(LinkProblem.NOT_A_VIDEO) }))
-                }
-            }
-        }
-    }
-
-    private fun lookFor(video: YouTubeVideo) {
-        val unknown = resources.getString(R.string.transfer_youtube)
-        running.begin(Transfer.Looking(unknown), video)
-        thread(name = "youtube", isDaemon = true) {
-            video.use {
-                running.finish {
-                    val source = it.open()
-                    running.show(Transfer.Receiving(source.name, 0))
-                    receive(source)
                 }
             }
         }

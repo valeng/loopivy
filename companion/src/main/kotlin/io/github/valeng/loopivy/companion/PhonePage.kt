@@ -80,7 +80,7 @@ class PhonePage(
 
     private fun show(request: HttpRequest): HttpResponse = when (request.route) {
         "GET /clips" -> target.clips.toResponse()
-        "GET /transfer" -> receiver.transfer.toResponse()
+        "GET /transfer" -> receiver.transfer.toResponse(target.roomBytes)
         "GET /trim" -> trimDesk.open(request.clip)
         "GET /picture" -> target.pictureOf(request.clip)?.let(::pictureResponse) ?: HttpResponse(NOT_FOUND)
         else -> HttpResponse(NOT_FOUND)
@@ -90,11 +90,9 @@ class PhonePage(
 
     private fun change(request: HttpRequest, socket: Socket): Int = when (request.route) {
         "POST /clips" -> receiver.receive(request, socket)
-        "POST /link" -> receiver.fetch(request)
-        "POST /trim" -> receiver.trim(request)
         "POST /youtube" -> OK.also { youTube.agree() }
         "DELETE /transfer" -> OK.also { cancelTransfer() }
-        else -> NOT_FOUND
+        else -> receiver.order(request)
     }
 
     private fun admits(session: String): Boolean {

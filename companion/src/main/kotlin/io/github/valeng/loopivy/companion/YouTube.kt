@@ -1,7 +1,7 @@
 package io.github.valeng.loopivy.companion
 
-import io.github.valeng.loopivy.core.ClipSource
 import java.io.Closeable
+import java.io.InputStream
 
 private const val PRECONDITION_REQUIRED = 428
 private const val FAILED_DEPENDENCY = 424
@@ -34,15 +34,28 @@ interface YouTube {
     fun video(address: String): YouTubeVideo
 }
 
-/** One video on YouTube. [close] ends all work on it, from any thread. */
+/** One video on YouTube. [close] ends all work on it, from any thread. Between the two steps nothing runs. */
 interface YouTubeVideo : Closeable {
     /**
-     * Looks the video up, which can take two minutes, and starts to fetch it.
+     * Looks the video up, which can take two minutes.
      *
      * @throws YouTubeException when YouTube does not give it.
      */
-    fun open(): ClipSource
+    fun lookUp(): FoundVideo
+
+    /**
+     * Starts to fetch one of the versions from [lookUp].
+     *
+     * @throws YouTubeException also while reading, when YouTube breaks off.
+     */
+    fun open(version: VideoVersion): InputStream
 }
+
+/** [versions] has at least one, the sharpest first. This TV plays them all. */
+class FoundVideo(val name: String, val versions: List<VideoVersion>)
+
+/** [lines] is what people call the resolution, such as 1080, and [speed] is in pictures per second. */
+data class VideoVersion(val id: String, val lines: Int, val speed: Int, val sizeBytes: Long)
 
 /** Why YouTube gave no clip. [text] says what to do, for the user. */
 enum class YouTubeProblem(val text: Int) {

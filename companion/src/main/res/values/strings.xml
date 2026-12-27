@@ -24,6 +24,11 @@
     <string name="page_notice_refuse">Not now</string>
     <string name="page_part_title">Go on at the TV</string>
     <string name="page_part_text">YouTube links need an extra part of Loopivy. Your TV now shows how to add it. When it is there, open “Add from phone” on the TV if it is closed, and press “Get the video” here again.</string>
+    <string name="page_versions_text">How sharp should it be? A sharper video takes more room and more time. The TV gets the whole video, and then you trim it here.</string>
+    <string name="page_versions_full">too large</string>
+    <string name="page_versions_none">None of these fits on the TV now. Delete a clip on the TV, then press “Get the video” again.</string>
+    <string name="page_versions_get">Get this one</string>
+    <string name="page_versions_gone">The TV has let go of this video. Press “Get the video” again.</string>
     <string name="page_guide_title">Get your own video from YouTube</string>
     <string name="page_guide_open">In the YouTube app on your phone, press your profile picture, then “Your videos”.</string>
     <string name="page_guide_save">Press the menu next to the video, then “Save to device”.</string>

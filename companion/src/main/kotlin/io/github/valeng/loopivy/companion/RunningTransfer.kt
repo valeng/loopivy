@@ -6,6 +6,8 @@ import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
 
 private const val ALL = 100
+private const val ACCEPTED = 202
+internal const val CONFLICT = 409
 
 /** The one clip that is on its way into the library, as both screens follow it. */
 internal class RunningTransfer(private val explain: (IOException) -> String, private val onChange: () -> Unit) {
@@ -28,6 +30,9 @@ internal class RunningTransfer(private val explain: (IOException) -> String, pri
     /** Whether it is this clip's turn. If so, [finish] has to follow. */
     fun reserve(): Boolean = busy.compareAndSet(false, true)
 
+    /** Answers with an HTTP status. When it is this clip's turn, [action] has to lead to [finish] or [end]. */
+    fun start(action: () -> Unit): Int = if (reserve()) ACCEPTED.also { action() } else CONFLICT
+
     /** From here on both screens show the clip, and it can be cancelled. */
     fun begin(first: Transfer.Moving, source: Closeable) {
         cancelled = false
@@ -42,10 +47,15 @@ internal class RunningTransfer(private val explain: (IOException) -> String, pri
     }
 
     /** [add] returns what the TV changed about the clip, for the user, or null. */
-    fun finish(add: () -> String?) {
+    fun finish(add: () -> String?) = end {
+        val change = add()
+        Transfer.Added(name, change)
+    }
+
+    /** Like [finish], when nothing is added yet. */
+    fun end(action: () -> Transfer) {
         try {
-            val change = add()
-            latest = Transfer.Added(name, change)
+            latest = action()
         } catch (e: IOException) {
             latest = if (cancelled) Transfer.Cancelled(name) else failed(e)
         } finally {
@@ -66,8 +76,12 @@ internal class RunningTransfer(private val explain: (IOException) -> String, pri
 
     /** Nothing is added, unless the whole clip is already there. */
     fun cancel() {
-        val running = connection ?: return
+        val running = connection ?: return forget()
         cancelled = true
         running.close()
+    }
+
+    private fun forget() {
+        if (latest is Transfer.Found) latest = Transfer.Cancelled(name)
     }
 }

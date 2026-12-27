@@ -20,6 +20,10 @@ sealed interface Transfer {
         override val percent get() = 0
     }
 
+    /** YouTube has it. The TV waits for the user to choose one of [versions], and does nothing meanwhile. */
+    data class Found(override val name: String, val versions: List<VideoVersion>, internal val video: YouTubeVideo) :
+        Transfer
+
     /** The TV is cutting it out of another clip. */
     data class Trimming(override val name: String, override val percent: Int) : Moving
 
@@ -57,21 +61,32 @@ private val Transfer?.reason: String?
         else -> null
     }
 
-/** What `page.js` reads. */
-internal fun Transfer?.toResponse(): HttpResponse {
-    val status = when (this) {
+private val Transfer?.status: String
+    get() = when (this) {
         is Transfer.Moving, is Transfer.Checking -> "running"
+        is Transfer.Found -> "found"
         is Transfer.Added -> "added"
         is Transfer.Cancelled -> "cancelled"
         is Transfer.Failed -> "failed"
         null -> "none"
     }
+
+/** What `page.js` reads. */
+internal fun Transfer?.toResponse(roomBytes: Long): HttpResponse {
     val json = JSONObject().put("status", status).put("reason", reason.orEmpty())
         .put("looking", this is Transfer.Looking)
         .put("guide", (this as? Transfer.Failed)?.youTube != null)
     if (this is Transfer.Moving && this !is Transfer.Looking) json.put("percent", percent)
+    if (this is Transfer.Found) json.put("name", name).put("versions", versions.toJson(roomBytes))
     return jsonResponse(json)
 }
+
+private fun List<VideoVersion>.toJson(roomBytes: Long) = JSONArray(
+    map {
+        JSONObject().put("id", it.id).put("lines", it.lines).put("speed", it.speed)
+            .put("bytes", it.sizeBytes).put("fits", it.sizeBytes <= roomBytes)
+    },
+)
 
 internal fun List<TvClip>.toResponse(): HttpResponse = jsonResponse(
     JSONArray(

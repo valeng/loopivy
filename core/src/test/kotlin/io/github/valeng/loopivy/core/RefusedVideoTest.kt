@@ -85,6 +85,15 @@ class RefusedVideoTest {
     }
 
     @Test
+    fun `the room for a new video is what is free without them`() {
+        val store = open()
+        refuse(store, "Beach", 30)
+
+        assertEquals(100, store.roomBytes)
+        assertEquals("asking changes nothing", 1, store.waitingRoom.videos.size)
+    }
+
+    @Test
     fun `a clip made on the TV does not push them out, because it is made from one`() {
         val store = open()
         refuse(store, "Beach", 60)

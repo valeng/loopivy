@@ -6,6 +6,8 @@ import android.media.MediaFormat
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
@@ -37,6 +39,17 @@ class BestVideoTest {
         addDecoder(H264, 1280, 720, speed = 30)
 
         assertEquals("H.264 (up to 720p, 30 fps)", best())
+    }
+
+    @Test
+    fun `each kind has its own limits`() {
+        addDecoder(H264, 1920, 1088, profile = CodecProfileLevel.AVCProfileHigh, speed = 30)
+        addDecoder(VP9, 3840, 2160)
+
+        assertTrue(playsVideo(H264, 1920, 1080, 30))
+        assertFalse(playsVideo(H264, 1920, 1080, 60))
+        assertTrue(playsVideo(VP9, 3840, 2160, 60))
+        assertFalse(playsVideo(AV1, 640, 360, 30))
     }
 
     @Test

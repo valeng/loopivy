@@ -131,6 +131,9 @@ public class LibraryStore internal constructor(
         }
     }
 
+    /** The largest video that [import] has room for now. */
+    public val roomBytes: Long get() = freeBytes() + waitingRoom.sizeBytes - RESERVED_BYTES
+
     /** Measured now, because other apps fill the TV too. */
     public fun storage(): Storage = Storage(library.clips.sumOf(Clip::sizeBytes), freeBytes(), totalBytes())
 

@@ -22,6 +22,8 @@
   data-gone="{{gone}}"
   data-unlinked="{{unlinked}}"
   data-wallpaper="{{wallpaper}}"
+  data-versions-full="{{versions_full}}"
+  data-versions-gone="{{versions_gone}}"
   data-trim="{{trim}}"
   data-trim-named="{{trim_named}}"
   data-trim-length="{{trim_length}}"
@@ -65,6 +67,14 @@
       <p>{{part_text}}</p>
       <button class="close" type="button">{{close}}</button>
     </div>
+    <form id="versions" class="card" role="region" tabindex="-1" aria-labelledby="found" hidden>
+      <h2 id="found"></h2>
+      <p id="versions-hint">{{versions_text}}</p>
+      <div id="choices" role="radiogroup" aria-labelledby="versions-hint"></div>
+      <p id="versions-none">{{versions_none}}</p>
+      <button class="main">{{versions_get}}</button>
+      <button id="get-none" type="button">{{notice_refuse}}</button>
+    </form>
     <div id="sending">
       <ul id="clips" aria-live="polite"></ul>
       <div id="running" hidden>

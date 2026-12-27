@@ -77,6 +77,8 @@ class Clips(
 
     override val bestVideo: String get() = bestVideoHere(context.resources)
 
+    override val roomBytes: Long get() = store.roomBytes
+
     fun fileOf(clip: Clip): File = store.fileOf(clip)
 
     override fun add(source: ClipSource, onProgress: (Long) -> Unit): String? {
