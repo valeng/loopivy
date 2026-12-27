@@ -36,6 +36,7 @@ import io.github.valeng.loopivy.media.exactCut
 import io.github.valeng.loopivy.media.hdrOfScreen
 import io.github.valeng.loopivy.media.makePlayable
 import io.github.valeng.loopivy.media.pictureOf
+import io.github.valeng.loopivy.media.playWithoutDolbyVision
 import io.github.valeng.loopivy.media.playableVersionsOf
 import io.github.valeng.loopivy.media.repairSpeed
 import io.github.valeng.loopivy.media.shrinkOf
@@ -54,6 +55,7 @@ class Clips(
     private val context: Context,
     private val store: LibraryStore,
     private val verify: (File) -> Unit = { makePlayable(it, hdrOfScreen(context)) },
+    private val withoutDolby: (File) -> String? = { playWithoutDolbyVision(it, hdrOfScreen(context)) },
     private val repair: (File) -> Boolean = ::repairSpeed,
     val findShrink: (File) -> Shrink? = ::shrinkOf,
     findPlayable: (File) -> List<Shrink> = ::playableVersionsOf,
@@ -76,13 +78,20 @@ class Clips(
 
     fun fileOf(clip: Clip): File = store.fileOf(clip)
 
-    override fun add(source: ClipSource, onProgress: (Long) -> Unit) {
+    override fun add(source: ClipSource, onProgress: (Long) -> Unit): String? {
+        var hdr: String? = null
         try {
-            change { import(source, onProgress) { rescues.verifyOrKeep(source.name, it) } }
+            change {
+                import(source, onProgress) {
+                    hdr = withoutDolby(it)
+                    rescues.verifyOrKeep(source.name, it)
+                }
+            }
         } finally {
             // Some may have made room for this one.
             rescues.update()
         }
+        return hdr?.let { context.getString(R.string.phone_without_dolby, it) }
     }
 
     override fun fileOf(clipId: String): File? = store.library.clips.find { it.id == clipId }?.let(store::fileOf)

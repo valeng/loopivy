@@ -43,9 +43,10 @@ interface ClipTarget {
     /**
      * Copies, checks and adds the clip. [onProgress] gets the bytes received so far.
      *
+     * @return what the TV changed about the clip, for the user, or null.
      * @throws IOException when it does not work out. Nothing may be left behind then.
      */
-    fun add(source: ClipSource, onProgress: (Long) -> Unit)
+    fun add(source: ClipSource, onProgress: (Long) -> Unit): String?
 
     /** The video itself, or null when the clip is not on the TV any more. */
     fun fileOf(clipId: String): File?
@@ -141,7 +142,10 @@ internal class ClipReceiver(
     private fun cut(trim: Trim) {
         running.begin(Transfer.Trimming(trim.name, 0)) {}
         thread(name = "trim", isDaemon = true) {
-            running.finish(trim.name) { target.trim(trim) { running.show(Transfer.Trimming(trim.name, it)) } }
+            running.finish(trim.name) {
+                target.trim(trim) { running.show(Transfer.Trimming(trim.name, it)) }
+                null
+            }
         }
     }
 

@@ -185,6 +185,19 @@ internal class PhonePageTest : PhonePageFixture() {
     }
 
     @Test
+    fun `both screens hear what the TV changed about a clip`() {
+        val session = connect()
+        library.change = "Shows as HLG."
+
+        upload(video, session)
+
+        assertEquals("Shows as HLG.", (page.state.transfer as Transfer.Added).change)
+        val seen = transferSeenBy(session)
+        assertEquals("added", seen.getString("status"))
+        assertEquals("Shows as HLG.", seen.getString("reason"))
+    }
+
+    @Test
     fun `a file without a name still gets one`() {
         upload(video, connect(), "")
         assertEquals(resources.getString(R.string.transfer_unnamed), library.receivedName)

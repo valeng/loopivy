@@ -41,10 +41,10 @@ internal class RunningTransfer(private val explain: (IOException) -> String, pri
         if (next != latest) latest = next
     }
 
-    fun finish(name: String, add: () -> Unit) {
+    /** [add] returns what the TV changed about the clip, for the user, or null. */
+    fun finish(name: String, add: () -> String?) {
         try {
-            add()
-            latest = Transfer.Added(name)
+            latest = Transfer.Added(name, add())
         } catch (e: IOException) {
             val neededBytes = (e as? NotEnoughSpaceException)?.neededBytes
             latest = if (cancelled) Transfer.Cancelled(name) else Transfer.Failed(name, explain(e), neededBytes)

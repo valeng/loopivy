@@ -211,7 +211,8 @@ private fun statusOf(transfer: Transfer?): String = when (transfer) {
     is Transfer.Receiving -> stringResource(R.string.phone_receiving, transfer.name)
     is Transfer.Trimming -> stringResource(R.string.phone_trimming, transfer.name)
     is Transfer.Checking -> stringResource(R.string.phone_checking, transfer.name)
-    is Transfer.Added -> stringResource(R.string.phone_added, transfer.name)
+    is Transfer.Added ->
+        listOfNotNull(stringResource(R.string.phone_added, transfer.name), transfer.change).joinToString(" ")
     is Transfer.Cancelled -> stringResource(R.string.phone_cancelled, transfer.name)
     is Transfer.Failed -> stringResource(R.string.phone_failed, transfer.name, transfer.reason)
 }

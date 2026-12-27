@@ -13,6 +13,9 @@ internal const val HEVC_OPEN = "hevc-open.mkv"
  */
 internal const val H264_JUST_OVER_10 = "h264-just-over-10-fps.mp4"
 
+/** 10 grey frames in HLG, with the label of Dolby Vision profile 8.4, like a film from a phone. */
+internal const val DOLBY_VISION_8 = "hevc-dolby-vision.mp4"
+
 /** 10 grey frames in HDR10. */
 internal const val HEVC_HDR10 = "hevc-hdr10.mp4"
 

@@ -45,7 +45,7 @@ internal fun videoTrackOrNull(file: File): MediaFormat? = try {
     null
 }
 
-private fun videoTrackOf(file: File): MediaFormat {
+internal fun videoTrackOf(file: File): MediaFormat {
     val extractor = MediaExtractor()
     try {
         extractor.setDataSource(file.path)

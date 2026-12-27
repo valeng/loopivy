@@ -41,8 +41,12 @@ The rates are starting targets, to be tuned on real TVs. Loops are sized as rate
   stay even, so there is no judder either. Only for a clip that the TV refuses, and the screen says so before it starts.
 - **10-bit** matters for skies, fog and water, even from an 8-bit source. See the test below.
 - **HDR**: only a kind (HDR10, HLG or Dolby Vision) that both the hardware decoder and the screen report. Projectivy
-  draws videos on a surface of their own, so HDR10 and HLG reach the screen as they are (owner's TV, 2026-12-27). Dolby
-  Vision on a screen without it plays in normal colours, so it stays refused there. Never make HDR anew: H.264 loses it.
+  draws videos on a surface of their own, so HDR10 and HLG reach the screen as they are (owner's TV, 2026-12-27). Never
+  make HDR anew: H.264 loses it.
+- **Dolby Vision** of profile 8, which phones film in, is an HLG or HDR10 video with a label and extra notes. Where a TV
+  refuses it, Loopivy hides the label (`dvvC`) in the file and leaves the pictures and notes as they are: decoders skip
+  the notes. Profile 5, which streaming services use, has colours of its own and stays refused. On the owner's TV its
+  decoder plays it, but not as HDR; nobody has looked at the colours.
 - **File layout**: MP4 with the index at the front (fast start), a first frame that is a keyframe, and a
   closed group of pictures so the loop restarts cleanly.
 

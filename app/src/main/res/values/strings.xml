@@ -119,6 +119,8 @@
     <string name="phone_percent">%1$d %%</string>
     <string name="phone_checking">Checking that this TV can play “%1$s”</string>
     <string name="phone_added">“%1$s” is on this TV.</string>
+    <!-- %1$s is a kind of HDR, such as “HLG”. -->
+    <string name="phone_without_dolby">This TV does not show Dolby Vision, so the clip plays in %1$s.</string>
     <string name="phone_cancelled">“%1$s” was cancelled. Nothing was added.</string>
     <string name="phone_failed">“%1$s” was not added. %2$s</string>
     <string name="phone_show_clips">Show your clips</string>

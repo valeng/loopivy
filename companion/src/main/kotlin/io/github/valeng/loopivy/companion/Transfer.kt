@@ -21,7 +21,8 @@ sealed interface Transfer {
     /** Everything has arrived. The TV is looking at whether it can play the clip. */
     data class Checking(override val name: String) : Transfer
 
-    data class Added(override val name: String) : Transfer
+    /** [change] is what the TV changed about the clip, for the user. */
+    data class Added(override val name: String, val change: String? = null) : Transfer
 
     /** Stopped on the TV. Nothing was added, and the phone does not go on with its next clip. */
     data class Cancelled(override val name: String) : Transfer
@@ -38,6 +39,14 @@ val Transfer?.isRunning: Boolean get() = this is Transfer.Moving || this is Tran
 /** The first bytes are not those of a video. */
 class NotAVideoException : IOException("The file does not start like a video")
 
+/** What the user should know about how it went, or null. */
+private val Transfer?.reason: String?
+    get() = when (this) {
+        is Transfer.Added -> change
+        is Transfer.Failed -> reason
+        else -> null
+    }
+
 /** What `page.js` reads. */
 internal fun Transfer?.toResponse(): HttpResponse {
     val status = when (this) {
@@ -47,8 +56,7 @@ internal fun Transfer?.toResponse(): HttpResponse {
         is Transfer.Failed -> "failed"
         null -> "none"
     }
-    val reason = (this as? Transfer.Failed)?.reason.orEmpty()
-    val json = JSONObject().put("status", status).put("reason", reason)
+    val json = JSONObject().put("status", status).put("reason", reason.orEmpty())
     if (this is Transfer.Moving) json.put("percent", percent)
     return jsonResponse(json)
 }

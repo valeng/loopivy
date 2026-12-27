@@ -94,7 +94,9 @@ internal abstract class PhonePageFixture {
         /** Runs between the two halves of a cut. */
         @Volatile var duringTrim: () -> Unit = {}
 
-        override fun add(source: ClipSource, onProgress: (Long) -> Unit) {
+        @Volatile var change: String? = null
+
+        override fun add(source: ClipSource, onProgress: (Long) -> Unit): String? {
             refuse?.let { throw it }
             val file = ByteArray(source.sizeBytes.toInt())
             var count = 0
@@ -107,6 +109,7 @@ internal abstract class PhonePageFixture {
             assertEquals("the stream ends with the clip", -1, source.stream.read())
             receivedName = source.name
             received = file
+            return change
         }
 
         override fun fileOf(clipId: String): File? = files[clipId]

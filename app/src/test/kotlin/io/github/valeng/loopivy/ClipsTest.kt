@@ -41,11 +41,13 @@ class ClipsTest {
     private var changes = 0
     private var problem: IOException? = null
     private var version: Shrink? = null
+    private var withoutDolby: String? = null
     private var repairs: (File) -> Boolean = { false }
     private val clips = Clips(
         app,
         LibraryStore.open(File(app.filesDir, "library")),
         verify = { problem?.let { throw it } },
+        withoutDolby = { file -> withoutDolby.also { if (it != null) file.appendText("!") } },
         repair = { repairs(it) },
         findPlayable = { listOfNotNull(version) },
         onChange = { changes++ },
@@ -84,6 +86,19 @@ class ClipsTest {
         ShadowMediaMetadataRetriever.addScaledFrame(source, -1, width, height, frame)
         val picture = clips.pictureOf(sea.id)!!
         assertEquals("the start of a JPEG", listOf(0xFF, 0xD8), picture.take(2).map { it.toInt() and 0xFF })
+    }
+
+    @Test
+    fun `a clip that plays without its Dolby Vision is added, and the user hears it`() {
+        assertNull(clips.add(source("Sea")) {})
+        withoutDolby = "HLG"
+
+        assertEquals(string(R.string.phone_without_dolby, "HLG"), clips.add(source("Sunset")) {})
+
+        val (sea, sunset) = clips.library.clips
+        assertEquals(listOf(3L, 4L), listOf(sea, sunset).map { clips.fileOf(it).length() })
+        problem = ClipCannotPlayException(ClipProblem.Codec("HEVC"))
+        assertThrows("checked afterwards", ClipCannotPlayException::class.java) { add("Dunes") }
     }
 
     @Test

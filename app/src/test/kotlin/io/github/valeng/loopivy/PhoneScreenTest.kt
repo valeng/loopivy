@@ -50,8 +50,9 @@ class PhoneScreenTest {
 
     private val app = ApplicationProvider.getApplicationContext<LoopivyApp>()
     private var free = Long.MAX_VALUE
+    private var hdr: String? = null
     private val store = LibraryStore.open(File(app.filesDir, "library"), freeBytes = { free })
-    private val clips = Clips(app, store, verify = {}, onChange = {})
+    private val clips = Clips(app, store, verify = {}, withoutDolby = { hdr }, onChange = {})
     private val video = byteArrayOf(0, 0, 0, 24) + "ftypmp42".toByteArray() + ByteArray(200_000)
     private lateinit var scenario: ActivityScenario<MainActivity>
     private var address: InetAddress? = InetAddress.getLoopbackAddress()
@@ -94,6 +95,19 @@ class PhoneScreenTest {
         compose.press(R.string.phone_show_clips)
         compose.waitForIdle()
         assertTrue(left)
+    }
+
+    @Test
+    fun `says so when a clip plays without its Dolby Vision`() {
+        hdr = "HLG"
+        open()
+
+        startUpload(connect()).use { phone ->
+            phone.getOutputStream().write(video, SENT, video.size - SENT)
+            val added = string(R.string.phone_added, "sea")
+            val change = string(R.string.phone_without_dolby, "HLG")
+            compose.waitUntil(5_000) { compose.onAllNodesWithText("$added $change").fetchSemanticsNodes().isNotEmpty() }
+        }
     }
 
     @Test
