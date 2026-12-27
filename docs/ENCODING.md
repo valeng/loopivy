@@ -40,7 +40,9 @@ The rates are starting targets, to be tuned on real TVs. Loops are sized as rate
   A second one: "Make it play here" keeps every second or fourth frame of a clip that is too fast for the TV. The steps
   stay even, so there is no judder either. Only for a clip that the TV refuses, and the screen says so before it starts.
 - **10-bit** matters for skies, fog and water, even from an 8-bit source. See the test below.
-- **HDR**: keep out until a TV test shows that Projectivy displays it correctly. Planned for 0.3.
+- **HDR**: only a kind (HDR10, HLG or Dolby Vision) that both the hardware decoder and the screen report. Projectivy
+  draws videos on a surface of their own, so HDR10 and HLG reach the screen as they are (owner's TV, 2026-12-27). Dolby
+  Vision on a screen without it plays in normal colours, so it stays refused there. Never make HDR anew: H.264 loses it.
 - **File layout**: MP4 with the index at the front (fast start), a first frame that is a keyframe, and a
   closed group of pictures so the loop restarts cleanly.
 
@@ -138,5 +140,5 @@ ffmpeg -ss 5 -t 20 -i in.mp4 -an -vf "scale=-2:1080" -c:v libx264 -preset slower
   and VP9 (2026-12-27).
 - Whether the restart at the loop point is visible, and whether a longer loop hides it.
 - How long x264 takes on the slowest boxes.
-- HDR: whether colours look right, menus stay readable, and the TV goes black or changes brightness when the home
-  screen opens.
+- HDR in 4K, and on other TVs. On the owner's TV, HLG looks good, menus stay normal, and nothing flashes when the clip
+  restarts or the home screen opens (owner, 2026-12-27).

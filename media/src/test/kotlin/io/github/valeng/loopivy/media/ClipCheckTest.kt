@@ -1,8 +1,10 @@
 package io.github.valeng.loopivy.media
 
 import android.content.Context
+import android.hardware.display.DisplayManager
 import android.media.MediaCodecInfo.CodecProfileLevel
 import android.media.MediaFormat
+import android.view.Display
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.core.ClipSource
@@ -16,8 +18,15 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowMediaExtractor
 import org.robolectric.shadows.util.DataSource
+
+private const val DOLBY_VISION = MediaFormat.MIMETYPE_VIDEO_DOLBY_VISION
+
+private const val DOLBY = Display.HdrCapabilities.HDR_TYPE_DOLBY_VISION
+private const val HDR10 = Display.HdrCapabilities.HDR_TYPE_HDR10
+private const val HLG = Display.HdrCapabilities.HDR_TYPE_HLG
 
 @RunWith(AndroidJUnit4::class)
 class ClipCheckTest {
@@ -65,6 +74,7 @@ class ClipCheckTest {
                 MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_AAC, 48_000, 2),
                 video(H264, 1920, 1080, 30),
             ),
+            emptySet(),
         )
     }
 
@@ -163,20 +173,55 @@ class ClipCheckTest {
     }
 
     @Test
-    fun `HDR is refused even when the TV decodes it`() {
+    fun `HDR plays when the decoder and the screen both know that kind`() {
         addDecoder(HEVC, profile = CodecProfileLevel.HEVCProfileMain10)
-        addDecoder(MediaFormat.MIMETYPE_VIDEO_DOLBY_VISION)
+        addDecoder(DOLBY_VISION)
 
-        listOf(MediaFormat.COLOR_TRANSFER_ST2084, MediaFormat.COLOR_TRANSFER_HLG).forEach { transfer ->
-            val hdr = video(HEVC, 1920, 1080, 30)
-            hdr.setInteger(MediaFormat.KEY_COLOR_TRANSFER, transfer)
-            assertProblem(ClipProblem.Hdr, hdr)
-        }
-        assertProblem(ClipProblem.Hdr, video(MediaFormat.MIMETYPE_VIDEO_DOLBY_VISION, 1920, 1080, 30))
+        mapOf(HDR10 to pq, HLG to hlg, DOLBY to dolby).forEach { (kind, clip) -> assertPlays(clip, setOf(kind)) }
+    }
 
-        val normal = video(HEVC, 1920, 1080, 30)
-        normal.setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_SDR_VIDEO)
-        assertPlays(normal)
+    @Test
+    fun `HDR that the screen does not show is refused by name, even when the TV decodes it`() {
+        addDecoder(HEVC, profile = CodecProfileLevel.HEVCProfileMain10)
+        addDecoder(DOLBY_VISION)
+
+        assertProblem(ClipProblem.Hdr("HDR10"), pq, screenHdr = setOf(HLG, DOLBY))
+        assertProblem(ClipProblem.Hdr("HLG"), hlg, screenHdr = setOf(HDR10, DOLBY))
+        assertProblem(ClipProblem.Hdr("Dolby Vision"), dolby, screenHdr = setOf(HDR10, HLG))
+    }
+
+    @Test
+    fun `HDR that only the screen knows is refused for the decoder`() {
+        addDecoder(HEVC, profile = CodecProfileLevel.HEVCProfileMain)
+
+        assertProblem(ClipProblem.Profile("HEVC"), pq, screenHdr = setOf(HDR10))
+        assertProblem(ClipProblem.Codec("DOLBY-VISION"), dolby, screenHdr = setOf(DOLBY))
+    }
+
+    @Test
+    fun `a clip without HDR plays on any screen`() {
+        addDecoder(HEVC)
+
+        assertPlays(video(HEVC, 1920, 1080, 30).with(MediaFormat.COLOR_TRANSFER_SDR_VIDEO))
+    }
+
+    @Test
+    fun `HDR has no exact start, because that makes H_264 without it`() {
+        addDecoder(HEVC, profile = CodecProfileLevel.HEVCProfileMain10)
+        addDecoder(H264, profile = CodecProfileLevel.AVCProfileHigh)
+
+        assertFalse(canCutExactly(file(hlg)))
+    }
+
+    @Test
+    fun `reads the kinds of HDR from the screen`() {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        assertEquals(emptySet<Int>(), hdrOfScreen(context))
+
+        shadowOf(context.getSystemService(DisplayManager::class.java).getDisplay(Display.DEFAULT_DISPLAY))
+            .setDisplayHdrCapabilities(Display.DEFAULT_DISPLAY, 500f, 500f, 0f, HDR10, HLG)
+
+        assertEquals(setOf(HDR10, HLG), hdrOfScreen(context))
     }
 
     @Test
@@ -188,7 +233,7 @@ class ClipCheckTest {
         assertThrows(ClipCannotPlayException::class.java) {
             store.import(source, onProgress = {}) { incoming ->
                 incoming.addTracks(video(HEVC, 1920, 1080, 30))
-                requirePlayable(incoming)
+                requirePlayable(incoming, emptySet())
             }
         }
 
@@ -200,7 +245,7 @@ class ClipCheckTest {
         val resources = ApplicationProvider.getApplicationContext<Context>().resources
         val problems = mapOf(
             ClipProblem.NoVideo to "cannot find a video",
-            ClipProblem.Hdr to "HDR",
+            ClipProblem.Hdr("HLG") to "is in HLG, a kind of HDR",
             ClipProblem.Codec("AV1") to "AV1",
             ClipProblem.Profile("HEVC") to "a form of HEVC",
             ClipProblem.Size(3840, 2160) to "picture size of this clip, 3840 × 2160",
@@ -213,13 +258,24 @@ class ClipCheckTest {
         }
     }
 
-    private fun assertPlays(video: MediaFormat) = requirePlayable(file(video))
+    private val pq = video(HEVC, 1920, 1080, 30, CodecProfileLevel.HEVCProfileMain10)
+        .with(MediaFormat.COLOR_TRANSFER_ST2084)
 
-    private fun assertProblem(expected: ClipProblem, vararg tracks: MediaFormat) =
-        assertEquals(expected, problemOf(file(*tracks)))
+    private val hlg = video(HEVC, 1920, 1080, 30, CodecProfileLevel.HEVCProfileMain10)
+        .with(MediaFormat.COLOR_TRANSFER_HLG)
 
-    private fun problemOf(file: File): ClipProblem =
-        assertThrows(ClipCannotPlayException::class.java) { requirePlayable(file) }.problem
+    private val dolby = video(DOLBY_VISION, 1920, 1080, 30)
+
+    private fun MediaFormat.with(transfer: Int) = apply { setInteger(MediaFormat.KEY_COLOR_TRANSFER, transfer) }
+
+    private fun assertPlays(video: MediaFormat, screenHdr: Set<Int> = emptySet()) =
+        requirePlayable(file(video), screenHdr)
+
+    private fun assertProblem(expected: ClipProblem, vararg tracks: MediaFormat, screenHdr: Set<Int> = emptySet()) =
+        assertEquals(expected, problemOf(file(*tracks), screenHdr))
+
+    private fun problemOf(file: File, screenHdr: Set<Int> = emptySet()): ClipProblem =
+        assertThrows(ClipCannotPlayException::class.java) { requirePlayable(file, screenHdr) }.problem
 
     private fun file(vararg tracks: MediaFormat): File = folder.newFile().apply { addTracks(*tracks) }
 

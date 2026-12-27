@@ -88,7 +88,7 @@ class ClipsTest {
 
     @Test
     fun `a clip that this TV cannot play is not added or announced`() {
-        problem = ClipCannotPlayException(ClipProblem.Hdr)
+        problem = ClipCannotPlayException(ClipProblem.Hdr("HLG"))
 
         assertThrows(ClipCannotPlayException::class.java) { add("Sunset") }
         assertTrue(clips.library.clips.isEmpty())
@@ -204,10 +204,10 @@ class ClipsTest {
 
     @Test
     fun `each problem says what to do`() {
-        val hdr = ClipProblem.Hdr.describe(app.resources)
+        val hdr = ClipProblem.Hdr("HLG").describe(app.resources)
         val noVideo = ClipProblem.NoVideo.describe(app.resources)
 
-        assertEquals(hdr, clips.explain(ClipCannotPlayException(ClipProblem.Hdr)))
+        assertEquals(hdr, clips.explain(ClipCannotPlayException(ClipProblem.Hdr("HLG"))))
         assertEquals(noVideo, clips.explain(NotAVideoException()))
         assertEquals(string(R.string.transfer_cut_off), clips.explain(WrongSizeException(2, 1)))
         LinkProblem.entries.forEach {

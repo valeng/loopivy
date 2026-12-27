@@ -8,8 +8,8 @@ sealed interface ClipProblem {
     /** Not a video, or damaged. */
     data object NoVideo : ClipProblem
 
-    /** Kept out until a TV test shows that Projectivy displays it correctly. */
-    data object Hdr : ClipProblem
+    /** The screen does not show this kind of HDR, so the colours would be wrong. */
+    data class Hdr(val kind: String) : ClipProblem
 
     /** Nothing in the TV's hardware decodes it. */
     data class Codec(val codec: String) : ClipProblem
@@ -29,7 +29,7 @@ fun ClipProblem.describe(resources: Resources): String = "${what(resources)} ${r
 /** Only what happened. */
 fun ClipProblem.what(resources: Resources): String = when (this) {
     ClipProblem.NoVideo -> resources.getString(R.string.clip_no_video)
-    ClipProblem.Hdr -> resources.getString(R.string.clip_hdr)
+    is ClipProblem.Hdr -> resources.getString(R.string.clip_hdr, kind)
     is ClipProblem.Codec -> resources.getString(R.string.clip_codec, codec)
     is ClipProblem.Profile -> resources.getString(R.string.clip_profile, codec)
     is ClipProblem.Size -> resources.getString(R.string.clip_size, width, height)
@@ -39,7 +39,7 @@ fun ClipProblem.what(resources: Resources): String = when (this) {
 private val ClipProblem.advice: Int
     get() = when (this) {
         ClipProblem.NoVideo -> R.string.clip_no_video_advice
-        ClipProblem.Hdr -> R.string.clip_hdr_advice
+        is ClipProblem.Hdr -> R.string.clip_hdr_advice
         is ClipProblem.Codec -> R.string.clip_codec_advice
         is ClipProblem.Profile -> R.string.clip_profile_advice
         is ClipProblem.Size -> R.string.clip_size_advice

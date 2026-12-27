@@ -59,7 +59,7 @@ private fun Image.shrink(plane: Int, frame: Rect, width: Int, height: Int): IntA
     return sums
 }
 
-/** BT.709 in its limited range, which is what large videos without HDR use. */
+/** BT.709 in its limited range, which is what large videos without HDR use. With HDR the picture is paler. */
 @Suppress("MagicNumber") // From the standard, as fractions.
 private fun colorOf(y: Int, u: Int, v: Int): Int {
     val bright = 1192 * (y - 16)

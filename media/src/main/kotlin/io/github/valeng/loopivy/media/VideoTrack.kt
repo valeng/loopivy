@@ -17,12 +17,18 @@ internal val MediaFormat.framesPerSecond: Int?
         null
     }
 
-/** Android 6 does not report the colour transfer, so there only Dolby Vision is recognised. */
+/** Null without HDR. Android 6 does not report the colour transfer, so there only Dolby Vision is recognised. */
 @get:SuppressLint("InlinedApi") // The keys and values are plain text and numbers, read only when present.
-internal val MediaFormat.isHdr: Boolean
-    get() = mimeType == MediaFormat.MIMETYPE_VIDEO_DOLBY_VISION ||
-        containsKey(MediaFormat.KEY_COLOR_TRANSFER) && getInteger(MediaFormat.KEY_COLOR_TRANSFER) in
-        setOf(MediaFormat.COLOR_TRANSFER_ST2084, MediaFormat.COLOR_TRANSFER_HLG)
+internal val MediaFormat.hdr: Hdr?
+    get() = when {
+        mimeType == MediaFormat.MIMETYPE_VIDEO_DOLBY_VISION -> Hdr.DOLBY_VISION
+        !containsKey(MediaFormat.KEY_COLOR_TRANSFER) -> null
+        else -> when (getInteger(MediaFormat.KEY_COLOR_TRANSFER)) {
+            MediaFormat.COLOR_TRANSFER_ST2084 -> Hdr.HDR10
+            MediaFormat.COLOR_TRANSFER_HLG -> Hdr.HLG
+            else -> null
+        }
+    }
 
 /** The name people know, or the technical one. */
 @get:SuppressLint("InlinedApi") // Plain text.

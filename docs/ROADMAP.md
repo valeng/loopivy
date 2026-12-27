@@ -59,9 +59,9 @@ when its tests pass **and** the TV check is confirmed.
       phone page shows it. A file or a direct link has only one version, so the rule first has something to choose from
       with the links of 0.4. Checked on the owner's TV (`6a79bea`, 2026-12-27): the page says HEVC, VP9 and H.264, and
       VP9 in 4K at 60 looks good as the wallpaper
-- [ ] HDR clips, once the owner's TV test shows that Projectivy displays them well (Overflight's HDR formats can show it
-      before Loopivy does). Accept one only when the hardware decoder and the screen (`Display.getHdrCapabilities()`)
-      both report that kind of HDR. Everywhere else keep refusing it with a clear message
+- [ ] HDR clips. Accepted when the hardware decoder and the screen (`Display.getHdrCapabilities()`) both report that kind
+      of HDR, and refused by name everywhere else. The owner's TV showed HLG well through Overflight, and HDR10 reaches
+      its screen too (steps 081 to 083, 2026-12-27). Built and tested; the TV check with a clip in Loopivy is pending
 - [x] Exact start when trimming, as a choice that re-encodes. Some files have a keyframe only every 8 seconds or so: a
       10-second HEVC sample could start at 0:00 or 0:08 and nowhere else (owner, 2026-12-24). Without the choice, marks
       on the trim screen show where a clip can start. The owner approved x264 (GPL-2.0-or-later) for it on 2026-12-26,
@@ -171,7 +171,7 @@ Add new ones here first; they move up when they get a version.
 - 2026-12-24: the phone stays linked after its first code. The TV remembers one phone, and the page still runs only while
   its screen is open.
 - 2026-12-24: the first clip becomes the wallpaper by itself. An import never replaces a choice that was made.
-- 2026-12-24: HDR comes in 0.3, after a TV test by the owner. Until then HDR clips are refused.
+- 2026-12-24: HDR comes in 0.3, after a TV test by the owner. He saw it on 2026-12-27 and it looks good.
 - 2026-12-24: the library is one JSON file with a format number, next to the videos. Any change to its fields after 0.1.0
   needs the next number, a migration and a sample.
 - 2026-12-24: a small optional phone app for streaming. This replaces the earlier "no phone app" rule.

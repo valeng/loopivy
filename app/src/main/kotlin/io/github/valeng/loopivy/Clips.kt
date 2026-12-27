@@ -33,6 +33,7 @@ import io.github.valeng.loopivy.media.canCutExactly
 import io.github.valeng.loopivy.media.cutPointsOf
 import io.github.valeng.loopivy.media.describe
 import io.github.valeng.loopivy.media.exactCut
+import io.github.valeng.loopivy.media.hdrOfScreen
 import io.github.valeng.loopivy.media.makePlayable
 import io.github.valeng.loopivy.media.pictureOf
 import io.github.valeng.loopivy.media.playableVersionsOf
@@ -52,7 +53,7 @@ private const val JPEG_QUALITY = 85
 class Clips(
     private val context: Context,
     private val store: LibraryStore,
-    private val verify: (File) -> Unit = ::makePlayable,
+    private val verify: (File) -> Unit = { makePlayable(it, hdrOfScreen(context)) },
     private val repair: (File) -> Boolean = ::repairSpeed,
     val findShrink: (File) -> Shrink? = ::shrinkOf,
     findPlayable: (File) -> List<Shrink> = ::playableVersionsOf,

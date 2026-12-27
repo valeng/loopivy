@@ -107,11 +107,11 @@ class ClipSpeedTest {
     @Test
     fun `an import checks the clip and then its speed`() {
         decoder { it <= 10f }
-        assertThrows("no video for Android", ClipCannotPlayException::class.java) { makePlayable(clip) }
+        assertThrows("no video for Android", ClipCannotPlayException::class.java) { makePlayable(clip, emptySet()) }
         assertUnchanged()
 
         ShadowMediaExtractor.addTrack(DataSource.toDataSource(clip.path), video(H264, 64, 36, 10), ByteArray(1))
-        makePlayable(clip)
+        makePlayable(clip, emptySet())
         assertTrue(speedOf(clip) <= 10f)
     }
 

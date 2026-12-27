@@ -49,6 +49,14 @@ class ClipCutTest {
     }
 
     @Test
+    fun `HDR stays HDR`() {
+        val video = formatsOf(cut(HEVC_HDR10, 0, SECOND)).single()
+
+        assertEquals(MediaFormat.COLOR_TRANSFER_ST2084, video.getInteger(MediaFormat.KEY_COLOR_TRANSFER))
+        assertEquals(MediaFormat.COLOR_STANDARD_BT2020, video.getInteger(MediaFormat.KEY_COLOR_STANDARD))
+    }
+
+    @Test
     fun `starts at the last possible place before the wanted start`() {
         val fromKeyframe = framesOf(cut(H264_TURNED, 2 * SECOND, 6 * SECOND))
         assertEquals(fromKeyframe, framesOf(cut(H264_TURNED, 3 * SECOND, 6 * SECOND)))

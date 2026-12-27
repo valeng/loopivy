@@ -14,11 +14,12 @@ import kotlin.math.roundToInt
  * Refuses a clip that this TV cannot show as a wallpaper.
  *
  * It trusts what the TV reports about itself. Whether Projectivy plays the clip is only known on a real TV.
+ * [screenHdr] is what [hdrOfScreen] says.
  *
  * @throws ClipCannotPlayException with the reason to show.
  */
-internal fun requirePlayable(file: File) {
-    val problem = problemWith(videoTrackOf(file)) ?: return
+internal fun requirePlayable(file: File, screenHdr: Set<Int>) {
+    val problem = problemWith(videoTrackOf(file), screenHdr) ?: return
     throw ClipCannotPlayException(problem)
 }
 
@@ -28,7 +29,7 @@ internal fun playsAsH264(video: MediaFormat, target: Target): Boolean {
     made.setInteger(MediaFormat.KEY_PROFILE, CodecProfileLevel.AVCProfileHigh)
     val speed = video.framesPerSecond?.let { ceil(it / target.keepsOneIn.toFloat()).toInt() }
     if (speed != null) made.setInteger(MediaFormat.KEY_FRAME_RATE, speed)
-    return !video.isHdr && problemWith(made) == null
+    return video.hdr == null && problemWith(made) == null
 }
 
 /** What Android says about the video, and its measured speed when Android does not know that. Null without a video. */
@@ -59,12 +60,13 @@ private fun videoTrackOf(file: File): MediaFormat {
 
 private fun isVideo(track: MediaFormat) = track.mimeType.startsWith("video/")
 
-internal fun problemWith(video: MediaFormat): ClipProblem? {
+internal fun problemWith(video: MediaFormat, screenHdr: Set<Int> = emptySet()): ClipProblem? {
+    val hdr = video.hdr
     val decoders = hardwareDecodersFor(video.mimeType).map { it.getCapabilitiesForType(video.mimeType) }
     val forProfile = decoders.filter { it.playsProfileOf(video) }
     val forSize = forProfile.mapNotNull { it.videoCapabilities }.filter { it.playsSizeOf(video) }
     return when {
-        video.isHdr -> ClipProblem.Hdr
+        hdr != null && hdr.onScreen !in screenHdr -> ClipProblem.Hdr(hdr.title)
         decoders.isEmpty() -> ClipProblem.Codec(video.codecName)
         forProfile.isEmpty() -> ClipProblem.Profile(video.codecName)
         forSize.isEmpty() -> ClipProblem.Size(video.width, video.height)

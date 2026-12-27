@@ -17,12 +17,12 @@ internal const val FILM_SPEED = 24f
 
 /**
  * Refuses a clip that this TV cannot show as a wallpaper, and slows down one that is only just too fast. Use it as the
- * `verify` step of an import.
+ * `verify` step of an import. [screenHdr] is what [hdrOfScreen] says.
  *
  * @throws ClipCannotPlayException with the reason to show.
  */
-fun makePlayable(file: File) {
-    requirePlayable(file)
+fun makePlayable(file: File, screenHdr: Set<Int>) {
+    requirePlayable(file, screenHdr)
     fitSpeed(file)
 }
 

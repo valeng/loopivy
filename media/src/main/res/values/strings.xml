@@ -4,7 +4,8 @@
     <string name="best_video">%1$s (up to %2$s, %3$d fps)</string>
     <string name="clip_no_video">This TV cannot find a video in this file.</string>
     <string name="clip_no_video_advice">Try an MP4 file.</string>
-    <string name="clip_hdr">This clip is in HDR, which Loopivy does not support yet.</string>
+    <!-- %1$s is a kind of HDR, such as “HLG” or “Dolby Vision”. -->
+    <string name="clip_hdr">This clip is in %1$s, a kind of HDR that this TV does not show.</string>
     <string name="clip_hdr_advice">Try a version without HDR.</string>
     <string name="clip_codec">This TV cannot play %1$s video smoothly.</string>
     <string name="clip_codec_advice">Try an H.264 version, which plays on almost every TV.</string>

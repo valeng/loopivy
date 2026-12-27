@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- HDR clips, in HDR10, HLG or Dolby Vision, on a TV whose decoder and screen both show that kind. On any other TV,
+  Loopivy still refuses them and names the kind.
 - “Make it smaller” in Storage, for one clip that takes a lot of room. The TV makes a new version of at most 1080p without
   sound, and shows the size before and after. Both stay until you choose to delete the large one; the small one then
   takes its place, also as your wallpaper. Only offered when it saves at least a quarter.
