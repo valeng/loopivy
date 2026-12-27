@@ -99,9 +99,11 @@ when its tests pass **and** the TV check is confirmed.
 
 The owner chose yt-dlp on 2026-12-27, through `youtubedl-android` (GPL-3.0), and a guide where it fails.
 
-- [ ] Trial on the owner's TV, outside Loopivy, with openly licensed videos: does YouTube let a whole download through?
-      Since September 2026 NewPipe users report error 403, often after about a minute
-      ([NewPipe #13824](https://github.com/TeamNewPipe/NewPipe/issues/13824)). If the trial fails, build only the guide
+- [x] Trial on the owner's TV (2026-12-27), outside Loopivy, with yt-dlp 2026.12.12 and three open Blender films: each came
+      whole in 720p H.264, 56 to 90 MB in 6 to 9 seconds, without error 403 and without a token. Finding a video took
+      about 100 to 120 seconds, nearly all of it the processor, with yt-dlp's cache off. NewPipe users still report 403
+      ([NewPipe #13824](https://github.com/TeamNewPipe/NewPipe/issues/13824)), so the guide stays needed
+- [ ] Make finding a video faster: keep yt-dlp's cache, and look a video up once for both the choice and the download
 - [ ] Guide on the phone page for a YouTube link: how to get your own video from YouTube, then upload it. Also shown when
       a download fails, and on Android 6, where yt-dlp cannot run. minSdk stays 23
 - [ ] Before building: the owner decides how it ships. Inside `loopivy.apk` it adds about 62 MB for all four kinds of
