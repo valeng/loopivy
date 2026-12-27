@@ -8,6 +8,7 @@ import java.nio.file.Files
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.concurrent.thread
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -19,6 +20,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 
 private const val VIDEO = "https://www.youtube.com/watch?v=aqz-KE-bpKQ"
+private const val OTHER_VIDEO = "https://www.youtube.com/watch?v=eRsGyueVLvQ"
 private const val ELF = "ELF, and much more than the name of another file"
 
 /** With a small script in the place of Python. */
@@ -30,20 +32,93 @@ class YtDlpTest {
     private val home by lazy { File(folder.root, "home") }
     private val asked by lazy { File(folder.root, "asked.txt") }
 
+    /** The links that the program got while it ran, and how often one was started. */
+    private val links by lazy { File(folder.root, "links.txt") }
+    private val starts by lazy { File(folder.root, "starts.txt") }
+    private val ready = ReadyYtDlp()
+
     @Before
     fun setUp() {
         zip("libpython.zip.so", "usr/lib/libz.so.1.3" to ELF, "usr/lib/libz.so" to "libz.so.1.3")
         zip("libytdlp.zip.so", "yt_dlp/__main__.py" to "print()")
-        python("""echo '{"title":"Sea"}'""")
+        answers("""={"title":"Sea"}""")
     }
+
+    @After
+    fun tearDown() = ready.close()
 
     @Test
     fun `a look at a video gives what yt-dlp knows about it`() {
         val about = ytDlp().lookUp(VIDEO)
 
         assertEquals("""{"title":"Sea"}""", about.readText().trim())
-        assertTrue(asked.readText().contains("yt_dlp.main() --ignore-config"))
-        assertTrue(asked.readText().trim().endsWith("--dump-single-json -- $VIDEO"))
+        assertEquals(listOf(VIDEO), links.readLines())
+        assertTrue("it ends without a guess", asked.readText().contains("--abort-on-error"))
+    }
+
+    @Test
+    fun `one program looks for all videos, and only needs to warm up once`() {
+        ytDlp().prepare()
+        ytDlp().prepare()
+        ytDlp().lookUp(VIDEO)
+        ytDlp().lookUp(OTHER_VIDEO)
+
+        assertEquals(1, starts.readLines().size)
+        assertEquals(listOf(VIDEO, OTHER_VIDEO), links.readLines())
+        assertTrue("on a free film", asked.readText().trim().endsWith(" -- $FREE_FILM"))
+    }
+
+    @Test
+    fun `a video that is done with leaves the program to the next`() {
+        ytDlp().run {
+            lookUp(VIDEO)
+            close()
+        }
+        ytDlp().lookUp(OTHER_VIDEO)
+
+        assertEquals(1, starts.readLines().size)
+    }
+
+    @Test(timeout = 20_000)
+    fun `other words of the program are no answer, however many`() {
+        val words = "yes WARNING | head -n 100000 >&2"
+        python("""read -r link; $words; echo 'More'; echo; echo '={"title":"Sea"}'; read -r link""")
+
+        assertEquals("""{"title":"Sea"}""", ytDlp().lookUp(VIDEO).readText())
+    }
+
+    @Test
+    fun `a program that ended while it waited is replaced`() {
+        python("[ $(wc -l < '$starts') = 1 ] && exit; read -r link; echo '={}'; read -r link")
+        ytDlp().prepare()
+
+        assertEquals("{}", ytDlp().lookUp(VIDEO).readText())
+        assertEquals(2, starts.readLines().size)
+    }
+
+    @Test
+    fun `a program that never answers is not started for ever`() {
+        python("exit")
+
+        val problem = assertThrows(YouTubeException::class.java) { ytDlp().lookUp(VIDEO) }
+
+        assertEquals(YouTubeProblem.BROKEN, problem.problem)
+        assertTrue(starts.readLines().size <= 3)
+    }
+
+    @Test(timeout = 20_000)
+    fun `the program ends with the phone page, and none comes after it`() {
+        python("echo $$ > '$links'; exec sleep 60")
+        ytDlp().prepare()
+        while (!links.exists() || links.length() == 0L) Thread.sleep(10)
+        val process = File("/proc", links.readText().trim())
+        assertTrue(process.exists())
+
+        ready.close()
+        while (process.exists()) Thread.sleep(10)
+        ytDlp().prepare()
+
+        assertEquals(1, starts.readLines().size)
     }
 
     @Test
@@ -76,14 +151,14 @@ class YtDlpTest {
         assertTrue(home.walk().any { it.path.endsWith("site-packages/yt_dlp/__main__.py") })
 
         val mark = File(library.parentFile, "mark").apply { createNewFile() }
-        ytDlp().lookUp(VIDEO)
+        ready.close()
+        ReadyYtDlp().use { ytDlp(ready = it).lookUp(VIDEO) }
         assertTrue(mark.exists())
     }
 
     @Test
     fun `newer programs replace the older ones`() {
-        ytDlp("1").lookUp(VIDEO)
-        ytDlp("2").lookUp(VIDEO)
+        for (version in listOf("1", "2")) ReadyYtDlp().use { ytDlp(version, it).lookUp(VIDEO) }
 
         assertEquals(1, home.walk().count { it.name == "libz.so" })
     }
@@ -107,6 +182,7 @@ class YtDlpTest {
 
         assertEquals("video", video.decodeToString())
         assertTrue(asked.readText().contains("--load-info-json $about --format 136 --output -"))
+        assertTrue(asked.readText().contains("yt_dlp.main() --ignore-config"))
         assertFalse(asked.readText().contains("youtube.com"))
     }
 
@@ -142,8 +218,10 @@ class YtDlpTest {
             "[youtube] x: This live event will begin in 3 hours." to YouTubeProblem.NO_FORMAT,
             "[youtube] x: nsig extraction failed" to YouTubeProblem.BROKEN,
         )) {
-            python("echo 'WARNING: slow' >&2; echo \"ERROR: $words\" >&2; exit 1")
-            val problem = assertThrows(YouTubeException::class.java) { ytDlp().lookUp(VIDEO) }
+            answers("!ERROR: $words")
+            val problem = ReadyYtDlp().use {
+                assertThrows(YouTubeException::class.java) { ytDlp(ready = it).lookUp(VIDEO) }
+            }
             assertEquals(words, expected, problem.problem)
         }
     }
@@ -161,13 +239,34 @@ class YtDlpTest {
         assertThrows(IOException::class.java) { ytDlp.lookUp(VIDEO) }
     }
 
-    private fun ytDlp(version: String = "1") =
-        YtDlp(programs, home, version) { target, link ->
+    @Test(timeout = 20_000)
+    fun `after a look that was stopped, another program gets ready for the next`() {
+        python("[ $(wc -l < '$starts') = 1 ] && exec sleep 60; read -r link; echo '={}'; read -r link")
+        val stopped = ytDlp()
+        thread {
+            while (!asked.exists()) Thread.sleep(10)
+            stopped.close()
+        }
+        assertThrows(IOException::class.java) { stopped.lookUp(VIDEO) }
+        while (starts.readLines().size < 2) Thread.sleep(10)
+
+        ytDlp().lookUp(VIDEO)
+        assertEquals(2, starts.readLines().size)
+    }
+
+    private fun ytDlp(version: String = "1", ready: ReadyYtDlp = this.ready) =
+        YtDlp(programs, home, version, ready) { target, link ->
             Files.createSymbolicLink(File(link).toPath(), File(target).toPath())
         }
 
+    /** Until nobody asks any more. */
+    private fun answers(line: String) {
+        val answer = File(folder.root, "answer.txt").apply { writeText(line + "\n") }
+        python("while read -r link; do echo \"${'$'}link\" >> '$links'; cat '$answer'; done")
+    }
+
     private fun python(does: String) = File(programs, "libpython.so").run {
-        writeText(listOf("#!/bin/sh", """echo "$@" > '$asked'""", does).joinToString("\n"))
+        writeText(listOf("#!/bin/sh", "echo x >> '$starts'", """echo "$@" > '$asked'""", does).joinToString("\n"))
         setExecutable(true)
         Unit
     }

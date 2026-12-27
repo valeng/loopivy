@@ -8,7 +8,7 @@ S1. In platform-tools, run "Install on TV.bat". It installs both over your Loopi
 S2. Open Loopivy, the one without the DEBUG mark. Are all your clips there, and is the same one your wallpaper?
 S3. In Projectivy, with Loopivy (not debug) as the wallpaper source: does the wallpaper play on the home screen?
 S4. Open "Add from phone". On the phone, paste a link to a YouTube video that is yours or free, such as
-    https://www.youtube.com/watch?v=aqz-KE-bpKQ, read the notice and go on. The first time takes about two minutes.
+    https://www.youtube.com/watch?v=aqz-KE-bpKQ, read the notice and go on. The first time can take two minutes.
 S5. Choose the resolution, and drag the start and the end over the small pictures. Do they move well under your finger?
 S6. Trim opens by itself. Save, and make the clip your wallpaper. Does it look right in Projectivy?
 If the TV says that it could not do something, note its words.

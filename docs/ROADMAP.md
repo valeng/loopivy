@@ -164,6 +164,11 @@ The owner chose yt-dlp on 2026-12-27, through `youtubedl-android` (GPL-3.0), and
       and 3.1 seconds. Cancel in the middle of a part left nothing behind
 - [x] A second rehearsal and TV check after these, then 0.4.0. `d40a616` was signed and installed on the owner's TV
       (2026-12-27). The owner pasted a link and chose a part on his phone, and says that it went well (2026-12-28)
+- [x] Hide the wait after a YouTube link (owner, 2026-12-28: as much as possible). `youtube_looks.py` starts with "Add from
+      phone", for who has the part and agreed to the notice. It looks at a free film, which does all that is the same for
+      each video, and stays for all links, with the player loaded in QuickJS. Timed on the owner's TV the same day, with
+      three films: 4.5 to 5.3 seconds for a link instead of 18. Getting ready takes about 20 seconds, or 100 with a new
+      player, and YouTube had two players in use at once. While it waits it takes about 82 MB of memory
 - [ ] Check on the owner's TV, once 0.4.0 is out: adding the part from GitHub, and an update that brings it along. The debug
       app cannot do either, because the parts on GitHub only fit the release
 
@@ -224,7 +229,8 @@ Add new ones here first; they move up when they get a version.
   gets a version:
   - A trial on the TV: whether Projectivy plays the addresses that a look gives, or Loopivy has to pass the video on as
     `content://`. The Overflight plugin shows that Projectivy plays videos from the web, but not that it plays these
-  - The addresses expire after some hours, and a new look takes about 18 seconds, or 100 after YouTube changes its player.
+  - The addresses expire after some hours, and a new look takes about 25 seconds, or 100 after YouTube changes its player,
+    unless the program for looks stays open.
     `getWallpapers()` never waits, so Loopivy has to look ahead by itself, also when its screen is closed. Weigh what
     that costs a weak TV
   - A wallpaper that repeats all day would fetch the same video again and again. Keep a temporary copy with a size limit,

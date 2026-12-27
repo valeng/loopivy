@@ -15,7 +15,7 @@
     <string name="page_link_hint">The TV gets it from that website by itself. Except for YouTube, the link must lead to the file, not to a page with a player.</string>
     <string name="page_link_stay">The TV is getting the video by itself. Keep “Add from phone” open on the TV. Your phone may sleep.</string>
     <string name="page_getting">The TV is getting it</string>
-    <string name="page_looking">The TV is looking for the video. The first time takes about two minutes, later ones about 20 seconds.</string>
+    <string name="page_looking">The TV is looking for the video. It usually takes some seconds, but can take two minutes.</string>
     <string name="page_notice_title">Before the first YouTube video</string>
     <string name="page_notice_text">Only get videos that are your own, or that you are allowed to download, such as those with a free licence. Keep to the law and to YouTube’s terms. You are responsible for what you download.</string>
     <string name="page_notice_terms">YouTube’s terms do not allow downloading without permission from YouTube or the owner. Loopivy is not affiliated with YouTube.</string>

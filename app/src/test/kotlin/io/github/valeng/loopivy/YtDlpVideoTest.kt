@@ -40,8 +40,10 @@ class YtDlpVideoTest {
     /** 20 seconds, which can be cut at every second one. */
     private val file = javaClass.classLoader!!.getResource("h264-in-pieces.mp4")!!.readBytes()
     private var availableAt = 0L
+    private val ready = ReadyYtDlp()
     private val video by lazy {
-        YtDlpVideo(YtDlp(programs, folder.newFolder(), "1"), fetched, "address", website::open) { _, _, _, _ -> true }
+        val ytDlp = YtDlp(programs, folder.newFolder(), "1", ready)
+        YtDlpVideo(ytDlp, fetched, "address", website::open) { _, _, _, _ -> true }
     }
 
     @Before
@@ -55,6 +57,7 @@ class YtDlpVideoTest {
     @After
     fun tearDown() {
         video.close()
+        ready.close()
         website.close()
     }
 
@@ -127,8 +130,8 @@ class YtDlpVideoTest {
     }
 
     private fun lookUp(): FoundVideo {
-        val answer = File(folder.root, "answer.json").apply { writeText(answer().toString()) }
-        File(programs, "libpython.so").apply { writeText("#!/bin/sh\ncat $answer") }.setExecutable(true)
+        val answer = File(folder.root, "answer.json").apply { writeText("=${answer()}\n") }
+        File(programs, "libpython.so").apply { writeText("#!/bin/sh\nread -r link\ncat $answer") }.setExecutable(true)
         return video.lookUp()
     }
 

@@ -92,8 +92,13 @@ private fun PageOnPhone(
     LifecycleStartEffect(attempt) {
         // The phone asks from its own thread.
         val offer = { ContextCompat.getMainExecutor(context).execute(updates::offerPart) }
-        session = openPhoneSession(context, findAddress(), clips, TvYouTube(context, offer))
-        onStopOrDispose { session?.close() }
+        val youTube = TvYouTube(context, offer)
+        session = openPhoneSession(context, findAddress(), clips, youTube)
+        if (session != null) youTube.prepare()
+        onStopOrDispose {
+            session?.close()
+            youTube.close()
+        }
     }
 
     // The page stays open behind this, so the phone waits for its answer.

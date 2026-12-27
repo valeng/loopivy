@@ -115,7 +115,7 @@
     <string name="phone_try_again">Try again</string>
     <string name="phone_connected">Your phone is connected. Add a clip or trim one on the phone.</string>
     <string name="phone_receiving">Receiving “%1$s”</string>
-    <string name="phone_looking">Looking for the video on YouTube. The first time takes about two minutes, later ones about 20 seconds. Stay in Loopivy until it is done: leaving ends it.</string>
+    <string name="phone_looking">Looking for the video on YouTube. It usually takes some seconds, but can take two minutes. Stay in Loopivy until it is done: leaving ends it.</string>
     <string name="phone_found">Found “%1$s”. Now choose on your phone which part you want, and how sharp.</string>
     <string name="phone_trimming">Cutting “%1$s”</string>
     <string name="phone_percent">%1$d %%</string>

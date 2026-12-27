@@ -3,6 +3,7 @@ package io.github.valeng.loopivy
 import android.content.Context
 import android.media.MediaFormat
 import android.os.Build
+import android.util.Log
 import androidx.core.content.edit
 import io.github.valeng.loopivy.companion.VideoVersion
 import io.github.valeng.loopivy.companion.YouTube
@@ -10,7 +11,10 @@ import io.github.valeng.loopivy.companion.YouTubeException
 import io.github.valeng.loopivy.companion.YouTubeNeed
 import io.github.valeng.loopivy.companion.YouTubeProblem
 import io.github.valeng.loopivy.companion.YouTubeVideo
+import java.io.Closeable
 import java.io.File
+import java.io.IOException
+import kotlin.concurrent.thread
 import kotlin.math.abs
 import org.json.JSONObject
 
@@ -24,15 +28,19 @@ fun Context.youTubePrograms(): File? =
     packageManager.getApplicationInfo(packageName, 0).nativeLibraryDir?.let(::File)
         ?.takeIf { File(it, "libpython.so").exists() }
 
-/** YouTube on this TV, through yt-dlp in the optional part of Loopivy. [offer] shows how to add that part. */
+/**
+ * YouTube on this TV, through yt-dlp in the optional part of Loopivy. [offer] shows how to add that part. [close] it
+ * when the phone page closes.
+ */
 class TvYouTube(
     private val context: Context,
     private val offer: () -> Unit,
     private val programs: () -> File? = context::youTubePrograms,
     private val sdk: Int = Build.VERSION.SDK_INT,
-) : YouTube {
+) : YouTube, Closeable {
     private val memory = context.getSharedPreferences("youtube", Context.MODE_PRIVATE)
     private val home = File(context.noBackupFilesDir, "youtube")
+    private val ready = ReadyYtDlp()
 
     override val need: YouTubeNeed?
         get() = when {
@@ -43,16 +51,38 @@ class TvYouTube(
             else -> null
         }
 
-    override fun agree() = memory.edit { putBoolean(NOTICE_READ, true) }
+    /**
+     * Does the slow part of a look before there is a link. That asks YouTube for a film that everyone may use, so it
+     * waits until the user has agreed to use YouTube.
+     */
+    fun prepare() {
+        thread(name = "youtube-ready", isDaemon = true) {
+            try {
+                if (need == null) ytDlp().prepare()
+            } catch (e: IOException) {
+                // The look for a real link tries again, and tells the user.
+                Log.w("Loopivy", e)
+            }
+        }
+    }
+
+    override fun agree() {
+        memory.edit { putBoolean(NOTICE_READ, true) }
+        prepare()
+    }
 
     override fun offerPart() = offer()
 
-    override fun video(address: String): YouTubeVideo {
+    override fun video(address: String): YouTubeVideo = YtDlpVideo(ytDlp(), File(home, "fetched"), address)
+
+    private fun ytDlp(): YtDlp {
         val installed = context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
         val folder = programs() ?: throw YouTubeException(YouTubeProblem.BROKEN)
         home.mkdirs()
-        return YtDlpVideo(YtDlp(folder, home, installed.toString()), File(home, "fetched"), address)
+        return YtDlp(folder, home, installed.toString(), ready)
     }
+
+    override fun close() = ready.close()
 }
 
 /** What people call the resolutions. A wide film has fewer lines than its name says. */

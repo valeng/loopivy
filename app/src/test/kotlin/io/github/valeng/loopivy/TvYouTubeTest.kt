@@ -6,18 +6,25 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.companion.VideoVersion
 import io.github.valeng.loopivy.companion.YouTubeNeed
 import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 
 private const val VP9 = MediaFormat.MIMETYPE_VIDEO_VP9
 
 @RunWith(AndroidJUnit4::class)
 class TvYouTubeTest {
+    @get:Rule
+    val folder = TemporaryFolder()
+
     private val app = ApplicationProvider.getApplicationContext<LoopivyApp>()
     private var programs: File? = null
     private val formats = mutableListOf<String>()
@@ -39,15 +46,42 @@ class TvYouTubeTest {
 
     @Test
     fun `what the part unpacked goes when the part is gone`() {
-        val left = File(app.noBackupFilesDir, "youtube/programs-1/usr").apply { mkdirs() }
-        youTube().agree()
+        val left = File(app.noBackupFilesDir, "youtube/cache").apply { mkdirs() }
         programs = File("programs")
+        youTube().agree()
         assertNull(youTube().need)
         assertTrue(left.exists())
 
         programs = null
         assertEquals(YouTubeNeed.PART, youTube().need)
         assertFalse(left.exists())
+    }
+
+    @Test(timeout = 20_000)
+    fun `YouTube is asked for nothing before the user agreed, and then gets ready`() {
+        val asked = File(folder.root, "asked.txt")
+        programs = folder.newFolder("programs").also { programs ->
+            for (name in listOf("libpython.zip.so", "libytdlp.zip.so")) {
+                ZipOutputStream(File(programs, name).outputStream()).use { it.putNextEntry(ZipEntry("empty")) }
+            }
+            val python = File(programs, "libpython.so")
+            python.writeText("#!/bin/sh\necho x >> $asked\nread -r link")
+            python.setExecutable(true)
+        }
+
+        youTube().use { youTube ->
+            youTube.prepare()
+            Thread.sleep(500)
+            assertFalse(asked.exists())
+
+            youTube.agree()
+            while (!asked.exists()) Thread.sleep(10)
+        }
+        asked.delete()
+        youTube().use { youTube ->
+            youTube.prepare()
+            while (!asked.exists()) Thread.sleep(10)
+        }
     }
 
     @Test
