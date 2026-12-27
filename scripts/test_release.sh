@@ -50,15 +50,21 @@ mkdir "$tmp/repo"
 cd "$tmp/repo"
 printf '%s\n' '## [Unreleased]' '- later' '## [0.2.0] - 2027-02-01' '- second' '## [0.1.0] - 2027-01-15' '- first' \
   '## [0.0.9]' '- undated' >CHANGELOG.md
-printf '%s\n' '# App' '## What you need' 'Premium' '## Install' 'Steps' '## Other' 'not for the notes' >README.md
+printf '%s\n' '# App' '## What you need' 'Premium' '## Install' 'Steps' \
+  '## Does it work on your TV?' 'Tell us' '## Other' 'not for the notes' >README.md
 accepts "a dated version" bash "$release" notes 0.2.0
-for line in '- second' Premium Steps; do grep -qxF -- "$line" "$tmp/log" || fail "the notes lack: $line"; done
+for line in '- second' '## Does it work on your TV?' 'Tell us' Premium Steps; do
+  grep -qxF -- "$line" "$tmp/log" || fail "the notes lack: $line"
+done
 if grep -qE 'later|first|not for the notes' "$tmp/log"; then fail "the notes hold text from another section"; fi
 refuses "a version without a date" "CHANGELOG.md has no dated" bash "$release" notes 0.0.9
 refuses "a version that is not X.Y.Z" "is not X.Y.Z" bash "$release" notes '0.2.0; echo hello'
-sed 's/^Steps$//' README.md >steps && sed 's/^# App$/There is no release yet./' README.md >banner
+sed 's/^Steps$//' README.md >steps && sed 's/^Tell us$//' README.md >question
+sed 's/^# App$/There is no release yet./' README.md >banner
 cp steps README.md
 refuses "a README without install steps" "no install steps" bash "$release" notes 0.2.0
+cp question README.md
+refuses "a README that does not ask for reports" "does not ask if it works" bash "$release" notes 0.2.0
 cp banner README.md
 refuses "a README that says there is no release" "There is no release yet" bash "$release" notes 0.2.0
 

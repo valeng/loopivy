@@ -17,15 +17,17 @@ section() {
 }
 
 notes() {
-  local version="$1" changes install
+  local version="$1" changes question install
   [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "'$version' is not X.Y.Z"
   changes="$(section CHANGELOG.md "## [$version] - ")"
   [ -n "$changes" ] || fail "CHANGELOG.md has no dated section for $version"
   if grep -q "There is no release yet" README.md; then fail "README.md still says: There is no release yet"; fi
+  question="$(section README.md "## Does it work on your TV?")"
+  [ -n "$question" ] || fail "README.md does not ask if it works on your TV"
   install="$(section README.md "## Install")"
   [ -n "$install" ] || fail "README.md has no install steps"
-  printf '## What is new\n%s\n\n## What you need\n%s\n\n## Install\n%s\n\n%s\n' "$changes" \
-    "$(section README.md "## What you need")" "$install" \
+  printf '## What is new\n%s\n\n## Does it work on your TV?\n%s\n\n## What you need\n%s\n\n## Install\n%s\n\n%s\n' \
+    "$changes" "$question" "$(section README.md "## What you need")" "$install" \
     "Loopivy is an unofficial app. It is not affiliated with or endorsed by Projectivy, Google or YouTube."
 }
 
