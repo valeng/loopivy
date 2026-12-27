@@ -106,9 +106,13 @@ The owner chose yt-dlp on 2026-12-27, through `youtubedl-android` (GPL-3.0), and
 - [ ] Make finding a video faster: keep yt-dlp's cache, and look a video up once for both the choice and the download
 - [ ] Guide on the phone page for a YouTube link: how to get your own video from YouTube, then upload it. Also shown when
       a download fails, and on Android 6, where yt-dlp cannot run. minSdk stays 23
-- [ ] Before building: the owner decides how it ships. Inside `loopivy.apk` it adds about 62 MB for all four kinds of
-      processor. Android 10 and newer do not run programs that an app downloads. So an add-on in its own APK fits best,
-      and that needs a permanent application id
+- [ ] First an almost empty split on the owner's TV: Loopivy adds it to itself through Android's installer
+      (`MODE_INHERIT_EXISTING`), a program in it runs, and the clips stay
+- [ ] `source-youtube` ships as an optional split APK of Loopivy: the same app, icon and id, offered at the first YouTube
+      link. One per kind of processor, about 17 MB. It is a split because Android 10 and newer do not run programs from
+      an app's own folder, and all four kinds inside `loopivy.apk` would add about 62 MB
+- [ ] The updater installs Loopivy and its split together: Android wants the same version code and key for both. A full
+      install, as with Downloader, removes the split, so Loopivy then offers it again. `loopivy.apk` stays as it is
 - [ ] Never send a token, cookies or a sign-in, and never fake a region (`--xff never`). By itself yt-dlp tries other
       ways round an age or sign-in limit, so keep those off (`player_client=default,-web_embedded,-ios_producer`)
 - [ ] Optional module `source-youtube`; the app builds and works without it
@@ -171,6 +175,8 @@ Add new ones here first; they move up when they get a version.
 
 ## Decided
 
+- 2026-12-27: YouTube links use yt-dlp, as an optional split of Loopivy and not as a second app. The owner allowed
+  `REQUEST_INSTALL_PACKAGES` for installing that split too. This widens the decision of 2026-12-24.
 - 2026-12-26: "Make it play here" offers 4K as a second choice, because the owner prefers it. "Make it smaller" stays at
   1080p at most: 4K in H.264 saves little or nothing.
 - 2026-12-25: "Update" is the last button under the clips, chosen by the owner from pictures. It is also there without

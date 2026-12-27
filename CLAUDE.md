@@ -86,8 +86,8 @@ Kotlin, Compose for TV, Media3. Ship 32-bit and 64-bit ARM and x86 whenever nati
 | `vendor/projectivy-api` | Third-party API, commit `60ec7b4306ab16dac83ea10ed9b81f5670b51ee3` | — |
 | `vendor/x264` | H.264 encoder in C, commit `31e19f92f00c7003fa115047ce50978bc98c3a0d`. `scripts/build_x264.sh` builds it with the bridge in `media/src/main/cpp` | — |
 
-Create these when their first code lands, not before: `source-youtube` (optional; the app
-must build and be useful without it), `phone` (the optional Android phone app, a separate APK; the TV app must build
+Create these when their first code lands, not before: `source-youtube` (optional, a split APK of Loopivy with yt-dlp; the
+app must build and be useful without it), `phone` (the optional Android phone app, a separate APK; the TV app must build
 and be useful without it).
 
 ## Skills
@@ -132,6 +132,7 @@ Copied into `.claude/skills`, so every session that opens this repo has them. Us
 - Never put "Projectivy", "YouTube" or "Google" in the app name or icon.
 - Never bypass YouTube's sign-in, age, region or access limits, and never ask for YouTube credentials.
   A download starts only on the user's press, after a one-time notice about rights.
+- Never use `REQUEST_INSTALL_PACKAGES` for anything but Loopivy's own updates and, since 2026-12-27, its YouTube split.
 - Never say it "works on the TV" from JVM tests. Say "passes the tests, TV check pending".
 
 ## Licence
