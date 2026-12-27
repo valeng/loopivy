@@ -18,10 +18,12 @@ private const val SECOND = 1_000_000L
 /** One frame lasts this long in the test clips: 25 frames per second. */
 private const val FRAME = 40_000L
 
+private val CLIPS = listOf(H264_TURNED, HEVC_OPEN, VP9_WEBM)
+
 /**
- * Cuts real files. Both are 6 seconds of a moving test picture with sound, made with FFmpeg, and can be cut at 0, 2 and
- * 4 seconds. Their frames are not stored in the order they show. In the HEVC one, the first frames stored after a
- * keyframe show before it and need the part that is cut away ("open GOP").
+ * Cuts real files. All are 6 seconds of a moving test picture, made with FFmpeg, and can be cut at 0, 2 and 4 seconds.
+ * The first two have sound, and their frames are not stored in the order they show. In the HEVC one, the first frames
+ * stored after a keyframe show before it and need the part that is cut away ("open GOP").
  */
 @RunWith(AndroidJUnit4::class)
 class ClipCutTest {
@@ -30,7 +32,7 @@ class ClipCutTest {
 
     @Test
     fun `finds the places where a clip can start`() {
-        listOf(H264_TURNED, HEVC_OPEN).forEach {
+        CLIPS.forEach {
             val points = cutPointsOf(resource(it))
             assertEquals(it, listOf(0, 2 * SECOND, 4 * SECOND), points.startsMicros)
             assertEquals(it, 6.0 * SECOND, points.durationMicros.toDouble(), FRAME.toDouble())
@@ -39,7 +41,7 @@ class ClipCutTest {
 
     @Test
     fun `keeps every frame between the start and the end as it was`() {
-        listOf(H264_TURNED, HEVC_OPEN).forEach {
+        CLIPS.forEach {
             val original = framesOf(resource(it))
             val cut = framesOf(cut(it, 2 * SECOND, 4 * SECOND))
 
@@ -64,7 +66,7 @@ class ClipCutTest {
 
     @Test
     fun `ends close to the wanted end, without a hole before it`() {
-        listOf(H264_TURNED, HEVC_OPEN).forEach {
+        CLIPS.forEach {
             for (end in 1..12) {
                 val wanted = 2 * SECOND + end * 2 * FRAME
                 val times = framesOf(cut(it, 2 * SECOND, wanted)).keys.sorted()
@@ -77,7 +79,7 @@ class ClipCutTest {
 
     @Test
     fun `goes to the very end`() {
-        listOf(H264_TURNED, HEVC_OPEN).forEach {
+        CLIPS.forEach {
             assertEquals(it, 50, framesOf(cut(it, 4 * SECOND, 7 * SECOND)).size)
         }
     }

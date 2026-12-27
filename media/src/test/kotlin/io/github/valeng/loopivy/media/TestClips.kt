@@ -7,6 +7,9 @@ import java.nio.ByteBuffer
 internal const val H264_TURNED = "h264-turned.mp4"
 internal const val HEVC_OPEN = "hevc-open.mkv"
 
+/** Like the files that YouTube has above 1080p. Some frames in it never show by themselves. */
+internal const val VP9_WEBM = "vp9.webm"
+
 /**
  * A slow clip of 30 seconds at 10.05 frames per second, with its sound before the video. Built like a file from a
  * phone: the index comes last, and the video data and the header use 64-bit numbers.
