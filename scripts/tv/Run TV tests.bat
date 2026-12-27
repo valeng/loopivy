@@ -43,7 +43,11 @@ if defined TV exit /b 0
 ping -n 4 127.0.0.1 >nul
 rem After a long time, adb can miss a TV that comes back.
 set /a TRIES+=1
-rem Starting adb again would cut off whatever else is connected.
+if defined OTHER if %TRIES% geq 5 (
+  rem Starting adb again would cut off whatever else is connected, so only connect to what it sees on the network.
+  for /f "tokens=3 delims=	" %%A in ('adb mdns services ^| findstr _adb-tls-connect') do adb connect %%A
+  set "TRIES=0"
+)
 if not defined OTHER if %TRIES% geq 5 (
   adb devices
   adb mdns services
