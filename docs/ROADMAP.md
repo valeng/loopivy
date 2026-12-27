@@ -63,8 +63,9 @@ when its tests pass **and** the TV check is confirmed.
       kind of HDR, and refused by name everywhere else. Checked on the owner's TV (`7e23019`, 2026-12-27): an HLG clip
       added from the phone plays as real HDR, and a Dolby Vision one is refused by name. HDR10 reached the screen
       through Overflight. How HDR looks was judged by the owner, with the same HLG video in Overflight
-- [ ] Dolby Vision clips of profile 8, which phones film in, on a TV without it: they play as the HLG or HDR10 video in
-      them (owner, 2026-12-27). Built and tested; the TV check is pending
+- [x] Dolby Vision clips of profile 8, which phones film in, on a TV without it: they play as the HLG or HDR10 video in
+      them (owner, 2026-12-27). Checked on the owner's TV (`c691342`, 2026-12-27): a profile 8.4 clip from the phone
+      plays as real HLG, and the TV says so
 - [x] Exact start when trimming, as a choice that re-encodes. Some files have a keyframe only every 8 seconds or so: a
       10-second HEVC sample could start at 0:00 or 0:08 and nowhere else (owner, 2026-12-24). Without the choice, marks
       on the trim screen show where a clip can start. The owner approved x264 (GPL-2.0-or-later) for it on 2026-12-26,
