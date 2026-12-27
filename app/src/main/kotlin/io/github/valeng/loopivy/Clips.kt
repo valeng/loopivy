@@ -3,6 +3,7 @@ package io.github.valeng.loopivy
 import android.content.Context
 import android.graphics.Bitmap
 import android.text.format.Formatter
+import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -127,7 +128,13 @@ class Clips(
         if (store.library.clips.count { repair(fileOf(it)) } > 0) onChange()
     }
 
-    override fun explain(problem: IOException): String = when (problem) {
+    override fun explain(problem: IOException): String {
+        // The user gets our words. A bug report needs the real ones.
+        Log.w("Loopivy", problem)
+        return textFor(problem)
+    }
+
+    private fun textFor(problem: IOException): String = when (problem) {
         is ClipCannotPlayException -> problem.problem.describe(context.resources)
         is RescueException -> context.getString(R.string.rescue_reason, problem.problem.what(context.resources))
         is NotAVideoException -> ClipProblem.NoVideo.describe(context.resources)

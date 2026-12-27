@@ -19,7 +19,7 @@ private val PROBLEMS = listOf(
     Regex("not a bot") to YouTubeProblem.BROKEN,
     Regex("Sign in|Private video|Join this channel|members|your country|age-restricted|payment") to
         YouTubeProblem.LIMITED,
-    Regex("Video unavailable|has been removed") to YouTubeProblem.GONE,
+    Regex("[Vv]ideo (is )?unavailable|has been removed") to YouTubeProblem.GONE,
     Regex("TransportError|timed out|hostname|unreachable|Connection") to YouTubeProblem.NO_CONNECTION,
     Regex("live event|Premieres|format is not available") to YouTubeProblem.NO_FORMAT,
 )
