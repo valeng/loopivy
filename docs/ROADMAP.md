@@ -66,11 +66,12 @@ when its tests pass **and** the TV check is confirmed.
       10-second HEVC sample could start at 0:00 or 0:08 and nowhere else (owner, 2026-12-24). Without the choice, marks
       on the trim screen show where a clip can start. The owner approved x264 (GPL-2.0-or-later) for it on 2026-12-26,
       because the encoder of his TV is not good enough: see `docs/ENCODING.md`. Checked on the owner's TV (2026-12-26)
-- [ ] Shrink a clip that is on the TV and too big: "Make it smaller" in Storage shows the size before and after, and the
-      large one goes only when the user says so. Built on 2026-12-26 and tried on the owner's TV by Claude the same day: the
-      offer, the result, "Keep both" and stopping halfway work. The owner on the small version of a 4K clip, as the
-      wallpaper: "not too bad, but 4K is better" (2026-12-26). Open: "Delete the large one" on a TV, which only the tests
-      cover
+- [x] Shrink a clip that is on the TV and too big: "Make it smaller" in Storage shows the size before and after, and the
+      large one goes only when the user says so. Built on 2026-12-26 and tried on the owner's TV by Claude the same day:
+      the offer, the result, "Keep both" and stopping halfway work. The owner on the small version of a 4K clip, as the
+      wallpaper: "not too bad, but 4K is better" (2026-12-26). "Delete the large one" was tried by Claude on the owner's
+      TV with a test clip, with his yes (`6a79bea`, 2026-12-27): only the large one goes, and the small one has its name
+      and its place
 - [x] On the TV, "Right" from the clips in Storage landed on "Back to your clips", and in the tests on "Delete 1 clip".
       Without touch, Android gives the focus to the first thing it finds when the screen opens, and the panel remembered
       that. The screen tests now run without touch too. Checked on the owner's TV by Claude (`f033d87`, 2026-12-26)
