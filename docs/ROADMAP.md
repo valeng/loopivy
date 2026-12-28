@@ -234,7 +234,9 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
         key after a restart
   - [ ] Find computers by itself, next to the ones it knows and “Type another address”, for the TV and the phone page.
         Network drives and Macs announce themselves over mDNS (`_smb._tcp`). Windows does not: it answers WS-Discovery.
-        Home network addresses only
+        Home network addresses only. In the code since 2026-12-28, and tried here with a real Avahi and wsdd. wsdd leaves
+        out where it tells its name until it is asked again, and Windows may do the same. Still open: the owner's
+        laptop with its VPN and Bitdefender, found by the TV and by the phone page, and a real network drive or Mac
   - [x] Remember the user name and password, encrypted with a key in the Android Keystore, with a button to forget them.
         The Keystore itself is not in the tests on the JVM. On Android 6 in the emulator it remembered a sign-in over a
         restart, with a real Samba and the shrunk app (2026-12-28)
