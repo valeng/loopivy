@@ -28,6 +28,8 @@ media3 = "1.11.2"
 youtubedlAndroid = "0.18.1"
 ytDlp = "2026.12.12"
 ytDlpEjs = "0.9.0"
+# Shared folders on the home network.
+smbj = "0.15.0"
 
 junit = "4.13.2"
 robolectric = "4.18.1"
@@ -48,6 +50,7 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 media3-container = { module = "androidx.media3:media3-container", version.ref = "media3" }
 media3-inspector = { module = "androidx.media3:media3-inspector", version.ref = "media3" }
 media3-muxer = { module = "androidx.media3:media3-muxer", version.ref = "media3" }
+smbj = { module = "com.hierynomus:smbj", version.ref = "smbj" }
 tv-material = { module = "androidx.tv:tv-material", version.ref = "tvMaterial" }
 youtubedl-android = { module = "io.github.junkfood02.youtubedl-android:library", version.ref = "youtubedlAndroid" }
 yt-dlp = { module = "pypi:yt-dlp", version.ref = "ytDlp" }

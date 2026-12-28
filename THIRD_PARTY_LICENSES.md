@@ -14,6 +14,9 @@ Update this file in the same commit that adds or removes a dependency.
 | Guava, which Media3 brings in | Apache-2.0 |
 | JSpecify | Apache-2.0 |
 | ZXing core, draws the QR code | Apache-2.0 |
+| [smbj](https://github.com/hierynomus/smbj) 0.15.0 and its asn-one, read shared folders on the home network | Apache-2.0 |
+| MBassador and SLF4J, which smbj brings in | MIT |
+| Bouncy Castle, which smbj brings in | [Bouncy Castle Licence](https://www.bouncycastle.org/licence.html), the text of the MIT licence |
 
 The word "Loopivy" in the TV banner is drawn with the Inter typeface (SIL Open Font License 1.1). The font itself
 is not in the app.
