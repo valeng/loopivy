@@ -5,12 +5,7 @@ import androidx.activity.compose.setContent
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
-import androidx.compose.ui.test.assertTextContains
-import androidx.compose.ui.test.isFocused
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.pressKey
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -76,7 +71,7 @@ class DriveScreenTest {
         compose.text(R.string.phone_show_clips).assertIsFocused()
 
         plugIn()
-        waitForItem("Beach")
+        waitForPart("Beach")
         compose.onNodeWithText("Trips").assertIsDisplayed()
         waitForFocusOn("Trips")
     }
@@ -321,32 +316,13 @@ class DriveScreenTest {
         writeBytes(byteArrayOf(0, 0, 0, 24) + "ftypmp42".toByteArray() + ByteArray(200_000))
     }
 
-    private fun ok() = press(Key.DirectionCenter)
+    private fun ok() = compose.press(Key.DirectionCenter)
 
-    private fun press(key: Key) {
-        compose.onNode(isFocused()).performKeyInput { pressKey(key) }
-        compose.waitForIdle()
-    }
+    private fun press(key: Key) = compose.press(key)
 
-    private fun back() {
-        scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
-        compose.waitForIdle()
-    }
+    private fun back() = compose.goBack(scenario)
 
-    private fun waitForItem(name: String) = waitForPart(name)
+    private fun waitForPart(text: String) = compose.waitForPart(text)
 
-    private fun waitForPart(text: String) = compose.waitUntil(8_000) {
-        compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
-    }
-
-    private fun waitForFocusOn(name: String) {
-        compose.waitUntil(8_000) {
-            try {
-                compose.onNode(isFocused()).assertTextContains(name)
-                true
-            } catch (_: AssertionError) {
-                false
-            }
-        }
-    }
+    private fun waitForFocusOn(name: String) = compose.waitForFocusOn(name)
 }

@@ -39,20 +39,33 @@ private class PermissionWords(
 /** The [permission] that Android gives instead when the user allows only a part, and what to say then. */
 private class Limit(val permission: String, @StringRes val text: Int)
 
-private val NETWORK_WORDS = PermissionWords(
+private val PHONE_WORDS = PermissionWords(
     title = R.string.phone_title,
     why = R.string.network_why,
     refused = R.string.network_refused,
     blocked = R.string.network_blocked,
 )
 
+private val COMPUTER_WORDS = PermissionWords(
+    title = R.string.computer_title,
+    why = R.string.computer_why,
+    refused = R.string.computer_refused,
+    blocked = R.string.computer_blocked,
+)
+
+@Composable
+fun PhoneGate(content: @Composable () -> Unit) = LocalNetworkGate(PHONE_WORDS, content)
+
+@Composable
+fun ComputerGate(content: @Composable () -> Unit) = LocalNetworkGate(COMPUTER_WORDS, content)
+
 /** Shows [content] once Loopivy may use the home network. Before Android 17 that is always. */
 @Composable
-fun LocalNetworkGate(content: @Composable () -> Unit) =
+private fun LocalNetworkGate(words: PermissionWords, content: @Composable () -> Unit) =
     if (Build.VERSION.SDK_INT < ASKS_FOR_LOCAL_NETWORK) {
         content()
     } else {
-        PermissionGate(Manifest.permission.ACCESS_LOCAL_NETWORK, NETWORK_WORDS, content)
+        PermissionGate(Manifest.permission.ACCESS_LOCAL_NETWORK, words, content)
     }
 
 private val DRIVE_WORDS = PermissionWords(

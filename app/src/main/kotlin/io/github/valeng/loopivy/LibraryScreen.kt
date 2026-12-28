@@ -60,6 +60,7 @@ private val Shade = Brush.verticalGradient(
 class LibraryWays(
     val toPhone: () -> Unit,
     val toDrive: () -> Unit,
+    val toNetwork: () -> Unit,
     val toStorage: () -> Unit,
     val toSetup: () -> Unit,
     val toUpdate: () -> Unit,
@@ -85,6 +86,7 @@ private fun NoClips(version: String, ways: LibraryWays) = TvScreen(stringResourc
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         TvButton(stringResource(R.string.library_add), Modifier.focusRequester(rememberFirstFocus()), ways.toPhone)
         TvButton(stringResource(R.string.library_add_drive), onClick = ways.toDrive)
+        TvButton(stringResource(R.string.library_add_computer), onClick = ways.toNetwork)
         TvButton(stringResource(R.string.library_setup), onClick = ways.toSetup)
         TvButton(stringResource(R.string.library_update), onClick = ways.toUpdate)
     }
@@ -142,7 +144,11 @@ private fun ClipsOnScreen(
     if (adding) {
         PanelDialog(onBack = { adding = false }) {
             Text(stringResource(R.string.library_add_from), style = Look.Question)
-            Choices(R.string.library_add to ways.toPhone, R.string.library_add_drive to ways.toDrive)
+            Choices(
+                R.string.library_add to ways.toPhone,
+                R.string.library_add_drive to ways.toDrive,
+                R.string.library_add_computer to ways.toNetwork,
+            )
         }
     }
     if (asking) {

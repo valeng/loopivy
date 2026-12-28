@@ -9,12 +9,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Add clips from a USB drive or a memory card. Loopivy lists the drive itself, so it works on TVs without a file picker:
   open a folder, press OK on a video, and it is copied to the TV. The drive is only read. The first time, Android asks
   whether Loopivy may read videos.
+- Add clips from the shared folders of a computer, a network drive or a router (SMB 2 and 3). Type its address on the TV,
+  sign in if it asks, open a folder and press OK on a video. Loopivy only reads, and only on the home network. It
+  remembers the computer, and your user name and password, encrypted, until you choose “Forget this one”.
 - “Report a problem” at the bottom of the phone page, also when the phone cannot connect. It opens a new report on GitHub
   with the versions, the TV, the browser and the errors on the page filled in, and shows them first. You need a GitHub
   account, and nothing is reported until you submit it there.
 
 ### Changed
-- “Add from phone” under the clips is now behind “Add a clip”, next to “Add from USB”.
+- “Add from phone” under the clips is now behind “Add a clip”, next to “Add from USB” and “Add from
+  network”.
 
 ### Fixed
 - After a video arrived from the phone, the TV hung up without an answer. The phone page asked again and showed the right

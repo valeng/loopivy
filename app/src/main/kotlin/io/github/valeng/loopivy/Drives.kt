@@ -14,7 +14,7 @@ import java.io.Serializable
 /** Where Android shows its drives, each under its own number. */
 private const val STORAGE = "/storage"
 
-/** A USB drive or a memory card. */
+/** A USB drive, a memory card, or a computer on the home network with an empty [root]. */
 data class Drive(val name: String, val root: File)
 
 /** What is plugged in now. An unreadable drive has a format that this TV does not know. */
@@ -67,15 +67,21 @@ sealed interface DriveView {
 fun viewOf(drives: Drives, wanted: File?): DriveView {
     val drive = drives.readable.find { wanted?.startsWith(it.root) == true } ?: drives.readable.singleOrNull()
     return when {
-        drive != null -> inside(drive, wanted?.takeIf { it.startsWith(drive.root) }, drives.readable.size > 1)
+        drive != null -> insideOf(drive, wanted?.takeIf { it.startsWith(drive.root) }, drives.readable.size > 1)
         drives.readable.isNotEmpty() -> DriveView.Choice(drives.readable)
         drives.hasUnreadable -> DriveView.Unreadable
         else -> DriveView.NoDrive
     }
 }
 
-private fun inside(drive: Drive, wanted: File?, hasOthers: Boolean): DriveView {
-    val content = wanted?.let(::driveFolderOf)
+/** The folder [wanted], or the root when [read] finds nothing there. Slow. */
+fun insideOf(
+    drive: Drive,
+    wanted: File?,
+    hasOthers: Boolean,
+    read: (File) -> DriveFolder? = ::driveFolderOf,
+): DriveView.Inside {
+    val content = wanted?.let(read)
     val folder = if (content == null) drive.root else wanted
     val up = when {
         folder != drive.root -> DrivePlace(folder.parentFile, focused = folder)
@@ -85,6 +91,6 @@ private fun inside(drive: Drive, wanted: File?, hasOthers: Boolean): DriveView {
     // Android names the root after a number.
     val steps = folder.relativeTo(drive.root).invariantSeparatorsPath.split('/').filter(String::isNotEmpty)
     val path = (listOf(drive.name) + steps).joinToString(" › ")
-    val shown = content ?: driveFolderOf(folder) ?: DriveFolder(emptyList(), emptyList())
+    val shown = content ?: read(folder) ?: DriveFolder(emptyList(), emptyList())
     return DriveView.Inside(folder, path, up, shown)
 }

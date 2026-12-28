@@ -76,7 +76,9 @@ The APK ends up in `app/build/outputs/apk/debug/`.
 ## Privacy
 
 No analytics, no accounts, no developer server. Clips stay on the TV. For “Add from USB”, Android asks whether Loopivy may
-read videos. Loopivy uses that only for the drive you open, and changes nothing on it. When you paste a link, the TV gets the video
+read videos. Loopivy uses that only for the drive you open, and changes nothing on it. “Add from network” reads the
+shared folders of the computer whose address you type, on your home network only, and changes nothing there. The TV
+remembers its address, and your user name and password, encrypted, until you choose “Forget this one”. When you paste a link, the TV gets the video
 straight from that website. It asks GitHub for the
 newest version only when you press “Update”, and for the part that reads YouTube links only when you paste such a link
 without having it. Once you have that part and have agreed to its notice, opening “Add from phone” also makes the TV ask

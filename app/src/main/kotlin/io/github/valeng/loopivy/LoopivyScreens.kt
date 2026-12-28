@@ -19,7 +19,7 @@ import java.net.InetAddress
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private enum class Screen { SETUP, LIBRARY, PHONE, DRIVE, STORAGE, UPDATE }
+private enum class Screen { SETUP, LIBRARY, PHONE, DRIVE, NETWORK, STORAGE, UPDATE }
 
 /** Back leads home, or from the storage to the screen that opened it. */
 private class Route(
@@ -27,6 +27,7 @@ private class Route(
     storageFrom: MutableState<Screen>,
     roomFor: MutableState<RoomFor?>,
     val drivePlace: MutableState<DrivePlace>,
+    val networkPlace: NetworkPlace,
 ) {
     var screen by screen
     private var storageFrom by storageFrom
@@ -50,7 +51,9 @@ private fun rememberRoute(start: Screen): Route {
     val storageFrom = rememberSaveable { mutableStateOf(Screen.LIBRARY) }
     val roomFor = rememberSaveable { mutableStateOf<RoomFor?>(null) }
     val drivePlace = rememberSaveable { mutableStateOf(DrivePlace()) }
-    return remember { Route(screen, storageFrom, roomFor, drivePlace) }
+    val computer = rememberSaveable { mutableStateOf(ChosenComputer()) }
+    val sharedPlace = rememberSaveable { mutableStateOf(DrivePlace()) }
+    return remember { Route(screen, storageFrom, roomFor, drivePlace, NetworkPlace(computer, sharedPlace)) }
 }
 
 /** Which screen shows, and where Back leads. The library is home once the setup has been seen. */
@@ -62,7 +65,8 @@ fun LoopivyScreens(
     openClips: () -> Clips,
     onClose: () -> Unit,
     updates: Updates,
-    driveSource: DriveSource = DriveSource(LocalContext.current::findDrives),
+    driveSource: DriveSource = LocalContext.current.let { remember(it) { DriveSource(it::findDrives) } },
+    computers: Computers = (LocalContext.current.applicationContext as LoopivyApp).computers,
     findAddress: () -> InetAddress? = ::homeNetworkAddress,
 ) {
     val opened = remember { openOrReason(openClips) }
@@ -82,7 +86,7 @@ fun LoopivyScreens(
         }
         route.screen == Screen.UPDATE -> UpdateScreen(updates, route::goBack)
         clips == null -> UnreadableScreen(opened.reason, toUpdate, onClose)
-        else -> ClipsScreens(clips, updates, route, toUpdate, driveSource, findAddress)
+        else -> ClipsScreens(clips, updates, route, toUpdate, driveSource, computers, findAddress)
     }
 }
 
@@ -94,14 +98,18 @@ private fun ClipsScreens(
     route: Route,
     toUpdate: () -> Unit,
     driveSource: DriveSource,
+    computers: Computers,
     findAddress: () -> InetAddress?,
 ) {
     when (route.screen) {
-        Screen.PHONE -> LocalNetworkGate {
+        Screen.PHONE -> PhoneGate {
             PhoneScreen(clips, updates, PhoneWays(route::goBack, route::openStorage, toUpdate), findAddress)
         }
         Screen.DRIVE -> DriveGate {
-            DriveScreen(clips, driveSource, route.drivePlace, DriveWays(route::goBack, route::openStorage))
+            DriveScreen(clips, driveSource, route.drivePlace, FolderWays(route::goBack, route::openStorage))
+        }
+        Screen.NETWORK -> ComputerGate {
+            NetworkScreen(clips, computers, route.networkPlace, FolderWays(route::goBack, route::openStorage))
         }
         Screen.STORAGE -> StorageScreen(clips, route.roomFor, route::goBack)
         else -> LibraryScreen(
@@ -110,6 +118,7 @@ private fun ClipsScreens(
             ways = LibraryWays(
                 toPhone = { route.screen = Screen.PHONE },
                 toDrive = { route.screen = Screen.DRIVE },
+                toNetwork = { route.screen = Screen.NETWORK },
                 toStorage = { route.openStorage(null) },
                 toSetup = { route.screen = Screen.SETUP },
                 toUpdate = toUpdate,

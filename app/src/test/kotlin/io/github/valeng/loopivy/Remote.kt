@@ -12,6 +12,8 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
@@ -73,6 +75,25 @@ internal fun ComposeTestRule.addFromPhone() {
 
 internal fun ComposeTestRule.waitForText(@StringRes id: Int, vararg arguments: Any) =
     waitUntil(timeoutMillis = 5_000) { hasText(id, *arguments) }
+
+/** Presses [key] on whatever has the focus. */
+internal fun ComposeTestRule.press(key: Key) {
+    onNode(isFocused()).performKeyInput { pressKey(key) }
+    waitForIdle()
+}
+
+internal fun ComposeTestRule.goBack(scenario: ActivityScenario<MainActivity>) {
+    scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+    waitForIdle()
+}
+
+internal fun ComposeTestRule.waitForPart(text: String) = waitUntil(8_000) {
+    onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
+}
+
+internal fun ComposeTestRule.waitForFocusOn(name: String) = waitUntil(8_000) {
+    onAllNodes(isFocused() and hasText(name)).fetchSemanticsNodes().isNotEmpty()
+}
 
 /** Says no when Android asks for [permission], which has to be the last thing that was asked. */
 internal fun ActivityScenario<MainActivity>.refuse(permission: String) {

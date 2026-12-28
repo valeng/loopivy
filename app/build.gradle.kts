@@ -87,6 +87,7 @@ dependencies {
     implementation(project(":core"))
     implementation(project(":media"))
     implementation(project(":provider"))
+    implementation(project(":shares"))
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.foundation)
     implementation(libs.tv.material)

@@ -9,15 +9,13 @@ import io.github.valeng.loopivy.companion.Transfer
 import io.github.valeng.loopivy.companion.checkedVideo
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.DriveVideo
-import java.io.File
 import java.io.IOException
-import java.io.InputStream
 import kotlin.concurrent.thread
 
-/** Copies one video at a time from a drive into the library. The drive is only read. */
+/** Copies one video at a time from [source] into the library. The source is only read. */
 class DriveCopy(
     private val clips: Clips,
-    private val open: (File) -> InputStream,
+    private val source: FolderSource,
     explain: (IOException) -> String,
 ) {
     private val running = RunningTransfer(explain, ::show)
@@ -34,13 +32,13 @@ class DriveCopy(
     }
 
     private fun copy(video: DriveVideo) {
-        running.begin(Transfer.Receiving(video.name, 0)) {}
+        running.begin(Transfer.Receiving(video.name, 0), source.stop)
         thread(name = "drive-copy", isDaemon = true) {
             running.finish {
-                open(video.file).use {
+                source.open(video.file).use {
                     val checked = checkedVideo(it, ::NotAVideoException)
-                    val source = ClipSource(video.name, video.sizeBytes, checked)
-                    clips.add(source) { bytes -> running.received(source, bytes) }
+                    val clip = ClipSource(video.name, video.sizeBytes, checked)
+                    clips.add(clip) { bytes -> running.received(clip, bytes) }
                 }
             }
         }

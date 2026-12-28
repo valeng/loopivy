@@ -1,0 +1,96 @@
+package io.github.valeng.loopivy
+
+import android.content.SharedPreferences
+import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.core.content.edit
+import io.github.valeng.loopivy.core.driveFolderOf
+import io.github.valeng.loopivy.shares.ShareException
+import io.github.valeng.loopivy.shares.ShareProblem
+import io.github.valeng.loopivy.shares.SharedFolders
+import io.github.valeng.loopivy.shares.SignIn
+import java.io.File
+import kotlin.concurrent.thread
+
+/** Neither a user name nor a password can have one. */
+private const val BETWEEN = '\n'
+
+/** The computers on the home network whose shared folders the user has opened, each by its address. */
+class Computers(
+    private val memory: SharedPreferences,
+    private val vault: Vault,
+    val connect: (address: String, SignIn?) -> SharedFolders,
+) {
+    var known: List<String> by mutableStateOf(readKnown())
+        private set
+
+    private fun readKnown() = memory.all.keys.sorted()
+
+    /** Null for a guest, and when it cannot be read any more. Then the computer asks for it again. Slow. */
+    fun signInFor(address: String): SignIn? = memory.getString(address, null)?.let(vault::unlock)
+        ?.let { SignIn(it.substringBefore(BETWEEN), it.substringAfter(BETWEEN)) }
+
+    /** Without a key for it, only the address stays. Slow. */
+    fun remember(address: String, signIn: SignIn?) {
+        val locked = signIn?.let { vault.lock(it.user + BETWEEN + it.password) }
+        memory.edit { putString(address, locked.orEmpty()) }
+        known = readKnown()
+    }
+
+    fun forget(address: String) {
+        memory.edit { remove(address) }
+        known = readKnown()
+    }
+}
+
+/** What there is to see on a computer. */
+sealed interface ComputerView {
+    /** It is slow to answer. */
+    data object Opening : ComputerView
+
+    data class Folder(val inside: DriveView.Inside) : ComputerView
+
+    data class Trouble(val problem: ShareProblem) : ComputerView
+}
+
+private val COMPUTER_WORDS = FolderWords(
+    R.string.computer_title,
+    R.string.computer_empty,
+    R.string.computer_video_hint,
+    R.string.computer_cut_off,
+)
+
+/** The computer at [address], opened with the sign-in that the user [typed], or else with the remembered one. */
+class OpenComputer(val address: String, private val typed: SignIn?, private val computers: Computers) {
+    private val folders = lazy { computers.connect(address, typed ?: computers.signInFor(address)) }
+    private var isRemembered = typed == null && address in computers.known
+    /** Who the user last tried to be here. */
+    val user get() = typed?.user.orEmpty()
+
+    val source = FolderSource(COMPUTER_WORDS, isOnTv = false, { folders.value.open(it) }, ::stop)
+
+    /** The closest thing to [wanted] that is there. What works is remembered. Slow. */
+    fun look(wanted: File?): ComputerView = try {
+        val inside = insideOf(Drive(address, File("")), wanted, hasOthers = false, ::read)
+        if (!isRemembered) computers.remember(address, typed)
+        isRemembered = true
+        ComputerView.Folder(inside)
+    } catch (e: ShareException) {
+        Log.w("Loopivy", e)
+        ComputerView.Trouble(e.problem)
+    }
+
+    private fun read(folder: File) = try {
+        driveFolderOf(folders.value.entriesIn(folder))
+    } catch (e: ShareException) {
+        if (e.problem != ShareProblem.GONE) throw e
+        null
+    }
+
+    /** Ends what is still waiting. The next look connects again. */
+    fun stop() {
+        if (folders.isInitialized()) thread(name = "computer-stop", isDaemon = true) { folders.value.close() }
+    }
+}

@@ -13,13 +13,14 @@
     <string name="library_title">Your clips</string>
     <string name="library_add">Add from phone</string>
     <string name="library_add_drive">Add from USB</string>
+    <string name="library_add_computer">Add from network</string>
     <!-- With clips, one button asks where the next one comes from. -->
     <string name="library_add_clip">Add a clip</string>
     <string name="library_add_from">Where is the video?</string>
     <string name="library_setup">Setup steps</string>
     <string name="library_update">Update</string>
     <string name="library_version">Version %1$s</string>
-    <string name="library_empty">No clips yet. Send a video from your phone, or plug in a USB drive with videos.</string>
+    <string name="library_empty">No clips yet. Send a video from your phone, plug in a USB drive with videos, or open a shared folder on your home network.</string>
     <string name="library_hint">Press OK on a clip to make it your wallpaper.</string>
     <string name="library_wallpaper">Your wallpaper</string>
     <string name="library_delete">Delete</string>
@@ -161,8 +162,44 @@
     <string name="drive_some">You allowed only some videos, and with that Loopivy cannot list a drive. On the TV, open Settings → Apps → Loopivy → Permissions and allow all videos, then come back.</string>
     <string name="drive_blocked">Without the permission Loopivy cannot see the videos on your USB drive. On the TV, open Settings → Apps → Loopivy → Permissions and allow it, then come back.</string>
 
+    <!-- Shared folders of a computer, a network drive or a router. %1$s is its address. -->
+    <string name="computer_title">Add from network</string>
+    <string name="computer_which">Which computer or network drive has the videos? Type its address, such as 192.168.1.20 or nas.local.</string>
+    <string name="computer_address">Address</string>
+    <string name="computer_open">Open</string>
+    <string name="computer_address_bad">This is no address. An address is a number such as 192.168.1.20, or a name without spaces.</string>
+    <string name="computer_address_hint">On a Windows PC, the number is in Settings → Network &amp; internet, in the properties of your network, as “IPv4 address”. A network drive shows it on its own page.</string>
+    <string name="computer_choose">Choose a computer</string>
+    <string name="computer_other">Type another address</string>
+    <string name="computer_choice_hint">Press OK to see its shared folders.</string>
+    <string name="computer_other_hint">For another computer or network drive on your home network.</string>
+    <string name="computer_forget">Forget this one</string>
+    <string name="computer_forget_question">Forget %1$s?</string>
+    <string name="computer_forget_detail">Loopivy then no longer knows its address, your user name and your password. Your clips stay, and nothing changes on the computer.</string>
+    <string name="computer_forget_keep">Keep it</string>
+    <string name="computer_forget_confirm">Forget it</string>
+    <string name="computer_opening">Opening %1$s…</string>
+    <string name="computer_no_answer">%1$s does not answer. Check the address, and that the computer is on, awake and on the same network as this TV. If you typed a name, try the number instead, such as 192.168.1.20.</string>
+    <string name="computer_not_at_home">%1$s is not on your home network, and Loopivy opens shared folders only there.</string>
+    <string name="computer_not_allowed">This user may not open the folder. Sign in as someone else, or change on the computer who may open it.</string>
+    <string name="computer_sign_in_needed">%1$s asks for a user name and a password.</string>
+    <string name="computer_sign_in_wrong">%1$s did not accept this user name with this password.</string>
+    <string name="computer_user">User name</string>
+    <string name="computer_password">Password</string>
+    <string name="computer_sign_in">Sign in</string>
+    <string name="computer_sign_in_other">Sign in as someone else</string>
+    <string name="computer_show_password">Show password</string>
+    <string name="computer_hide_password">Hide password</string>
+    <string name="computer_sign_in_hint">For a Windows PC, take the user name and the password of that PC. With a Microsoft account, that is its e-mail address and its password, not the PIN. This TV remembers them, encrypted, until you choose “Forget this one”.</string>
+    <string name="computer_empty">Loopivy finds no videos here. It takes MP4, MOV, MKV, WebM and TS.</string>
+    <string name="computer_video_hint">Press OK to copy the video to this TV. It also stays on the computer.</string>
+    <string name="computer_cut_off">The copy stopped before it was finished. Check that the computer is still on and awake, then try again.</string>
+    <string name="computer_why">Loopivy needs your permission to open shared folders on your home network.</string>
+    <string name="computer_refused">Without the permission Loopivy cannot open shared folders. On your home network it talks only to your phone, and to a computer when you open its shared folders.</string>
+    <string name="computer_blocked">Without the permission Loopivy cannot open shared folders. On the TV, open Settings → Apps → Loopivy → Permissions and allow it, then come back.</string>
+
     <string name="network_why">Loopivy needs your permission to reach phones on your home network.</string>
-    <string name="network_refused">Your phone can only send videos when Loopivy may use the home network. Loopivy talks to your phone and to nothing else there.</string>
+    <string name="network_refused">Your phone can only send videos when Loopivy may use the home network. There it talks only to your phone, and to a computer when you open its shared folders.</string>
     <string name="permission_ask_again">Ask again</string>
     <string name="network_blocked">Your phone can only send videos when Loopivy may use the home network. On the TV, open Settings → Apps → Loopivy → Permissions and allow it, then come back.</string>
     <string name="permission_open_settings">Open settings</string>

@@ -251,7 +251,7 @@ class PhoneScreenTest {
     fun `asks for the home network when the page opens, and explains after a no`() {
         scenario.onActivity { activity ->
             activity.setContent {
-                LocalNetworkGate { PhoneScreen(clips, app.updates, PhoneWays({}, {}, {})) { address } }
+                PhoneGate { PhoneScreen(clips, app.updates, PhoneWays({}, {}, {})) { address } }
             }
         }
         compose.text(R.string.network_why).assertIsDisplayed()

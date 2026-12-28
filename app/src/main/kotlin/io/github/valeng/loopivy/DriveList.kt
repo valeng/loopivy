@@ -1,7 +1,5 @@
 package io.github.valeng.loopivy
 
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -10,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -28,7 +25,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -58,6 +54,7 @@ fun entriesOf(folder: DriveFolder): List<DriveEntry> =
 fun ColumnScope.DriveList(
     entries: List<DriveEntry>,
     clips: Clips,
+    source: FolderSource,
     place: MutableState<DrivePlace>,
     folder: File?,
     onVideo: (DriveVideo) -> Unit,
@@ -89,7 +86,7 @@ fun ColumnScope.DriveList(
                 ) { entry.video?.let(onVideo) ?: run { place.value = DrivePlace(entry.file) } }
             }
         }
-        About(entries.find { it.file == place.value.focused }?.video)
+        About(entries.find { it.file == place.value.focused }?.video, source)
     }
 }
 
@@ -99,7 +96,7 @@ private fun List<Clip>.has(video: DriveVideo) = any { it.name == video.name && i
 @Composable
 private fun EntryRow(entry: DriveEntry, isHere: Boolean, modifier: Modifier, onClick: () -> Unit) =
     TvRow(modifier, onClick) {
-        Icon(if (entry.video == null) R.drawable.ic_folder else R.drawable.ic_video)
+        RowIcon(if (entry.video == null) R.drawable.ic_folder else R.drawable.ic_video)
         Column(Modifier.weight(1f)) {
             Text(entry.name, style = Look.Item, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
             if (isHere) ColorSign(Look.Mint, stringResource(R.string.drive_already), Look.Mint)
@@ -107,18 +104,19 @@ private fun EntryRow(entry: DriveEntry, isHere: Boolean, modifier: Modifier, onC
         entry.video?.let { Text(shortSize(it.sizeBytes), style = Look.Item) }
     }
 
-@Composable
-private fun Icon(@DrawableRes picture: Int) =
-    Image(painterResource(picture), contentDescription = null, Modifier.size(32.dp))
-
 /** About the [video] that the remote is on. Without one it is on a folder. */
 @Composable
-private fun About(video: DriveVideo?) = Column(Modifier.width(PanelWidth), Arrangement.spacedBy(16.dp)) {
+private fun About(video: DriveVideo?, source: FolderSource) = Column(
+    modifier = Modifier.width(PanelWidth),
+    verticalArrangement = Arrangement.spacedBy(16.dp),
+) {
     if (video == null) {
         HintText(stringResource(R.string.drive_folder_hint))
     } else {
-        ClipPicture(rememberPicture(video.file), Modifier.fillMaxWidth().aspectRatio(PICTURE_SHAPE))
-        HintText(stringResource(R.string.drive_video_hint))
+        if (source.isOnTv) {
+            ClipPicture(rememberPicture(video.file), Modifier.fillMaxWidth().aspectRatio(PICTURE_SHAPE))
+        }
+        HintText(stringResource(source.words.videoHint))
     }
 }
 

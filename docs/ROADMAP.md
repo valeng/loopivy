@@ -202,16 +202,18 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
       laptop. Still open: the owner's check with his phone, also whether the GitHub app takes the text over
 - [ ] Network folders: the shared folders of a computer, a network drive or a router (SMB 2 and 3)
   - [x] Read them: list what a computer shares, open folders and files, as a guest or signed in. In the module `shares`,
-        tested with a real file server (Samba), also one that signs and encrypts everything. Not in the app yet
+        tested with a real file server (Samba), also one that signs and encrypts everything
   - [x] Android 6: smbj needs `Set.removeIf` to sign in, which came with Android 7. `desugar_jdk_libs` brings it along.
         Tried on Android 6 in the emulator with a trial build of the app, shrunk by R8 (2026-12-28): it read a real
         Samba as a guest and signed in, refused a wrong password, and read one that signs and encrypts everything
-  - [ ] Screens on the TV. The list for USB drives fits: `driveFolderOf` takes any list of entries. `DriveSource`,
-        `viewOf` and the texts still speak of drives. Look at an open folder less often than at a drive. The text
-        `network_refused` says that Loopivy talks to the phone and to nothing else, so it has to change
-  - [ ] Find computers by itself, and let the user type an address. Network drives and Macs announce themselves over mDNS
+  - [x] Screens on the TV: type an address, sign in, open folders, copy a video. An open folder is read again every 30
+        seconds. A sign-in that failed is never tried again by itself, because Windows locks an account after a few
+  - [ ] Show a picture of the video that the remote is on, as for USB drives. `pictureOf` only reads files of the TV;
+        Android can also read through a `MediaDataSource`, which needs `SharedFolders` to read from any place in a file
+  - [ ] Find computers by itself, next to the ones it knows and “Type another address”. Network drives and Macs announce themselves over mDNS
         (`_smb._tcp`). Windows does not: it answers WS-Discovery. Home network addresses only
-  - [ ] Remember the user name and password, encrypted with a key in the Android Keystore, with a button to forget them
+  - [x] Remember the user name and password, encrypted with a key in the Android Keystore, with a button to forget them.
+        The Keystore itself is not in the tests on the JVM, so the TV check has to show that it remembers
   - [ ] Type them on the phone as well. The phone page has no https, so the password must be encrypted before it is sent:
         with a key in the QR code, after the `#`, which a browser never sends
   - [ ] Leave Bouncy Castle's data files out of the APK: nothing here reads them, and they make it over 1 MB larger

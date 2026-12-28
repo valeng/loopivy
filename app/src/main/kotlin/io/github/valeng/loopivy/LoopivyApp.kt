@@ -6,6 +6,7 @@ import io.github.valeng.loopivy.core.LibraryUnreadableException
 import io.github.valeng.loopivy.provider.PlayingClip
 import io.github.valeng.loopivy.provider.PlayingClipSource
 import io.github.valeng.loopivy.provider.announceClipChange
+import io.github.valeng.loopivy.shares.FileServer
 import java.io.File
 
 /** Holds the one open library, for the screens and for the service that Projectivy starts, and the running update. */
@@ -13,6 +14,13 @@ class LoopivyApp : Application(), PlayingClipSource {
     /** @throws LibraryUnreadableException each time, until the library can be read. */
     val clips: Clips by lazy {
         Clips(this, LibraryStore.open(File(filesDir, "library")), onChange = ::announceClipChange)
+    }
+
+    /** Shared folders on the home network. */
+    val computers: Computers by lazy {
+        Computers(getSharedPreferences("computers", MODE_PRIVATE), Vault()) { address, signIn ->
+            FileServer(address, signIn)
+        }
     }
 
     val updates: Updates by lazy { Updates(this) }
