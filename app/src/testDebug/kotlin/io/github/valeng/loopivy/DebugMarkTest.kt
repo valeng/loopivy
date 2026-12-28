@@ -42,11 +42,11 @@ class DebugMarkTest {
         }
     }
 
-    /** In the middle, above the word itself. */
+    /** Right of the middle, above the word itself. */
     private fun Activity.colorAtTheTop(): Int {
         val window = window.decorView
         val picture = Bitmap.createBitmap(window.width, window.height, Bitmap.Config.ARGB_8888)
         window.draw(Canvas(picture))
-        return picture.getPixel(window.width / 2, window.height / 40)
+        return picture.getPixel(window.width * 7 / 12, window.height / 40)
     }
 }

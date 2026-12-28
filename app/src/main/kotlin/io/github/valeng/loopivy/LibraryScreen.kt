@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
@@ -63,30 +65,43 @@ class LibraryWays(
 
 /** The clips in a row, and the one that the remote was on last fills the screen, as it would as the wallpaper. */
 @Composable
-fun LibraryScreen(clips: Clips, ways: LibraryWays) {
+fun LibraryScreen(clips: Clips, version: String, ways: LibraryWays) {
     val library = clips.library
     var lastFocused by remember { mutableStateOf(library.chosenClipId) }
     val shown = library.clips.find { it.id == lastFocused } ?: library.chosenClip ?: library.clips.firstOrNull()
 
     if (shown == null) {
-        NoClips(ways)
+        NoClips(version, ways)
     } else {
-        TvTheme { ClipsOnScreen(clips, shown, onFocus = { lastFocused = it.id }, ways) }
+        TvTheme { ClipsOnScreen(clips, shown, version, onFocus = { lastFocused = it.id }, ways) }
     }
 }
 
 @Composable
-private fun NoClips(ways: LibraryWays) = TvScreen(stringResource(R.string.library_title)) {
+private fun NoClips(version: String, ways: LibraryWays) = TvScreen(stringResource(R.string.library_title)) {
     BodyText(stringResource(R.string.library_empty))
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         TvButton(stringResource(R.string.library_add), Modifier.focusRequester(rememberFirstFocus()), ways.toPhone)
         TvButton(stringResource(R.string.library_setup), onClick = ways.toSetup)
         TvButton(stringResource(R.string.library_update), onClick = ways.toUpdate)
     }
+    Spacer(Modifier.weight(1f))
+    VersionText(version, Modifier.align(Alignment.End))
 }
 
+/** In the bottom right corner, for who has to tell it to someone. */
 @Composable
-private fun ClipsOnScreen(clips: Clips, shown: Clip, onFocus: (Clip) -> Unit, ways: LibraryWays) {
+private fun VersionText(version: String, modifier: Modifier = Modifier) =
+    HintText(stringResource(R.string.library_version, version), modifier)
+
+@Composable
+private fun ClipsOnScreen(
+    clips: Clips,
+    shown: Clip,
+    version: String,
+    onFocus: (Clip) -> Unit,
+    ways: LibraryWays,
+) {
     val changes = rememberLibraryChanges()
     val addButton = remember { FocusRequester() }
     val pictures = rememberClipPictures(clips, shown)
@@ -95,7 +110,7 @@ private fun ClipsOnScreen(clips: Clips, shown: Clip, onFocus: (Clip) -> Unit, wa
 
     Box(Modifier.fillMaxSize().background(Look.Night)) {
         Backdrop(pictures.largest(shown))
-        ScreenTitle(stringResource(R.string.library_title), Modifier.padding(OverscanMargin), Look.Body)
+        ScreenTitle(stringResource(R.string.library_title), Modifier.padding(OverscanMargin))
         AlmostFull(clips, Modifier.align(Alignment.TopEnd).padding(OverscanMargin))
         Column(
             modifier = Modifier.align(Alignment.BottomStart).padding(vertical = 27.dp),
@@ -103,12 +118,18 @@ private fun ClipsOnScreen(clips: Clips, shown: Clip, onFocus: (Clip) -> Unit, wa
         ) {
             ClipFacts(shown, isWallpaper, changes.failed, SideMargin)
             ClipRow(clips, shown, pictures, onFocus, onChoose = { changes.save { clips.choose(it) } })
-            Row(SideMargin.focusRestorer(addButton).focusGroup(), Arrangement.spacedBy(14.dp)) {
+            Row(
+                modifier = SideMargin.fillMaxWidth().focusRestorer(addButton).focusGroup(),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.Bottom,
+            ) {
                 TvButton(stringResource(R.string.library_add), Modifier.focusRequester(addButton), ways.toPhone)
                 TvButton(stringResource(R.string.library_delete)) { asking = true }
                 TvButton(stringResource(R.string.storage_title), onClick = ways.toStorage)
                 TvButton(stringResource(R.string.library_setup), onClick = ways.toSetup)
                 TvButton(stringResource(R.string.library_update), onClick = ways.toUpdate)
+                Spacer(Modifier.weight(1f))
+                VersionText(version)
             }
         }
     }

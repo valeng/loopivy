@@ -9,6 +9,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Type the start and the end of a clip on the phone page, in minutes and seconds. In a long video that is much more exact
   than a finger. It works in Trim and when you choose the part of a YouTube video. Without “Exact start”, a clip starts at
   the mark nearest to the time you typed, and “Exact start” then takes your time as it is.
+- The version of Loopivy in the bottom right corner of “Your clips”.
+
+### Changed
+- The name “Loopivy” stands next to the icon at the top of the screens on the TV, before the title of the screen.
 
 ## [0.4.1] - 2026-12-28
 

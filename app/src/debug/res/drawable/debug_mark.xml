@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Right of the middle, between the longest title and what "Your clips" says about storage. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:drawable="@drawable/debug_tab"
+        android:left="152dp"
         android:gravity="top|center_horizontal" />
 </layer-list>

@@ -29,8 +29,9 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.VectorPath
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
@@ -69,11 +70,14 @@ fun TvTheme(content: @Composable () -> Unit) = MaterialTheme(
     content = content,
 )
 
+/** The icon and the name of the app, and then which screen this is. */
 @Composable
-fun ScreenTitle(title: String, modifier: Modifier = Modifier, style: TextStyle = Look.Title) {
+fun ScreenTitle(title: String, modifier: Modifier = Modifier) {
     Row(modifier, Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
         LoopMark(Modifier.size(width = 74.dp, height = 36.dp))
-        Text(title, style = style)
+        Text(stringResource(R.string.app_name), style = Look.Header, fontWeight = FontWeight.Bold)
+        Box(Modifier.size(width = 2.dp, height = 26.dp).background(Look.Dim))
+        Text(title, style = Look.Header)
     }
 }
 

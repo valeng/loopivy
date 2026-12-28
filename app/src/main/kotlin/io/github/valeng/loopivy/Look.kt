@@ -28,13 +28,14 @@ object Look {
     val Teal = Color(0xFF51BDCD)
     val Mint = Color(0xFF8EEEC1)
 
-    /** What is there, but is not yours: other apps in the storage bar. */
+    /** What is there, but is not yours, such as other apps in the storage bar. Also the line in the title. */
     val Dim = Quiet.copy(alpha = 0.4f)
 
     /** A thin line around something dark on the dark screen. */
     val Edge = Color.White.copy(alpha = 0.22f)
 
     val Title = TextStyle(color = Text, fontSize = 32.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold)
+    val Header = TextStyle(color = Text, fontSize = 26.sp, lineHeight = 34.sp)
     val ClipName = TextStyle(color = Text, fontSize = 30.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold)
     val Question = TextStyle(color = Text, fontSize = 26.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold)
     val Body = TextStyle(color = Text, fontSize = 22.sp, lineHeight = 31.sp)

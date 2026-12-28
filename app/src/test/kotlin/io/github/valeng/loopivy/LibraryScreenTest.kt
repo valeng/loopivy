@@ -8,6 +8,8 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -186,11 +188,38 @@ class LibraryScreenTest {
         compose.waitForText(R.string.storage_almost_full, "164 MB")
     }
 
-    private fun open(names: List<String> = listOf("Sea", "Forest"), wallpaper: String = names.first()) {
+    @Test
+    fun `shows the name and the version of Loopivy, and the remote does not stop there`() {
+        open()
+        assertNameAndVersion()
+
+        tile("Sea").performKeyInput { pressKey(Key.DirectionDown) }
+        repeat(6) { compose.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionRight) } }
+        compose.text(R.string.library_update).assertIsFocused()
+    }
+
+    @Test
+    fun `shows the name and the version also without clips`() {
+        open(names = emptyList())
+        assertNameAndVersion()
+    }
+
+    private fun assertNameAndVersion() {
+        compose.text(R.string.app_name).assertIsDisplayed()
+        compose.text(R.string.library_title).assertIsDisplayed()
+        val version = compose.text(R.string.library_version, "1.2.3").assertIsDisplayed()
+        version.assertShowsAll()
+        // In the bottom right corner, inside the overscan margin.
+        val place = version.getUnclippedBoundsInRoot()
+        assertEquals(912f, place.right.value, 1f)
+        assertTrue("$place", place.bottom.value in 480f..513f)
+    }
+
+    private fun open(names: List<String> = listOf("Sea", "Forest"), wallpaper: String? = names.firstOrNull()) {
         for (name in names) clips.add(ClipSource(name, 1, byteArrayOf(1).inputStream())) {}
-        clips.choose(clips.library.clips.first { it.name == wallpaper })
+        clips.library.clips.find { it.name == wallpaper }?.let(clips::choose)
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        scenario.onActivity { it.setContent { LibraryScreen(clips, LibraryWays({}, {}, {}, {})) } }
+        scenario.onActivity { it.setContent { LibraryScreen(clips, "1.2.3", LibraryWays({}, {}, {}, {})) } }
         compose.waitForIdle()
     }
 

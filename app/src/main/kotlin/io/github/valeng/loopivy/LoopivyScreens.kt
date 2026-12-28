@@ -72,6 +72,7 @@ fun LoopivyScreens(
         route.screen == Screen.STORAGE -> StorageScreen(clips, route.roomFor, route::goBack)
         else -> LibraryScreen(
             clips = clips,
+            version = updates.installedVersion,
             ways = LibraryWays(
                 toPhone = { route.screen = Screen.PHONE },
                 toStorage = { route.openStorage(null) },
