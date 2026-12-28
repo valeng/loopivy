@@ -78,6 +78,18 @@ class ReleaseSiteTest {
     }
 
     @Test
+    fun `an answer without a size is as good as any, unless it is cut off or endless`() {
+        val answer = """{"tag_name":"v0.3.0","assets":[{"name":"loopivy.apk","size":5}]}"""
+        gitHub.putWithoutSize(LATEST_PATH, answer.toByteArray())
+        assertEquals("0.3.0", site.latest().version.toString())
+
+        gitHub.putWithoutSize(LATEST_PATH, answer.toByteArray(), end = "")
+        assertEquals(UpdateProblem.NO_CONNECTION, problemOf { site.latest() })
+        gitHub.putWithoutSize(LATEST_PATH, (answer + " ".repeat(1_000_000)).toByteArray())
+        assertEquals(UpdateProblem.NO_ANSWER, problemOf { site.latest() })
+    }
+
+    @Test
     fun `without a published checksum nothing is downloaded`() {
         val release = site.latest()
         gitHub.put("$APK_PATH.sha256", "Not found".toByteArray())

@@ -32,6 +32,12 @@ class FakeWebsite : Closeable {
         pages[path] = head to body
     }
 
+    /** Without a size, as GitHub sometimes answers. [end] is what comes after the only piece. */
+    fun putWithoutSize(path: String, body: ByteArray, end: String = "\r\n0\r\n\r\n") {
+        val piece = "%x\r\n".format(body.size).toByteArray() + body + end.toByteArray()
+        put(path, piece, "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked")
+    }
+
     fun open(address: String): HttpURLConnection {
         beforeOpening()
         val local = URL("http", "127.0.0.1", server.localPort, URL(address).file)

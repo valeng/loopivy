@@ -14,6 +14,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 - The name “Loopivy” stands next to the icon at the top of the screens on the TV, before the title of the screen.
 
+### Fixed
+- “GitHub gave no usable answer about updates” came at random, also when there was an update: at times GitHub does not say
+  how large its answer is, and Loopivy refused such an answer. Until you have this version, “Try again” often helps.
+
 ## [0.4.1] - 2026-12-28
 
 ### Changed

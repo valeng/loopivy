@@ -96,9 +96,7 @@ internal class YtDlpVideo(
 
     override fun sheet(number: Int): ByteArray = LinkDownload(open).use {
         val link = webLinkOf(sheets[number]) ?: throw YouTubeException(YouTubeProblem.BROKEN)
-        val (size, picture) = it.start(link)
-        if (size > LARGEST_SHEET_BYTES) throw YouTubeException(YouTubeProblem.BROKEN)
-        picture.readBytes()
+        it.read(link, LARGEST_SHEET_BYTES) ?: throw YouTubeException(YouTubeProblem.BROKEN)
     }
 
     override fun close() {

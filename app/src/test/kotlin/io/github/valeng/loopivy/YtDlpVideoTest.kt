@@ -108,6 +108,8 @@ class YtDlpVideoTest {
 
         website.put("/sb/L3/M1.jpg?sqp=-oay==&sigh=rs%24A", byteArrayOf(1, 2, 3))
         assertArrayEquals(byteArrayOf(1, 2, 3), video.sheet(1))
+        website.putWithoutSize("/sb/L3/M1.jpg?sqp=-oay==&sigh=rs%24A", byteArrayOf(4, 5))
+        assertArrayEquals(byteArrayOf(4, 5), video.sheet(1))
         assertThrows(IOException::class.java) { video.sheet(0) }
     }
 

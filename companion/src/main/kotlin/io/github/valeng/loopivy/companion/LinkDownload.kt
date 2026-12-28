@@ -1,6 +1,7 @@
 package io.github.valeng.loopivy.companion
 
 import io.github.valeng.loopivy.core.WebLink
+import java.io.ByteArrayOutputStream
 import java.io.Closeable
 import java.io.FilterInputStream
 import java.io.IOException
@@ -41,8 +42,19 @@ class LinkDownload(private val open: (String) -> HttpURLConnection) : Closeable 
     /** The size that the website announced, and the file itself. */
     fun start(link: WebLink): Pair<Long, InputStream> = lostOnFailure {
         val answer = follow(link)
-        val size = answer.getHeaderField("Content-Length")?.toLongOrNull() ?: throw LinkException(LinkProblem.NO_SIZE)
+        val size = answer.size ?: throw LinkException(LinkProblem.NO_SIZE)
         size to WebsiteStream(answer.inputStream, size)
+    }
+
+    /** All of a small file, or null when it is larger than [maxBytes]. GitHub may leave its size out. */
+    fun read(link: WebLink, maxBytes: Int): ByteArray? = lostOnFailure {
+        val answer = follow(link)
+        val size = answer.size
+        when {
+            size == null -> answer.inputStream.use { it.readUpTo(maxBytes) }
+            size > maxBytes -> null
+            else -> WebsiteStream(answer.inputStream, size).use(InputStream::readBytes)
+        }
     }
 
     override fun close() {
@@ -78,6 +90,19 @@ class LinkDownload(private val open: (String) -> HttpURLConnection) : Closeable 
     }
 
     private fun refused(): Nothing = throw LinkException(LinkProblem.REFUSED)
+}
+
+private val HttpURLConnection.size: Long? get() = getHeaderField("Content-Length")?.toLongOrNull()
+
+private fun InputStream.readUpTo(maxBytes: Int): ByteArray? {
+    val bytes = ByteArrayOutputStream()
+    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+    while (bytes.size() <= maxBytes) {
+        val count = read(buffer)
+        if (count == -1) return bytes.toByteArray()
+        bytes.write(buffer, 0, count)
+    }
+    return null
 }
 
 /** Tells a website that stops from one that is done. */

@@ -62,11 +62,8 @@ class ReleaseSite(open: (String) -> HttpURLConnection = ::openWebsite) : Closeab
 
     override fun close() = download.close()
 
-    private fun read(link: WebLink): String {
-        val (size, text) = download.start(link)
-        if (size > MAX_TEXT_BYTES) throw UpdateException(UpdateProblem.NO_ANSWER)
-        return text.use { it.readBytes().decodeToString() }
-    }
+    private fun read(link: WebLink): String =
+        download.read(link, MAX_TEXT_BYTES)?.decodeToString() ?: throw UpdateException(UpdateProblem.NO_ANSWER)
 }
 
 /** The SHA-256 of what was copied. */
