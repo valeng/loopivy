@@ -201,7 +201,8 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
       tried in Chrome with a stand-in for the TV. The owner's TV filled in the right facts the same day, opened from the
       laptop. Still open: the owner's check with his phone, also whether the GitHub app takes the text over
 - [ ] How full the TV is on the phone page, and the clips in Storage on the TV by name or by size (owner, 2026-12-28). In
-      the code since 2026-12-28. Still open: the check on the owner's TV and phone
+      the code since 2026-12-28. The order works on the owner's TV: both ways, reached with the arrows, from the first
+      clip. Still open: the owner's look at the page on his phone
 - [ ] Network folders: the shared folders of a computer, a network drive or a router (SMB 2 and 3)
   - [x] Read them: list what a computer shares, open folders and files, as a guest or signed in. In the module `shares`,
         tested with a real file server (Samba), also one that signs and encrypts everything
@@ -218,7 +219,8 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
     - [ ] The computers that the TV knows: it signs in with what it remembers, so no password is sent. `companion` may not
           use `shares`, so `app` hands it the folders, as it does with the clips. In the code since 2026-12-28, and tried
           in Chrome with a real Samba. A sign-in that failed is not tried again while the page is open, because Windows
-          locks an account after a few. Still open: the check on the owner's TV and phone
+          locks an account after a few. Still open: a copy from the owner's laptop, started on his phone. Claude can only
+          reach the page through the laptop, and linking that would unlink the phone
     - [ ] A new address and sign-in, which needs the next point
   - [ ] Type them on the phone as well. The phone page has no https, so the password must be encrypted before it is sent:
         with a key in the QR code, after the `#`, which a browser never sends. The one-time code there cannot be that key,
