@@ -302,6 +302,7 @@ async function sendAll(jobs, stay) {
   at('stay').textContent = stay;
   showRunning(true);
   const rows = jobs.map(([name, run]) => [run, addRow(name)]);
+  at('sending').scrollIntoView({ block: 'nearest' }); // The list or card that it was chosen from can be long.
   for (const [run, row] of rows) {
     row.start();
     await run(row);
@@ -316,6 +317,7 @@ async function sendAll(jobs, stay) {
 function showRunning(running) {
   at('pick').hidden = running;
   at('link').hidden = running;
+  at('from-network').hidden = running;
   at('running').hidden = !running;
   at('on-tv').classList.toggle('waiting', running);
 }

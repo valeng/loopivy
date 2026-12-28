@@ -1,0 +1,148 @@
+package io.github.valeng.loopivy.companion
+
+import android.net.Uri
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.valeng.loopivy.core.DriveFolder
+import io.github.valeng.loopivy.core.DriveVideo
+import java.io.File
+import java.io.IOException
+import java.util.concurrent.CountDownLatch
+import org.json.JSONArray
+import org.json.JSONObject
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+private const val NAS = "nas.local"
+private const val ACCEPTED = 202
+private const val FORBIDDEN = 403
+private const val BUSY = 409
+private const val UNREADABLE = 422
+
+@RunWith(AndroidJUnit4::class)
+internal class ComputerTransferTest : PhonePageFixture() {
+    private val video = byteArrayOf(0, 0, 0, 24) + "ftypmp42".toByteArray() + ByteArray(300_000) { it.toByte() }
+    private val trips = File("Films/Mökki & co")
+    private val alps = File(trips, "Alps.mp4")
+
+    init {
+        computers.known = listOf("attic", NAS)
+        computers.folders[trips] = DriveFolder(listOf(File(trips, "Winter")), listOf(DriveVideo(alps, 300_012)))
+        computers.videos[alps] = video
+    }
+
+    @Test
+    fun `the phone sees the computers that the TV knows`() {
+        assertEquals(JSONArray(listOf("attic", NAS)).toString(), request("GET", "computers", connect()).text)
+        assertEquals(FORBIDDEN, request("GET", "computers", session = "guess").status)
+    }
+
+    @Test
+    fun `the phone opens a folder and sees what is in it`() {
+        val folder = JSONObject(open("$NAS/Films/Mökki & co", connect()).text)
+
+        assertEquals("$NAS/Films/Mökki & co", folder.getString("path"))
+        assertEquals("""["Winter"]""", folder.getJSONArray("folders").toString())
+        val video = folder.getJSONArray("videos").getJSONObject(0)
+        assertEquals("Alps.mp4", video.getString("file"))
+        assertEquals("Alps", video.getString("name"))
+        assertEquals(300_012, video.getInt("bytes"))
+        assertEquals(1, folder.getJSONArray("videos").length())
+        assertEquals(FORBIDDEN, open(NAS, session = "guess").status)
+    }
+
+    /** Someone can delete the folder on the computer while the phone shows it. */
+    @Test
+    fun `the phone sees what the computer shares, also when a folder is gone`() {
+        computers.folders[File("")] = DriveFolder(listOf(File("Films")), emptyList())
+        val session = connect()
+
+        for (place in listOf(NAS, "$NAS/Gone/Deeper")) {
+            val folder = JSONObject(open(place, session).text)
+            assertEquals(NAS, folder.getString("path"))
+            assertEquals("""["Films"]""", folder.getJSONArray("folders").toString())
+        }
+    }
+
+    @Test
+    fun `a computer that cannot be read is explained`() {
+        computers.problem = ComputerProblem.NO_ANSWER
+
+        val answer = open(NAS, connect())
+        assertEquals(UNREADABLE, answer.status)
+        assertEquals("NO_ANSWER", answer.text)
+    }
+
+    @Test
+    fun `the TV copies a video by itself`() {
+        val session = connect()
+
+        assertEquals(ACCEPTED, copy("$NAS/Films/Mökki & co/Alps.mp4", session).status)
+        waitFor { page.state.transfer is Transfer.Added }
+        assertEquals("Alps", library.receivedName)
+        assertArrayEquals(video, library.received)
+        assertEquals("added", transferSeenBy(session).getString("status"))
+        assertTrue(states.any { (it.transfer as? Transfer.Receiving)?.percent in 1..99 })
+        assertEquals(FORBIDDEN, copy("$NAS/$alps", session = "guess").status)
+    }
+
+    /** The phone could name any address, and the TV would sign in there. */
+    @Test
+    fun `a computer that the TV does not know is left alone`() {
+        val session = connect()
+
+        assertEquals(UNREADABLE, open("other.example/Films", session).status)
+        assertEquals(ACCEPTED, copy("other.example/$alps", session).status)
+        waitFor { page.state.transfer is Transfer.Failed }
+        assertTrue(computers.asked.isEmpty())
+    }
+
+    @Test
+    fun `only what the folder shows as a video is copied`() {
+        computers.videos[File(trips, "notes.txt")] = video
+        val session = connect()
+
+        for (place in listOf("$NAS/$trips/notes.txt", "$NAS/$trips/Gone.mp4", NAS, "")) {
+            copy(place, session)
+            waitFor { page.state.transfer is Transfer.Failed }
+            assertNull(library.received)
+            assertEquals("GONE", (page.state.transfer as Transfer.Failed).reason)
+        }
+    }
+
+    @Test
+    fun `a file that is no video is refused before it is copied`() {
+        computers.videos[alps] = "just a text".toByteArray()
+
+        copy("$NAS/$alps", connect())
+        waitFor { page.state.transfer is Transfer.Failed }
+        assertEquals("NotAVideoException", (page.state.transfer as Transfer.Failed).reason)
+    }
+
+    @Test
+    fun `Cancel on the phone ends a copy that waits for the computer, and only one runs at a time`() {
+        val stopped = CountDownLatch(1)
+        computers.onStop = { stopped.countDown() }
+        computers.beforeOpen = {
+            stopped.await()
+            throw IOException("Closed")
+        }
+        val session = connect()
+        copy("$NAS/$alps", session)
+        waitFor { NAS in computers.asked }
+
+        assertEquals("Alps", page.state.transfer?.name)
+        assertEquals(BUSY, copy("$NAS/$alps", session).status)
+        request("DELETE", "transfer", session)
+        waitFor { page.state.transfer is Transfer.Cancelled }
+        assertNull(library.received)
+    }
+
+    private fun open(place: String, session: String) =
+        request("GET", "folder", session, mapOf("X-Loopivy-Place" to Uri.encode(place)))
+
+    private fun copy(place: String, session: String) = request("POST", "copy", session, body = place.toByteArray())
+}

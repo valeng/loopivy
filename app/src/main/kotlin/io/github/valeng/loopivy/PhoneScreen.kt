@@ -50,10 +50,11 @@ class PhoneWays(val toClips: () -> Unit, val toStorage: (RoomFor) -> Unit, val t
 fun PhoneScreen(
     clips: Clips,
     updates: Updates,
+    computers: Computers,
     ways: PhoneWays,
     findAddress: () -> InetAddress? = ::homeNetworkAddress,
 ) {
-    WithRescues(clips, ways.toClips) { onRescue -> PageOnPhone(clips, updates, ways, onRescue, findAddress) }
+    WithRescues(clips, ways.toClips) { onRescue -> PageOnPhone(clips, updates, computers, ways, onRescue, findAddress) }
 }
 
 /** The phone page is open while this shows, and not a moment longer. */
@@ -61,6 +62,7 @@ fun PhoneScreen(
 private fun PageOnPhone(
     clips: Clips,
     updates: Updates,
+    computers: Computers,
     ways: PhoneWays,
     onRescue: (Rescue) -> Unit,
     findAddress: () -> InetAddress?,
@@ -72,11 +74,13 @@ private fun PageOnPhone(
         // The phone asks from its own thread.
         val offer = { ContextCompat.getMainExecutor(context).execute(updates::offerPart) }
         val youTube = TvYouTube(context, offer)
-        session = openPhoneSession(context, findAddress(), clips, youTube)
+        val shared = PhoneComputers(computers)
+        session = openPhoneSession(context, findAddress(), clips, youTube, shared)
         if (session != null) youTube.prepare()
         onStopOrDispose {
             session?.close()
             youTube.close()
+            shared.close()
         }
     }
 

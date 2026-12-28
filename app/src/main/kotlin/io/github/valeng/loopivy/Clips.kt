@@ -33,6 +33,7 @@ import io.github.valeng.loopivy.media.playableVersionsOf
 import io.github.valeng.loopivy.media.repairSpeed
 import io.github.valeng.loopivy.media.shrinkOf
 import io.github.valeng.loopivy.provider.PlayingClip
+import io.github.valeng.loopivy.shares.ShareException
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
@@ -132,7 +133,11 @@ class Clips(
         if (store.library.clips.count { repair(fileOf(it)) } > 0) onChange()
     }
 
-    override fun explain(problem: IOException): String = context.explain(problem, R.string.transfer_cut_off)
+    /** A computer only breaks off here while a video is copied. What is wrong with a folder comes explained. */
+    override fun explain(problem: IOException): String {
+        val isFromComputer = problem is ShareException
+        return context.explain(problem, if (isFromComputer) R.string.computer_cut_off else R.string.transfer_cut_off)
+    }
 
     /** Writes to the disk, so not from the main thread. */
     fun <T> change(action: LibraryStore.() -> T): T {

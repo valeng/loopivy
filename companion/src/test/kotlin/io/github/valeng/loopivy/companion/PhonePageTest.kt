@@ -38,7 +38,7 @@ internal class PhonePageTest : PhonePageFixture() {
         assertTrue(answer.header("Content-Security-Policy").contains("script-src 'self'"))
         assertEquals("no-store", answer.header("Cache-Control"))
         assertEquals("text/css; charset=utf-8", request("GET", "page.css").header("Content-Type"))
-        for (script in listOf("page.js", "time.js", "trim.js", "excerpt.js")) {
+        for (script in listOf("page.js", "time.js", "trim.js", "excerpt.js", "network.js")) {
             assertTrue(answer.text, answer.text.contains("src=\"$script\""))
             assertEquals("text/javascript; charset=utf-8", request("GET", script).header("Content-Type"))
         }
@@ -114,7 +114,7 @@ internal class PhonePageTest : PhonePageFixture() {
         page.close()
 
         val later = mutableListOf<PhonePageState>()
-        PhonePage(resources, InetAddress.getLoopbackAddress(), library, memory, youTube, onChange = later::add).use {
+        pageFor(later::add).use {
             assertTrue(it.state.knowsPhone)
             assertTrue("another phone may still scan", it.state.code != null)
             val connection = URL(it.url + "clips").openConnection() as HttpURLConnection
@@ -351,7 +351,7 @@ internal class PhonePageTest : PhonePageFixture() {
 
     @Test
     fun `a second page finds a free port`() {
-        PhonePage(resources, InetAddress.getLoopbackAddress(), library, memory, youTube) {}.use {
+        pageFor {}.use {
             assertTrue(it.url != page.url)
             assertEquals(200, (URL(it.url).openConnection() as HttpURLConnection).responseCode)
         }

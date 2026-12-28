@@ -31,6 +31,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -52,6 +53,11 @@ class PhoneScreenTest {
     private lateinit var scenario: ActivityScenario<MainActivity>
     private var address: InetAddress? = InetAddress.getLoopbackAddress()
     private var left = false
+
+    @get:Rule
+    val disk = TemporaryFolder()
+
+    private val network = FakeNetwork(disk)
 
     @Before
     fun setUp() {
@@ -114,6 +120,40 @@ class PhoneScreenTest {
             compose.waitForText(R.string.phone_cancelled, "sea")
         }
         compose.text(R.string.phone_show_clips).assertIsFocused()
+        assertTrue(clips.library.clips.isEmpty())
+    }
+
+    @Test
+    fun `the TV copies a video from a computer that it knows, and says so`() {
+        network.video("Films/Alps.mp4")
+        network.computers.remember(NAS, signIn = null)
+        open()
+
+        order(connect(), "$NAS/Films/Alps.mp4")
+        compose.waitForText(R.string.phone_added, "Alps")
+        assertEquals("Alps", clips.library.chosenClip?.name)
+    }
+
+    @Test
+    fun `a copy from a computer that breaks off is explained`() {
+        network.video("Films/Broken.mp4")
+        network.computers.remember(NAS, signIn = null)
+        open()
+
+        order(connect(), "$NAS/Films/Broken.mp4")
+        compose.waitForText(R.string.phone_failed, "Broken", string(R.string.computer_cut_off))
+    }
+
+    @Test
+    fun `leaving the screen ends a copy that waits for a computer`() {
+        network.video("Films/Stuck.mp4")
+        network.computers.remember(NAS, signIn = null)
+        open()
+        order(connect(), "$NAS/Films/Stuck.mp4")
+        compose.waitForText(R.string.phone_cancel)
+
+        scenario.moveToState(Lifecycle.State.CREATED)
+        compose.waitUntil(5_000) { network.closed > 0 }
         assertTrue(clips.library.clips.isEmpty())
     }
 
@@ -251,7 +291,7 @@ class PhoneScreenTest {
     fun `asks for the home network when the page opens, and explains after a no`() {
         scenario.onActivity { activity ->
             activity.setContent {
-                PhoneGate { PhoneScreen(clips, app.updates, PhoneWays({}, {}, {})) { address } }
+                PhoneGate { PhoneScreen(clips, app.updates, network.computers, PhoneWays({}, {}, {})) { address } }
             }
         }
         compose.text(R.string.network_why).assertIsDisplayed()
@@ -268,7 +308,9 @@ class PhoneScreenTest {
     }
 
     private fun open() = scenario.onActivity { activity ->
-        activity.setContent { PhoneScreen(clips, app.updates, PhoneWays({ left = true }, {}, {})) { address } }
+        activity.setContent {
+            PhoneScreen(clips, app.updates, network.computers, PhoneWays({ left = true }, {}, {})) { address }
+        }
     }
 
     private fun back() {
@@ -285,6 +327,14 @@ class PhoneScreenTest {
     private fun connect(): String {
         pageUrl = url()
         return compose.connectPhone()
+    }
+
+    private fun order(session: String, place: String) {
+        val phone = URL(pageUrl + "copy").openConnection() as HttpURLConnection
+        phone.setRequestProperty("X-Loopivy-Session", session)
+        phone.doOutput = true
+        phone.outputStream.use { it.write(place.toByteArray()) }
+        assertEquals(HttpURLConnection.HTTP_ACCEPTED, phone.responseCode)
     }
 
     private fun startUpload(session: String): Socket {

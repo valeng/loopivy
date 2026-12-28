@@ -83,9 +83,18 @@
     <string name="page_trim_exact">Exact start</string>
     <string name="page_trim_exact_hint">The clip starts and ends right where you choose. For that the TV makes the video again. That takes a few times as long as the clip, much longer for 4K, and costs a little quality. The sound is left out, and the whole clip stays on the TV.</string>
     <string name="page_trim_exact_no">Not for this clip: your TV could not play it after making it again. It is too large or too fast for that.</string>
-    <!-- For “Add from network” on the TV. The TV names the title, in `computer_no_answer_hint`. -->
+    <!-- The shared folders of the computers that the TV knows. The TV calls it the same. -->
+    <string name="page_network">Add from network</string>
+    <string name="page_network_hint">Videos in the shared folders of a computer or a network drive. The TV copies them by itself.</string>
+    <string name="page_network_choose">Choose a computer</string>
+    <string name="page_network_none">Your TV does not know a computer yet. Open “Add from network” on the TV and type its address there once. Then it shows here too.</string>
+    <!-- The page fills in the address of the computer. -->
+    <string name="page_network_opening" formatted="false">Opening %s…</string>
+    <string name="page_network_empty">Loopivy finds no videos here. It takes MP4, MOV, MKV, WebM and TS.</string>
+    <string name="page_again">Try again</string>
+    <!-- For “Add from network” on the TV and here. The TV names the title, in `computer_no_answer_hint`. -->
     <string name="page_folders_title">Help with shared folders</string>
-    <string name="page_folders_text">“Add from network” on the TV copies videos from a shared folder of a computer. If the TV says that the computer does not answer, something on the computer usually keeps it out. On a Windows PC, check these:</string>
+    <string name="page_folders_text">“Add from network” copies videos from a shared folder of a computer to the TV. If the computer does not answer, something on it usually keeps the TV out. On a Windows PC, check these:</string>
     <string name="page_folders_share">Share the folder: right-click it → Properties → Sharing → Share, and choose your own user.</string>
     <string name="page_folders_private">In Settings → Network &amp; internet, open the properties of your Wi-Fi or Ethernet and choose “Private network”. The “IPv4 address” there is the one to type on the TV.</string>
     <string name="page_folders_sharing">In Settings → Network &amp; internet → Advanced network settings → Advanced sharing settings, turn on “File and printer sharing” for private networks. Leave the password protection on.</string>
@@ -107,6 +116,13 @@
     <string name="link_not_a_video">That link opens something other than a video file, such as a web page. Look for a download link, often one that ends in .mp4.</string>
     <string name="link_no_size">The website does not say how big the video is, so Loopivy cannot check that it fits on this TV. Save the video on your phone and choose it there.</string>
     <string name="link_connection_lost">The TV could not get the whole video from that website. Check the link and the TV’s internet connection, then try again.</string>
+
+    <!-- Shown on the phone, and on the TV after “was not added”. -->
+    <string name="computer_problem_no_answer">The computer does not answer. Check that it is on, awake and on the same network as your TV. Often a firewall or a VPN on it keeps the TV out: “Help with shared folders” on the phone page has the steps.</string>
+    <string name="computer_problem_not_at_home">This computer is not on your home network any more, and Loopivy opens shared folders only there.</string>
+    <string name="computer_problem_sign_in">The computer asks for a user name and a password, or does not take the ones that the TV remembers. Open “Add from network” on the TV, choose the computer and sign in there. Then try again here.</string>
+    <string name="computer_problem_not_allowed">This user may not open the folder. Open it with “Add from network” on the TV and sign in as someone else there, or change on the computer who may open it.</string>
+    <string name="computer_problem_gone">The video is not in that folder any more. It may have been moved or renamed. Open the folder again.</string>
 
     <string name="youtube_limited">YouTube shows this video only to some people, for example after signing in, and Loopivy does not go around that. If it is your own video, save it on your phone and choose it there.</string>
     <string name="youtube_gone">YouTube says that this video is not there. It may have been deleted, or a part of the link is missing. Check the link, then paste it again.</string>

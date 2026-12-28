@@ -85,17 +85,22 @@ interface ClipTarget {
     fun explain(problem: IOException): String
 }
 
-/** Takes one clip at a time, from the phone, from a link or out of another clip, and hands it to the library. */
+/**
+ * Takes one clip at a time and hands it to the library: from the phone, from a link, out of another clip, or from a
+ * computer on the home network.
+ */
 internal class ClipReceiver(
     private val resources: Resources,
     private val target: ClipTarget,
     youTube: YouTube,
+    computers: HomeComputers,
     private val openLink: (String) -> HttpURLConnection,
     onChange: () -> Unit,
 ) {
     private val running = RunningTransfer(target::explain, onChange)
     private val youTubeDesk =
         YouTubeDesk(youTube, running, target, resources.getString(R.string.transfer_youtube), ::receive)
+    private val computerDesk = ComputerDesk(computers, running, target::explain, ::receive)
 
     val transfer: Transfer? get() = running.latest
 
@@ -117,6 +122,7 @@ internal class ClipReceiver(
         "POST /link" -> withText(request, ::fetch)
         "POST /version" -> withText(request, youTubeDesk::get)
         "POST /trim" -> withText(request, ::trim)
+        "POST /copy" -> withText(request, computerDesk::copy)
         else -> NOT_FOUND
     }
 
@@ -175,6 +181,8 @@ internal class ClipReceiver(
         "GET /stills" ->
             youTubeDesk.sheet(request.headers["x-loopivy-sheet"]?.toIntOrNull())?.let(::pictureResponse)
                 ?: HttpResponse(NOT_FOUND)
+        "GET /computers" -> computerDesk.list()
+        "GET /folder" -> computerDesk.open(Uri.decode(request.headers["x-loopivy-place"].orEmpty()))
         else -> HttpResponse(NOT_FOUND)
     }
 

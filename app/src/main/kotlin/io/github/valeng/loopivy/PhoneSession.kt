@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.valeng.loopivy.companion.ClipTarget
+import io.github.valeng.loopivy.companion.HomeComputers
 import io.github.valeng.loopivy.companion.PhonePage
 import io.github.valeng.loopivy.companion.PhonePageState
 import io.github.valeng.loopivy.companion.YouTube
@@ -13,11 +14,23 @@ import java.io.IOException
 import java.net.InetAddress
 
 /** The open phone page, in a form that Compose can watch. */
-class PhoneSession(context: Context, address: InetAddress, clips: ClipTarget, youTube: YouTube) :
-    Closeable {
+class PhoneSession(
+    context: Context,
+    address: InetAddress,
+    clips: ClipTarget,
+    youTube: YouTube,
+    computers: HomeComputers,
+) : Closeable {
     private var latest by mutableStateOf<PhonePageState?>(null)
-    private val page =
-        PhonePage(context.resources, address, clips, LinkedPhone(context), youTube, onChange = { latest = it })
+    private val page = PhonePage(
+        resources = context.resources,
+        address = address,
+        target = clips,
+        memory = LinkedPhone(context),
+        youTube = youTube,
+        computers = computers,
+        onChange = { latest = it },
+    )
 
     val state: PhonePageState get() = latest ?: page.state
     val url: String get() = page.url
@@ -34,8 +47,9 @@ fun openPhoneSession(
     address: InetAddress?,
     clips: ClipTarget,
     youTube: YouTube,
+    computers: HomeComputers,
 ): PhoneSession? = try {
-    address?.let { PhoneSession(context, it, clips, youTube) }
+    address?.let { PhoneSession(context, it, clips, youTube, computers) }
 } catch (_: IOException) {
     null
 }

@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import io.github.valeng.loopivy.core.ClipDraft
 import io.github.valeng.loopivy.core.ClipSource
+import io.github.valeng.loopivy.core.DriveFolder
 import io.github.valeng.loopivy.core.Storage
 import java.io.File
 import java.io.FileOutputStream
@@ -27,8 +28,13 @@ internal abstract class PhonePageFixture {
     protected val library = FakeLibrary()
     protected val memory = FakeMemory()
     protected val youTube = FakeYouTube()
-    protected val page =
-        PhonePage(resources, InetAddress.getLoopbackAddress(), library, memory, youTube, website::open, states::add)
+    protected val computers = FakeComputers()
+    protected val page = pageFor(states::add)
+
+    protected fun pageFor(onChange: (PhonePageState) -> Unit): PhonePage {
+        val here = InetAddress.getLoopbackAddress()
+        return PhonePage(resources, here, library, memory, youTube, computers, website::open, onChange)
+    }
 
     @After
     fun tearDown() {
@@ -150,7 +156,39 @@ internal abstract class PhonePageFixture {
         }
 
         override fun explain(problem: IOException): String =
-            (problem as? LinkException)?.problem?.name ?: problem.javaClass.simpleName
+            (problem as? LinkException)?.problem?.name ?: (problem as? ComputerException)?.problem?.name
+                ?: problem.javaClass.simpleName
+    }
+
+    class FakeComputers : HomeComputers {
+        override var known: List<String> = emptyList()
+
+        val folders = mutableMapOf<File, DriveFolder>()
+
+        val videos = mutableMapOf<File, ByteArray>()
+
+        @Volatile var problem: ComputerProblem? = null
+
+        @Volatile var beforeOpen: () -> Unit = {}
+
+        @Volatile var onStop: () -> Unit = {}
+
+        /** The computers that were opened. */
+        val asked = CopyOnWriteArrayList<String>()
+
+        override fun look(computer: String, folder: File): ComputerFolder {
+            asked += computer
+            problem?.let { throw ComputerException(it) }
+            val closest = if (folder in folders) folder else File("")
+            return ComputerFolder(closest, folders[closest] ?: DriveFolder(emptyList(), emptyList()))
+        }
+
+        override fun open(computer: String, video: File): InputStream {
+            beforeOpen()
+            return videos.getValue(video).inputStream()
+        }
+
+        override fun stop(computer: String) = onStop()
     }
 
     class FakeYouTube : YouTube {

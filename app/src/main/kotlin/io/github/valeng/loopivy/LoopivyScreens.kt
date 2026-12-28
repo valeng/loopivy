@@ -103,7 +103,7 @@ private fun ClipsScreens(
 ) {
     when (route.screen) {
         Screen.PHONE -> PhoneGate {
-            PhoneScreen(clips, updates, PhoneWays(route::goBack, route::openStorage, toUpdate), findAddress)
+            PhoneScreen(clips, updates, computers, PhoneWays(route::goBack, route::openStorage, toUpdate), findAddress)
         }
         Screen.DRIVE -> DriveGate {
             DriveScreen(clips, driveSource, route.drivePlace, FolderWays(route::goBack, route::openStorage))

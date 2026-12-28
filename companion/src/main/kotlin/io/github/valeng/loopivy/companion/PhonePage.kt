@@ -28,12 +28,13 @@ class PhonePage(
     private val target: ClipTarget,
     memory: PhoneMemory,
     private val youTube: YouTube,
+    computers: HomeComputers,
     openLink: (String) -> HttpURLConnection = ::openWebsite,
     private val onChange: (PhonePageState) -> Unit,
 ) : Closeable {
     private val page = WebPage(resources, target)
     private val pairing = Pairing(memory)
-    private val receiver = ClipReceiver(resources, target, youTube, openLink) { announce() }
+    private val receiver = ClipReceiver(resources, target, youTube, computers, openLink) { announce() }
     private val trimDesk = TrimDesk(target)
     private val server = LocalServer(address, ::answer)
 

@@ -28,6 +28,10 @@
   data-versions-about="{{versions_about}}"
   data-versions-full="{{versions_full}}"
   data-versions-gone="{{versions_gone}}"
+  data-network-choose="{{network_choose}}"
+  data-network-none="{{network_none}}"
+  data-network-opening="{{network_opening}}"
+  data-network-empty="{{network_empty}}"
   data-trim="{{trim}}"
   data-trim-named="{{trim_named}}"
   data-trim-length="{{trim_length}}"
@@ -37,6 +41,11 @@
   data-trim-stay="{{trim_stay}}"
   data-deleted="{{deleted}}"
   data-report-story="{{report_story}}">
+<svg hidden>
+  <symbol id="icon-computer" viewBox="0 0 32 32"><path fill="currentColor" d="M5,5h22a2,2 0,0 1,2 2v14a2,2 0,0 1,-2 2H5a2,2 0,0 1,-2 -2V7a2,2 0,0 1,2 -2zM11,25h10v2H11z"/></symbol>
+  <symbol id="icon-folder" viewBox="0 0 32 32"><path fill="currentColor" d="M3,8a2,2 0,0 1,2 -2h7l3,3h12a2,2 0,0 1,2 2v13a2,2 0,0 1,-2 2H5a2,2 0,0 1,-2 -2z"/></symbol>
+  <symbol id="icon-video" viewBox="0 0 32 32"><path fill="none" stroke="currentColor" stroke-width="2" d="M5,8h22a2,2 0,0 1,2 2v12a2,2 0,0 1,-2 2H5a2,2 0,0 1,-2 -2V10a2,2 0,0 1,2 -2z"/><path fill="currentColor" d="M13,12l7,4l-7,4z"/></symbol>
+</svg>
 <main>
   <header id="top">
     <img src="mark.svg" alt="">
@@ -62,6 +71,18 @@
       <button>{{link_button}}</button>
       <p class="hint">{{link_hint}}</p>
     </form>
+    <div id="from-network">
+      <button id="network-open" type="button">{{network}}</button>
+      <p class="hint">{{network_hint}}</p>
+    </div>
+    <div id="network" class="card" role="region" tabindex="-1" aria-label="{{network}}" hidden>
+      <h2 id="place"></h2>
+      <button id="place-up" class="small" type="button" hidden>{{trim_back}}</button>
+      <p id="place-status" role="status"></p>
+      <button id="place-again" type="button" hidden>{{again}}</button>
+      <ul id="entries"></ul>
+      <button class="close" type="button">{{close}}</button>
+    </div>
     <div id="notice" class="card" role="region" tabindex="-1" aria-label="{{notice_title}}" hidden>
       <h2>{{notice_title}}</h2>
       <p>{{notice_text}}</p>
@@ -186,5 +207,6 @@
 <script src="time.js"></script>
 <script src="trim.js"></script>
 <script src="excerpt.js"></script>
+<script src="network.js"></script>
 </body>
 </html>

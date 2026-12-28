@@ -71,15 +71,24 @@ class OpenComputer(val address: String, private val typed: SignIn?, private val 
 
     val source = FolderSource(COMPUTER_WORDS, isOnTv = false, { folders.value.open(it) }, ::stop)
 
-    /** The closest thing to [wanted] that is there. What works is remembered. Slow. */
+    /** The same as [enter], or what is in the way. */
     fun look(wanted: File?): ComputerView = try {
-        val inside = insideOf(Drive(address, File("")), wanted, hasOthers = false, ::read)
-        if (!isRemembered) computers.remember(address, typed)
-        isRemembered = true
-        ComputerView.Folder(inside)
+        ComputerView.Folder(enter(wanted))
     } catch (e: ShareException) {
         Log.w("Loopivy", e)
         ComputerView.Trouble(e.problem)
+    }
+
+    /**
+     * The closest thing to [wanted] that is there. What works is remembered. Slow.
+     *
+     * @throws ShareException when the computer does not show it.
+     */
+    fun enter(wanted: File?): DriveView.Inside {
+        val inside = insideOf(Drive(address, File("")), wanted, hasOthers = false, ::read)
+        if (!isRemembered) computers.remember(address, typed)
+        isRemembered = true
+        return inside
     }
 
     private fun read(folder: File) = try {
