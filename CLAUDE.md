@@ -227,6 +227,8 @@ developer verification. For anything else pick the sensible default, say which, 
   2026-12-28). Pictures of the TV through the steps are fine. Look at the TV first, and do not interrupt someone who
   watches. Leave his clips as they were, and never delete one. The owner judges how a video looks in Projectivy: a
   screenshot does not show it.
+  Prefer `picture` to `text` in the steps: `text` seems to cut off Projectivy's accessibility service for a moment.
+  Projectivy then came to the front once, and the next keys went to it (2026-12-28).
 - When the laptop is off, or for what only the owner can judge, put the APK, `Install on TV.bat` and a short checklist in
   `Claude/Loopivy`. The Drive connector works when the PC is off, and takes files up to about 7.5 MB.
   Delete the files these replace, and any marked `old`, in that folder only: to Drive's trash, once the new ones are there.
