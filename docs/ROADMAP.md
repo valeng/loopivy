@@ -15,7 +15,7 @@ when its tests pass **and** the TV check is confirmed.
 - [x] Projectivy plugin service that refuses other callers
 - [x] First-start setup screen
 - [ ] TV check: installs, setup screen works with the remote, Projectivy lists Loopivy
-- [ ] Compose 1.13 and newer needs Android 7. Stay on 1.12 while Projectivy supports Android 6, and look again at 0.10
+- [ ] Compose 1.13 and newer needs Android 7. Stay on 1.12 while Projectivy supports Android 6, and look again at 0.11
 
 ## 0.1 A clip plays
 
@@ -253,33 +253,36 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
         phone page has the steps, and the TV points there. The TV still knew the sign-in after an update of Loopivy.
         The owner copied a video from it with his phone. Still open: his word on the help on his phone
 
-## 0.7 Streaming from the phone, playlists and schedules
+## 0.7 Playlists and schedules
+
+- [ ] Several stored clips, in order or at random, then start again. Random plays every clip once before any repeats. The
+      rule lives in `core`, and streaming in 0.8 reuses it
+- [ ] By time of day, weekday and season
+- [ ] By Projectivy event: idle, now playing, focused app
+
+## 0.8 Streaming from the phone
 
 - [ ] **Stream from the phone over Wi-Fi**, up to 4K, with a small optional phone app. Off until the user sets it up
   - [ ] Phone app: choose loops, share them in the background, show when sharing is on, stop with one press
   - [ ] Set up once: pair the phone and choose the loops to share. "Forget this phone" undoes it
-  - [ ] Select several loops and play them in order or at random, then start again. Random plays every loop once before
-        any repeats. The rule lives in `core`, and the playlists below reuse it
+  - [ ] Select several loops and play them in order or at random, with the rule built for the playlists in 0.7
   - [ ] Fetch the next loop before it is needed, and carry on with the list when the phone comes back
   - [ ] Notice by itself when the paired phone joins or leaves the TV's network, and switch without a press
   - [ ] Phone away, asleep or too slow: play a clip stored on the TV. Never a frozen or empty wallpaper
   - [ ] Offer 4K only where the TV decodes it in hardware and the measured Wi-Fi speed is enough for the clip
   - [ ] Read a loop once, repeat it from a temporary copy with a size limit, so the phone's battery is spared
   - [ ] TV check: a 4K loop for an hour, then the phone leaves and comes back
-- [ ] Several stored clips, in order or at random, with the rule built for streaming
-- [ ] By time of day, weekday and season
-- [ ] By Projectivy event: idle, now playing, focused app
 
-## 0.8 Clean loops
+## 0.9 Clean loops
 
 - [ ] Suggest a loop point and preview the seam
 - [ ] Optional crossfade (re-encodes)
 
-## 0.9 Backup and restore
+## 0.10 Backup and restore
 
 - [ ] The whole library in one file, to USB or the phone, and back
 
-## 0.10 Hardening
+## 0.11 Hardening
 
 - [ ] Reports in [DEVICES.md](DEVICES.md) from an Android TV or Google TV, a Fire TV, and a projector or box
 - [ ] Memory and speed on a 1 GB device
@@ -310,13 +313,14 @@ Add new ones here first; they move up when they get a version.
     `getWallpapers()` never waits, so Loopivy has to look ahead by itself, also when its screen is closed. Weigh what
     that costs a weak TV
   - A wallpaper that repeats all day would fetch the same video again and again. Keep a temporary copy with a size limit,
-    as for the phone in 0.7
+    as for the phone in 0.8
   - A decision by the owner: today every download starts with the user's press, and a stream would start by itself.
     YouTube's terms also have to be read again for this
 
 ## Decided
 
-- 2026-12-28: 0.6.0 ships without streaming from the phone, which moves to 0.7. Nothing of it was in the code yet.
+- 2026-12-28: 0.6.0 ships without streaming from the phone. It comes after the playlists, as 0.8, and the versions after it
+  move up by one. Nothing of it was in the code yet.
 - 2026-12-28: network folders can be opened on the phone page too, not only on the TV.
 - 2026-12-28: network folders may use `ACCESS_LOCAL_NETWORK` too. Until then it was for the phone page only.
 - 2026-12-28: the TV remembers the user name and password of a shared folder, encrypted. They can be typed on the TV and
