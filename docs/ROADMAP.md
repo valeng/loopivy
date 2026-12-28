@@ -195,14 +195,14 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
 ## 0.6 More ways in
 
 - [ ] USB drives, without the system file picker. In the code since 2026-12-28, and tried
-      on the owner's TV with a virtual drive. Still open: a real drive, and the owner's own check
-- [ ] “Report a problem” on the phone page (owner, 2026-12-28): opens a new GitHub issue with the versions, the TV, the
+      on the owner's TV with a virtual drive. Released in 0.6.0 like that. Still open: a real drive
+- [x] “Report a problem” on the phone page (owner, 2026-12-28): opens a new GitHub issue with the versions, the TV, the
       browser and the errors on the page filled in. No server and no new permission. In the code since 2026-12-28, and
       tried in Chrome with a stand-in for the TV. The owner's TV filled in the right facts the same day, opened from the
-      laptop. Still open: the owner's check with his phone, also whether the GitHub app takes the text over
-- [ ] How full the TV is on the phone page, and the clips in Storage on the TV by name or by size (owner, 2026-12-28). In
+      laptop. The owner tried it with his phone, and it works (2026-12-28)
+- [x] How full the TV is on the phone page, and the clips in Storage on the TV by name or by size (owner, 2026-12-28). In
       the code since 2026-12-28. The order works on the owner's TV: both ways, reached with the arrows, from the first
-      clip. Still open: the owner's look at the page on his phone
+      clip. The owner looked at the page on his phone, and it is right (2026-12-28)
 - [ ] Network folders: the shared folders of a computer, a network drive or a router (SMB 2 and 3)
   - [x] Read them: list what a computer shares, open folders and files, as a guest or signed in. In the module `shares`,
         tested with a real file server (Samba), also one that signs and encrypts everything
@@ -216,7 +216,7 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
         refused is not tried again for a picture either. On the owner's TV on 2026-12-28, both videos in the shared
         folder of his laptop had their picture within about two seconds: an HDR10 clip and one from his phone. He tried
         it himself the same day, and it was fine
-  - [ ] “Add from network” on the phone page (owner, 2026-12-28): choose a computer, open folders, tap a video. The TV
+  - [x] “Add from network” on the phone page (owner, 2026-12-28): choose a computer, open folders, tap a video. The TV
         copies it straight from the computer, so nothing goes through the phone, and the page shows the same progress
         and Cancel as for a link.
     - [x] The computers that the TV knows: it signs in with what it remembers, so no password is sent. `companion` may not
@@ -240,18 +240,19 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
         Home network addresses only. In the code since 2026-12-28, and tried here with a real Avahi and wsdd. wsdd leaves
         out where it tells its name until it is asked again, and Windows may do the same. The owner's TV found his
         Windows laptop by name the same day, with its VPN and Bitdefender on, and opened it with the remembered sign-in.
-        Still open: his look at the list on his phone, a computer that the TV has never opened, and a real network
-        drive or Mac
+        The list on his phone works too. Still open: a computer that the TV has never opened, and a real network drive
+        or Mac
   - [x] Remember the user name and password, encrypted with a key in the Android Keystore, with a button to forget them.
         The Keystore itself is not in the tests on the JVM. On Android 6 in the emulator it remembered a sign-in over a
         restart, with a real Samba and the shrunk app (2026-12-28)
   - [x] Leave Bouncy Castle's data files out of the APK: nothing here reads them, and they made it 1.2 MB larger
-  - [ ] TV check with a shared folder on the owner's laptop. Windows 11 refuses guests, and with a Microsoft account it
+  - [x] TV check with a shared folder on the owner's laptop. Windows 11 refuses guests, and with a Microsoft account it
         wants that password and not the PIN. The screen says so. The laptop uses a VPN, which can keep the TV out.
         Tried on the owner's TV on 2026-12-28: typing with its keyboard, waiting and an address without an answer. The
         shared folder on the laptop opened once Bitdefender's firewall let the TV in. “Help with shared folders” on the
         phone page has the steps, and the TV points there. The TV still knew the sign-in after an update of Loopivy.
-        The owner copied a video from it with his phone. Still open: his word on the help on his phone
+        The owner copied a video from it with his phone. The help on his phone is clear
+- [x] The owner tried the rehearsal of 0.6.0 on his TV and with his phone, and confirmed the TV check (2026-12-28)
 
 ## 0.7 Playlists and schedules
 
