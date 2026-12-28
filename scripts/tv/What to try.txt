@@ -1,12 +1,18 @@
-Loopivy after 0.4.1 - what is left to try
+Loopivy 0.6.0 - what is left to try before the release
 
-Claude tried typed times, the name and the version on the TV on 2026-12-28, and updated the real Loopivy to 0.4.1. The debug
-app on the TV is new already, so there is nothing to install. Only you can judge these:
+This is the signed trial build: the real Loopivy, without the DEBUG mark. It still says 0.5.0 in the corner, because the
+version changes with the release itself. Only you can judge these:
 
-T1. Open the Loopivy with the DEBUG mark. Can you read "Loopivy", "Your clips" and the version in the bottom right corner
-    from the sofa?
-T2. Open "Add from phone" there, and scan the code once more: the laptop took the place of your phone for the test.
-    Press Trim at a clip and tap the time of the start. Do you get number keys, and is typing better than the handles?
+T1. On Projectivy's home screen: does your wallpaper still play as before? Look at the top right corner too: is there
+    a noisy grey strip behind the clock? It is in the pictures that Claude took, and it should not be there.
+T2. In Loopivy, are all your clips there? Does "Add a clip" offer the phone, USB and the network?
+T3. Choose "Add from phone" and open the page on your phone. Is it right how full the TV is?
+T4. On the phone, choose "Add from network". Is your laptop in the list? When it asks for a sign-in, scan the code once
+    more: on the TV, choose "Connect another phone".
+T5. Read "Help with shared folders" on the phone. Is it clear?
+T6. At the bottom of the phone page, choose "Report a problem", then "Write it on GitHub". Is the text filled in, also
+    when the GitHub app opens? You do not have to send it.
+T7. Only if you have a USB stick that the TV sees: "Add from USB". So far it was tried with a virtual drive only.
 
 The steps below are for a first install, with the debug app.
 
