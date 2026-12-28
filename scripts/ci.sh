@@ -11,13 +11,16 @@ case "${1:-}" in
   *) echo "Usage: scripts/ci.sh [--full]" >&2; exit 2 ;;
 esac
 
+# The tests of shared folders use a real file server.
+command -v smbd >/dev/null || { echo "Missing: Samba. Install it with: apt-get install samba" >&2; exit 1; }
+
 scripts/quality_gates.sh
 
 # Packaging over an old APK leaves its unused space in the file, so always package from scratch.
 rm -rf app/build/outputs/apk source-youtube/build/outputs/apk
 
 echo "== unit and screen tests, Android lint, debug APKs"
-./gradlew --quiet :core:test :media:testDebugUnitTest :companion:testDebugUnitTest :provider:testDebugUnitTest \
+./gradlew --quiet :core:test :shares:test :media:testDebugUnitTest :companion:testDebugUnitTest :provider:testDebugUnitTest \
   :app:testDebugUnitTest :media:lintDebug :companion:lintDebug :provider:lintDebug :app:lintDebug :source-youtube:lintDebug \
   :app:assembleDebug :source-youtube:assembleDebug
 
