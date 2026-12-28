@@ -144,8 +144,8 @@
     <string name="transfer_cut_off">The transfer stopped before it was finished. Check that the phone is awake and on your home network, then send the video again.</string>
 
     <string name="drive_title">Add from USB</string>
-    <string name="drive_none">Plug a USB drive with videos into this TV. Loopivy notices it by itself.</string>
-    <string name="drive_none_hint">If the TV asks what to do with the drive, do not set it up as storage for the TV: that erases it. The format FAT32 works on every TV.</string>
+    <string name="drive_none">Plug a USB drive with videos into the device that runs Loopivy: your TV, or the box or stick connected to it. Loopivy notices it by itself.</string>
+    <string name="drive_none_hint">A streaming stick needs a USB hub that also passes on the power, and not every hub works with it. If the TV asks what to do with the drive, do not set it up as storage for the TV: that erases it. The format FAT32 works on every TV.</string>
     <string name="drive_unreadable">This TV cannot read the format of your USB drive. On a computer, copy your videos off it, format it as FAT32, which erases it, and copy the videos back.</string>
     <string name="drive_choose">Choose a drive</string>
     <string name="drive_empty">Loopivy finds no videos here. It takes MP4, MOV, MKV, WebM and TS. Just plugged in? Then it can take a minute until they show.</string>
