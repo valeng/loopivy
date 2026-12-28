@@ -210,13 +210,21 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
         seconds. A sign-in that failed is never tried again by itself, because Windows locks an account after a few
   - [ ] Show a picture of the video that the remote is on, as for USB drives. `pictureOf` only reads files of the TV;
         Android can also read through a `MediaDataSource`, which needs `SharedFolders` to read from any place in a file
-  - [ ] Find computers by itself, next to the ones it knows and “Type another address”. Network drives and Macs announce themselves over mDNS
-        (`_smb._tcp`). Windows does not: it answers WS-Discovery. Home network addresses only
+  - [ ] “Add from network” on the phone page (owner, 2026-12-28): choose a computer, open folders, tap a video. The TV
+        copies it straight from the computer, so nothing goes through the phone, and the page shows the same progress
+        and Cancel as for a link. First with the computers that the TV knows: it signs in with what it remembers, so no
+        password is sent. `companion` may not use `shares`, so `app` hands it the folders, as it does with the clips.
+        Then with a new address and sign-in, which needs the next point
+  - [ ] Type them on the phone as well. The phone page has no https, so the password must be encrypted before it is sent:
+        with a key in the QR code, after the `#`, which a browser never sends. The one-time code there cannot be that key,
+        because the page sends it to the TV. A phone that is linked already and did not scan has no key, so it has to scan
+        once more. Without https, browsers leave out `crypto.subtle`, so the cipher has to be in the page
+  - [ ] Find computers by itself, next to the ones it knows and “Type another address”, for the TV and the phone page.
+        Network drives and Macs announce themselves over mDNS (`_smb._tcp`). Windows does not: it answers WS-Discovery.
+        Home network addresses only
   - [x] Remember the user name and password, encrypted with a key in the Android Keystore, with a button to forget them.
         The Keystore itself is not in the tests on the JVM. On Android 6 in the emulator it remembered a sign-in over a
         restart, with a real Samba and the shrunk app (2026-12-28)
-  - [ ] Type them on the phone as well. The phone page has no https, so the password must be encrypted before it is sent:
-        with a key in the QR code, after the `#`, which a browser never sends
   - [x] Leave Bouncy Castle's data files out of the APK: nothing here reads them, and they made it 1.2 MB larger
   - [ ] TV check with a shared folder on the owner's laptop. Windows 11 refuses guests, and with a Microsoft account it
         wants that password and not the PIN. The screen says so. The laptop uses a VPN, which can keep the TV out.
@@ -286,6 +294,7 @@ Add new ones here first; they move up when they get a version.
 
 ## Decided
 
+- 2026-12-28: network folders can be opened on the phone page too, not only on the TV.
 - 2026-12-28: network folders may use `ACCESS_LOCAL_NETWORK` too. Until then it was for the phone page only.
 - 2026-12-28: the TV remembers the user name and password of a shared folder, encrypted. They can be typed on the TV and
   on the phone.
