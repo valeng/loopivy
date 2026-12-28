@@ -3,9 +3,11 @@ package io.github.valeng.loopivy.media
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.media.MediaCodecInfo.CodecCapabilities
+import android.media.MediaDataSource
 import android.media.MediaFormat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
+import java.io.IOException
 import kotlin.math.abs
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -118,10 +120,65 @@ class LargeVideoPictureTest {
         assertEquals(emptyList<Int>(), samples)
     }
 
-    private fun addAndroidPicture(file: File) {
+    @Test
+    fun `a video on another computer has the same picture, and is not read to the end`() {
+        val far = FarVideo(clip)
+        addPictureDecoder()
+        ShadowPictureDecoder.frame = { frameOf(color = ::redBlueWhite) }
+
+        val picture = pictureOf(far, PictureSize.SMALL)!!
+
+        assertLooksLike(Color.RED, picture, 0, 0)
+        assertLooksLike(Color.BLUE, picture, 319, 0)
+        // This clip is small, so its first frame and the one in the middle are most of it.
+        assertTrue("${far.bytesRead} of ${clip.length()} bytes", far.bytesRead < clip.length() * 3 / 4)
+    }
+
+    @Test
+    fun `Android makes the picture of a small video on another computer`() {
+        val far = FarVideo(resource(H264_JUST_OVER_10))
+        addPictureDecoder()
+        assertNull(pictureOf(far, PictureSize.SMALL))
+        addAndroidPicture(DataSource.toDataSource(far))
+
+        assertEquals(Color.GREEN, pictureOf(far, PictureSize.SMALL)!!.getPixel(0, 0))
+    }
+
+    @Test
+    fun `a computer that goes away halfway leaves no picture`() {
+        addPictureDecoder()
+        ShadowPictureDecoder.frame = { frameOf(color = ::redBlueWhite) }
+        val all = FarVideo(clip).apply { pictureOf(this, PictureSize.SMALL)!! }.reads
+
+        for (reads in 0 until all) assertNull("after $reads", pictureOf(FarVideo(clip, reads), PictureSize.SMALL))
+    }
+
+    /** Breaks off after [breaksAfter] reads. */
+    private class FarVideo(file: File, private val breaksAfter: Int = Int.MAX_VALUE) : MediaDataSource() {
+        private val bytes = file.readBytes()
+        var reads = 0
+        var bytesRead = 0L
+
+        override fun getSize() = bytes.size.toLong()
+
+        override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int): Int {
+            if (reads++ >= breaksAfter) throw IOException("Gone")
+            if (position >= bytes.size) return -1
+            val count = minOf(size, bytes.size - position.toInt())
+            bytes.copyInto(buffer, offset, position.toInt(), position.toInt() + count)
+            bytesRead += count
+            return count
+        }
+
+        override fun close() = Unit
+    }
+
+    private fun addAndroidPicture(file: File) = addAndroidPicture(DataSource.toDataSource(file.path))
+
+    private fun addAndroidPicture(source: DataSource) {
         val picture = Bitmap.createBitmap(320, 180, Bitmap.Config.ARGB_8888)
         picture.eraseColor(Color.GREEN)
-        ShadowMediaMetadataRetriever.addScaledFrame(DataSource.toDataSource(file.path), -1, 320, 180, picture)
+        ShadowMediaMetadataRetriever.addScaledFrame(source, -1, 320, 180, picture)
     }
 
     private fun assertAndroidPicture(why: String, file: File) =

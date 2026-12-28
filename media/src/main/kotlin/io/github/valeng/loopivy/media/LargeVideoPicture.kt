@@ -7,7 +7,6 @@ import android.media.MediaFormat
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.inspector.MediaExtractorCompat
-import java.io.File
 
 /** Up to here Android makes a picture in time, also on a slow TV. */
 private const val FULL_HD_PIXELS = 1920 * 1088
@@ -22,8 +21,8 @@ private const val WAITS = 50
  * Chromecast with Google TV needs almost three for 4K. This reads only the dots that the small picture needs.
  */
 @OptIn(UnstableApi::class)
-internal fun pictureOfLargeVideo(file: File, size: PictureSize): Bitmap? = try {
-    readVideo(file) { video, format ->
+internal fun pictureOfLargeVideo(place: VideoPlace, size: PictureSize): Bitmap? = try {
+    readVideo(place) { video, format ->
         val decoder = hardwareDecodersFor(format.mimeType).firstOrNull()
         if (decoder == null || format.width * format.height <= FULL_HD_PIXELS) {
             null

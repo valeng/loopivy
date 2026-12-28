@@ -1,6 +1,7 @@
 package io.github.valeng.loopivy.media
 
 import android.graphics.Bitmap
+import android.media.MediaDataSource
 import android.media.MediaMetadataRetriever
 import android.media.ThumbnailUtils
 import android.os.Build
@@ -10,13 +11,18 @@ import java.io.File
 private const val ANY_TIME = -1L
 
 /** A picture to recognise the clip by, or null when there is none to get. Slow: not on the main thread. */
-fun pictureOf(file: File, size: PictureSize): Bitmap? = pictureOfLargeVideo(file, size) ?: pictureByAndroid(file, size)
+fun pictureOf(file: File, size: PictureSize): Bitmap? =
+    pictureOfLargeVideo(placeOf(file), size) ?: pictureByAndroid(size) { setDataSource(file.path) }
+
+/** The same for a video that is not on this TV. Reads only the parts that the picture needs. */
+fun pictureOf(video: MediaDataSource, size: PictureSize): Bitmap? =
+    pictureOfLargeVideo(placeOf(video), size) ?: pictureByAndroid(size) { setDataSource(video) }
 
 @Suppress("TooGenericExceptionCaught") // For a file it cannot read, Android throws a plain RuntimeException.
-private fun pictureByAndroid(file: File, size: PictureSize): Bitmap? {
+private fun pictureByAndroid(size: PictureSize, open: MediaMetadataRetriever.() -> Unit): Bitmap? {
     val retriever = MediaMetadataRetriever()
     return try {
-        retriever.setDataSource(file.path)
+        retriever.open()
         retriever.frame(size)
     } catch (_: RuntimeException) {
         null

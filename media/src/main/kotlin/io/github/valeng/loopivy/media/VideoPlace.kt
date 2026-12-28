@@ -1,10 +1,12 @@
 package io.github.valeng.loopivy.media
 
+import android.media.MediaDataSource
 import android.net.Uri
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.FileDataSource
+import androidx.media3.datasource.MediaDataSourceAdapter
 import java.io.File
 import java.io.IOException
 
@@ -24,3 +26,6 @@ class VideoPlace(
 
 @OptIn(UnstableApi::class)
 internal fun placeOf(file: File) = VideoPlace(Uri.fromFile(file), FileDataSource.Factory())
+
+@OptIn(UnstableApi::class)
+internal fun placeOf(video: MediaDataSource) = VideoPlace(Uri.EMPTY, { MediaDataSourceAdapter(video, true) })
