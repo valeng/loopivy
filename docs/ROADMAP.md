@@ -214,7 +214,8 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
   - [x] Show a picture of the video that the remote is on, as for USB drives. Android reads the video through a
         `MediaDataSource`, only the parts that it needs, and ends when the remote moves on. A sign-in that the computer
         refused is not tried again for a picture either. On the owner's TV on 2026-12-28, both videos in the shared
-        folder of his laptop had their picture within about two seconds: an HDR10 clip and one from his phone
+        folder of his laptop had their picture within about two seconds: an HDR10 clip and one from his phone. He tried
+        it himself the same day, and it was fine
   - [ ] “Add from network” on the phone page (owner, 2026-12-28): choose a computer, open folders, tap a video. The TV
         copies it straight from the computer, so nothing goes through the phone, and the page shows the same progress
         and Cancel as for a link.
