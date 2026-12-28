@@ -72,6 +72,11 @@ allowed `maven-central.storage-download.googleapis.com` on 2026-12-23).
   For the APK of a rehearsal also `*.blob.core.windows.net`, where GitHub keeps it (the owner allowed it on 2026-12-26).
 - There is no KVM, so do not count on an Android emulator. Test screens on the JVM (Robolectric, screenshot tests); real
   playback is tested on the owner's TV.
+  Android 6 does run in software, slowly but usable: boot in about 2 minutes. It is the only look at the oldest Android
+  that we have, and says nothing about playback on a TV. Take `x86-23_r10.zip` from
+  `dl.google.com/android/repository/sys-img/android/` (SHA-1 `f6c3e3dd7bd951454795aa75c3a145fd05ac25bb`), and start the
+  emulator with `ANDROID_I_WANT_MY_TCG=yes` and `-accel off -no-window -qemu -cpu android32,+sse4.1,+sse4.2,+popcnt`:
+  without those instructions Android's own H.264 decoder crashes. It has no hardware decoder, so Loopivy refuses clips.
 
 ## Modules
 

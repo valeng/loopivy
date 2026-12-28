@@ -204,7 +204,8 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
   - [x] Read them: list what a computer shares, open folders and files, as a guest or signed in. In the module `shares`,
         tested with a real file server (Samba), also one that signs and encrypts everything. Not in the app yet
   - [x] Android 6: smbj needs `Set.removeIf` to sign in, which came with Android 7. `desugar_jdk_libs` brings it along.
-        Seen in a trial build of the app, not run on Android 6
+        Tried on Android 6 in the emulator with a trial build of the app, shrunk by R8 (2026-12-28): it read a real
+        Samba as a guest and signed in, refused a wrong password, and read one that signs and encrypts everything
   - [ ] Screens on the TV. The list for USB drives fits: `driveFolderOf` takes any list of entries. `DriveSource`,
         `viewOf` and the texts still speak of drives. Look at an open folder less often than at a drive. The text
         `network_refused` says that Loopivy talks to the phone and to nothing else, so it has to change
@@ -213,8 +214,7 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
   - [ ] Remember the user name and password, encrypted with a key in the Android Keystore, with a button to forget them
   - [ ] Type them on the phone as well. The phone page has no https, so the password must be encrypted before it is sent:
         with a key in the QR code, after the `#`, which a browser never sends
-  - [ ] The shrunk APK. With `shares` it builds, but smbj finds its own listeners through annotations, which R8 may
-        remove, and Bouncy Castle's data files, which nothing here reads, make the APK over 1 MB larger: leave them out
+  - [ ] Leave Bouncy Castle's data files out of the APK: nothing here reads them, and they make it over 1 MB larger
   - [ ] TV check with a shared folder on the owner's laptop. Windows 11 refuses guests, and with a Microsoft account it
         wants that password and not the PIN. The screen has to say so
 - [ ] **Stream from the phone over Wi-Fi**, up to 4K, with a small optional phone app. Off until the user sets it up
@@ -248,6 +248,8 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
 
 - [ ] Reports in [DEVICES.md](DEVICES.md) from an Android TV or Google TV, a Fire TV, and a projector or box
 - [ ] Memory and speed on a 1 GB device
+- [ ] A TV without a hardware decoder for H.264 refuses an H.264 video and then advises an H.264 version. Seen in the
+      emulator only
 - [ ] Projectivy's minimum Android version checked again
 - [ ] Install steps for Android TV and Fire TV
 
