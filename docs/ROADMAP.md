@@ -174,6 +174,9 @@ The owner chose yt-dlp on 2026-12-27, through `youtubedl-android` (GPL-3.0), and
       too sensitive for a finger, and − and + move one small step at a time. For both screens on the phone page: the part
       of a YouTube video (`excerpt_script.js`) and Trim (`trim_script.js`). The times between − and + become fields. In
       Trim without an exact start, a typed start can only go to a mark, so show which one it took
+- [ ] **Next:** show the version of Loopivy where it is easy to see (owner, 2026-12-28: maybe in the bottom right corner).
+      On "Your clips" that corner is free, next to the buttons. Small, in the colour of the hints, inside the overscan margin,
+      and not something that the remote stops on. Today only "Update" names the version
 - [ ] Check on the owner's TV, once 0.4.0 is out: adding the part from GitHub, and an update that brings it along. The debug
       app cannot do either, because the parts on GitHub only fit the release
 
