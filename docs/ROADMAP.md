@@ -216,14 +216,13 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
   - [ ] “Add from network” on the phone page (owner, 2026-12-28): choose a computer, open folders, tap a video. The TV
         copies it straight from the computer, so nothing goes through the phone, and the page shows the same progress
         and Cancel as for a link.
-    - [ ] The computers that the TV knows: it signs in with what it remembers, so no password is sent. `companion` may not
+    - [x] The computers that the TV knows: it signs in with what it remembers, so no password is sent. `companion` may not
           use `shares`, so `app` hands it the folders, as it does with the clips. In the code since 2026-12-28, and tried
           in Chrome with a real Samba. A sign-in that failed is not tried again while the page is open, because Windows
-          locks an account after a few. Still open: a copy from the owner's laptop, started on his phone. Claude can only
-          reach the page through the laptop, and linking that would unlink the phone
-    - [ ] A new address and sign-in. In the code since 2026-12-28, and tried in Chrome with a real Samba: a bad address,
+          locks an account after a few. The owner copied a video from his laptop with his phone (2026-12-28)
+    - [x] A new address and sign-in. In the code since 2026-12-28, and tried in Chrome with a real Samba: a bad address,
           a guest, a wrong and a right password, a folder that this user may not open, and a copy. Each sign-in reached
-          the computer once. Still open: the owner's phone and laptop
+          the computer once. It worked on the owner's TV, phone and laptop the same day
   - [ ] Type them on the phone as well. The phone page has no https, so the password is encrypted before it is sent: with
         a key in the QR code, after the `#`, which a browser never sends. The one-time code there cannot be that key,
         because the page sends it to the TV. A phone that is linked already and did not scan has no key, so it has to scan
@@ -231,7 +230,8 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
         in Node compares it with the one of the TV. Each sign-in works once, so a recorded one is worth nothing. This
         keeps out who listens on the Wi-Fi, but not who can change the page on its way to the phone: only https could.
         In the code since 2026-12-28. The QR code on the owner's TV has the key, and is still readable at a quarter of
-        its size. Still open: a sign-in from the owner's phone, also after a restart of the TV
+        its size. The owner signed in to his laptop from his phone the same day. Still open: whether the TV still has the
+        key after a restart
   - [ ] Find computers by itself, next to the ones it knows and “Type another address”, for the TV and the phone page.
         Network drives and Macs announce themselves over mDNS (`_smb._tcp`). Windows does not: it answers WS-Discovery.
         Home network addresses only
@@ -244,7 +244,7 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
         Tried on the owner's TV on 2026-12-28: typing with its keyboard, waiting and an address without an answer. The
         shared folder on the laptop opened once Bitdefender's firewall let the TV in. “Help with shared folders” on the
         phone page has the steps, and the TV points there. The TV still knew the sign-in after an update of Loopivy.
-        Still open: the owner's word on a copy, and on the help on his phone
+        The owner copied a video from it with his phone. Still open: his word on the help on his phone
 - [ ] **Stream from the phone over Wi-Fi**, up to 4K, with a small optional phone app. Off until the user sets it up
   - [ ] Phone app: choose loops, share them in the background, show when sharing is on, stop with one press
   - [ ] Set up once: pair the phone and choose the loops to share. "Forget this phone" undoes it
