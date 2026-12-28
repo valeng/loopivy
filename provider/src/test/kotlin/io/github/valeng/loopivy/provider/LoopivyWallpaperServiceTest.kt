@@ -149,7 +149,7 @@ class LoopivyWallpaperServiceTest {
             grants += Grant(toPackage, uri, modeFlags)
         }
 
-        override fun playingClip(): PlayingClip? = clip
+        override fun nextClip(): PlayingClip? = clip
     }
 
     private companion object {

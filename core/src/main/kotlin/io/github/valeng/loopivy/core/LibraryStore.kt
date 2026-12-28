@@ -25,7 +25,7 @@ public class ClipDraft(public val sizeBytes: Long, public val writer: ClipWriter
 
 /**
  * The clips on this TV. Everything is in one directory:
- * - `library.json`: the list of clips and the choice
+ * - `library.json`: the list of clips, the playlists and the choice
  * - `clips/<id>`: the videos
  * - `incoming/<id>`: imports that are not finished, and refused videos that wait
  * - `spare`: room that is given up to save the list when the TV is completely full
@@ -91,16 +91,15 @@ public class LibraryStore internal constructor(
         }
     }
 
+    /** For what does not add or remove a clip: that takes [create] or [delete], because of the files. */
     @Synchronized
-    public fun choose(clipId: String) {
-        save(library.copy(chosenClipId = library.existing(clipId).id))
-    }
+    internal fun update(change: Library.() -> Library): Unit = save(library.change())
 
     /** All of them or none. Ask the user first. This cannot be undone. */
     @Synchronized
     public fun delete(vararg clipIds: String) {
-        val kept = library.clips.filter { it.id !in clipIds }
-        if (kept != library.clips) remove(Library(kept, library.chosenClipId.takeIf { it !in clipIds }))
+        val changed = library.without(clipIds.toSet())
+        if (changed != library) remove(changed)
     }
 
     /**
@@ -135,7 +134,7 @@ public class LibraryStore internal constructor(
         val file = fileOf(clip)
         incoming.moveTo(file)
         try {
-            save(Library(library.clips + clip, library.chosenClipId ?: clip.id))
+            save(library.copy(clips = library.clips + clip, chosenClipId = library.chosenClipId ?: clip.id))
         } catch (e: IOException) {
             file.delete()
             throw e

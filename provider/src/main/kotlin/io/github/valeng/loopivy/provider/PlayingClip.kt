@@ -16,8 +16,11 @@ class PlayingClip(val name: String, val file: File)
 
 /** The app's `Application` class implements this, because Projectivy can start the service without any screen. */
 interface PlayingClipSource {
-    /** Must be quick: local state only. Null keeps the wallpaper that is showing. */
-    fun playingClip(): PlayingClip?
+    /**
+     * Projectivy asks for the wallpaper, so a playlist moves on. Must be quick: local state only. Null keeps the
+     * wallpaper that is showing.
+     */
+    fun nextClip(): PlayingClip?
 }
 
 /** Call it after every change to the clips or the choice. Projectivy then asks again instead of using its cache. */

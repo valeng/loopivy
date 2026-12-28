@@ -30,8 +30,8 @@ class LoopivyApp : Application(), PlayingClipSource {
     val updates: Updates by lazy { Updates(this) }
 
     /** Projectivy keeps its wallpaper when the library cannot be read. The screen says what is wrong. */
-    override fun playingClip(): PlayingClip? = try {
-        clips.playing
+    override fun nextClip(): PlayingClip? = try {
+        clips.next()
     } catch (_: LibraryUnreadableException) {
         null
     }

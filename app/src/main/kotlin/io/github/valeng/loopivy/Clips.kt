@@ -15,6 +15,7 @@ import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.Library
 import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.Storage
+import io.github.valeng.loopivy.core.choose
 import io.github.valeng.loopivy.core.smallNameOf
 import io.github.valeng.loopivy.media.ClipCut
 import io.github.valeng.loopivy.media.ClipCutException
@@ -55,7 +56,7 @@ class Clips(
     var library: Library by mutableStateOf(store.library)
         private set
 
-    val playing: PlayingClip? get() = store.library.chosenClip?.let { PlayingClip(it.name, fileOf(it)) }
+    val turns = Turns(context)
 
     val rescues = Rescues(store.waitingRoom, verify, findPlayable)
 
@@ -63,7 +64,7 @@ class Clips(
     override val storage: Storage get() = store.storage()
 
     override val clips: List<TvClip>
-        get() = store.library.run { clips.map { TvClip(it.id, it.name, it.sizeBytes, it.id == chosenClipId) } }
+        get() = store.library.run { clips.map { TvClip(it.id, it.name, it.sizeBytes, it.id in wallpaperIds) } }
 
     override val bestVideo: String get() = bestVideoHere(context.resources)
 
@@ -148,7 +149,10 @@ class Clips(
     }
 }
 
-/** Not from the main thread, like all the others here. */
+/** The wallpaper. When a playlist plays, each call moves on to the next clip. */
+fun Clips.next(): PlayingClip? = turns.next(library)?.let { PlayingClip(it.name, fileOf(it)) }
+
+/** Not from the main thread, like all the others below. */
 fun Clips.choose(clip: Clip) = change { choose(clip.id) }
 
 /** All of them or none. Ask the user first. This cannot be undone. */

@@ -20,7 +20,7 @@ class LoopivyWallpaperService : Service() {
          * would pick at random.
          */
         override fun getWallpapers(event: Event?): List<Wallpaper> = forProjectivy {
-            listOfNotNull((application as PlayingClipSource).playingClip()?.let(application::wallpaperOf))
+            listOfNotNull((application as PlayingClipSource).nextClip()?.let(application::wallpaperOf))
         }
 
         override fun getPreferences(): String = forProjectivy { "" }

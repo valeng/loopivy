@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+- The list of clips on the TV has a new format, which also holds playlists. Your clips and your wallpaper stay as they
+  are. An older Loopivy cannot open the new list.
+
 ## [0.6.0] - 2026-12-28
 
 ### Added

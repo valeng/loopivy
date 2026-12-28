@@ -391,8 +391,8 @@ class LibraryStoreTest {
     }
 
     @Test
-    fun `format 1 is read and written exactly as the sample`() {
-        val sample = checkNotNull(javaClass.getResource("/library/v1.json")).readText()
+    fun `format 2 is read and written exactly as the sample`() {
+        val sample = checkNotNull(javaClass.getResource("/library/v2.json")).readText()
         write(sample)
 
         val store = open()
@@ -403,16 +403,28 @@ class LibraryStoreTest {
                     Clip("0d5b6f8a-0f5b-4c0e-8f6f-2f3a1b7c9d22", "Sea \"loop\"", 7, 1_798_065_660_000),
                 ),
                 chosenClipId = "0d5b6f8a-0f5b-4c0e-8f6f-2f3a1b7c9d22",
+                playlists = listOf(
+                    Playlist(
+                        id = "a4f1c2de-3b5a-4c6d-8e7f-90a1b2c3d4e5",
+                        name = "Ilta",
+                        clipIds = listOf(
+                            "0d5b6f8a-0f5b-4c0e-8f6f-2f3a1b7c9d22",
+                            "5f0c7f0e-6b0e-4a53-9a43-0d9b8d9f3c11",
+                        ),
+                        isRandom = true,
+                    ),
+                ),
+                chosenPlaylistId = "a4f1c2de-3b5a-4c6d-8e7f-90a1b2c3d4e5",
             ),
             store.library,
         )
-        store.choose("0d5b6f8a-0f5b-4c0e-8f6f-2f3a1b7c9d22")
+        store.play("a4f1c2de-3b5a-4c6d-8e7f-90a1b2c3d4e5")
         assertEquals(sample, libraryFile.readText())
     }
 
     @Test
     fun `a library from a newer Loopivy is refused and left alone`() =
-        refusedAndLeftAlone(NEWER_FORMAT, """{"formatVersion":2,"playlists":[]}""")
+        refusedAndLeftAlone(NEWER_FORMAT, """{"formatVersion":3,"schedules":[]}""")
 
     @Test
     fun `a damaged library is refused and left alone`() {

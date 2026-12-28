@@ -51,6 +51,20 @@ class UpgradeFromLastReleaseTest {
         assertEquals(listOf("video of $AURORA", "new"), reopened.videos())
     }
 
+    @Test
+    fun `clips from before the update can go into a playlist`() {
+        val evening = Playlist("evening", "Evening", listOf(SEA, AURORA))
+        LibraryStore.open(directory).run {
+            save(evening)
+            play(evening.id)
+        }
+
+        val reopened = LibraryStore.open(directory)
+        assertEquals(evening, reopened.library.playingPlaylist)
+        assertEquals("the choice from before", SEA, reopened.library.chosenClip?.id)
+        assertEquals(listOf("video of $AURORA", "video of $SEA"), reopened.videos())
+    }
+
     private fun LibraryStore.clips() = library.clips.map { it.id to it.name }
 
     private fun LibraryStore.videos() = library.clips.map { fileOf(it).readText() }

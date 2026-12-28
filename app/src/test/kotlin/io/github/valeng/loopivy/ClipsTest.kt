@@ -14,7 +14,10 @@ import io.github.valeng.loopivy.core.ClipDraft
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.NotEnoughSpaceException
+import io.github.valeng.loopivy.core.Playlist
 import io.github.valeng.loopivy.core.WrongSizeException
+import io.github.valeng.loopivy.core.play
+import io.github.valeng.loopivy.core.save
 import io.github.valeng.loopivy.media.ClipCannotPlayException
 import io.github.valeng.loopivy.media.ClipCutException
 import io.github.valeng.loopivy.media.ClipProblem
@@ -61,19 +64,50 @@ class ClipsTest {
         add("Sea")
         add("Forest")
         assertEquals(listOf("Sea", "Forest"), clips.library.clips.map { it.name })
-        assertEquals("Sea", clips.playing!!.name)
+        assertEquals("Sea", clips.next()!!.name)
         val (sea, forest) = clips.library.clips.map { it.id }
         val onPhone =
             listOf(TvClip(sea, "Sea", 3, isWallpaper = true), TvClip(forest, "Forest", 3, isWallpaper = false))
         assertEquals(onPhone, clips.clips)
 
         clips.choose(clips.library.clips.last())
-        assertEquals("Forest", clips.playing!!.name)
+        assertEquals("Forest", clips.next()!!.name)
 
         clips.delete(clips.library.clips.takeLast(1))
         assertEquals(listOf("Sea"), clips.library.clips.map { it.name })
-        assertNull(clips.playing)
+        assertNull(clips.next())
         assertEquals(4, changes)
+    }
+
+    @Test
+    fun `a playlist gives Projectivy one clip after the other, and goes on after a restart`() {
+        listOf("Sea", "Forest", "Alps").forEach(::add)
+        val (sea, forest, alps) = clips.library.clips.map { it.id }
+        val evening = Playlist("evening", "Evening", listOf(alps, sea, forest))
+        clips.change { save(evening) }
+        assertEquals("not chosen yet", listOf("Sea", "Sea"), List(2) { clips.next()!!.name })
+
+        clips.change { play(evening.id) }
+        assertEquals(listOf("Alps", "Sea"), List(2) { clips.next()!!.name })
+        assertEquals("all are the wallpaper", listOf(true, true, true), clips.clips.map { it.isWallpaper })
+
+        val restarted = Clips(app, LibraryStore.open(File(app.filesDir, "library")), onChange = {})
+        assertEquals(listOf("Forest", "Alps", "Sea"), List(3) { restarted.next()!!.name })
+    }
+
+    @Test
+    fun `a clip that is deleted while its playlist plays never comes back`() {
+        listOf("Sea", "Forest", "Alps").forEach(::add)
+        val evening = Playlist("evening", "Evening", clips.library.clips.map { it.id })
+        clips.change { save(evening) }
+        clips.change { play(evening.id) }
+        assertEquals("Sea", clips.next()!!.name)
+
+        clips.delete(clips.library.clips.take(2))
+        assertEquals(listOf("Alps", "Alps"), List(2) { clips.next()!!.name })
+
+        clips.delete(clips.library.clips)
+        assertNull(clips.next())
     }
 
     @Test
@@ -216,7 +250,7 @@ class ClipsTest {
         assertEquals("Part", part.name)
         assertEquals(2_000_000L, clips.trimPointsOf(part.id).durationMicros)
         assertEquals(part.sizeBytes, clips.fileOf(part).length())
-        assertEquals("Wave", clips.playing!!.name)
+        assertEquals("Wave", clips.next()!!.name)
         assertEquals(video.length(), clips.fileOf(whole).length())
         assertEquals(100, progress.last())
         assertEquals(2, changes)
@@ -276,20 +310,20 @@ class ClipsTest {
     fun `Projectivy gets the chosen clip from the place it may read, and hears about a change`() {
         LibraryStore.open(File(app.filesDir, "library")).import(source("Sea"), {}, {})
 
-        val playing = app.playingClip()!!
+        val playing = app.nextClip()!!
         assertEquals("Sea", playing.name)
         assertEquals(File(app.filesDir, CLIPS_PATH), playing.file.parentFile)
         assertTrue(playing.file.exists())
 
         app.clips.delete(app.clips.library.clips)
-        assertNull(app.playingClip())
+        assertNull(app.nextClip())
         assertEquals(1, shadowOf(app).broadcastIntents.size)
     }
 
     @Test
     fun `an unreadable library keeps Projectivy's wallpaper`() {
         File(app.filesDir, "library/library.json").writeText("nonsense")
-        assertNull(app.playingClip())
+        assertNull(app.nextClip())
     }
 
     private fun add(name: String) = clips.add(source(name)) {}

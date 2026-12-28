@@ -326,6 +326,10 @@ Add new ones here first; they move up when they get a version.
 
 ## Decided
 
+- 2026-12-28: the library format may change in 0.7, for playlists, schedules and events. Each step gets its own number, a
+  migration and a sample. Format 2 has the playlists.
+- 2026-12-28: a playlist moves on when Projectivy asks: after its “Update delay”, or at the end of each video when “ignore
+  timer on video wallpaper” is on. Loopivy has no timer of its own.
 - 2026-12-28: YouTube videos and playlists as streamed wallpapers get a version: 0.8, directly after the playlists. Streaming
   from the phone becomes 0.9, and clean loops, backup and hardening become 0.10, 0.11 and 0.12.
 - 2026-12-28: 0.6.0 ships without streaming from the phone. It comes after the playlists. Nothing of it was in the code yet.
