@@ -1,20 +1,12 @@
-Loopivy after 0.4.1 - what to try
+Loopivy after 0.4.1 - what is left to try
 
-"loopivy-0.4.1-debug.apk" is the debug app with typed times, and with the name and the version on the TV.
-"youtube-part.apk" is its part for YouTube links. Your clips stay as they are.
+Claude tried typed times, the name and the version on the TV on 2026-12-28, and updated the real Loopivy to 0.4.1. The debug
+app on the TV is new already, so there is nothing to install. Only you can judge these:
 
-T1. In platform-tools, delete "loopivy-0.3-rehearsal.apk", "loopivy-0.4-debug.apk", "loopivy-0.4-rehearsal.apk" and
-    "youtube-part-rehearsal.apk", so that only the new one is left. Then run "Install on TV.bat".
-T2. Open the Loopivy with the DEBUG mark. Can you read "Loopivy", "Your clips" and, in the bottom right corner, the
-    version from the sofa? Is anything cut off?
-T3. Open "Add from phone". On the phone, press Trim at a clip and tap the time of the start. Do you get number keys, and is
-    the old number replaced when you type? Type minutes and seconds.
-T4. Without "Exact start", the start may go to the nearest mark and says so. Tick "Exact start": is it your time now?
-T5. Paste a link to a YouTube video, such as https://www.youtube.com/watch?v=aqz-KE-bpKQ, and type the start and the end of
-    the part. Do the small picture and the length follow?
-
-And in the real Loopivy, the one without the DEBUG mark:
-U1. Press Update and install 0.4.1. Does "Add from phone" still take YouTube links, without asking for the extra part?
+T1. Open the Loopivy with the DEBUG mark. Can you read "Loopivy", "Your clips" and the version in the bottom right corner
+    from the sofa?
+T2. Open "Add from phone" there, and scan the code once more: the laptop took the place of your phone for the test.
+    Press Trim at a clip and tap the time of the start. Do you get number keys, and is typing better than the handles?
 
 The steps below are for a first install, with the debug app.
 

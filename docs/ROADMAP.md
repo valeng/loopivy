@@ -171,14 +171,19 @@ The owner chose yt-dlp on 2026-12-27, through `youtubedl-android` (GPL-3.0), and
       player, and YouTube had two players in use at once. While it waits it takes about 82 MB of memory.
       The owner tried it with his phone in the debug app: it went well (2026-12-28)
 - [x] 0.4.1 with the faster links is out (2026-12-28)
-- [ ] Type the start and the end of a part with the keyboard (owner, 2026-12-28: in a long video the handles are too
-      sensitive for a finger). Built, TV check pending. For both screens on the phone page: the part of a YouTube video
+- [x] Type the start and the end of a part with the keyboard (owner, 2026-12-28: in a long video the handles are too
+      sensitive for a finger). For both screens on the phone page: the part of a YouTube video
       and Trim. The times between − and + are fields for minutes and seconds. A typed time is taken as it is, and the other
-      end goes along when it is in the way. In Trim without an exact start, the start goes to the nearest mark and says so
-- [ ] Show the version in the bottom right corner of "Your clips", and the name "Loopivy" next to the icon at the top of the
-      screens (owner, 2026-12-28). Built, TV check pending
-- [ ] Check on the owner's TV, now that 0.4.1 is out: adding the part from GitHub, and an update that brings it along. The debug
-      app cannot do either, because the parts on GitHub only fit the release
+      end goes along when it is in the way. In Trim without an exact start, the start goes to the nearest mark and says so.
+      On the owner's TV the same day (`d2623bf`), with the laptop in the place of the phone: 0:20.5 became the mark at 0:22.0,
+      and 0:20.5 again with "Exact start", which the TV began to cut. In a film of 10:34, 3:23 showed the right scene
+- [x] Show the version in the bottom right corner of "Your clips", and the name "Loopivy" next to the icon at the top of the
+      screens (owner, 2026-12-28). Seen on the owner's TV the same day, over ADB
+- [x] An update that brings the part for YouTube links along: the released 0.4.0 replaced itself with 0.4.1 on the owner's TV
+      (2026-12-28), and the clips and the wallpaper stayed. Its first look for the update failed at random, because GitHub
+      did not say how large its answer was. Fixed in `fd359bd`, for the next release
+- [ ] Check on the owner's TV: adding the part from GitHub, on a Loopivy without it. The debug app cannot do that, because the
+      parts on GitHub only fit the release
 
 This comes after the updater on purpose. YouTube imports break often, and fixes must reach TVs quickly.
 
