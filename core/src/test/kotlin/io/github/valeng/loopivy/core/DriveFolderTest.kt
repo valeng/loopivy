@@ -51,6 +51,15 @@ class DriveFolderTest {
         assertEquals(listOf("sea.mp4"), shown.videos.map { it.file.name })
     }
 
+    /** Android makes about a dozen of these on every drive as soon as it is plugged in. */
+    @Test
+    fun `leaves out the folders that Android makes, unless there is something in them`() {
+        folders("Alarms", "Movies", "DCIM", "Pictures", "Podcasts", "Loops", "Movies/.thumbnails", "DCIM/Camera")
+        files("Pictures/sea.mp4", "Podcasts/news.mp3")
+
+        assertEquals(listOf("DCIM", "Loops", "Pictures"), driveFolderOf(drive.root)!!.folders.map(File::getName))
+    }
+
     @Test
     fun `a folder that looks like a video is a folder`() {
         folders("holiday.mp4")
