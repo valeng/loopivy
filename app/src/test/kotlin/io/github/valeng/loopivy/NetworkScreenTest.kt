@@ -17,15 +17,10 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.github.valeng.loopivy.core.FolderEntry
 import io.github.valeng.loopivy.core.LibraryStore
-import io.github.valeng.loopivy.shares.ShareException
 import io.github.valeng.loopivy.shares.ShareProblem
-import io.github.valeng.loopivy.shares.SharedFolders
 import io.github.valeng.loopivy.shares.SignIn
 import java.io.File
-import java.io.InputStream
-import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -38,8 +33,6 @@ import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-
-private const val NAS = "nas.local"
 
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -55,51 +48,17 @@ class NetworkScreenTest {
     private val store = LibraryStore.open(File(app.filesDir, "library"))
     private val clips = Clips(app, store, {}, { null }, findPlayable = { emptyList() }, onChange = {})
 
-    /** Who came, as "address user password". */
-    private val visits = CopyOnWriteArrayList<String>()
-    private val computers = Computers(app.getSharedPreferences("test", 0), Vault { testKey(1) }) { address, signIn ->
-        visits += listOfNotNull(address, signIn?.user, signIn?.password).joinToString(" ")
-        FakeComputer(address, signIn)
-    }
-
-    /** What is wrong at an address. */
-    private var trouble: (String, SignIn?) -> ShareProblem? = { address, _ ->
-        ShareProblem.NO_ANSWER.takeIf { address != NAS }
-    }
-    private var beforeLook: () -> Unit = {}
+    private val network = FakeNetwork(disk)
+    private val computers = network.computers
+    private val visits = network.visits
     private lateinit var scenario: ActivityScenario<MainActivity>
-
-    /** Shares the folders in [disk]. */
-    private inner class FakeComputer(private val address: String, private val signIn: SignIn?) : SharedFolders {
-        private val closed = CountDownLatch(1)
-
-        override fun entriesIn(folder: File): List<FolderEntry> {
-            beforeLook()
-            val problem = trouble(address, signIn) ?: when {
-                folder.path == "Family" && signIn == null -> ShareProblem.SIGN_IN_NEEDED
-                folder.path == "Locked" -> ShareProblem.NOT_ALLOWED
-                else -> null
-            }
-            if (problem != null) throw ShareException(problem)
-            val files = File(disk.root, folder.path).listFiles() ?: throw ShareException(ShareProblem.GONE)
-            return files.map { FolderEntry(it.relativeTo(disk.root), it.isDirectory, it.length()) }
-        }
-
-        override fun open(file: File): InputStream {
-            if (file.name != "Stuck.mp4") return File(disk.root, file.path).inputStream()
-            closed.await()
-            throw ShareException(ShareProblem.NO_ANSWER)
-        }
-
-        override fun close() = closed.countDown()
-    }
 
     @Before
     fun setUp() {
         shadowOf(app).grantPermissions(Manifest.permission.ACCESS_LOCAL_NETWORK)
-        video("Films/Trips/Alps.mp4")
-        video("Films/Trips/Sea.mp4")
-        video("Family/Birthday.mp4")
+        network.video("Films/Trips/Alps.mp4")
+        network.video("Films/Trips/Sea.mp4")
+        network.video("Family/Birthday.mp4")
         scenario = ActivityScenario.launch(MainActivity::class.java)
         scenario.onActivity { activity ->
             activity.setContent {
@@ -168,7 +127,7 @@ class NetworkScreenTest {
 
     @Test
     fun `an address outside the home network is explained`() {
-        trouble = { _, _ -> ShareProblem.NOT_AT_HOME }
+        network.trouble = { _, _ -> ShareProblem.NOT_AT_HOME }
         openAddress("203.0.113.7")
 
         compose.waitForText(R.string.computer_not_at_home, "203.0.113.7")
@@ -197,8 +156,8 @@ class NetworkScreenTest {
     @Test
     fun `a wrong password is asked for again, and not tried twice`() {
         var looks = 0
-        beforeLook = { looks++ }
-        trouble = { _, signIn ->
+        network.beforeLook = { looks++ }
+        network.trouble = { _, signIn ->
             when (signIn?.password) {
                 "right" -> null
                 null -> ShareProblem.SIGN_IN_NEEDED
@@ -245,7 +204,7 @@ class NetworkScreenTest {
     @Test
     fun `a slow computer shows that Loopivy waits, and Cancel leads back`() {
         val answer = CountDownLatch(1)
-        beforeLook = { answer.await() }
+        network.beforeLook = { answer.await() }
         openAddress(NAS)
         compose.waitForText(R.string.computer_opening, NAS)
         compose.text(R.string.phone_cancel).assertIsFocused()
@@ -257,7 +216,7 @@ class NetworkScreenTest {
 
     @Test
     fun `Cancel ends a copy that waits for the computer`() {
-        video("Films/Stuck.mp4")
+        network.video("Films/Stuck.mp4")
         openAddress(NAS)
         compose.waitForFocusOn("Family")
         compose.press(Key.DirectionDown)
@@ -353,11 +312,6 @@ class NetworkScreenTest {
             performImeAction()
         }
         compose.waitForIdle()
-    }
-
-    private fun video(path: String) = File(disk.root, path).run {
-        parentFile!!.mkdirs()
-        writeBytes(byteArrayOf(0, 0, 0, 24) + "ftypmp42".toByteArray() + ByteArray(200_000))
     }
 
     private fun ok() = compose.press(Key.DirectionCenter)

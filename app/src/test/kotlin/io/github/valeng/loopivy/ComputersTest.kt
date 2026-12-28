@@ -14,7 +14,6 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 
-private const val NAS = "nas.local"
 private val ANNA = SignIn("HOME\\anna", "Sommar 26!ä")
 
 @RunWith(AndroidJUnit4::class)
