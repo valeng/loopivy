@@ -9,6 +9,12 @@
     <!-- Only for the update that the user starts in Loopivy. Android still asks before it installs anything. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
+    <!-- Only for videos on a USB drive. Android 13 and newer have a permission for videos alone. Loopivy asks the user when
+         that screen opens, and only ever reads. The second one tells when the user allowed only some videos. -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+
     <!-- Media3 asks for these to play videos from the internet. Loopivy only reads and writes files with it. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
     <uses-permission android:name="android.permission.WAKE_LOCK" tools:node="remove" />
@@ -25,6 +31,7 @@
         android:banner="@drawable/banner"
         android:icon="@drawable/ic_launcher"
         android:label="@string/provider_name"
+        android:requestLegacyExternalStorage="true"
         android:supportsRtl="true"
         android:theme="@style/Theme.Loopivy">
         <!-- A remote that connects or a picture mode that changes must not restart the screen in mid-transfer. -->

@@ -1,9 +1,13 @@
 package io.github.valeng.loopivy
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.LifecycleStartEffect
 import io.github.valeng.loopivy.media.Shrink
 
 private val WORDS = MakingWords(
@@ -12,12 +16,53 @@ private val WORDS = MakingWords(
     stopDetail = R.string.rescue_stop_detail,
     failed = R.string.rescue_failed,
     no = R.string.rescue_no,
-    back = R.string.rescue_back,
+    back = R.string.go_back,
 )
+
+/**
+ * Shows [content] until it calls its `onRescue`, and then the work on that video. [onBack] follows when that ends,
+ * whatever came of it.
+ */
+@Composable
+fun WithRescues(
+    clips: Clips,
+    onShowClips: () -> Unit,
+    onBack: () -> Unit = {},
+    content: @Composable (onRescue: (Rescue) -> Unit) -> Unit,
+) {
+    var rescuing by remember { mutableStateOf<Rescue?>(null) }
+    // Refused videos can be large, so they wait only while someone is here to answer.
+    LifecycleStartEffect(clips) {
+        onStopOrDispose {
+            rescuing = null
+            clips.rescues.run { dropLater(waiting) }
+        }
+    }
+    val rescue = rescuing
+    if (rescue == null) {
+        content { rescuing = it }
+    } else {
+        val back = {
+            rescuing = null
+            onBack()
+        }
+        val drop = {
+            clips.rescues.dropLater(listOf(rescue))
+            back()
+        }
+        RescueScreen(clips, rescue, onBack = back, onDrop = drop, onShowClips = onShowClips)
+    }
+}
 
 /** Makes a version that plays of a video that this TV refused. After [onBack] the video still waits, unless dropped. */
 @Composable
-fun RescueScreen(clips: Clips, rescue: Rescue, onBack: () -> Unit, onDrop: () -> Unit, onShowClips: () -> Unit) {
+private fun RescueScreen(
+    clips: Clips,
+    rescue: Rescue,
+    onBack: () -> Unit,
+    onDrop: () -> Unit,
+    onShowClips: () -> Unit,
+) {
     val video = rescue.video
     val making = remember {
         Making(video.name, video.file.length(), rescue.versions) { version, onProgress ->
@@ -32,7 +77,7 @@ fun RescueScreen(clips: Clips, rescue: Rescue, onBack: () -> Unit, onDrop: () ->
         offer = { Offer(rescue.versions) },
         result = { clip ->
             BodyText(stringResource(R.string.phone_added, clip.name), ReadingWidth)
-            Choices(R.string.phone_show_clips to onShowClips, R.string.rescue_back to onBack)
+            Choices(R.string.phone_show_clips to onShowClips, R.string.go_back to onBack)
         },
     )
 }

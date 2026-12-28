@@ -118,31 +118,35 @@ fun ClipPicture(picture: ImageBitmap?, modifier: Modifier = Modifier) {
 /** What to ask, and the two answers. */
 class Question(val text: String, val detail: String, val keep: String, val confirm: String)
 
+/** Asks before something that cannot be undone. Back and the first button both keep things as they are. */
+@Composable
+fun ConfirmDialog(question: Question, picture: ImageBitmap? = null, onAnswer: (Boolean) -> Unit) =
+    PanelDialog(onBack = { onAnswer(false) }, picture) {
+        Text(question.text, style = Look.Question, maxLines = 4, overflow = TextOverflow.Ellipsis)
+        HintText(question.detail)
+        Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            TvButton(question.keep, Modifier.focusRequester(rememberFirstFocus())) { onAnswer(false) }
+            TvButton(question.confirm) { onAnswer(true) }
+        }
+    }
+
 /**
- * Asks before something that cannot be undone. Back and the first button both keep things as they are.
+ * A panel in front of the screen.
  *
  * Without the property, Android makes the window 440 dp wide on a TV, whatever its content asks for.
  */
 @Composable
-fun ConfirmDialog(question: Question, picture: ImageBitmap? = null, onAnswer: (Boolean) -> Unit) {
-    Dialog({ onAnswer(false) }, DialogProperties(usePlatformDefaultWidth = false)) {
+fun PanelDialog(onBack: () -> Unit, picture: ImageBitmap? = null, content: @Composable ColumnScope.() -> Unit) =
+    Dialog(onBack, DialogProperties(usePlatformDefaultWidth = false)) {
         Row(
             modifier = Modifier.width(DialogWidth).background(Look.Night, Look.PanelShape)
                 .border(1.dp, Look.Edge, Look.PanelShape).padding(32.dp),
             horizontalArrangement = Arrangement.spacedBy(28.dp),
         ) {
             if (picture != null) ClipPicture(picture, Modifier.size(width = 192.dp, height = 108.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(question.text, style = Look.Question, maxLines = 4, overflow = TextOverflow.Ellipsis)
-                HintText(question.detail)
-                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    TvButton(question.keep, Modifier.focusRequester(rememberFirstFocus())) { onAnswer(false) }
-                    TvButton(question.confirm) { onAnswer(true) }
-                }
-            }
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
         }
     }
-}
 
 /** What Back and the buttons that leave have to call. It asks [question] first while something is [moving]. */
 @Composable

@@ -169,7 +169,7 @@ class StorageScreenTest {
         compose.press(R.string.library_delete)
         compose.waitForText(R.string.storage_room_now)
         compose.text(R.string.storage_send_again, "Waterfall").assertIsDisplayed()
-        compose.text(R.string.library_add).assertIsFocused()
+        compose.text(R.string.go_back).assertIsFocused()
     }
 
     @Test

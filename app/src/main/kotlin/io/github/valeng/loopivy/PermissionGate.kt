@@ -33,7 +33,11 @@ private class PermissionWords(
     @StringRes val refused: Int,
     /** For when only the settings of the TV can help. */
     @StringRes val blocked: Int,
+    val limit: Limit? = null,
 )
+
+/** The [permission] that Android gives instead when the user allows only a part, and what to say then. */
+private class Limit(val permission: String, @StringRes val text: Int)
 
 private val NETWORK_WORDS = PermissionWords(
     title = R.string.phone_title,
@@ -50,6 +54,23 @@ fun LocalNetworkGate(content: @Composable () -> Unit) =
     } else {
         PermissionGate(Manifest.permission.ACCESS_LOCAL_NETWORK, NETWORK_WORDS, content)
     }
+
+private val DRIVE_WORDS = PermissionWords(
+    title = R.string.drive_title,
+    why = R.string.drive_why,
+    refused = R.string.drive_refused,
+    blocked = R.string.drive_blocked,
+    limit = Limit("android.permission.READ_MEDIA_VISUAL_USER_SELECTED", R.string.drive_some),
+)
+
+/** Shows [content] once Loopivy may read videos on a drive. Android 13 has a permission for videos alone. */
+@Composable
+fun DriveGate(content: @Composable () -> Unit) {
+    val forVideos = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+    val permission =
+        if (forVideos) Manifest.permission.READ_MEDIA_VIDEO else Manifest.permission.READ_EXTERNAL_STORAGE
+    PermissionGate(permission, DRIVE_WORDS, content)
+}
 
 /** Asks when it opens, and shows [content] after a yes. */
 @Composable
@@ -77,7 +98,8 @@ private fun PermissionGate(permission: String, words: PermissionWords, content: 
         TvScreen(stringResource(words.title)) {
             // Until the answer, Android's own question is in front of this.
             if (refused) {
-                Refused(words, activity?.canAskFor(permission) == true, onAsk = ask, context::openAppSettings)
+                val limit = words.limit?.takeIf { context.has(it.permission) }
+                Refused(words, limit, activity?.canAskFor(permission) == true, onAsk = ask, context::openAppSettings)
             } else {
                 BodyText(stringResource(words.why))
             }
@@ -86,12 +108,17 @@ private fun PermissionGate(permission: String, words: PermissionWords, content: 
 }
 
 @Composable
-private fun Refused(words: PermissionWords, canAskAgain: Boolean, onAsk: () -> Unit, onSettings: () -> Unit) =
-    if (canAskAgain) {
-        Message(words.refused, R.string.permission_ask_again, onAsk)
-    } else {
-        Message(words.blocked, R.string.permission_open_settings, onSettings)
-    }
+private fun Refused(
+    words: PermissionWords,
+    limit: Limit?,
+    canAskAgain: Boolean,
+    onAsk: () -> Unit,
+    onSettings: () -> Unit,
+) = when {
+    limit != null -> Message(limit.text, R.string.permission_open_settings, onSettings)
+    canAskAgain -> Message(words.refused, R.string.permission_ask_again, onAsk)
+    else -> Message(words.blocked, R.string.permission_open_settings, onSettings)
+}
 
 private fun Context.has(permission: String) = checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 

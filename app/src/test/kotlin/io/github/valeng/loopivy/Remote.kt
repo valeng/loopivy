@@ -1,9 +1,13 @@
 package io.github.valeng.loopivy
 
+import android.app.Activity
 import android.app.Application
+import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.annotation.StringRes
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -18,6 +22,8 @@ import androidx.compose.ui.test.requestFocus
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.assertEquals
+import org.robolectric.Shadows.shadowOf
 
 private const val EDGE_PIXELS = 4
 
@@ -59,5 +65,26 @@ internal fun ComposeTestRule.press(@StringRes id: Int) {
     text(id).assertIsFocused().performKeyInput { pressKey(Key.DirectionCenter) }
 }
 
+/** From the clips, whether there are any or not. */
+internal fun ComposeTestRule.addFromPhone() {
+    if (hasText(R.string.library_add_clip)) press(R.string.library_add_clip)
+    press(R.string.library_add)
+}
+
 internal fun ComposeTestRule.waitForText(@StringRes id: Int, vararg arguments: Any) =
     waitUntil(timeoutMillis = 5_000) { hasText(id, *arguments) }
+
+/** Says no when Android asks for [permission], which has to be the last thing that was asked. */
+internal fun ActivityScenario<MainActivity>.refuse(permission: String) {
+    onActivity {
+        val asked = shadowOf(it).lastRequestedPermission
+        assertEquals(listOf(permission), asked?.requestedPermissions?.toList())
+        val no = Intent()
+            .putExtra(RequestMultiplePermissions.EXTRA_PERMISSIONS, asked.requestedPermissions)
+            .putExtra(
+                RequestMultiplePermissions.EXTRA_PERMISSION_GRANT_RESULTS,
+                intArrayOf(PackageManager.PERMISSION_DENIED),
+            )
+        it.activityResultRegistry.dispatchResult(asked.requestCode, Activity.RESULT_OK, no)
+    }
+}

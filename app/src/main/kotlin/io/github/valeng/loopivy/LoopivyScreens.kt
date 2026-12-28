@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.github.valeng.loopivy.companion.homeNetworkAddress
 import io.github.valeng.loopivy.core.LibraryUnreadableException
@@ -18,22 +19,38 @@ import java.net.InetAddress
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private enum class Screen { SETUP, LIBRARY, PHONE, STORAGE, UPDATE }
+private enum class Screen { SETUP, LIBRARY, PHONE, DRIVE, STORAGE, UPDATE }
 
-/** Back leads home, or to the phone's screen while a clip from there waits for room. */
-private class Route(screen: MutableState<Screen>, roomFor: MutableState<RoomFor?>) {
+/** Back leads home, or from the storage to the screen that opened it. */
+private class Route(
+    screen: MutableState<Screen>,
+    storageFrom: MutableState<Screen>,
+    roomFor: MutableState<RoomFor?>,
+    val drivePlace: MutableState<DrivePlace>,
+) {
     var screen by screen
+    private var storageFrom by storageFrom
     var roomFor by roomFor
         private set
 
     fun openStorage(clip: RoomFor?) {
         roomFor = clip
+        storageFrom = screen
         screen = Screen.STORAGE
     }
 
     fun goBack() {
-        screen = if (screen == Screen.STORAGE && roomFor != null) Screen.PHONE else Screen.LIBRARY
+        screen = if (screen == Screen.STORAGE) storageFrom else Screen.LIBRARY
     }
+}
+
+@Composable
+private fun rememberRoute(start: Screen): Route {
+    val screen = rememberSaveable { mutableStateOf(start) }
+    val storageFrom = rememberSaveable { mutableStateOf(Screen.LIBRARY) }
+    val roomFor = rememberSaveable { mutableStateOf<RoomFor?>(null) }
+    val drivePlace = rememberSaveable { mutableStateOf(DrivePlace()) }
+    return remember { Route(screen, storageFrom, roomFor, drivePlace) }
 }
 
 /** Which screen shows, and where Back leads. The library is home once the setup has been seen. */
@@ -45,12 +62,11 @@ fun LoopivyScreens(
     openClips: () -> Clips,
     onClose: () -> Unit,
     updates: Updates,
+    driveSource: DriveSource = DriveSource(LocalContext.current::findDrives),
     findAddress: () -> InetAddress? = ::homeNetworkAddress,
 ) {
     val opened = remember { openOrReason(openClips) }
-    val screen = rememberSaveable { mutableStateOf(if (setupSeen) Screen.LIBRARY else Screen.SETUP) }
-    val roomFor = rememberSaveable { mutableStateOf<RoomFor?>(null) }
-    val route = remember { Route(screen, roomFor) }
+    val route = rememberRoute(if (setupSeen) Screen.LIBRARY else Screen.SETUP)
     val clips = opened.clips
     val toUpdate = {
         updates.check()
@@ -66,15 +82,34 @@ fun LoopivyScreens(
         }
         route.screen == Screen.UPDATE -> UpdateScreen(updates, route::goBack)
         clips == null -> UnreadableScreen(opened.reason, toUpdate, onClose)
-        route.screen == Screen.PHONE -> LocalNetworkGate {
+        else -> ClipsScreens(clips, updates, route, toUpdate, driveSource, findAddress)
+    }
+}
+
+/** The screens that need the library. */
+@Composable
+private fun ClipsScreens(
+    clips: Clips,
+    updates: Updates,
+    route: Route,
+    toUpdate: () -> Unit,
+    driveSource: DriveSource,
+    findAddress: () -> InetAddress?,
+) {
+    when (route.screen) {
+        Screen.PHONE -> LocalNetworkGate {
             PhoneScreen(clips, updates, PhoneWays(route::goBack, route::openStorage, toUpdate), findAddress)
         }
-        route.screen == Screen.STORAGE -> StorageScreen(clips, route.roomFor, route::goBack)
+        Screen.DRIVE -> DriveGate {
+            DriveScreen(clips, driveSource, route.drivePlace, DriveWays(route::goBack, route::openStorage))
+        }
+        Screen.STORAGE -> StorageScreen(clips, route.roomFor, route::goBack)
         else -> LibraryScreen(
             clips = clips,
             version = updates.installedVersion,
             ways = LibraryWays(
                 toPhone = { route.screen = Screen.PHONE },
+                toDrive = { route.screen = Screen.DRIVE },
                 toStorage = { route.openStorage(null) },
                 toSetup = { route.screen = Screen.SETUP },
                 toUpdate = toUpdate,

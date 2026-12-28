@@ -194,7 +194,7 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
 
 ## 0.6 More ways in
 
-- [ ] USB drives, without the system file picker
+- [ ] USB drives, without the system file picker. In the code since 2026-12-28, TV check pending
 - [ ] Network folders
 - [ ] **Stream from the phone over Wi-Fi**, up to 4K, with a small optional phone app. Off until the user sets it up
   - [ ] Phone app: choose loops, share them in the background, show when sharing is on, stop with one press
@@ -258,6 +258,11 @@ Add new ones here first; they move up when they get a version.
 
 ## Decided
 
+- 2026-12-28: for USB drives, Loopivy may ask for `READ_MEDIA_VIDEO`, and up to Android 12 for `READ_EXTERNAL_STORAGE`.
+  Android hides the videos on a drive without them. Asked when the USB screen opens, and used for nothing else. With
+  them comes `READ_MEDIA_VISUAL_USER_SELECTED`, which only tells that the user allowed no more than some videos.
+- 2026-12-28: one button, “Add a clip”, asks where the video is. A button for each way does not fit in the row with the
+  version, and network folders will be another way.
 - 2026-12-27: YouTube links use yt-dlp, as an optional split of Loopivy and not as a second app. The owner allowed
   `REQUEST_INSTALL_PACKAGES` for installing that split too. This widens the decision of 2026-12-24.
 - 2026-12-26: "Make it play here" offers 4K as a second choice, because the owner prefers it. "Make it smaller" stays at

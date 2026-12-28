@@ -2,6 +2,7 @@ package io.github.valeng.loopivy
 
 import android.view.View.MeasureSpec
 import android.view.ViewGroup.LayoutParams
+import androidx.activity.ComponentDialog
 import androidx.activity.compose.setContent
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
@@ -98,7 +99,7 @@ class LibraryScreenTest {
     fun `the way down to the buttons and back up does not lose the clip`() {
         open(listOf("Sea", "Forest", "Dunes", "City", "Rain"), wallpaper = "City")
         tile("City").assertIsFocused().performKeyInput { pressKey(Key.DirectionDown) }
-        compose.text(R.string.library_add).assertIsFocused().performKeyInput { pressKey(Key.DirectionRight) }
+        compose.text(R.string.library_add_clip).assertIsFocused().performKeyInput { pressKey(Key.DirectionRight) }
         compose.text(R.string.library_delete).assertIsFocused()
         compose.onNodeWithText("City").assertIsDisplayed()
 
@@ -122,7 +123,22 @@ class LibraryScreenTest {
         compose.waitUntil(5_000) { clips.library.clips.size == 1 }
         tile("Forest").assertDoesNotExist()
         compose.onNodeWithText("Sea").assertIsDisplayed()
+        compose.text(R.string.library_add_clip).assertIsFocused()
+    }
+
+    @Test
+    fun `adding a clip asks where it is, and Back leaves everything as it was`() {
+        open()
+        compose.press(R.string.library_add_clip)
         compose.text(R.string.library_add).assertIsFocused()
+        compose.text(R.string.library_add_drive).assertIsDisplayed()
+
+        scenario.onActivity {
+            (ShadowDialog.getLatestDialog() as ComponentDialog).onBackPressedDispatcher.onBackPressed()
+        }
+        compose.waitForIdle()
+        compose.text(R.string.library_add_from).assertDoesNotExist()
+        compose.text(R.string.library_add_clip).assertIsFocused()
     }
 
     @Test
@@ -219,7 +235,7 @@ class LibraryScreenTest {
         for (name in names) clips.add(ClipSource(name, 1, byteArrayOf(1).inputStream())) {}
         clips.library.clips.find { it.name == wallpaper }?.let(clips::choose)
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        scenario.onActivity { it.setContent { LibraryScreen(clips, "1.2.3", LibraryWays({}, {}, {}, {})) } }
+        scenario.onActivity { it.setContent { LibraryScreen(clips, "1.2.3", LibraryWays({}, {}, {}, {}, {})) } }
         compose.waitForIdle()
     }
 
@@ -231,7 +247,7 @@ class LibraryScreenTest {
     private fun askToDelete(name: String) {
         tile(name).requestFocus()
         tile(name).performKeyInput { pressKey(Key.DirectionDown) }
-        compose.text(R.string.library_add).performKeyInput { pressKey(Key.DirectionRight) }
+        compose.text(R.string.library_add_clip).performKeyInput { pressKey(Key.DirectionRight) }
         compose.press(R.string.library_delete)
     }
 

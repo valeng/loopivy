@@ -98,7 +98,7 @@ fun Advice(title: String?, detail: String) {
 fun leaveText(missing: Long?) = stringResource(
     when (missing) {
         null -> R.string.storage_leave
-        0L -> R.string.library_add
+        0L -> R.string.go_back
         else -> R.string.storage_keep
     },
 )

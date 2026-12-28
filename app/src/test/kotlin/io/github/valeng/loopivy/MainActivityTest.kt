@@ -171,7 +171,7 @@ class MainActivityTest {
 
     /** With the arrows, because a jump into the row of buttons lands on the first one. */
     private fun openStorage() {
-        compose.text(R.string.library_add).requestFocus()
+        compose.text(R.string.library_add_clip).requestFocus()
         repeat(2) { compose.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionRight) } }
         compose.text(R.string.storage_title).assertIsFocused().performKeyInput { pressKey(Key.DirectionCenter) }
     }

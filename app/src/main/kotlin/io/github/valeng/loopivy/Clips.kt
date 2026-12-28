@@ -2,14 +2,10 @@ package io.github.valeng.loopivy
 
 import android.content.Context
 import android.graphics.Bitmap
-import android.text.format.Formatter
-import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.valeng.loopivy.companion.ClipTarget
-import io.github.valeng.loopivy.companion.ExplainedException
-import io.github.valeng.loopivy.companion.NotAVideoException
 import io.github.valeng.loopivy.companion.Trim
 import io.github.valeng.loopivy.companion.TrimPoints
 import io.github.valeng.loopivy.companion.TvClip
@@ -18,21 +14,16 @@ import io.github.valeng.loopivy.core.ClipDraft
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.Library
 import io.github.valeng.loopivy.core.LibraryStore
-import io.github.valeng.loopivy.core.NotEnoughSpaceException
 import io.github.valeng.loopivy.core.Storage
 import io.github.valeng.loopivy.core.smallNameOf
-import io.github.valeng.loopivy.media.ClipCannotPlayException
 import io.github.valeng.loopivy.media.ClipCut
 import io.github.valeng.loopivy.media.ClipCutException
-import io.github.valeng.loopivy.media.ClipProblem
 import io.github.valeng.loopivy.media.Cut
 import io.github.valeng.loopivy.media.PictureSize
-import io.github.valeng.loopivy.media.RemakeException
 import io.github.valeng.loopivy.media.Shrink
 import io.github.valeng.loopivy.media.bestVideoHere
 import io.github.valeng.loopivy.media.canCutExactly
 import io.github.valeng.loopivy.media.cutPointsOf
-import io.github.valeng.loopivy.media.describe
 import io.github.valeng.loopivy.media.exactCut
 import io.github.valeng.loopivy.media.hdrOfScreen
 import io.github.valeng.loopivy.media.makePlayable
@@ -41,8 +32,6 @@ import io.github.valeng.loopivy.media.playWithoutDolbyVision
 import io.github.valeng.loopivy.media.playableVersionsOf
 import io.github.valeng.loopivy.media.repairSpeed
 import io.github.valeng.loopivy.media.shrinkOf
-import io.github.valeng.loopivy.media.what
-import io.github.valeng.loopivy.media.R as MediaText
 import io.github.valeng.loopivy.provider.PlayingClip
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -141,11 +130,7 @@ class Clips(
         if (store.library.clips.count { repair(fileOf(it)) } > 0) onChange()
     }
 
-    override fun explain(problem: IOException): String {
-        // The user gets our words. A bug report needs the real ones.
-        Log.w("Loopivy", problem)
-        return context.textFor(problem)
-    }
+    override fun explain(problem: IOException): String = context.explain(problem, R.string.transfer_cut_off)
 
     /** Writes to the disk, so not from the main thread. */
     fun <T> change(action: LibraryStore.() -> T): T {
@@ -174,18 +159,3 @@ fun Clips.shrink(clip: Clip, shrink: Shrink, onProgress: (Int) -> Unit): Clip =
 
 private fun Clips.existing(clipId: String): File =
     fileOf(clipId) ?: throw ClipCutException("Clip $clipId is gone")
-
-private fun Context.textFor(problem: IOException): String = when (problem) {
-    is ClipCannotPlayException -> problem.problem.describe(resources)
-    is RescueException -> getString(R.string.rescue_reason, problem.problem.what(resources))
-    is NotAVideoException -> ClipProblem.NoVideo.describe(resources)
-    is ClipCutException -> getString(MediaText.string.clip_cannot_cut)
-    is RemakeException -> getString(MediaText.string.clip_cannot_cut_exactly, problem.code)
-    is ExplainedException -> getString(problem.text)
-    is NotEnoughSpaceException -> getString(
-        R.string.transfer_no_space,
-        Formatter.formatShortFileSize(this, problem.neededBytes),
-        Formatter.formatShortFileSize(this, problem.freeBytes),
-    )
-    else -> getString(R.string.transfer_cut_off)
-}

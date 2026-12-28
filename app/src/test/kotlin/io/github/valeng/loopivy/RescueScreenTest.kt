@@ -68,7 +68,7 @@ class RescueScreenTest {
                 LoopivyScreens(emptyList(), setupSeen = true, {}, { clips }, {}, app.updates) { address }
             }
         }
-        compose.press(R.string.library_add)
+        compose.addFromPhone()
         compose.connectPhone()
     }
 
@@ -195,7 +195,7 @@ class RescueScreenTest {
         making.steps.release(STEPS)
 
         compose.waitForText(R.string.rescue_failed, "DECODER")
-        compose.text(R.string.rescue_back).assertIsFocused()
+        compose.text(R.string.go_back).assertIsFocused()
         press(Key.DirectionCenter)
         compose.waitForText(R.string.phone_step_scan)
         assertEquals("another try is possible", listOf("Beach"), waitingNames())

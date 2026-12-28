@@ -12,10 +12,14 @@
 
     <string name="library_title">Your clips</string>
     <string name="library_add">Add from phone</string>
+    <string name="library_add_drive">Add from USB</string>
+    <!-- With clips, one button asks where the next one comes from. -->
+    <string name="library_add_clip">Add a clip</string>
+    <string name="library_add_from">Where is the video?</string>
     <string name="library_setup">Setup steps</string>
     <string name="library_update">Update</string>
     <string name="library_version">Version %1$s</string>
-    <string name="library_empty">No clips yet. Press “Add from phone” to send a video to this TV.</string>
+    <string name="library_empty">No clips yet. Send a video from your phone, or plug in a USB drive with videos.</string>
     <string name="library_hint">Press OK on a clip to make it your wallpaper.</string>
     <string name="library_wallpaper">Your wallpaper</string>
     <string name="library_delete">Delete</string>
@@ -59,7 +63,7 @@
     <string name="storage_enough">%1$s chosen: enough</string>
     <string name="storage_keep">Keep all clips</string>
     <string name="storage_room_now">There is room now</string>
-    <string name="storage_send_again">Send “%1$s” from your phone again.</string>
+    <string name="storage_send_again">Add “%1$s” again.</string>
 
     <string name="shrink_open">Make it smaller</string>
     <string name="shrink_title">Make a clip smaller</string>
@@ -96,10 +100,10 @@
     <string name="rescue_fewer">The video is too fast for this TV, so the new version has fewer pictures per second: 1 of every %1$d. Movement can look a little less smooth.</string>
     <string name="rescue_no">Do without it</string>
     <string name="rescue_running">Making a version that plays…</string>
-    <string name="rescue_stop_detail">The new version is not ready yet. If you stop now, nothing is added. You can start again while “Add from phone” is open.</string>
+    <string name="rescue_stop_detail">The new version is not ready yet. If you stop now, nothing is added, and you can start again.</string>
     <!-- %1$s is a technical code for a bug report. -->
-    <string name="rescue_failed">This TV could not make a version that plays, so nothing was added. The video is still where you sent it from. (%1$s)</string>
-    <string name="rescue_back">Back to “Add from phone”</string>
+    <string name="rescue_failed">This TV could not make a version that plays, so nothing was added. The video itself is still where it was. (%1$s)</string>
+    <string name="go_back">Go back</string>
     <string name="rescue_reason">%1$s Loopivy can make a version that plays: choose “Make it play here” on the TV.</string>
     <plurals name="rescue_waiting">
         <item quantity="one">“%2$s” waits here until you leave this screen.</item>
@@ -116,7 +120,7 @@
     <string name="phone_no_network">This TV is not connected to a home network. Connect it to Wi-Fi or with a cable, then try again.</string>
     <string name="phone_try_again">Try again</string>
     <string name="phone_connected">Your phone is connected. Add a clip or trim one on the phone.</string>
-    <string name="phone_receiving">Receiving “%1$s”</string>
+    <string name="phone_receiving">Copying “%1$s” to this TV</string>
     <string name="phone_looking">Looking for the video on YouTube. It usually takes some seconds, but can take two minutes. Stay in Loopivy until it is done: leaving ends it.</string>
     <string name="phone_found">Found “%1$s”. Now choose on your phone which part you want, and how sharp.</string>
     <string name="phone_trimming">Cutting “%1$s”</string>
@@ -138,6 +142,22 @@
 
     <string name="transfer_no_space">It needs %1$s of storage and this TV has %2$s free. Delete a clip on the TV or choose a smaller video.</string>
     <string name="transfer_cut_off">The transfer stopped before it was finished. Check that the phone is awake and on your home network, then send the video again.</string>
+
+    <string name="drive_title">Add from USB</string>
+    <string name="drive_none">Plug a USB drive with videos into this TV. Loopivy notices it by itself.</string>
+    <string name="drive_none_hint">If the TV asks what to do with the drive, do not set it up as storage for the TV: that erases it. The format FAT32 works on every TV.</string>
+    <string name="drive_unreadable">This TV cannot read the format of your USB drive. On a computer, copy your videos off it, format it as FAT32, which erases it, and copy the videos back.</string>
+    <string name="drive_choose">Choose a drive</string>
+    <string name="drive_empty">Loopivy finds no videos here. It takes MP4, MOV, MKV, WebM and TS. Just plugged in? Then it can take a minute until they show.</string>
+    <string name="drive_folder_hint">Press OK to open the folder.</string>
+    <string name="drive_video_hint">Press OK to copy the video to this TV. It also stays on the drive.</string>
+    <string name="drive_already">On this TV</string>
+    <string name="drive_another">Choose another</string>
+    <string name="drive_cut_off">The copy stopped before it was finished. Check that the drive is still plugged in, then try again.</string>
+    <string name="drive_why">Loopivy needs your permission to read the videos on a USB drive.</string>
+    <string name="drive_refused">Without the permission Loopivy cannot see the videos on your USB drive. It only reads them, and changes nothing on the drive.</string>
+    <string name="drive_some">You allowed only some videos, and with that Loopivy cannot list a drive. On the TV, open Settings → Apps → Loopivy → Permissions and allow all videos, then come back.</string>
+    <string name="drive_blocked">Without the permission Loopivy cannot see the videos on your USB drive. On the TV, open Settings → Apps → Loopivy → Permissions and allow it, then come back.</string>
 
     <string name="network_why">Loopivy needs your permission to reach phones on your home network.</string>
     <string name="network_refused">Your phone can only send videos when Loopivy may use the home network. Loopivy talks to your phone and to nothing else there.</string>

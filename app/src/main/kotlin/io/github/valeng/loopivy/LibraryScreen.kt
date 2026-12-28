@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Surface
+import androidx.tv.material3.Text
 import io.github.valeng.loopivy.core.Clip
 
 private val SideMargin = Modifier.padding(horizontal = 48.dp)
@@ -58,6 +59,7 @@ private val Shade = Brush.verticalGradient(
 /** Where the buttons of the clips lead. */
 class LibraryWays(
     val toPhone: () -> Unit,
+    val toDrive: () -> Unit,
     val toStorage: () -> Unit,
     val toSetup: () -> Unit,
     val toUpdate: () -> Unit,
@@ -82,6 +84,7 @@ private fun NoClips(version: String, ways: LibraryWays) = TvScreen(stringResourc
     BodyText(stringResource(R.string.library_empty))
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         TvButton(stringResource(R.string.library_add), Modifier.focusRequester(rememberFirstFocus()), ways.toPhone)
+        TvButton(stringResource(R.string.library_add_drive), onClick = ways.toDrive)
         TvButton(stringResource(R.string.library_setup), onClick = ways.toSetup)
         TvButton(stringResource(R.string.library_update), onClick = ways.toUpdate)
     }
@@ -106,6 +109,7 @@ private fun ClipsOnScreen(
     val addButton = remember { FocusRequester() }
     val pictures = rememberClipPictures(clips, shown)
     var asking by remember { mutableStateOf(false) }
+    var adding by remember { mutableStateOf(false) }
     val isWallpaper = shown.id == clips.library.chosenClipId
 
     Box(Modifier.fillMaxSize().background(Look.Night)) {
@@ -123,7 +127,9 @@ private fun ClipsOnScreen(
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.Bottom,
             ) {
-                TvButton(stringResource(R.string.library_add), Modifier.focusRequester(addButton), ways.toPhone)
+                TvButton(stringResource(R.string.library_add_clip), Modifier.focusRequester(addButton)) {
+                    adding = true
+                }
                 TvButton(stringResource(R.string.library_delete)) { asking = true }
                 TvButton(stringResource(R.string.storage_title), onClick = ways.toStorage)
                 TvButton(stringResource(R.string.library_setup), onClick = ways.toSetup)
@@ -131,6 +137,12 @@ private fun ClipsOnScreen(
                 Spacer(Modifier.weight(1f))
                 VersionText(version)
             }
+        }
+    }
+    if (adding) {
+        PanelDialog(onBack = { adding = false }) {
+            Text(stringResource(R.string.library_add_from), style = Look.Question)
+            Choices(R.string.library_add to ways.toPhone, R.string.library_add_drive to ways.toDrive)
         }
     }
     if (asking) {

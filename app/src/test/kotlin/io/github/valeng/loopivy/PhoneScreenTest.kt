@@ -1,15 +1,11 @@
 package io.github.valeng.loopivy
 
 import android.Manifest
-import android.app.Activity
-import android.content.Intent
 import android.content.pm.ActivityInfo
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.view.View
 import android.view.ViewGroup
 import androidx.activity.compose.setContent
-import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.onAllNodesWithText
@@ -30,7 +26,6 @@ import java.net.URL
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -131,7 +126,7 @@ class PhoneScreenTest {
                 LoopivyScreens(emptyList(), setupSeen = true, {}, { clips }, {}, app.updates) { address }
             }
         }
-        compose.press(R.string.library_add)
+        compose.addFromPhone()
         free = 0
         startUpload(connect()).use { compose.waitForText(R.string.phone_make_room) }
         compose.text(R.string.phone_show_clips).assertIsFocused()
@@ -260,18 +255,7 @@ class PhoneScreenTest {
             }
         }
         compose.text(R.string.network_why).assertIsDisplayed()
-        scenario.onActivity {
-            val asked = shadowOf(it).lastRequestedPermission
-            assertNotNull(asked)
-            assertEquals(listOf(Manifest.permission.ACCESS_LOCAL_NETWORK), asked.requestedPermissions.toList())
-            val no = Intent()
-                .putExtra(RequestMultiplePermissions.EXTRA_PERMISSIONS, asked.requestedPermissions)
-                .putExtra(
-                    RequestMultiplePermissions.EXTRA_PERMISSION_GRANT_RESULTS,
-                    intArrayOf(PackageManager.PERMISSION_DENIED),
-                )
-            it.activityResultRegistry.dispatchResult(asked.requestCode, Activity.RESULT_OK, no)
-        }
+        scenario.refuse(Manifest.permission.ACCESS_LOCAL_NETWORK)
         compose.text(R.string.network_blocked).assertIsDisplayed()
         compose.press(R.string.permission_open_settings)
         val settings = shadowOf(app).nextStartedActivity

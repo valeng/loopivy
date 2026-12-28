@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- Add clips from a USB drive or a memory card. Loopivy lists the drive itself, so it works on TVs without a file picker:
+  open a folder, press OK on a video, and it is copied to the TV. The drive is only read. The first time, Android asks
+  whether Loopivy may read videos.
+
+### Changed
+- “Add from phone” under the clips is now behind “Add a clip”, next to “Add from USB”.
+
 ## [0.5.0] - 2026-12-28
 
 ### Added

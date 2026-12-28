@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -19,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -37,7 +35,6 @@ import io.github.valeng.loopivy.companion.QrCode
 import io.github.valeng.loopivy.companion.Transfer
 import io.github.valeng.loopivy.companion.YouTubeProblem
 import io.github.valeng.loopivy.companion.homeNetworkAddress
-import io.github.valeng.loopivy.companion.isRunning
 import java.net.InetAddress
 
 private const val CODE_GROUP = 4
@@ -56,25 +53,7 @@ fun PhoneScreen(
     ways: PhoneWays,
     findAddress: () -> InetAddress? = ::homeNetworkAddress,
 ) {
-    var rescuing by remember { mutableStateOf<Rescue?>(null) }
-    // Refused videos can be large, so they wait only while someone is here to answer.
-    LifecycleStartEffect(clips) {
-        onStopOrDispose {
-            rescuing = null
-            clips.rescues.run { dropLater(waiting) }
-        }
-    }
-    val rescue = rescuing
-    if (rescue == null) {
-        PageOnPhone(clips, updates, ways, onRescue = { rescuing = it }, findAddress)
-    } else {
-        val back = { rescuing = null }
-        val drop = {
-            back()
-            clips.rescues.dropLater(listOf(rescue))
-        }
-        RescueScreen(clips, rescue, onBack = back, onDrop = drop, onShowClips = ways.toClips)
-    }
+    WithRescues(clips, ways.toClips) { onRescue -> PageOnPhone(clips, updates, ways, onRescue, findAddress) }
 }
 
 /** The phone page is open while this shows, and not a moment longer. */
@@ -194,63 +173,22 @@ private fun Connected(
 ) {
     val transfer = session.state.transfer
     val moving = transfer is Transfer.Moving
-    val question = Question(
-        text = stringResource(R.string.phone_stop_question),
-        detail = stringResource(R.string.phone_stop_detail, transfer?.name.orEmpty()),
-        keep = stringResource(R.string.phone_stop_keep),
-        confirm = stringResource(R.string.phone_stop_confirm),
-    )
-    val leave = rememberLeaving(moving, question, phoneWays.toClips)
+    val leave = rememberLeaving(moving, stopQuestion(transfer), phoneWays.toClips)
 
     TransferStatus(transfer)
     Waiting(rescues)
     val roomFor = transfer.roomNeeded()
-    val ways = ConnectedWays(
-        toLeave = leave,
-        toCancel = session::cancelTransfer,
-        toMakeRoom = if (roomFor != null && onMakeRoom != null) ({ onMakeRoom(roomFor) }) else null,
-        toRescue = rescues.firstOrNull()?.let { { onRescue(it) } },
-        // YouTube changed, and a newer Loopivy may know how.
-        toUpdate = phoneWays.toUpdate.takeIf { (transfer as? Transfer.Failed)?.youTube == YouTubeProblem.BROKEN },
-        toAnotherPhone = session::renewCode,
+    // YouTube changed, and a newer Loopivy may know how.
+    val outdated = (transfer as? Transfer.Failed)?.youTube == YouTubeProblem.BROKEN
+    TransferButtons(
+        transfer = transfer,
+        first = R.string.phone_show_clips to leave,
+        onCancel = session::cancelTransfer,
+        others = listOfNotNull(
+            if (roomFor != null && onMakeRoom != null) R.string.phone_make_room to { onMakeRoom(roomFor) } else null,
+            rescues.firstOrNull()?.let { R.string.rescue_open to { onRescue(it) } },
+            if (outdated) R.string.library_update to phoneWays.toUpdate else null,
+            R.string.phone_another to session::renewCode,
+        ),
     )
-    ConnectedButtons(transfer, ways)
-}
-
-/** Null unless the last clip did not fit. */
-private fun Transfer?.roomNeeded(): RoomFor? =
-    (this as? Transfer.Failed)?.run { neededBytes?.let { RoomFor(name, it) } }
-
-/** Where the buttons lead. Those without a way do not show. */
-private class ConnectedWays(
-    val toLeave: () -> Unit,
-    val toCancel: () -> Unit,
-    val toMakeRoom: (() -> Unit)?,
-    val toRescue: (() -> Unit)?,
-    val toUpdate: (() -> Unit)?,
-    val toAnotherPhone: () -> Unit,
-)
-
-/** The first button never changes, so that OK does the same thing while clips come and go. */
-@Composable
-private fun ConnectedButtons(transfer: Transfer?, ways: ConnectedWays) {
-    val first = rememberFirstFocus()
-    var focused by remember { mutableStateOf(false) }
-    val moving = transfer is Transfer.Moving
-    Row(
-        modifier = Modifier.onFocusChanged { focused = it.hasFocus },
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
-        TvButton(stringResource(R.string.phone_show_clips), Modifier.focusRequester(first), ways.toLeave)
-        if (moving) {
-            TvButton(stringResource(R.string.phone_cancel), onClick = ways.toCancel)
-        } else if (!transfer.isRunning) {
-            ways.toMakeRoom?.let { TvButton(stringResource(R.string.phone_make_room), onClick = it) }
-            ways.toRescue?.let { TvButton(stringResource(R.string.rescue_open), onClick = it) }
-            ways.toUpdate?.let { TvButton(stringResource(R.string.library_update), onClick = it) }
-            TvButton(stringResource(R.string.phone_another), onClick = ways.toAnotherPhone)
-        }
-    }
-    // The second button takes the focus with it when it goes.
-    LaunchedEffect(moving, transfer.isRunning) { if (!focused) first.requestFocus() }
 }

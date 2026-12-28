@@ -62,7 +62,7 @@ class UpdateScreenTest {
     fun `the button is last in the row and leads to what is new`() {
         openClips()
         assertTrue(gitHub.requests.isEmpty())
-        compose.text(R.string.library_add).requestFocusByRemote()
+        compose.text(R.string.library_add_clip).requestFocusByRemote()
         repeat(4) { pressOnFocus(Key.DirectionRight) }
         compose.text(R.string.library_update).assertIsDisplayed().assertIsFocused()
 
@@ -200,7 +200,7 @@ class UpdateScreenTest {
 
     private fun openUpdate() {
         openClips()
-        compose.text(R.string.library_add).requestFocusByRemote()
+        compose.text(R.string.library_add_clip).requestFocusByRemote()
         repeat(4) { pressOnFocus(Key.DirectionRight) }
         pressOnFocus(Key.DirectionCenter)
     }

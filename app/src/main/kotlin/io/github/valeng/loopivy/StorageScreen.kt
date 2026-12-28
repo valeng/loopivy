@@ -1,6 +1,5 @@
 package io.github.valeng.loopivy
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -24,13 +22,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -40,9 +36,6 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
-import androidx.tv.material3.Border
-import androidx.tv.material3.ClickableSurfaceDefaults
-import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import io.github.valeng.loopivy.core.Clip
 import io.github.valeng.loopivy.core.Storage
@@ -181,36 +174,14 @@ private fun ClipToTick(
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
-    Surface(
-        onClick = onClick,
-        modifier = modifier.fillMaxWidth().height(70.dp).semantics { toggleableState = ToggleableState(isTicked) },
-        shape = ClickableSurfaceDefaults.shape(Look.ButtonShape),
-        colors = ClickableSurfaceDefaults.colors(
-            containerColor = Look.Panel,
-            contentColor = Look.Text,
-            focusedContainerColor = Look.Raised,
-            focusedContentColor = Look.Text,
-            pressedContainerColor = Look.Raised,
-            pressedContentColor = Look.Text,
-        ),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
-        border = ClickableSurfaceDefaults.border(
-            focusedBorder = Border(BorderStroke(4.dp, Color.White), shape = Look.ButtonShape),
-        ),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxSize().padding(start = 8.dp, end = 18.dp),
-            horizontalArrangement = Arrangement.spacedBy(18.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            ClipPicture(picture, Modifier.size(width = 96.dp, height = 54.dp))
-            Column(Modifier.weight(1f)) {
-                Text(clip.name, style = Look.Item, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
-                if (isWallpaper) WallpaperSign()
-            }
-            Text(shortSize(clip.sizeBytes), style = Look.Item)
-            Tick(isTicked)
+    TvRow(modifier.semantics { toggleableState = ToggleableState(isTicked) }, onClick, startSpace = 8.dp) {
+        ClipPicture(picture, Modifier.size(width = 96.dp, height = 54.dp))
+        Column(Modifier.weight(1f)) {
+            Text(clip.name, style = Look.Item, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+            if (isWallpaper) WallpaperSign()
         }
+        Text(shortSize(clip.sizeBytes), style = Look.Item)
+        Tick(isTicked)
     }
 }
 

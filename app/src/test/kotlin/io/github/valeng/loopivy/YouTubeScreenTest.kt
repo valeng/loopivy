@@ -53,7 +53,7 @@ class YouTubeScreenTest {
                 }
             }
         }
-        compose.press(R.string.library_add)
+        compose.addFromPhone()
     }
 
     @After

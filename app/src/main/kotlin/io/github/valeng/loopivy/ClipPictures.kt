@@ -19,7 +19,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** The remote moves on faster than a weak TV can make large pictures. */
-private const val STAYS_MILLIS = 300L
+internal const val STAYS_MILLIS = 300L
 
 /** Small pictures of all clips, and one large picture. A weak TV has no memory for more. */
 class ClipPictures(private val clips: Clips) {
