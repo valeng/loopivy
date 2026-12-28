@@ -182,6 +182,7 @@ internal class ClipReceiver(
             youTubeDesk.sheet(request.headers["x-loopivy-sheet"]?.toIntOrNull())?.let(::pictureResponse)
                 ?: HttpResponse(NOT_FOUND)
         "GET /computers" -> computerDesk.list()
+        "GET /found" -> computerDesk.find()
         "GET /address" -> computerDesk.address(Uri.decode(request.headers["x-loopivy-address"].orEmpty()))
         "GET /folder" -> computerDesk.open(Uri.decode(request.headers["x-loopivy-place"].orEmpty()))
         else -> HttpResponse(NOT_FOUND)

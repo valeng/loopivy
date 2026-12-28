@@ -30,15 +30,26 @@ internal class ComputerTransferTest : PhonePageFixture() {
     private val alps = File(trips, "Alps.mp4")
 
     init {
-        computers.known = listOf("attic", NAS)
+        computers.listed = mapOf("attic" to "attic", NAS to "Mökki")
         computers.folders[trips] = DriveFolder(listOf(File(trips, "Winter")), listOf(DriveVideo(alps, 300_012)))
         computers.videos[alps] = video
     }
 
     @Test
-    fun `the phone sees the computers that the TV knows`() {
-        assertEquals(JSONArray(listOf("attic", NAS)).toString(), request("GET", "computers", connect()).text)
-        assertEquals(FORBIDDEN, request("GET", "computers", session = "guess").status)
+    fun `the phone sees the computers that the TV knows, and then the ones that it finds`() {
+        computers.neighbours = mapOf("10.0.0.2" to "LAPTOP")
+        val session = connect()
+        val known = listOf("attic" to "attic", NAS to "Mökki")
+
+        assertEquals("at once", known, computersIn(request("GET", "computers", session).text))
+        assertEquals(known + ("10.0.0.2" to "LAPTOP"), computersIn(request("GET", "found", session).text))
+        for (path in listOf("computers", "found")) {
+            assertEquals(FORBIDDEN, request("GET", path, session = "guess").status)
+        }
+    }
+
+    private fun computersIn(list: String) = JSONArray(list).run {
+        List(length()) { getJSONObject(it).run { getString("address") to getString("name") } }
     }
 
     @Test

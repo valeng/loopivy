@@ -17,7 +17,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - “Report a problem” at the bottom of the phone page, also when the phone cannot connect. It opens a new report on GitHub
   with the versions, the TV, the browser and the errors on the page filled in, and shows them first. You need a GitHub
   account, and nothing is reported until you submit it there.
-- “Add from network” on the phone page too: choose a computer or type its address, open a folder and tap a video. The TV
+- “Add from network” on the phone page too: choose a computer that the TV knows or finds, or type its address, open a
+  folder and tap a video. The TV
   copies it straight from the computer, so nothing goes through the phone.
 - Type the user name and the password for a computer on the phone. It encrypts them for your TV.
 - How full the TV is, on the phone page: your clips, everything else and what is free, as in Storage on the TV.

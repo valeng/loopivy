@@ -25,7 +25,15 @@ internal class ComputerDesk(
     private val explain: (IOException) -> String,
     private val receive: (ClipSource) -> String?,
 ) {
-    fun list(): HttpResponse = jsonResponse(JSONArray(computers.known))
+    fun list(): HttpResponse = jsonResponse(
+        JSONArray(computers.listed.map { (address, name) -> JSONObject().put("address", address).put("name", name) }),
+    )
+
+    /** The phone waits for it, and can go on in the meantime. */
+    fun find(): HttpResponse {
+        computers.find()
+        return list()
+    }
 
     /** The address in what the user [typed], as the start of a place. */
     fun address(typed: String): HttpResponse = explained {

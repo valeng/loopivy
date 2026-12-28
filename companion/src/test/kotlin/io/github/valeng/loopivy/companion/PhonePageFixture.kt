@@ -161,7 +161,14 @@ internal abstract class PhonePageFixture {
     }
 
     class FakeComputers : HomeComputers {
-        override var known: List<String> = emptyList()
+        override var listed: Map<String, String> = emptyMap()
+
+        /** Who turns up when the TV looks for computers. */
+        var neighbours: Map<String, String> = emptyMap()
+
+        override fun find() {
+            listed += neighbours
+        }
 
         val folders = mutableMapOf<File, DriveFolder>()
 

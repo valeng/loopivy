@@ -6,12 +6,15 @@ import java.io.InputStream
 
 /** The computers on the home network. The TV reads their shared folders by itself, for the phone page. */
 interface HomeComputers {
-    /** The addresses of the ones that it has opened before. */
-    val known: List<String>
+    /** Those that it has opened before, then those that it [find]s: the address, and the name or the address again. */
+    val listed: Map<String, String>
+
+    /** Asks the home network who shares folders. Slow. */
+    fun find()
 
     /**
      * What is in [folder] on a computer, or in the closest one that is there. An empty path is what the computer
-     * shares. A new computer is [known] once it shows something. Slow.
+     * shares. A new computer is remembered once it shows something. Slow.
      *
      * @throws ComputerException when the computer does not show it.
      */

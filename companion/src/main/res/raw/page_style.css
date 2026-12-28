@@ -139,10 +139,11 @@ progress::-webkit-progress-value { background: none; }
 #entries button { display: grid; grid-template-columns: 1.75rem 1fr auto; align-items: center; column-gap: 0.875rem; text-align: start; }
 #entries svg { width: 1.75rem; height: 1.75rem; color: var(--blue); }
 #entries .video svg { color: var(--quiet); }
-#entries .added svg { grid-row: 1 / span 2; }
+#entries .added svg, #entries .computer svg { grid-row: 1 / span 2; }
 #entries .name { grid-column: 2; }
-#entries .size { color: var(--quiet); font-weight: 400; font-variant-numeric: tabular-nums; }
-#entries .status { grid-area: 2 / 2; font-size: 0.9375rem; }
+#entries .size, #entries .address { color: var(--quiet); font-weight: 400; font-variant-numeric: tabular-nums; }
+#entries .status, #entries .address { grid-area: 2 / 2; font-size: 0.9375rem; }
+#entries .name, #entries .address { overflow-wrap: anywhere; }
 
 #trim h2 { margin: 0 0 1.25rem; font-size: 1.5rem; overflow-wrap: anywhere; }
 video, #still { display: block; width: 100%; max-height: 50vh; border-radius: 0.75rem; background: #000; }

@@ -18,17 +18,37 @@ async function openPlace(wanted, from) {
   at('sign-in').hidden = !found.signIn || !key;
   at('sign-in-scan').hidden = !found.signIn || Boolean(key);
   if (!found.signIn) at('sign-in').reset();
-  const start = [...at('entries').querySelectorAll('button')].find(({ value }) => value === from);
-  (start || at('network')).focus({ preventScroll: true });
-  (start || at('network')).scrollIntoView({ block: 'nearest' });
+  goOnAt(from);
+  if (!wanted && !found.failed) findOthers(look, found.entries.length > 1);
+}
+
+/** Puts the user on the entry for [path], or at the top without one. */
+function goOnAt(path) {
+  const start = [...at('entries').querySelectorAll('button')].find(({ value }) => value === path) || at('network');
+  start.focus({ preventScroll: true });
+  start.scrollIntoView({ block: 'nearest' });
+}
+
+/** The TV asks the home network who shares folders. That takes a few seconds, and nobody has to wait for it. */
+async function findOthers(look, hasSome) {
+  at('place-status').textContent = hasSome ? texts.networkLookingMore : texts.networkLooking;
+  const { status, entries, failed } = await lookAt('', 'found');
+  if (look !== looks) return;
+  if (failed) {
+    at('place-status').textContent = status;
+    return;
+  }
+  const here = at('entries').contains(document.activeElement) && document.activeElement.value;
+  showPlace('', entries.length === 1 ? texts.networkNone : status, entries);
+  if (here !== false) goOnAt(here);
 }
 
 const opening = (wanted) => texts.networkOpening.replace('%s', wanted.split('/')[0]);
 
-async function lookAt(wanted) {
+async function lookAt(wanted, list = 'computers') {
   const failed = (status) => ({ path: wanted, status, entries: [], failed: true });
   try {
-    const answer = await ask(wanted ? 'folder' : 'computers', { headers: { 'X-Loopivy-Place': encodeURIComponent(wanted) } });
+    const answer = await ask(wanted ? 'folder' : list, { headers: { 'X-Loopivy-Place': encodeURIComponent(wanted) } });
     // The TV says what is wrong.
     if (answer.status === 401) return { ...failed(await answer.text()), signIn: true };
     if (answer.status === 422) return failed(await answer.text());
@@ -39,14 +59,23 @@ async function lookAt(wanted) {
   }
 }
 
-const computersOf = (known) => ({
+const computersOf = (listed) => ({
   path: '',
   status: '',
-  entries: [
-    ...known.map((name) => entryOf('computer', name, name, () => openPlace(name))),
-    entryOf('add', texts.networkType, '', askForAddress),
-  ],
+  entries: [...listed.map(computerOf), entryOf('add', texts.networkType, '', askForAddress)],
 });
+
+/** Not every computer tells a name, and then it goes by its address. */
+function computerOf({ address, name }) {
+  const entry = entryOf('computer', name, address, () => openPlace(address));
+  if (name !== address) {
+    const second = document.createElement('div');
+    second.className = 'address';
+    second.textContent = address;
+    entry.firstChild.append(second);
+  }
+  return entry;
+}
 
 /** The TV opens the closest folder that is there, so [path] can be another one than the wanted one. */
 function folderOf({ path, folders, videos }) {

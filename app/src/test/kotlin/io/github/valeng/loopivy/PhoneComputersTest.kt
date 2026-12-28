@@ -3,6 +3,7 @@ package io.github.valeng.loopivy
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.companion.ComputerException
 import io.github.valeng.loopivy.companion.ComputerProblem
+import io.github.valeng.loopivy.shares.FoundComputer
 import io.github.valeng.loopivy.shares.ShareProblem
 import io.github.valeng.loopivy.shares.SignIn
 import java.io.File
@@ -31,7 +32,7 @@ class PhoneComputersTest {
 
     @Test
     fun `opens the folders of a computer with the sign-in that the TV remembers, and signs in once`() {
-        assertEquals(listOf(NAS), phone.known)
+        assertEquals(mapOf(NAS to NAS), phone.listed)
         assertEquals(listOf("Family", "Films"), phone.look(NAS, File("")).content.folders.map(File::getName))
         val family = phone.look(NAS, File("Family"))
         assertEquals(File("Family"), family.folder)
@@ -39,6 +40,15 @@ class PhoneComputersTest {
         assertEquals(200_012, phone.open(NAS, File("Family/Birthday.mp4")).use { it.readBytes() }.size)
 
         assertEquals(listOf("$NAS anna secret"), network.visits)
+    }
+
+    @Test
+    fun `finds others on the home network, without opening them`() {
+        network.neighbours = { listOf(FoundComputer("LAPTOP", "10.0.0.2", "10.0.0.2")) }
+        phone.find()
+
+        assertEquals(mapOf(NAS to NAS, "10.0.0.2" to "LAPTOP"), phone.listed)
+        assertEquals(emptyList<String>(), network.visits)
     }
 
     @Test
@@ -77,7 +87,7 @@ class PhoneComputersTest {
     fun `a new computer opens as a guest first, then with the sign-in from the phone, and the TV remembers both`() {
         network.computers.forget(NAS)
         assertEquals(listOf("Family", "Films"), phone.look(NAS, File("")).content.folders.map(File::getName))
-        assertEquals(listOf(NAS), phone.known)
+        assertEquals(mapOf(NAS to NAS), phone.listed)
         assertEquals(ComputerProblem.SIGN_IN_NEEDED, problemAt(NAS, "Family"))
 
         phone.signIn(NAS, "ben", "other")

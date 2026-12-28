@@ -16,7 +16,9 @@ import java.util.concurrent.ConcurrentHashMap
 class PhoneComputers(private val computers: Computers) : HomeComputers, Closeable {
     private val opened = ConcurrentHashMap<String, OpenedComputer>()
 
-    override val known: List<String> get() = computers.known
+    override val listed: Map<String, String> get() = computers.listed
+
+    override fun find() = computers.look()
 
     override fun look(computer: String, folder: File): ComputerFolder {
         val opened = at(computer)
