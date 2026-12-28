@@ -222,6 +222,9 @@ developer verification. For anything else pick the sensible default, say which, 
 - When the laptop is off, or for what only the owner can judge, put the APK, `Install on TV.bat` and a short checklist in
   `Claude/Loopivy`. The Drive connector works when the PC is off, and takes files up to about 7.5 MB.
   Delete the files these replace, and any marked `old`, in that folder only: to Drive's trash, once the new ones are there.
+- Put files in that folder with the Drive connector, not through `G:` on the laptop (owner, 2026-12-28), also the APK and
+  the steps for the TV test: the connector can only delete what it uploaded itself. Only a file that is too large for it,
+  such as the part for YouTube links, goes through the laptop.
 
 ## Working here
 
