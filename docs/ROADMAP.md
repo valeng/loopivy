@@ -211,8 +211,9 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
         Samba as a guest and signed in, refused a wrong password, and read one that signs and encrypts everything
   - [x] Screens on the TV: type an address, sign in, open folders, copy a video. An open folder is read again every 30
         seconds. A sign-in that failed is never tried again by itself, because Windows locks an account after a few
-  - [ ] Show a picture of the video that the remote is on, as for USB drives. `pictureOf` only reads files of the TV;
-        Android can also read through a `MediaDataSource`, which needs `SharedFolders` to read from any place in a file
+  - [ ] Show a picture of the video that the remote is on, as for USB drives. In the code since 2026-12-28: Android reads
+        the video through a `MediaDataSource`, only the parts that it needs, and ends when the remote moves on. A sign-in
+        that the computer refused is not tried again for a picture either. Still open: the TV check
   - [ ] “Add from network” on the phone page (owner, 2026-12-28): choose a computer, open folders, tap a video. The TV
         copies it straight from the computer, so nothing goes through the phone, and the page shows the same progress
         and Cancel as for a link.

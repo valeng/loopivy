@@ -1,12 +1,16 @@
 package io.github.valeng.loopivy
 
 import android.content.SharedPreferences
+import android.graphics.Bitmap
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
+import io.github.valeng.loopivy.core.DriveVideo
 import io.github.valeng.loopivy.core.driveFolderOf
+import io.github.valeng.loopivy.media.PictureSize
+import io.github.valeng.loopivy.media.pictureOf
 import io.github.valeng.loopivy.shares.FoundComputer
 import io.github.valeng.loopivy.shares.ShareException
 import io.github.valeng.loopivy.shares.ShareProblem
@@ -88,7 +92,10 @@ class OpenComputer(val address: String, private val typed: SignIn?, private val 
     /** Who the user last tried to be here. */
     val user get() = typed?.user.orEmpty()
 
-    val source = FolderSource(COMPUTER_WORDS, isOnTv = false, { folders.value.open(it) }, ::stop)
+    @Volatile
+    private var refusal: ShareException? = null
+
+    val source = FolderSource(COMPUTER_WORDS, ::pictureFor, { onComputer { open(it) } }, ::stop)
 
     /** The same as [enter], or what is in the way. */
     fun look(wanted: File?): ComputerView = try {
@@ -111,10 +118,31 @@ class OpenComputer(val address: String, private val typed: SignIn?, private val 
     }
 
     private fun read(folder: File) = try {
-        driveFolderOf(folders.value.entriesIn(folder))
+        driveFolderOf(onComputer { entriesIn(folder) })
     } catch (e: ShareException) {
         if (e.problem != ShareProblem.GONE) throw e
         null
+    }
+
+    /** Not worth a message: without an answer, the next [look] says so. */
+    private fun pictureFor(video: DriveVideo, isWanted: () -> Boolean): Bitmap? = try {
+        onComputer { openAnywhere(video.file) }.use {
+            pictureOf(FarVideo(it, video.sizeBytes, isWanted), PictureSize.SMALL)
+        }
+    } catch (e: ShareException) {
+        Log.w("Loopivy", e)
+        null
+    }
+
+    /** Some computers lock the user out after a few wrong tries, so a sign-in that was refused is not tried again. */
+    private fun <T> onComputer(action: SharedFolders.() -> T): T {
+        refusal?.let { throw it }
+        return try {
+            folders.value.action()
+        } catch (e: ShareException) {
+            if (e.problem == ShareProblem.WRONG_SIGN_IN) refusal = e
+            throw e
+        }
     }
 
     /** Ends what is still waiting. The next look connects again. */

@@ -1,6 +1,7 @@
 package io.github.valeng.loopivy
 
 import android.Manifest
+import android.graphics.Color
 import androidx.activity.compose.setContent
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
@@ -22,9 +23,12 @@ import io.github.valeng.loopivy.shares.FoundComputer
 import io.github.valeng.loopivy.shares.ShareProblem
 import io.github.valeng.loopivy.shares.SignIn
 import java.io.File
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.atomic.AtomicInteger
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -34,6 +38,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.util.DataSource
 
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -97,6 +102,53 @@ class NetworkScreenTest {
         }
         back()
         compose.waitForText(R.string.library_title)
+    }
+
+    @Test
+    fun `shows a picture of the video that the remote is on`() {
+        addPicture(DataSource.toDataSource("MediaDataSource"), Color.GREEN)
+        openTrips()
+
+        compose.waitUntil(5_000) { scenario.showsPicture(Color.GREEN) }
+        compose.text(R.string.computer_video_hint).assertIsDisplayed()
+        back()
+        compose.waitForFocusOn("Trips")
+        assertFalse(scenario.showsPicture(Color.GREEN))
+    }
+
+    @Test
+    fun `reads no more for a picture once the remote has moved on`() {
+        val parts = CopyOnWriteArrayList<String>()
+        val answer = CountDownLatch(1)
+        network.beforePart = {
+            parts += it.name
+            if (it.name == "Alps.mp4") answer.await()
+        }
+        openTrips()
+        compose.waitUntil(5_000) { parts.isNotEmpty() }
+        compose.press(Key.DirectionDown)
+        compose.waitForFocusOn("Sea")
+        answer.countDown()
+
+        compose.waitUntil(5_000) { "Sea.mp4" in parts }
+        assertEquals(1, parts.count { it == "Alps.mp4" })
+    }
+
+    /** Windows locks an account after a few wrong tries, and every video in the list would be one. */
+    @Test
+    fun `a picture never signs in again after the computer has refused it`() {
+        val tries = AtomicInteger()
+        openTrips()
+        network.trouble = { _, _ -> ShareProblem.WRONG_SIGN_IN.also { tries.incrementAndGet() } }
+
+        for (video in listOf("Sea" to Key.DirectionDown, "Alps" to Key.DirectionUp, "Sea" to Key.DirectionDown)) {
+            compose.press(video.second)
+            compose.waitForFocusOn(video.first)
+            compose.mainClock.advanceTimeBy(1_000)
+            compose.waitForIdle()
+            compose.waitUntil(5_000) { tries.get() > 0 }
+        }
+        assertEquals(1, tries.get())
     }
 
     @Test
@@ -364,6 +416,16 @@ class NetworkScreenTest {
         field.performTextReplacement(typed)
         field.performImeAction()
         compose.waitForIdle()
+    }
+
+    private fun openTrips() {
+        openAddress(NAS)
+        compose.waitForFocusOn("Family")
+        compose.press(Key.DirectionDown)
+        ok()
+        compose.waitForFocusOn("Trips")
+        ok()
+        compose.waitForFocusOn("Alps")
     }
 
     private fun signIn(user: String, password: String) {

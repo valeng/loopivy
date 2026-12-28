@@ -62,19 +62,12 @@ private class OpenedComputer(
     val isTyped: Boolean = false,
     val before: OpenedComputer? = null,
 ) {
-    /** Some computers lock the user out after a few wrong tries, and each look from the phone would be one. */
-    private var refusesSignIn = false
-
     /** One at a time, so that a look that waits for a slow computer does not become many. */
     @Synchronized
-    fun look(folder: File): ComputerFolder {
-        if (refusesSignIn) throw ComputerException(ComputerProblem.WRONG_SIGN_IN)
-        return try {
-            open.enter(folder).run { ComputerFolder(this.folder, content) }
-        } catch (e: ShareException) {
-            refusesSignIn = e.problem == ShareProblem.WRONG_SIGN_IN
-            throw ComputerException(problemFor(e.problem), e)
-        }
+    fun look(folder: File): ComputerFolder = try {
+        open.enter(folder).run { ComputerFolder(this.folder, content) }
+    } catch (e: ShareException) {
+        throw ComputerException(problemFor(e.problem), e)
     }
 }
 

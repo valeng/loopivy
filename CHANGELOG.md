@@ -14,6 +14,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   open a folder and press OK on a video. Loopivy only reads, and only on the home network. It
   remembers the computer, and your user name and password, encrypted, until you choose “Forget this one”. When the
   computer does not answer, “Help with shared folders” on the phone page has the steps for Windows, a firewall and a VPN.
+- A picture of the video that the remote is on, also in a shared folder. The TV reads only a small part of the video for it.
 - “Report a problem” at the bottom of the phone page, also when the phone cannot connect. It opens a new report on GitHub
   with the versions, the TV, the browser and the errors on the page filled in, and shows them first. You need a GitHub
   account, and nothing is reported until you submit it there.

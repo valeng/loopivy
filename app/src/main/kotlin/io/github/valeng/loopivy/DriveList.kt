@@ -32,11 +32,10 @@ import androidx.tv.material3.Text
 import io.github.valeng.loopivy.core.Clip
 import io.github.valeng.loopivy.core.DriveFolder
 import io.github.valeng.loopivy.core.DriveVideo
-import io.github.valeng.loopivy.media.PictureSize
-import io.github.valeng.loopivy.media.pictureOf
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -113,22 +112,20 @@ private fun About(video: DriveVideo?, source: FolderSource) = Column(
     if (video == null) {
         HintText(stringResource(R.string.drive_folder_hint))
     } else {
-        if (source.isOnTv) {
-            ClipPicture(rememberPicture(video.file), Modifier.fillMaxWidth().aspectRatio(PICTURE_SHAPE))
-        }
+        ClipPicture(rememberPicture(video, source), Modifier.fillMaxWidth().aspectRatio(PICTURE_SHAPE))
         HintText(stringResource(source.words.videoHint))
     }
 }
 
 /** Only of the one video that the remote stays on: a drive can hold thousands. */
 @Composable
-private fun rememberPicture(video: File): ImageBitmap? {
+private fun rememberPicture(video: DriveVideo, source: FolderSource): ImageBitmap? {
     val oneAtATime = remember { Mutex() }
     var picture by remember(video) { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(video) {
         delay(STAYS_MILLIS)
         picture = oneAtATime.withLock {
-            withContext(Dispatchers.IO) { pictureOf(video, PictureSize.SMALL) }?.asImageBitmap()
+            withContext(Dispatchers.IO) { source.picture(video) { isActive } }?.asImageBitmap()
         }
     }
     return picture

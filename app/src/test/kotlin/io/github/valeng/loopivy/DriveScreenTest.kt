@@ -1,6 +1,7 @@
 package io.github.valeng.loopivy
 
 import android.Manifest
+import android.graphics.Color
 import androidx.activity.compose.setContent
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsDisplayed
@@ -32,6 +33,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.util.DataSource
 
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -117,6 +119,16 @@ class DriveScreenTest {
         ok()
         waitForFocusOn("Sea")
         compose.text(R.string.drive_already).assertIsDisplayed()
+    }
+
+    @Test
+    fun `shows a picture of the video that the remote is on`() {
+        addPicture(DataSource.toDataSource(File(stick.root, "Trips/Alps.mp4").path), Color.GREEN)
+        plugIn()
+        open()
+        openTrips()
+
+        compose.waitUntil(5_000) { scenario.showsPicture(Color.GREEN) }
     }
 
     @Test

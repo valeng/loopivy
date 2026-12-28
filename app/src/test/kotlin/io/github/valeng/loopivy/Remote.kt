@@ -24,8 +24,11 @@ import androidx.compose.ui.test.requestFocus
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.valeng.loopivy.media.PictureSize
 import org.junit.Assert.assertEquals
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowMediaMetadataRetriever
+import org.robolectric.shadows.util.DataSource
 
 private const val EDGE_PIXELS = 4
 
@@ -51,14 +54,28 @@ internal fun ComposeTestRule.hasText(@StringRes id: Int, vararg arguments: Any):
 /** Whether the button is white, which is how the user sees where the remote is. Having the focus is not enough. */
 internal fun ActivityScenario<MainActivity>.shows(button: SemanticsNodeInteraction): Boolean {
     val bounds = button.assertIsFocused().fetchSemanticsNode().boundsInWindow
-    var edge = 0
+    return screen().getPixel(bounds.left.toInt() + EDGE_PIXELS, bounds.center.y.toInt()) == Color.WHITE
+}
+
+/** Gives Android a picture of this [color] for the video in [source]. */
+internal fun addPicture(source: DataSource, color: Int) = PictureSize.SMALL.run {
+    val picture = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    picture.eraseColor(color)
+    ShadowMediaMetadataRetriever.addScaledFrame(source, -1, width, height, picture)
+}
+
+/** Whether a picture of this [color] is next to the list of videos. */
+internal fun ActivityScenario<MainActivity>.showsPicture(color: Int): Boolean =
+    screen().run { getPixel(width * 7 / 8, height * 2 / 5) } == color
+
+private fun ActivityScenario<MainActivity>.screen(): Bitmap {
+    lateinit var picture: Bitmap
     onActivity {
         val screen = it.window.decorView
-        val picture = Bitmap.createBitmap(screen.width, screen.height, Bitmap.Config.ARGB_8888)
+        picture = Bitmap.createBitmap(screen.width, screen.height, Bitmap.Config.ARGB_8888)
         screen.draw(Canvas(picture))
-        edge = picture.getPixel(bounds.left.toInt() + EDGE_PIXELS, bounds.center.y.toInt())
     }
-    return edge == Color.WHITE
+    return picture
 }
 
 /** Puts the focus on the button and presses OK. */

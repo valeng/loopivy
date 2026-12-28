@@ -13,6 +13,8 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.valeng.loopivy.core.DriveVideo
+import io.github.valeng.loopivy.media.PictureSize
+import io.github.valeng.loopivy.media.pictureOf
 import java.io.File
 import java.io.InputStream
 import kotlinx.coroutines.Dispatchers
@@ -31,7 +33,9 @@ private val DRIVE_WORDS =
 /** Adds clips from a USB drive. [place] outlives the screen, so the user comes back to the same folder. */
 @Composable
 fun DriveScreen(clips: Clips, drives: DriveSource, place: MutableState<DrivePlace>, ways: FolderWays) {
-    val source = remember(drives) { FolderSource(DRIVE_WORDS, isOnTv = true, drives.open) }
+    val source = remember(drives) {
+        FolderSource(DRIVE_WORDS, { video, _ -> pictureOf(video.file, PictureSize.SMALL) }, drives.open)
+    }
     CopyScreen(clips, source, ways) { onVideo -> Browser(clips, source, drives.find, place, onVideo, ways.toClips) }
 }
 

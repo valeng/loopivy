@@ -1,5 +1,6 @@
 package io.github.valeng.loopivy
 
+import android.graphics.Bitmap
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
@@ -17,8 +18,8 @@ import java.io.InputStream
 /** Where folders with videos are, and what the screens say about them. */
 class FolderSource(
     val words: FolderWords,
-    /** Whether [open] reads files of this TV, which can show a picture before the copy. */
-    val isOnTv: Boolean,
+    /** To recognise a video by before the copy, or null. Slow. It can end early when nobody `isWanted` it any more. */
+    val picture: (DriveVideo, isWanted: () -> Boolean) -> Bitmap?,
     val open: (File) -> InputStream,
     /** Ends a read that still waits. It has to return at once. */
     val stop: () -> Unit = {},

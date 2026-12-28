@@ -27,6 +27,9 @@ internal class FakeNetwork(private val disk: TemporaryFolder) {
 
     var beforeLook: () -> Unit = {}
 
+    /** Before each part of a video that is read for its picture. */
+    @Volatile var beforePart: (File) -> Unit = {}
+
     /** Who answers when the TV looks for computers. */
     @Volatile var neighbours: () -> List<FoundComputer> = { emptyList() }
 
@@ -67,9 +70,11 @@ internal class FakeNetwork(private val disk: TemporaryFolder) {
         }
 
         override fun openAnywhere(file: File): SharedFile = object : SharedFile {
-            private val video = RandomAccessFile(File(disk.root, file.path), "r")
+            private val video = trouble(address, signIn)?.let { throw ShareException(it) }
+                ?: RandomAccessFile(File(disk.root, file.path), "r")
 
             override fun read(position: Long, buffer: ByteArray, offset: Int, length: Int): Int {
+                beforePart(file)
                 video.seek(position)
                 return video.read(buffer, offset, length)
             }

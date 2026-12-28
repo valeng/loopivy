@@ -1,7 +1,7 @@
 package io.github.valeng.loopivy
 
 import android.content.pm.PackageInfo
-import android.graphics.Bitmap
+import android.graphics.Color
 import android.os.Build
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -19,7 +19,6 @@ import io.github.valeng.loopivy.media.ClipCannotPlayException
 import io.github.valeng.loopivy.media.ClipCutException
 import io.github.valeng.loopivy.media.ClipProblem
 import io.github.valeng.loopivy.media.Cut
-import io.github.valeng.loopivy.media.PictureSize
 import io.github.valeng.loopivy.media.RemakeException
 import io.github.valeng.loopivy.media.Shrink
 import io.github.valeng.loopivy.media.describe
@@ -37,7 +36,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowBuild
-import org.robolectric.shadows.ShadowMediaMetadataRetriever
 import org.robolectric.shadows.util.DataSource
 
 @RunWith(AndroidJUnit4::class)
@@ -109,10 +107,7 @@ class ClipsTest {
         assertNull("Android cannot read it", clips.pictureOf(sea.id))
         assertNull(clips.pictureOf("gone"))
 
-        val (width, height) = PictureSize.SMALL.run { width to height }
-        val frame = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val source = DataSource.toDataSource(clips.fileOf(sea).path)
-        ShadowMediaMetadataRetriever.addScaledFrame(source, -1, width, height, frame)
+        addPicture(DataSource.toDataSource(clips.fileOf(sea).path), Color.GREEN)
         val picture = clips.pictureOf(sea.id)!!
         assertEquals("the start of a JPEG", listOf(0xFF, 0xD8), picture.take(2).map { it.toInt() and 0xFF })
     }
