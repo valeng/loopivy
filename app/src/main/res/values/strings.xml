@@ -44,6 +44,9 @@
     <string name="storage_clips">Your clips %1$s</string>
     <string name="storage_other">Everything else %1$s</string>
     <string name="storage_free">Free %1$s</string>
+    <!-- One button. It says the order that it changes to. The biggest clip is first at the start. -->
+    <string name="storage_by_name">Order by name</string>
+    <string name="storage_by_size">Order by size</string>
     <string name="storage_choose">Choose what to delete</string>
     <string name="storage_choose_hint">Press OK on a clip to choose it or leave it. A big clip can often be made smaller instead. You are asked before anything is deleted.</string>
     <plurals name="storage_chosen">

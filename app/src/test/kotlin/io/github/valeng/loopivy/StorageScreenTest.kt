@@ -59,9 +59,35 @@ class StorageScreenTest {
         compose.text(R.string.storage_other, size(4_000)).assertIsDisplayed()
         compose.text(R.string.storage_free, size(994)).assertIsDisplayed()
         row("Forest").assertIsFocused().assertTextContains(size(3))
-        val fromTheTop = listOf("Rain", "Sea", "Forest").sortedBy { row(it).getBoundsInRoot().top }
-        assertEquals(listOf("Forest", "Sea", "Rain"), fromTheTop)
+        assertEquals(listOf("Forest", "Sea", "Rain"), fromTheTop("Rain", "Sea", "Forest"))
         row("Sea").assertTextContains(string(R.string.library_wallpaper))
+    }
+
+    @Test
+    fun `the remote reaches the order, which goes by name and back by size`() {
+        open(listOf("Sea" to 2, "rain" to 1, "Forest" to 3))
+        row("Forest").press(Key.DirectionUp)
+        compose.text(R.string.storage_by_name).assertIsFocused().press(Key.DirectionCenter)
+        assertEquals(listOf("Forest", "rain", "Sea"), fromTheTop("Sea", "rain", "Forest"))
+
+        compose.text(R.string.storage_by_size).assertIsFocused().press(Key.DirectionCenter)
+        assertEquals(listOf("Forest", "Sea", "rain"), fromTheTop("Sea", "rain", "Forest"))
+        compose.text(R.string.storage_by_name).assertIsFocused().press(Key.DirectionDown)
+        compose.text(R.string.storage_leave).assertIsFocused()
+    }
+
+    @Test
+    fun `another order shows from its start, and what is chosen stays chosen`() {
+        open((10..30).map { "Clip $it" to 1 } + ("Zebra" to 2))
+        row("Zebra").press(Key.DirectionCenter)
+        repeat(15) { compose.press(Key.DirectionDown) }
+
+        compose.press(R.string.storage_by_name)
+        compose.press(Key.DirectionLeft)
+        row("Clip 10").assertIsDisplayed().assertIsFocused().assertIsOff()
+        compose.onNodeWithText(plural(R.plurals.storage_chosen, 1)).assertIsDisplayed()
+        compose.press(R.string.storage_by_size)
+        row("Zebra").assertIsDisplayed().assertIsOn()
     }
 
     @Test
@@ -112,6 +138,7 @@ class StorageScreenTest {
     @Test
     fun `one clip gets the same question as on the clips screen, and an empty TV leaves a way out`() {
         open(listOf("Sea" to 2))
+        compose.text(R.string.storage_by_name).assertDoesNotExist()
         row("Sea").press(Key.DirectionCenter)
         askToDelete(1)
         compose.text(R.string.delete_question, "Sea").assertIsDisplayed()
@@ -143,7 +170,8 @@ class StorageScreenTest {
         open((1..20).map { "Clip $it that has a very long name, longer than fits on one line" to 1 })
         row("Clip 1 ").press(Key.DirectionCenter).press(Key.DirectionRight)
 
-        for (button in listOf(plural(R.plurals.storage_delete, 1), string(R.string.storage_leave))) {
+        val buttons = listOf(R.string.storage_by_name, R.string.storage_leave).map { string(it) }
+        for (button in buttons + plural(R.plurals.storage_delete, 1)) {
             val bounds = compose.onNodeWithText(button).assertIsDisplayed().getBoundsInRoot()
             assertTrue("$button ends at ${bounds.right}", bounds.right <= 912.dp)
         }
@@ -191,6 +219,8 @@ class StorageScreenTest {
         scenario.onActivity { it.setContent { StorageScreen(clips, roomFor, onLeave = {}) } }
         compose.waitForIdle()
     }
+
+    private fun fromTheTop(vararg names: String) = names.sortedBy { row(it).getBoundsInRoot().top }
 
     private fun row(name: String) = compose.onNodeWithText(name, substring = true)
 
