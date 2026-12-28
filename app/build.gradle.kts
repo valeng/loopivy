@@ -57,6 +57,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true
     }
 
     // Android then unpacks the programs in Loopivy, also those in its optional part for YouTube links, which cannot run
@@ -81,6 +82,7 @@ android {
 }
 
 dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(project(":companion"))
     implementation(project(":core"))
     implementation(project(":media"))

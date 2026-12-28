@@ -12,6 +12,7 @@ Update this file in the same commit that adds or removes a dependency.
 | AndroidX Media3, cuts clips | Apache-2.0 |
 | [x264](https://code.videolan.org/videolan/x264), the H.264 encoder for an exact start, from commit `31e19f92f00c7003fa115047ce50978bc98c3a0d`, vendored unchanged in `vendor/x264` | [GPL-2.0-or-later](vendor/x264/COPYING), used here as GPL-3.0 |
 | Guava, which Media3 brings in | Apache-2.0 |
+| [desugar_jdk_libs](https://github.com/google/desugar_jdk_libs) 2.1.5, newer parts of Java for old versions of Android | GPL-2.0 with the Classpath Exception |
 | JSpecify | Apache-2.0 |
 | ZXing core, draws the QR code | Apache-2.0 |
 | [smbj](https://github.com/hierynomus/smbj) 0.15.0 and its asn-one, read shared folders on the home network | Apache-2.0 |
