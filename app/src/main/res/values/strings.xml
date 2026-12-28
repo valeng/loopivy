@@ -27,6 +27,36 @@
     <string name="library_save_failed">That could not be saved, so nothing was changed. The TV may be out of storage. Free some space and try again.</string>
     <string name="library_newer">Your clips were saved by a newer version of Loopivy. They are safe. Update Loopivy to use them.</string>
     <string name="library_damaged">The list of your clips cannot be read. Loopivy left it and your clips as they are. Restart the TV and open Loopivy again. If that does not help, report it at github.com/valeng/loopivy.</string>
+    <string name="library_takes_turns">Takes turns in “%1$s”</string>
+
+    <string name="playlists_title">Playlists</string>
+    <string name="playlists_about">In a playlist, several clips take turns as your wallpaper. They play in order or at random, and then start again.</string>
+    <string name="playlists_timer">“Update delay” in Projectivy’s wallpaper settings is how long each clip stays.</string>
+    <string name="playlists_new">New playlist</string>
+    <string name="playlist_name">Playlist %1$d</string>
+    <string name="playlist_no_clips">No clips</string>
+    <plurals name="playlist_in_order">
+        <item quantity="one">%1$d clip</item>
+        <item quantity="other">%1$d clips, in order</item>
+    </plurals>
+    <plurals name="playlist_at_random">
+        <item quantity="one">%1$d clip</item>
+        <item quantity="other">%1$d clips, at random</item>
+    </plurals>
+    <string name="playlist_hint_order">Press OK on the clips in the order they should play. Press again to take one out.</string>
+    <string name="playlist_hint_random">Press OK on the clips to mix. Each one plays once before any repeats.</string>
+    <string name="playlist_play">Make wallpaper</string>
+    <string name="playlist_to_random">Play at random</string>
+    <string name="playlist_to_order">Play in order</string>
+    <string name="playlist_rename">Rename</string>
+    <string name="playlist_delete">Delete playlist</string>
+    <string name="playlist_done">Done</string>
+    <string name="playlist_rename_label">Name of the playlist</string>
+    <string name="playlist_rename_save">Save</string>
+    <string name="playlist_rename_cancel">Cancel</string>
+    <string name="playlist_delete_question">Delete the playlist “%1$s”?</string>
+    <string name="playlist_delete_detail">Its clips stay on this TV.</string>
+
     <string name="delete_question">Delete “%1$s”?</string>
     <string name="delete_detail">It is removed from this TV. This cannot be undone.</string>
     <string name="delete_detail_playing">It is your wallpaper now, so choose another clip afterwards. It is removed from this TV. This cannot be undone.</string>

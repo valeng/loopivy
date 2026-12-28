@@ -16,8 +16,8 @@ import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.NotEnoughSpaceException
 import io.github.valeng.loopivy.core.Playlist
 import io.github.valeng.loopivy.core.WrongSizeException
+import io.github.valeng.loopivy.core.edit
 import io.github.valeng.loopivy.core.play
-import io.github.valeng.loopivy.core.save
 import io.github.valeng.loopivy.media.ClipCannotPlayException
 import io.github.valeng.loopivy.media.ClipCutException
 import io.github.valeng.loopivy.media.ClipProblem
@@ -84,7 +84,7 @@ class ClipsTest {
         listOf("Sea", "Forest", "Alps").forEach(::add)
         val (sea, forest, alps) = clips.library.clips.map { it.id }
         val evening = Playlist("evening", "Evening", listOf(alps, sea, forest))
-        clips.change { save(evening) }
+        clips.change { edit(evening) { this } }
         assertEquals("not chosen yet", listOf("Sea", "Sea"), List(2) { clips.next()!!.name })
 
         clips.change { play(evening.id) }
@@ -99,7 +99,7 @@ class ClipsTest {
     fun `a clip that is deleted while its playlist plays never comes back`() {
         listOf("Sea", "Forest", "Alps").forEach(::add)
         val evening = Playlist("evening", "Evening", clips.library.clips.map { it.id })
-        clips.change { save(evening) }
+        clips.change { edit(evening) { this } }
         clips.change { play(evening.id) }
         assertEquals("Sea", clips.next()!!.name)
 

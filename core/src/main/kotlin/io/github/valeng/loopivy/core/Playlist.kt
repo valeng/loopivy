@@ -48,11 +48,20 @@ public fun LibraryStore.play(playlistId: String): Unit = update {
     copy(chosenPlaylistId = playlistId)
 }
 
-/** Adds [playlist], or puts it where the one with its id was. Clips that are gone by now are left out. */
-public fun LibraryStore.save(playlist: Playlist): Unit = update {
-    val clean = playlist.copy(clipIds = playlist.clipIds.distinct().filter { id -> clips.any { it.id == id } })
-    val isNew = playlists.none { it.id == clean.id }
-    copy(playlists = if (isNew) playlists + clean else playlists.map { if (it.id == clean.id) clean else it })
+/**
+ * Changes the playlist with the id of [playlist], or adds that one, changed. In one step, so quick changes after each
+ * other all count. Clips that are gone by now are left out.
+ */
+public fun LibraryStore.edit(playlist: Playlist, change: Playlist.() -> Playlist): Unit = update {
+    val isNew = playlists.none { it.id == playlist.id }
+    val all = if (isNew) playlists + playlist else playlists
+    val here = clips.map(Clip::id)
+    copy(
+        playlists = all.map { old ->
+            if (old.id != playlist.id) return@map old
+            old.change().run { copy(clipIds = clipIds.distinct().filter { it in here }) }
+        },
+    )
 }
 
 /** Its clips stay. If it was playing, the clip that was chosen before is the wallpaper again. */

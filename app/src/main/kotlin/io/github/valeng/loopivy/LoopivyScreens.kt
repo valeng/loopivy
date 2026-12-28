@@ -19,7 +19,7 @@ import java.net.InetAddress
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-private enum class Screen { SETUP, LIBRARY, PHONE, DRIVE, NETWORK, STORAGE, UPDATE }
+private enum class Screen { SETUP, LIBRARY, PHONE, DRIVE, NETWORK, STORAGE, PLAYLISTS, UPDATE }
 
 /** Back leads home, or from the storage to the screen that opened it. */
 private class Route(
@@ -112,6 +112,7 @@ private fun ClipsScreens(
             NetworkScreen(clips, computers, route.networkPlace, FolderWays(route::goBack, route::openStorage))
         }
         Screen.STORAGE -> StorageScreen(clips, route.roomFor, route::goBack)
+        Screen.PLAYLISTS -> PlaylistsScreen(clips, route::goBack)
         else -> LibraryScreen(
             clips = clips,
             version = updates.installedVersion,
@@ -119,6 +120,7 @@ private fun ClipsScreens(
                 toPhone = { route.screen = Screen.PHONE },
                 toDrive = { route.screen = Screen.DRIVE },
                 toNetwork = { route.screen = Screen.NETWORK },
+                toPlaylists = { route.screen = Screen.PLAYLISTS },
                 toStorage = { route.openStorage(null) },
                 toSetup = { route.screen = Screen.SETUP },
                 toUpdate = toUpdate,

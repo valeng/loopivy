@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.valeng.loopivy.core.Clip
+import io.github.valeng.loopivy.core.Library
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -40,8 +41,8 @@ private fun succeeds(change: () -> Unit): Boolean = try {
 
 /** What to ask before [doomed] go. */
 @Composable
-fun questionAbout(doomed: List<Clip>, wallpaperId: String?): Question {
-    val withWallpaper = doomed.any { it.id == wallpaperId }
+fun questionAbout(doomed: List<Clip>, library: Library): Question {
+    val withWallpaper = library.losesWallpaperWithout(doomed.map(Clip::id).toSet())
     val one = doomed.singleOrNull() ?: return questionAboutSeveral(doomed, withWallpaper)
     return Question(
         text = stringResource(R.string.delete_question, one.name),

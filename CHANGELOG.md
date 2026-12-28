@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- Playlists: several clips take turns as your wallpaper. Choose “Playlists” under the clips, press OK on the clips you
+  want, and then “Make wallpaper”. They play in the order that you chose or at random, where every clip plays once before
+  any repeats. How long each one stays is “Update delay” in Projectivy's wallpaper settings. Making a single clip your
+  wallpaper ends the playlist and keeps it for later.
+
 ### Changed
 - The list of clips on the TV has a new format, which also holds playlists. Your clips and your wallpaper stay as they
   are. An older Loopivy cannot open the new list.

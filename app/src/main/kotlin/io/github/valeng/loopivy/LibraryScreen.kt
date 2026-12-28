@@ -37,12 +37,14 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import io.github.valeng.loopivy.core.Clip
+import io.github.valeng.loopivy.core.Library
 
 private val SideMargin = Modifier.padding(horizontal = 48.dp)
 
@@ -61,6 +63,7 @@ class LibraryWays(
     val toPhone: () -> Unit,
     val toDrive: () -> Unit,
     val toNetwork: () -> Unit,
+    val toPlaylists: () -> Unit,
     val toStorage: () -> Unit,
     val toSetup: () -> Unit,
     val toUpdate: () -> Unit,
@@ -70,7 +73,7 @@ class LibraryWays(
 @Composable
 fun LibraryScreen(clips: Clips, version: String, ways: LibraryWays) {
     val library = clips.library
-    var lastFocused by remember { mutableStateOf(library.chosenClipId) }
+    var lastFocused by remember { mutableStateOf(library.wallpaperIds.firstOrNull()) }
     val shown = library.clips.find { it.id == lastFocused } ?: library.chosenClip ?: library.clips.firstOrNull()
 
     if (shown == null) {
@@ -94,10 +97,10 @@ private fun NoClips(version: String, ways: LibraryWays) = TvScreen(stringResourc
     VersionText(version, Modifier.align(Alignment.End))
 }
 
-/** In the bottom right corner, for who has to tell it to someone. */
+/** In the bottom right corner, for who has to tell it to someone. On two lines when the buttons need the room. */
 @Composable
 private fun VersionText(version: String, modifier: Modifier = Modifier) =
-    HintText(stringResource(R.string.library_version, version), modifier)
+    Text(stringResource(R.string.library_version, version), modifier, style = Look.Hint, textAlign = TextAlign.End)
 
 @Composable
 private fun ClipsOnScreen(
@@ -112,7 +115,6 @@ private fun ClipsOnScreen(
     val pictures = rememberClipPictures(clips, shown)
     var asking by remember { mutableStateOf(false) }
     var adding by remember { mutableStateOf(false) }
-    val isWallpaper = shown.id == clips.library.chosenClipId
 
     Box(Modifier.fillMaxSize().background(Look.Night)) {
         Backdrop(pictures.largest(shown))
@@ -122,7 +124,7 @@ private fun ClipsOnScreen(
             modifier = Modifier.align(Alignment.BottomStart).padding(vertical = 27.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            ClipFacts(shown, isWallpaper, changes.failed, SideMargin)
+            ClipFacts(shown, clips.library, changes.failed, SideMargin)
             ClipRow(clips, shown, pictures, onFocus, onChoose = { changes.save { clips.choose(it) } })
             Row(
                 modifier = SideMargin.fillMaxWidth().focusRestorer(addButton).focusGroup(),
@@ -132,6 +134,7 @@ private fun ClipsOnScreen(
                 TvButton(stringResource(R.string.library_add_clip), Modifier.focusRequester(addButton)) {
                     adding = true
                 }
+                TvButton(stringResource(R.string.playlists_title), onClick = ways.toPlaylists)
                 TvButton(stringResource(R.string.library_delete)) { asking = true }
                 TvButton(stringResource(R.string.storage_title), onClick = ways.toStorage)
                 TvButton(stringResource(R.string.library_setup), onClick = ways.toSetup)
@@ -152,7 +155,7 @@ private fun ClipsOnScreen(
         }
     }
     if (asking) {
-        ConfirmDialog(questionAbout(listOf(shown), clips.library.chosenClipId), pictures.small(shown)) { confirmed ->
+        ConfirmDialog(questionAbout(listOf(shown), clips.library), pictures.small(shown)) { confirmed ->
             asking = false
             if (confirmed) {
                 // Another clip takes the place of this one, and the next OK should not be about that.
@@ -180,18 +183,27 @@ private fun Backdrop(picture: ImageBitmap?) {
 }
 
 @Composable
-private fun ClipFacts(clip: Clip, isWallpaper: Boolean, saveFailed: Boolean, modifier: Modifier) {
+private fun ClipFacts(clip: Clip, library: Library, saveFailed: Boolean, modifier: Modifier) {
     Column(modifier) {
         ClipTitle(clip.name)
         if (saveFailed) {
             BodyText(stringResource(R.string.library_save_failed))
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                if (isWallpaper) WallpaperSign() else HintText(stringResource(R.string.library_hint))
+                wallpaperSign(clip, library)?.let { ColorSign(Look.Mint, it, Look.Mint) }
+                    ?: HintText(stringResource(R.string.library_hint))
                 HintText(shortSize(clip.sizeBytes))
             }
         }
     }
+}
+
+/** Null when the clip is not the wallpaper. */
+@Composable
+private fun wallpaperSign(clip: Clip, library: Library): String? = when {
+    clip.id !in library.wallpaperIds -> null
+    else -> library.playingPlaylist?.let { stringResource(R.string.library_takes_turns, it.name) }
+        ?: stringResource(R.string.library_wallpaper)
 }
 
 /** Opens with the focus on [shown], and gives it back to the last clip when the focus comes up from the buttons. */
@@ -219,7 +231,7 @@ private fun ClipRow(
                 name = clip.name,
                 picture = pictures.small(clip),
                 isShown = isShown,
-                isWallpaper = clip.id == library.chosenClipId,
+                isWallpaper = clip.id in library.wallpaperIds,
                 modifier = if (isShown && opening) Modifier.focusRequester(rememberFirstFocus()) else Modifier,
                 onFocus = {
                     opening = false

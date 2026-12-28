@@ -28,6 +28,10 @@ public data class Library(
 
     /** The clips that are the wallpaper: the chosen one, or all that take turns. */
     val wallpaperIds: Set<String> get() = playingPlaylist?.clipIds?.toSet() ?: setOfNotNull(chosenClipId)
+
+    /** Whether nothing is left to be the wallpaper after these clips. */
+    public fun losesWallpaperWithout(clipIds: Set<String>): Boolean =
+        wallpaperIds.isNotEmpty() && without(clipIds).wallpaperIds.isEmpty()
 }
 
 internal fun Library.existing(clipId: String): Clip =

@@ -100,6 +100,7 @@ class LibraryScreenTest {
         open(listOf("Sea", "Forest", "Dunes", "City", "Rain"), wallpaper = "City")
         tile("City").assertIsFocused().performKeyInput { pressKey(Key.DirectionDown) }
         compose.text(R.string.library_add_clip).assertIsFocused().performKeyInput { pressKey(Key.DirectionRight) }
+        compose.text(R.string.playlists_title).assertIsFocused().performKeyInput { pressKey(Key.DirectionRight) }
         compose.text(R.string.library_delete).assertIsFocused()
         compose.onNodeWithText("City").assertIsDisplayed()
 
@@ -235,7 +236,7 @@ class LibraryScreenTest {
         for (name in names) clips.add(ClipSource(name, 1, byteArrayOf(1).inputStream())) {}
         clips.library.clips.find { it.name == wallpaper }?.let(clips::choose)
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        scenario.onActivity { it.setContent { LibraryScreen(clips, "1.2.3", LibraryWays({}, {}, {}, {}, {}, {})) } }
+        scenario.onActivity { it.setContent { LibraryScreen(clips, "1.2.3", LibraryWays({}, {}, {}, {}, {}, {}, {})) } }
         compose.waitForIdle()
     }
 

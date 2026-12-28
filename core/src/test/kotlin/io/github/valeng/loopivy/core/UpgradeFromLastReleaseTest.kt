@@ -55,7 +55,7 @@ class UpgradeFromLastReleaseTest {
     fun `clips from before the update can go into a playlist`() {
         val evening = Playlist("evening", "Evening", listOf(SEA, AURORA))
         LibraryStore.open(directory).run {
-            save(evening)
+            edit(evening) { this }
             play(evening.id)
         }
 

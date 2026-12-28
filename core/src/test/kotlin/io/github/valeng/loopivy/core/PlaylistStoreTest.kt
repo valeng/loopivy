@@ -120,6 +120,20 @@ class PlaylistStoreTest {
     }
 
     @Test
+    fun `the wallpaper is only lost with the last clip that could be it`() {
+        fun loses(vararg clips: Clip) = store.library.losesWallpaperWithout(clips.map(Clip::id).toSet())
+        assertEquals("one clip is chosen", listOf(true, false), listOf(loses(sea), loses(forest, alps)))
+
+        store.save(evening)
+        store.play(evening.id)
+        assertEquals("another one takes over", listOf(false, false), listOf(loses(forest), loses(forest, alps)))
+        assertEquals("nothing is left", true, loses(sea, forest, alps))
+
+        store.delete(sea.id, forest.id, alps.id)
+        assertEquals("there was none", false, loses(sea))
+    }
+
+    @Test
     fun `a clip that takes the place of another also does so in the playlists`() {
         store.save(evening)
         store.save(Playlist("both", "Both", listOf(forest.id, sea.id, alps.id)))
@@ -151,6 +165,15 @@ class PlaylistStoreTest {
         assertThrows(IOException::class.java) { store.deletePlaylist(evening.id) }
         assertEquals(before, store.library)
     }
+
+    @Test
+    fun `a change starts from what is stored, and a new playlist from what is given`() {
+        val new = Playlist("new", "New", emptyList())
+        repeat(2) { store.edit(new) { copy(clipIds = clipIds + if (clipIds.isEmpty()) sea.id else alps.id) } }
+        assertEquals(new.copy(clipIds = listOf(sea.id, alps.id)), open().library.playlists.single())
+    }
+
+    private fun LibraryStore.save(playlist: Playlist) = edit(playlist) { playlist }
 
     private fun open() = LibraryStore.open(folder.root, { Long.MAX_VALUE }, { 0L })
 

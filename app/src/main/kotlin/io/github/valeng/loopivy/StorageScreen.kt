@@ -1,26 +1,19 @@
 package io.github.valeng.loopivy
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -28,19 +21,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.toggleableState
-import androidx.compose.ui.state.ToggleableState
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
-import androidx.tv.material3.Text
 import io.github.valeng.loopivy.core.Clip
 import io.github.valeng.loopivy.core.Storage
 
@@ -101,7 +84,7 @@ private fun ClipsToDelete(
     }
     if (asking) {
         val picture = doomed.singleOrNull()?.let(pictures::small)
-        ConfirmDialog(questionAbout(doomed, library.chosenClipId), picture) { confirmed ->
+        ConfirmDialog(questionAbout(doomed, library), picture) { confirmed ->
             asking = false
             if (confirmed) {
                 // The button to delete goes away with the clips.
@@ -170,56 +153,9 @@ private fun ClipsInOrder(
             library.clips.sortedByDescending(Clip::sizeBytes)
         }
     }
-    var opening by remember { mutableStateOf(true) }
-    // Another order is another list, which starts at its top.
-    key(byName) {
-        LazyColumn(
-            modifier = modifier.fillMaxHeight().focusRestorer(),
-            // Room for the white line around the first and the last clip.
-            contentPadding = PaddingValues(vertical = 4.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            items(inOrder, key = { it.id }, contentType = { "clip" }) { clip ->
-                val isFirst = opening && clip == inOrder.first()
-                ClipToTick(
-                    clip = clip,
-                    picture = pictures.small(clip),
-                    isWallpaper = clip.id == library.chosenClipId,
-                    isTicked = clip.id in ticked,
-                    modifier = (if (isFirst) Modifier.focusRequester(rememberFirstFocus()) else Modifier)
-                        .onFocusChanged { if (it.isFocused) opening = false },
-                    onClick = { onTick(clip) },
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun ClipToTick(
-    clip: Clip,
-    picture: ImageBitmap?,
-    isWallpaper: Boolean,
-    isTicked: Boolean,
-    modifier: Modifier,
-    onClick: () -> Unit,
-) {
-    TvRow(modifier.semantics { toggleableState = ToggleableState(isTicked) }, onClick, startSpace = 8.dp) {
-        ClipPicture(picture, Modifier.size(width = 96.dp, height = 54.dp))
-        Column(Modifier.weight(1f)) {
-            Text(clip.name, style = Look.Item, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
-            if (isWallpaper) WallpaperSign()
-        }
-        Text(shortSize(clip.sizeBytes), style = Look.Item)
-        Tick(isTicked)
-    }
-}
-
-@Composable
-private fun Tick(isOn: Boolean) {
-    val shape = RoundedCornerShape(7.dp)
-    val look = if (isOn) Modifier.background(Look.Blue, shape) else Modifier.border(2.dp, Look.Quiet, shape)
-    Box(Modifier.size(28.dp).then(look)) {
-        if (isOn) Image(painterResource(R.drawable.ic_tick), contentDescription = null, Modifier.fillMaxSize())
+    TvList(inOrder, Clip::id, modifier, order = byName) { clip, place ->
+        val mark = if (clip.id in ticked) ClipMark.Ticked else null
+        val sign = if (clip.id in library.wallpaperIds) stringResource(R.string.library_wallpaper) else null
+        ClipToMark(clip, pictures.small(clip), sign, mark, place) { onTick(clip) }
     }
 }

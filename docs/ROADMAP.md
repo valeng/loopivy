@@ -258,7 +258,10 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
 ## 0.7 Playlists and schedules
 
 - [ ] Several stored clips, in order or at random, then start again. Random plays every clip once before any repeats. The
-      rule lives in `core`, and streaming in 0.8 and 0.9 reuses it
+      rule lives in `core`, and streaming in 0.8 and 0.9 reuses it. In the code since 2026-12-29, with a screen on the TV
+  - [ ] TV check: how often Projectivy really asks. After “Update delay” and at the end of a video, one clip must follow
+        the other. Coming home from an app, or a change in Loopivy, must not skip through several
+  - [ ] Playlists on the phone page. It only marks the clips that take turns so far
 - [ ] By time of day, weekday and season
 - [ ] By Projectivy event: idle, now playing, focused app
 

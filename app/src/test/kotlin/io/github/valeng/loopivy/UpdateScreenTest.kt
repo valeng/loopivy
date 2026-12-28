@@ -63,7 +63,7 @@ class UpdateScreenTest {
         openClips()
         assertTrue(gitHub.requests.isEmpty())
         compose.text(R.string.library_add_clip).requestFocusByRemote()
-        repeat(4) { pressOnFocus(Key.DirectionRight) }
+        repeat(5) { pressOnFocus(Key.DirectionRight) }
         compose.text(R.string.library_update).assertIsDisplayed().assertIsFocused()
 
         pressOnFocus(Key.DirectionCenter)
@@ -201,7 +201,7 @@ class UpdateScreenTest {
     private fun openUpdate() {
         openClips()
         compose.text(R.string.library_add_clip).requestFocusByRemote()
-        repeat(4) { pressOnFocus(Key.DirectionRight) }
+        repeat(5) { pressOnFocus(Key.DirectionRight) }
         pressOnFocus(Key.DirectionCenter)
     }
 
