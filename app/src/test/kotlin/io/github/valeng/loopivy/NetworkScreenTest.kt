@@ -143,6 +143,7 @@ class NetworkScreenTest {
     fun `an address that does not answer can be tried again and corrected`() {
         openAddress("nas")
         compose.waitForText(R.string.computer_no_answer, "nas")
+        compose.text(R.string.computer_no_answer_hint).assertIsDisplayed()
         compose.text(R.string.phone_try_again).assertIsFocused()
         ok()
         compose.waitUntil(5_000) { compose.hasText(R.string.computer_no_answer, "nas") }

@@ -126,6 +126,7 @@ private fun TroubleOnScreen(
                 else -> {
                     BodyText(stringResource(R.string.computer_no_answer, computer.address), ReadingWidth)
                     Choices(R.string.phone_try_again to onRetry, back)
+                    HintText(stringResource(R.string.computer_no_answer_hint), ReadingWidth)
                 }
             }
         }

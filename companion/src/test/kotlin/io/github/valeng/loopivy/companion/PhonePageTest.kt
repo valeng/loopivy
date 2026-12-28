@@ -1,5 +1,6 @@
 package io.github.valeng.loopivy.companion
 
+import android.text.TextUtils
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.core.NotEnoughSpaceException
 import java.io.IOException
@@ -61,6 +62,22 @@ internal class PhonePageTest : PhonePageFixture() {
         val page = request("GET", "").text
         assertTrue(page, page.contains("""<pre id="facts">Loopivy 1.2.3${'\n'}TV: Box &lt;4K&gt;</pre>"""))
         assertTrue(page, page.contains("""href="https://github.com/valeng/loopivy/issues/new""""))
+    }
+
+    @Test
+    fun `the steps for shared folders are there, also for a phone that is not linked`() {
+        val page = request("GET", "", session = "guess").text
+        val steps = listOf(
+            R.string.page_folders_title,
+            R.string.page_folders_share,
+            R.string.page_folders_private,
+            R.string.page_folders_sharing,
+            R.string.page_folders_firewall,
+            R.string.page_folders_vpn,
+            R.string.page_folders_password,
+        )
+        for (step in steps.map(resources::getString)) assertTrue(step, page.contains(TextUtils.htmlEncode(step)))
+        assertFalse("every text is filled in", page.contains("{{"))
     }
 
     @Test
