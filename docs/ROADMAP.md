@@ -262,7 +262,8 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
   - [ ] TV check: how often Projectivy really asks. On the owner's TV on 2026-12-29, a playlist of two clips was made with
         the remote. Projectivy asked once after “Make wallpaper” and Home, so nothing was skipped. Then the clips took
         turns every 31 to 33 seconds, and once after 95. That is less than any “Update delay”, so probably it asks at the
-        end of a video, and repeats a short clip until its list of half a minute is too old. Still open: the owner's look
+        end of a video, and repeats a short clip until its list of half a minute is too old. With a clip of one minute it asked again
+        after one minute. Still open: the owner's look
         at it, at random, and with only “Update delay”
   - [ ] Playlists on the phone page. It only marks the clips that take turns so far
 - [ ] By time of day, weekday and season

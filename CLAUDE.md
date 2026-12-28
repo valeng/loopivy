@@ -162,6 +162,8 @@ developer verification. For anything else pick the sensible default, say which, 
 - `getWallpapers()` must be light: local state only, no network, no video work. An empty list keeps the current wallpaper.
 - On its timer Projectivy caches the list for `itemsCacheDurationMillis` and picks at random. When order matters,
   return only the clip that should play now.
+- Each of those calls moves a playlist on. Measured on the owner's TV on 2026-12-29: once after a change, and then at the
+  end of a video, but not before the cache runs out.
 - Event calls (idle, now playing, card focus) are not cached. Request only the update modes in use: card focus
   can fire about once a second.
 - Check the caller in every service method. Serve clips as `content://` with read permission for
@@ -233,6 +235,9 @@ developer verification. For anything else pick the sensible default, say which, 
   2026-12-28). Pictures of the TV through the steps are fine. Look at the TV first, and do not interrupt someone who
   watches. Leave his clips as they were, and never delete one. The owner judges how a video looks in Projectivy: a
   screenshot does not show it.
+  End the steps after an install, and check in `steps.log` that it worked before the next ones press a key. Take a picture
+  before OK on a screen with a delete button. On 2026-12-29 an install failed, the keys went to the old app, and OK opened
+  its question before deleting a clip. `install-part` fails when the part on the laptop has another version code.
   Prefer `picture` to `text` in the steps: `text` seems to cut off Projectivy's accessibility service for a moment.
   Projectivy then came to the front once, and the next keys went to it (2026-12-28).
 - When the laptop is off, or for what only the owner can judge, put the APK, `Install on TV.bat` and a short checklist in
