@@ -182,6 +182,7 @@ internal class ClipReceiver(
             youTubeDesk.sheet(request.headers["x-loopivy-sheet"]?.toIntOrNull())?.let(::pictureResponse)
                 ?: HttpResponse(NOT_FOUND)
         "GET /computers" -> computerDesk.list()
+        "GET /address" -> computerDesk.address(Uri.decode(request.headers["x-loopivy-address"].orEmpty()))
         "GET /folder" -> computerDesk.open(Uri.decode(request.headers["x-loopivy-place"].orEmpty()))
         else -> HttpResponse(NOT_FOUND)
     }
@@ -189,7 +190,7 @@ internal class ClipReceiver(
     fun cancel() = running.cancel()
 }
 
-private fun withText(request: HttpRequest, answer: (String) -> Int): Int {
+internal fun withText(request: HttpRequest, answer: (String) -> Int): Int {
     val size = request.length
     return when {
         size == null -> LENGTH_REQUIRED

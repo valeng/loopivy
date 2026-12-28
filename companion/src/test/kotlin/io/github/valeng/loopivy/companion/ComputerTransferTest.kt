@@ -18,6 +18,7 @@ import org.junit.runner.RunWith
 
 private const val NAS = "nas.local"
 private const val ACCEPTED = 202
+private const val SIGN_IN = 401
 private const val FORBIDDEN = 403
 private const val BUSY = 409
 private const val UNREADABLE = 422
@@ -68,12 +69,34 @@ internal class ComputerTransferTest : PhonePageFixture() {
     }
 
     @Test
-    fun `a computer that cannot be read is explained`() {
-        computers.problem = ComputerProblem.NO_ANSWER
+    fun `a computer that cannot be read is explained, and the phone knows when a sign-in helps`() {
+        val session = connect()
+        val signInHelps = setOf(
+            ComputerProblem.SIGN_IN_NEEDED,
+            ComputerProblem.WRONG_SIGN_IN,
+            ComputerProblem.NOT_ALLOWED,
+        )
+        for (problem in ComputerProblem.entries) {
+            computers.problem = problem
+            val answer = open(NAS, session)
+            assertEquals("$problem", if (problem in signInHelps) SIGN_IN else UNREADABLE, answer.status)
+            assertEquals(problem.name, answer.text)
+        }
+    }
 
-        val answer = open(NAS, connect())
-        assertEquals(UNREADABLE, answer.status)
-        assertEquals("NO_ANSWER", answer.text)
+    @Test
+    fun `the phone can type the address of a new computer`() {
+        val session = connect()
+
+        val address = address("""\\Attic.local\Films""", session)
+        assertEquals("attic.local", address.text)
+        assertEquals("attic.local", JSONObject(open(address.text, session).text).getString("path"))
+        assertEquals(listOf("attic.local"), computers.asked)
+
+        val wrong = address("my computer", session)
+        assertEquals(UNREADABLE, wrong.status)
+        assertEquals("NO_ADDRESS", wrong.text)
+        assertEquals(FORBIDDEN, address("attic.local", session = "guess").status)
     }
 
     @Test
@@ -89,14 +112,15 @@ internal class ComputerTransferTest : PhonePageFixture() {
         assertEquals(FORBIDDEN, copy("$NAS/$alps", session = "guess").status)
     }
 
-    /** The phone could name any address, and the TV would sign in there. */
     @Test
-    fun `a computer that the TV does not know is left alone`() {
+    fun `what is no address is left alone`() {
         val session = connect()
 
-        assertEquals(UNREADABLE, open("other.example/Films", session).status)
-        assertEquals(ACCEPTED, copy("other.example/$alps", session).status)
-        waitFor { page.state.transfer is Transfer.Failed }
+        for (place in listOf("", "/Films", "my computer/Films", """\\nas\Films""", "NAS/Films")) {
+            assertEquals(place, UNREADABLE, open(place, session).status)
+            assertEquals(place, ACCEPTED, copy(place, session).status)
+            waitFor { page.state.transfer is Transfer.Failed }
+        }
         assertTrue(computers.asked.isEmpty())
     }
 
@@ -143,6 +167,9 @@ internal class ComputerTransferTest : PhonePageFixture() {
 
     private fun open(place: String, session: String) =
         request("GET", "folder", session, mapOf("X-Loopivy-Place" to Uri.encode(place)))
+
+    private fun address(typed: String, session: String) =
+        request("GET", "address", session, mapOf("X-Loopivy-Address" to Uri.encode(typed)))
 
     private fun copy(place: String, session: String) = request("POST", "copy", session, body = place.toByteArray())
 }

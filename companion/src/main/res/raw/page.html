@@ -29,7 +29,8 @@
   data-versions-full="{{versions_full}}"
   data-versions-gone="{{versions_gone}}"
   data-network-choose="{{network_choose}}"
-  data-network-none="{{network_none}}"
+  data-network-type="{{network_type}}"
+  data-network-which="{{network_which}}"
   data-network-opening="{{network_opening}}"
   data-network-empty="{{network_empty}}"
   data-trim="{{trim}}"
@@ -42,6 +43,7 @@
   data-deleted="{{deleted}}"
   data-report-story="{{report_story}}">
 <svg hidden>
+  <symbol id="icon-add" viewBox="0 0 32 32"><path fill="currentColor" d="M14.5,6h3v8.5H26v3h-8.5V26h-3v-8.5H6v-3h8.5z"/></symbol>
   <symbol id="icon-computer" viewBox="0 0 32 32"><path fill="currentColor" d="M5,5h22a2,2 0,0 1,2 2v14a2,2 0,0 1,-2 2H5a2,2 0,0 1,-2 -2V7a2,2 0,0 1,2 -2zM11,25h10v2H11z"/></symbol>
   <symbol id="icon-folder" viewBox="0 0 32 32"><path fill="currentColor" d="M3,8a2,2 0,0 1,2 -2h7l3,3h12a2,2 0,0 1,2 2v13a2,2 0,0 1,-2 2H5a2,2 0,0 1,-2 -2z"/></symbol>
   <symbol id="icon-video" viewBox="0 0 32 32"><path fill="none" stroke="currentColor" stroke-width="2" d="M5,8h22a2,2 0,0 1,2 2v12a2,2 0,0 1,-2 2H5a2,2 0,0 1,-2 -2V10a2,2 0,0 1,2 -2z"/><path fill="currentColor" d="M13,12l7,4l-7,4z"/></symbol>
@@ -80,6 +82,22 @@
       <button id="place-up" class="small" type="button" hidden>{{trim_back}}</button>
       <p id="place-status" role="status"></p>
       <button id="place-again" type="button" hidden>{{again}}</button>
+      <form id="new-computer" hidden>
+        <label for="computer-address">{{network_address}}</label>
+        <input id="computer-address" inputmode="url" maxlength="255" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+        <button class="main">{{network_open}}</button>
+        <p class="hint">{{network_address_hint}}</p>
+      </form>
+      <form id="sign-in" hidden>
+        <label for="user">{{network_user}}</label>
+        <input id="user" maxlength="255" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+        <label for="password">{{network_password}}</label>
+        <input id="password" type="password" maxlength="255" autocomplete="off">
+        <label class="tick"><input id="password-show" type="checkbox">{{network_show}}</label>
+        <button class="main">{{network_sign_in}}</button>
+        <p class="hint">{{network_sign_in_hint}}</p>
+      </form>
+      <p id="sign-in-scan" class="hint" hidden>{{network_scan}}</p>
       <ul id="entries"></ul>
       <button class="close" type="button">{{close}}</button>
     </div>
@@ -174,7 +192,7 @@
       <div id="end-time" class="time" role="group" aria-label="{{trim_end}}"></div>
       <button id="end-on" type="button" aria-label="{{trim_end_later}}">+</button>
     </div>
-    <label id="exact-choice"><input id="exact" type="checkbox" aria-describedby="exact-hint">{{trim_exact}}</label>
+    <label id="exact-choice" class="tick"><input id="exact" type="checkbox" aria-describedby="exact-hint">{{trim_exact}}</label>
     <p id="exact-no" class="hint" hidden>{{trim_exact_no}}</p>
     <p id="length"></p>
     <button id="save" class="main" type="button">{{trim_save}}</button>

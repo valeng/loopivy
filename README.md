@@ -79,15 +79,16 @@ No analytics, no accounts, no developer server. Clips stay on the TV. For “Add
 read videos. Loopivy uses that only for the drive you open, and changes nothing on it. “Add from network” reads the
 shared folders of the computer whose address you type, on your home network only, and changes nothing there. When you use
 it on the phone page, the TV also sends your phone the names of the folders and videos that you open there. The TV
-remembers its address, and your user name and password, encrypted, until you choose “Forget this one”. When you paste a link, the TV gets the video
-straight from that website. It asks GitHub for the
+remembers its address, and your user name and password, encrypted, until you choose “Forget this one”. When you paste a
+link, the TV gets the video straight from that website. It asks GitHub for the
 newest version only when you press “Update”, and for the part that reads YouTube links only when you paste such a link
 without having it. Once you have that part and have agreed to its notice, opening “Add from phone” also makes the TV ask
 YouTube for a free film, without downloading it, so that it is ready for your links. “Report a problem” on the phone page
 shows what it fills in, without the names or links of your clips. Your phone passes that to GitHub only when you press
 “Write it on GitHub”, and it becomes public only when you submit it there. The page
 for adding clips is served by the TV itself, on your home network only, to one phone at a time and only while its screen is open. That connection is not
-encrypted, so use it on a network you trust.
+encrypted, so use it on a network you trust. The one exception is a user name and password for a computer: the phone
+encrypts them with a key from the QR code, which is never sent, so nobody who listens on your Wi-Fi can read them.
 
 ## Credits
 

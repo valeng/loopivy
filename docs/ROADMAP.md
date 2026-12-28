@@ -221,11 +221,16 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
           in Chrome with a real Samba. A sign-in that failed is not tried again while the page is open, because Windows
           locks an account after a few. Still open: a copy from the owner's laptop, started on his phone. Claude can only
           reach the page through the laptop, and linking that would unlink the phone
-    - [ ] A new address and sign-in, which needs the next point
-  - [ ] Type them on the phone as well. The phone page has no https, so the password must be encrypted before it is sent:
-        with a key in the QR code, after the `#`, which a browser never sends. The one-time code there cannot be that key,
+    - [ ] A new address and sign-in. In the code since 2026-12-28, and tried in Chrome with a real Samba: a bad address,
+          a guest, a wrong and a right password, a folder that this user may not open, and a copy. Each sign-in reached
+          the computer once. Still open: the owner's phone and laptop
+  - [ ] Type them on the phone as well. The phone page has no https, so the password is encrypted before it is sent: with
+        a key in the QR code, after the `#`, which a browser never sends. The one-time code there cannot be that key,
         because the page sends it to the TV. A phone that is linked already and did not scan has no key, so it has to scan
-        once more. Without https, browsers leave out `crypto.subtle`, so the cipher has to be in the page
+        once more. Without https, browsers leave out `crypto.subtle`, so the cipher (AES-GCM) is in the page, and a test
+        in Node compares it with the one of the TV. Each sign-in works once, so a recorded one is worth nothing. This
+        keeps out who listens on the Wi-Fi, but not who can change the page on its way to the phone: only https could.
+        In the code since 2026-12-28. Still open: the owner's TV, also whether it still has the key after a restart
   - [ ] Find computers by itself, next to the ones it knows and “Type another address”, for the TV and the phone page.
         Network drives and Macs announce themselves over mDNS (`_smb._tcp`). Windows does not: it answers WS-Discovery.
         Home network addresses only

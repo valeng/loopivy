@@ -51,7 +51,7 @@ class PhoneComputersTest {
         val problems = mapOf(
             ShareProblem.NO_ANSWER to ComputerProblem.NO_ANSWER,
             ShareProblem.NOT_AT_HOME to ComputerProblem.NOT_AT_HOME,
-            ShareProblem.SIGN_IN_NEEDED to ComputerProblem.SIGN_IN,
+            ShareProblem.SIGN_IN_NEEDED to ComputerProblem.SIGN_IN_NEEDED,
             ShareProblem.NOT_ALLOWED to ComputerProblem.NOT_ALLOWED,
         )
         for ((there, here) in problems) {
@@ -69,8 +69,62 @@ class PhoneComputersTest {
         var tries = 0
         network.trouble = { _, _ -> ShareProblem.WRONG_SIGN_IN.also { tries++ } }
 
-        repeat(3) { assertEquals(ComputerProblem.SIGN_IN, problemAt(NAS)) }
+        repeat(3) { assertEquals(ComputerProblem.WRONG_SIGN_IN, problemAt(NAS)) }
         assertEquals(1, tries)
+    }
+
+    @Test
+    fun `a new computer opens as a guest first, then with the sign-in from the phone, and the TV remembers both`() {
+        network.computers.forget(NAS)
+        assertEquals(listOf("Family", "Films"), phone.look(NAS, File("")).content.folders.map(File::getName))
+        assertEquals(listOf(NAS), phone.known)
+        assertEquals(ComputerProblem.SIGN_IN_NEEDED, problemAt(NAS, "Family"))
+
+        phone.signIn(NAS, "ben", "other")
+        assertEquals(File("Family"), phone.look(NAS, File("Family")).folder)
+        assertEquals(listOf(NAS, "$NAS ben other"), network.visits)
+        assertEquals("ben other", remembered())
+    }
+
+    @Test
+    fun `a wrong sign-in from the phone is tried once, and leaves the one that the TV remembers`() {
+        network.trouble = { _, signIn -> ShareProblem.WRONG_SIGN_IN.takeIf { signIn?.password == "typo" } }
+        phone.look(NAS, File(""))
+        phone.signIn(NAS, "anna", "typo")
+
+        assertEquals(ComputerProblem.WRONG_SIGN_IN, problemAt(NAS))
+        assertEquals("back to the one that works", File("Family"), phone.look(NAS, File("Family")).folder)
+        assertEquals(listOf("$NAS anna secret", "$NAS anna typo"), network.visits)
+        assertEquals("anna secret", remembered())
+
+        PhoneComputers(network.computers).run {
+            signIn(NAS, "anna", "typo")
+            assertThrows(ComputerException::class.java) { look(NAS, File("")) }
+            assertEquals("also right after the page opened", File("Family"), look(NAS, File("Family")).folder)
+        }
+    }
+
+    /** Two wrong ones in turn would lock the user out just as well. */
+    @Test
+    fun `after a wrong sign-in from the phone, a remembered one that failed is not tried again either`() {
+        var tries = 0
+        network.trouble = { _, _ -> ShareProblem.WRONG_SIGN_IN.also { tries++ } }
+        problemAt(NAS)
+        phone.signIn(NAS, "anna", "typo")
+
+        repeat(3) { assertEquals(ComputerProblem.WRONG_SIGN_IN, problemAt(NAS)) }
+        assertEquals("one each", 2, tries)
+    }
+
+    @Test
+    fun `a sign-in from the phone stays while the computer does not answer`() {
+        network.trouble = { _, _ -> ShareProblem.NO_ANSWER }
+        phone.signIn(NAS, "ben", "other")
+        assertEquals(ComputerProblem.NO_ANSWER, problemAt(NAS))
+
+        network.trouble = { _, _ -> null }
+        phone.look(NAS, File("Family"))
+        assertEquals("ben other", remembered())
     }
 
     @Test
@@ -84,6 +138,8 @@ class PhoneComputersTest {
         assertEquals(1, network.closed)
     }
 
-    private fun problemAt(computer: String) =
-        assertThrows(ComputerException::class.java) { phone.look(computer, File("")) }.problem
+    private fun remembered() = network.computers.signInFor(NAS)?.run { "$user $password" }
+
+    private fun problemAt(computer: String, folder: String = "") =
+        assertThrows(ComputerException::class.java) { phone.look(computer, File(folder)) }.problem
 }

@@ -4,14 +4,14 @@ import io.github.valeng.loopivy.core.DriveFolder
 import java.io.File
 import java.io.InputStream
 
-/** The computers on the home network that the TV knows. It reads their shared folders by itself, for the phone page. */
+/** The computers on the home network. The TV reads their shared folders by itself, for the phone page. */
 interface HomeComputers {
-    /** Their addresses. */
+    /** The addresses of the ones that it has opened before. */
     val known: List<String>
 
     /**
-     * What is in [folder] on a [known] computer, or in the closest one that is there. An empty path is what the
-     * computer shares. Slow.
+     * What is in [folder] on a computer, or in the closest one that is there. An empty path is what the computer
+     * shares. A new computer is [known] once it shows something. Slow.
      *
      * @throws ComputerException when the computer does not show it.
      */
@@ -19,6 +19,9 @@ interface HomeComputers {
 
     /** @throws java.io.IOException also while reading, when the computer breaks off. */
     fun open(computer: String, video: File): InputStream
+
+    /** For the next look. When the computer does not accept it, the one from before counts again. */
+    fun signIn(computer: String, user: String, password: String)
 
     /** Ends a call that still waits, from any thread. It has to return at once. */
     fun stop(computer: String)
@@ -28,13 +31,13 @@ interface HomeComputers {
 class ComputerFolder(val folder: File, val content: DriveFolder)
 
 /** Why a computer shows no folder or video. [text] says what to do, for the user. The TV shows it too. */
-enum class ComputerProblem(val text: Int) {
+enum class ComputerProblem(val text: Int, val signInHelps: Boolean = false) {
+    NO_ADDRESS(R.string.computer_problem_no_address),
     NO_ANSWER(R.string.computer_problem_no_answer),
     NOT_AT_HOME(R.string.computer_problem_not_at_home),
-
-    /** Only the TV can ask for the user name and the password. */
-    SIGN_IN(R.string.computer_problem_sign_in),
-    NOT_ALLOWED(R.string.computer_problem_not_allowed),
+    SIGN_IN_NEEDED(R.string.computer_problem_sign_in_needed, signInHelps = true),
+    WRONG_SIGN_IN(R.string.computer_problem_wrong_sign_in, signInHelps = true),
+    NOT_ALLOWED(R.string.computer_problem_not_allowed, signInHelps = true),
     GONE(R.string.computer_problem_gone),
 }
 

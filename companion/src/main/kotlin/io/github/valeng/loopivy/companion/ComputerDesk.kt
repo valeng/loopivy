@@ -3,16 +3,20 @@ package io.github.valeng.loopivy.companion
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.DriveVideo
 import io.github.valeng.loopivy.core.clipNameOf
+import io.github.valeng.loopivy.core.computerAddressOf
 import java.io.File
 import java.io.IOException
 import kotlin.concurrent.thread
 import org.json.JSONArray
 import org.json.JSONObject
 
-private const val UNREADABLE = 422
+internal const val UNREADABLE = 422
+
+/** Like [UNREADABLE], when signing in as someone else can help. */
+private const val SIGN_IN = 401
 
 /**
- * Lets the phone choose a video on a computer that the TV knows, and copies it. The phone names a place as the computer
+ * Lets the phone choose a video on a computer at home, and copies it. The phone names a place as the computer
  * and then the way there, such as `nas.local/Films/Alps.mp4`. [receive] adds a video to the library.
  */
 internal class ComputerDesk(
@@ -23,12 +27,22 @@ internal class ComputerDesk(
 ) {
     fun list(): HttpResponse = jsonResponse(JSONArray(computers.known))
 
-    fun open(place: String): HttpResponse = try {
+    /** The address in what the user [typed], as the start of a place. */
+    fun address(typed: String): HttpResponse = explained {
+        val address = computerAddressOf(typed) ?: throw ComputerException(ComputerProblem.NO_ADDRESS)
+        HttpResponse(OK, body = address.toByteArray())
+    }
+
+    fun open(place: String): HttpResponse = explained {
         val computer = computerIn(place)
         val shown = look(computer, fileIn(place))
         jsonResponse(shown.toJson().put("path", listOf(computer, shown.folder.path).joinToString("/").trimEnd('/')))
-    } catch (e: IOException) {
-        HttpResponse(UNREADABLE, body = explain(e).toByteArray())
+    }
+
+    private fun explained(answer: () -> HttpResponse): HttpResponse = try {
+        answer()
+    } catch (e: ComputerException) {
+        HttpResponse(if (e.problem.signInHelps) SIGN_IN else UNREADABLE, body = explain(e).toByteArray())
     }
 
     /** Answers at once with an HTTP status. */
@@ -51,9 +65,9 @@ internal class ComputerDesk(
         look(computer, file.parentFile ?: File("")).content.videos.find { it.file == file }
             ?: throw ComputerException(ComputerProblem.GONE)
 
-    /** The TV signs in where it looks, so the phone cannot send it anywhere else. */
+    /** The TV opens a computer that it does not know as a guest, or as the user who signs in on the phone. */
     private fun look(computer: String, folder: File): ComputerFolder {
-        if (computer !in computers.known) throw ComputerException(ComputerProblem.GONE)
+        if (computerAddressOf(computer) != computer) throw ComputerException(ComputerProblem.GONE)
         return computers.look(computer, folder)
     }
 }

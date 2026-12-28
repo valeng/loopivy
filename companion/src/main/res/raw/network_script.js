@@ -9,23 +9,29 @@ let looks = 0; // Only the last one counts: a computer can be slow, and the user
 /** Shows what the TV finds at [wanted]. [from] is the folder that the user comes back from. */
 async function openPlace(wanted, from) {
   const look = (looks += 1);
-  const slow = setTimeout(() => showPlace(wanted, texts.networkOpening.replace('%s', wanted.split('/')[0])), SLOW_MILLIS);
+  const slow = setTimeout(() => showPlace(wanted, opening(wanted)), SLOW_MILLIS);
   const found = await lookAt(wanted);
   clearTimeout(slow);
   if (look !== looks) return;
   showPlace(found.path, found.status, found.entries);
-  at('place-again').hidden = !found.failed;
+  at('place-again').hidden = !found.failed || Boolean(found.signIn);
+  at('sign-in').hidden = !found.signIn || !key;
+  at('sign-in-scan').hidden = !found.signIn || Boolean(key);
+  if (!found.signIn) at('sign-in').reset();
   const start = [...at('entries').querySelectorAll('button')].find(({ value }) => value === from);
   (start || at('network')).focus({ preventScroll: true });
   (start || at('network')).scrollIntoView({ block: 'nearest' });
 }
 
+const opening = (wanted) => texts.networkOpening.replace('%s', wanted.split('/')[0]);
+
 async function lookAt(wanted) {
   const failed = (status) => ({ path: wanted, status, entries: [], failed: true });
   try {
-    const headers = { 'X-Loopivy-Session': session, 'X-Loopivy-Place': encodeURIComponent(wanted) };
-    const answer = await fetch(wanted ? 'folder' : 'computers', { headers });
-    if (answer.status === 422) return failed(await answer.text()); // The TV says what is wrong.
+    const answer = await ask(wanted ? 'folder' : 'computers', { headers: { 'X-Loopivy-Place': encodeURIComponent(wanted) } });
+    // The TV says what is wrong.
+    if (answer.status === 401) return { ...failed(await answer.text()), signIn: true };
+    if (answer.status === 422) return failed(await answer.text());
     if (!answer.ok) return failed(texts.gone);
     return wanted ? folderOf(await answer.json()) : computersOf(await answer.json());
   } catch {
@@ -35,8 +41,11 @@ async function lookAt(wanted) {
 
 const computersOf = (known) => ({
   path: '',
-  status: known.length ? '' : texts.networkNone,
-  entries: known.map((name) => entryOf('computer', name, name, () => openPlace(name))),
+  status: '',
+  entries: [
+    ...known.map((name) => entryOf('computer', name, name, () => openPlace(name))),
+    entryOf('add', texts.networkType, '', askForAddress),
+  ],
 });
 
 /** The TV opens the closest folder that is there, so [path] can be another one than the wanted one. */
@@ -88,9 +97,49 @@ function showPlace(path, status, entries = []) {
   at('place').textContent = path.replaceAll('/', ' › ') || texts.networkChoose;
   at('place-up').hidden = !path;
   at('place-status').textContent = status;
-  at('place-again').hidden = true;
+  ['place-again', 'new-computer', 'sign-in', 'sign-in-scan'].forEach((id) => { at(id).hidden = true; });
   at('entries').replaceChildren(...entries);
 }
+
+function askForAddress() {
+  looks += 1; // Nothing that is still on its way takes the form away.
+  showPlace('', '');
+  at('place').textContent = texts.networkWhich;
+  at('place-up').hidden = false;
+  at('new-computer').hidden = false;
+  at('computer-address').focus();
+}
+
+/** The TV takes the address out of what the user typed, such as a whole path. */
+async function openTyped(typed) {
+  try {
+    const answer = await ask('address', { headers: { 'X-Loopivy-Address': encodeURIComponent(typed) } });
+    const text = await answer.text();
+    if (answer.ok) return openPlace(text);
+    at('place-status').textContent = answer.status === 422 ? text : texts.gone;
+  } catch {
+    at('place-status').textContent = texts.gone;
+  }
+}
+
+/** The page has no https, so it encrypts the password by itself. All get the same length, which tells nothing then. */
+async function signIn(address, user, password) {
+  showPlace(place, opening(place)); // Without the form, so that nobody sends it twice: a computer counts the wrong ones.
+  let status = 0;
+  try {
+    const ticket = await (await ask('sign-in')).text();
+    const text = JSON.stringify({ ticket, address, user, password }).padEnd(1024);
+    ({ status } = await ask('sign-in', { method: 'POST', body: seal(text, key) }));
+  } catch { /* The same as no answer. */ }
+  if (status === 200) return openPlace(place);
+  const hasOtherKey = status === 422;
+  showPlace(place, hasOtherKey ? '' : texts.gone);
+  at('sign-in').hidden = hasOtherKey;
+  at('sign-in-scan').hidden = !hasOtherKey;
+}
+
+const ask = (path, { headers, ...options } = {}) =>
+  fetch(path, { ...options, headers: { 'X-Loopivy-Session': session, ...headers } });
 
 async function copyVideo(name, path) {
   showCard('');
@@ -104,3 +153,16 @@ at('network-open').addEventListener('click', () => {
 });
 at('place-up').addEventListener('click', () => openPlace(place.split('/').slice(0, -1).join('/'), place));
 at('place-again').addEventListener('click', () => openPlace(place));
+at('new-computer').addEventListener('submit', (event) => {
+  event.preventDefault();
+  openTyped(at('computer-address').value);
+});
+at('sign-in').addEventListener('submit', (event) => {
+  event.preventDefault();
+  if (at('sign-in').hidden) return; // On its way already.
+  const password = at('password').value;
+  at('password').value = '';
+  signIn(place.split('/')[0], at('user').value.trim(), password);
+});
+at('password-show').addEventListener('change', ({ target }) => { at('password').type = target.checked ? 'text' : 'password'; });
+at('sign-in').addEventListener('reset', () => { at('password').type = 'password'; });

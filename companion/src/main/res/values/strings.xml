@@ -83,11 +83,22 @@
     <string name="page_trim_exact">Exact start</string>
     <string name="page_trim_exact_hint">The clip starts and ends right where you choose. For that the TV makes the video again. That takes a few times as long as the clip, much longer for 4K, and costs a little quality. The sound is left out, and the whole clip stays on the TV.</string>
     <string name="page_trim_exact_no">Not for this clip: your TV could not play it after making it again. It is too large or too fast for that.</string>
-    <!-- The shared folders of the computers that the TV knows. The TV calls it the same. -->
+    <!-- The shared folders of a computer. The TV calls it the same. -->
     <string name="page_network">Add from network</string>
     <string name="page_network_hint">Videos in the shared folders of a computer or a network drive. The TV copies them by itself.</string>
     <string name="page_network_choose">Choose a computer</string>
-    <string name="page_network_none">Your TV does not know a computer yet. Open “Add from network” on the TV and type its address there once. Then it shows here too.</string>
+    <string name="page_network_type">Type an address</string>
+    <string name="page_network_which">Which computer or network drive has the videos?</string>
+    <string name="page_network_address">Address, such as 192.168.1.20 or nas.local</string>
+    <string name="page_network_address_hint">On a Windows PC, the number is in Settings → Network &amp; internet, in the properties of your network, as “IPv4 address”. A network drive shows it on its own page.</string>
+    <string name="page_network_open">Open</string>
+    <string name="page_network_user">User name</string>
+    <string name="page_network_password">Password</string>
+    <string name="page_network_show">Show password</string>
+    <string name="page_network_sign_in">Sign in</string>
+    <string name="page_network_sign_in_hint">For a Windows PC, take the user name and the password of that PC. With a Microsoft account, that is its e-mail address and its password, not the PIN. This phone encrypts them for your TV. The TV remembers them, encrypted, until you choose “Forget this one” there.</string>
+    <!-- For a phone that was linked by an older version, or with a typed code. The TV names the buttons, in `phone_another` and `computer_title`. -->
+    <string name="page_network_scan">To sign in here, this phone has to scan the code on the TV once more, because that gives it the key for sending a password safely. Choose “Connect another phone” on the TV, scan the new code with this phone, and open the computer again. Or sign in with “Add from network” on the TV.</string>
     <!-- The page fills in the address of the computer. -->
     <string name="page_network_opening" formatted="false">Opening %s…</string>
     <string name="page_network_empty">Loopivy finds no videos here. It takes MP4, MOV, MKV, WebM and TS.</string>
@@ -96,11 +107,11 @@
     <string name="page_folders_title">Help with shared folders</string>
     <string name="page_folders_text">“Add from network” copies videos from a shared folder of a computer to the TV. If the computer does not answer, something on it usually keeps the TV out. On a Windows PC, check these:</string>
     <string name="page_folders_share">Share the folder: right-click it → Properties → Sharing → Share, and choose your own user.</string>
-    <string name="page_folders_private">In Settings → Network &amp; internet, open the properties of your Wi-Fi or Ethernet and choose “Private network”. The “IPv4 address” there is the one to type on the TV.</string>
+    <string name="page_folders_private">In Settings → Network &amp; internet, open the properties of your Wi-Fi or Ethernet and choose “Private network”. The “IPv4 address” there is the one to type.</string>
     <string name="page_folders_sharing">In Settings → Network &amp; internet → Advanced network settings → Advanced sharing settings, turn on “File and printer sharing” for private networks. Leave the password protection on.</string>
     <string name="page_folders_firewall">A security program with its own firewall, such as Bitdefender, keeps the TV out too. In its firewall settings, set the adapter for your Wi-Fi or Ethernet to “Home/Office” and turn off stealth mode. On a laptop, set both back before you use another Wi-Fi.</string>
     <string name="page_folders_vpn">Turn off a VPN, or allow it to reach the local network.</string>
-    <string name="page_folders_password">If the TV asks for a user name and a password, take the ones of the PC. With a Microsoft account, that is its e-mail address and its password, not the PIN.</string>
+    <string name="page_folders_password">If it asks for a user name and a password, take the ones of the PC. With a Microsoft account, that is its e-mail address and its password, not the PIN.</string>
     <string name="page_folders_link">The steps for Bitdefender</string>
     <string name="page_report">Report a problem</string>
     <string name="page_report_text">Reports are public on GitHub, and you need a free account there. The button opens a new report with the lines below filled in. Add what happened. You can change everything before you submit it.</string>
@@ -118,10 +129,12 @@
     <string name="link_connection_lost">The TV could not get the whole video from that website. Check the link and the TV’s internet connection, then try again.</string>
 
     <!-- Shown on the phone, and on the TV after “was not added”. -->
+    <string name="computer_problem_no_address">This is no address. An address is a number such as 192.168.1.20, or a name without spaces.</string>
     <string name="computer_problem_no_answer">The computer does not answer. Check that it is on, awake and on the same network as your TV. Often a firewall or a VPN on it keeps the TV out: “Help with shared folders” on the phone page has the steps.</string>
-    <string name="computer_problem_not_at_home">This computer is not on your home network any more, and Loopivy opens shared folders only there.</string>
-    <string name="computer_problem_sign_in">The computer asks for a user name and a password, or does not take the ones that the TV remembers. Open “Add from network” on the TV, choose the computer and sign in there. Then try again here.</string>
-    <string name="computer_problem_not_allowed">This user may not open the folder. Open it with “Add from network” on the TV and sign in as someone else there, or change on the computer who may open it.</string>
+    <string name="computer_problem_not_at_home">This computer is not on your home network, and Loopivy opens shared folders only there.</string>
+    <string name="computer_problem_sign_in_needed">The computer asks for a user name and a password.</string>
+    <string name="computer_problem_wrong_sign_in">The computer did not accept this user name with this password.</string>
+    <string name="computer_problem_not_allowed">This user may not open the folder. Sign in as someone else, or change on the computer who may open it.</string>
     <string name="computer_problem_gone">The video is not in that folder any more. It may have been moved or renamed. Open the folder again.</string>
 
     <string name="youtube_limited">YouTube shows this video only to some people, for example after signing in, and Loopivy does not go around that. If it is your own video, save it on your phone and choose it there.</string>

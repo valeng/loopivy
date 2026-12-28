@@ -176,6 +176,13 @@ internal abstract class PhonePageFixture {
         /** The computers that were opened. */
         val asked = CopyOnWriteArrayList<String>()
 
+        /** As "address user password". */
+        val signIns = CopyOnWriteArrayList<String>()
+
+        override fun signIn(computer: String, user: String, password: String) {
+            signIns += "$computer $user $password"
+        }
+
         override fun look(computer: String, folder: File): ComputerFolder {
             asked += computer
             problem?.let { throw ComputerException(it) }
