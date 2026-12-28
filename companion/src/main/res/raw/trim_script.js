@@ -1,9 +1,6 @@
 'use strict';
 
-/** Times are in microseconds, as the TV counts them. */
-const SECOND = 1e6;
 const SHORTEST = SECOND / 2;
-const STEP = SECOND / 10;
 /** How much to play before the end, to see how the loop closes. */
 const LEAD = 2 * SECOND;
 
@@ -13,11 +10,6 @@ let dragged = null; // The handle under the finger.
 let wantedTime = null; // Where the video goes when it is done with the jump before.
 
 const isTrimming = () => trim !== null;
-
-const clock = (time) => {
-  const tenths = Math.round(time / STEP);
-  return `${Math.floor(tenths / 600)}:${(tenths % 600 / 10).toFixed(1).padStart(4, '0')}`;
-};
 
 const askToTrim = (id) => fetch('trim', { headers: { 'X-Loopivy-Session': session, 'X-Loopivy-Clip': id } });
 
@@ -48,7 +40,7 @@ async function openTrim({ id, name }) {
     return texts.gone;
   }
   if (sending) return texts.busy;
-  trim = { id, name, ...points, start: points.starts[0], end: points.duration, isExact: false, isNew: true, isLost: false };
+  trim = { id, name, ...points, start: points.starts[0], wanted: null, end: points.duration, isExact: false, isNew: true, isLost: false };
   at('trim-name').textContent = name;
   at('marks').firstElementChild.setAttribute('d', points.starts.map((start) => `M${start / points.duration} 0V1`).join(''));
   at('no-picture').hidden = true;
@@ -89,6 +81,7 @@ async function keepVideo() {
 }
 
 function moveStart(time) {
+  trim.wanted = null;
   if (trim.isExact) {
     trim.start = Math.max(trim.starts[0], Math.min(trim.end - SHORTEST, time));
     return;
@@ -101,6 +94,20 @@ function moveEnd(time) {
   trim.end = Math.min(trim.duration, Math.max(trim.start + SHORTEST, time));
 }
 
+/** What the user types counts. The other end goes along when it is in the way, so the length stays. */
+function typeStart(time) {
+  if (time > trim.end - SHORTEST) trim.end = Math.min(trim.duration, time + trim.end - trim.start);
+  moveStart(time);
+  trim.wanted = time; // For "Exact start", when the mark is somewhere else.
+}
+
+function typeEnd(time) {
+  const length = trim.end - trim.start;
+  trim.end = time;
+  if (time < trim.start + SHORTEST) moveStart(time - length);
+  moveEnd(time);
+}
+
 /** To the next place where the clip can start, or the one before. */
 function stepStart(step) {
   if (trim.isExact) moveStart(trim.start + step * STEP);
@@ -108,9 +115,20 @@ function stepStart(step) {
 }
 
 const handles = {
-  start: { move: moveStart, step: stepStart, preview: () => trim.start },
-  end: { move: moveEnd, step: (step) => moveEnd(trim.end + step * STEP), preview: () => Math.max(trim.start, trim.end - LEAD) },
+  start: { move: moveStart, step: stepStart, type: typeStart, preview: () => trim.start },
+  end: {
+    move: moveEnd,
+    step: (step) => moveEnd(trim.end + step * STEP),
+    type: typeEnd,
+    preview: () => Math.max(trim.start, trim.end - LEAD),
+  },
 };
+
+for (const [id, handle] of Object.entries(handles)) {
+  handle.show = typedTime(id, (time) => {
+    if (trim) change(id, () => handle.type(time)); // The user may have left while typing.
+  });
+}
 
 function draw() {
   at('exact').checked = trim.isExact;
@@ -129,8 +147,9 @@ function draw() {
     handle.setAttribute('aria-valuemax', Math.round(trim.duration / SECOND));
     handle.setAttribute('aria-valuenow', Math.round(trim[id] / SECOND));
     handle.setAttribute('aria-valuetext', clock(trim[id]));
-    at(`${id}-time`).textContent = clock(trim[id]);
+    handles[id].show(clock(trim[id]));
   }
+  at('at-mark').hidden = trim.isExact || trim.wanted === null || clock(trim.wanted) === clock(trim.start);
   at('length').textContent = `${texts.trimLength}: ${clock(trim.end - trim.start)}`;
 }
 
@@ -169,8 +188,8 @@ function drag(event) {
   jump(trim[dragged]);
 }
 
-function step(id, direction) {
-  handles[id].step(direction);
+function change(id, move) {
+  move();
   draw();
   play(handles[id].preview());
 }
@@ -188,17 +207,20 @@ at('track').addEventListener('lostpointercapture', () => {
   if (trim) play(preview());
 });
 for (const id of ['start', 'end']) {
-  at(`${id}-back`).addEventListener('click', () => step(id, -1));
-  at(`${id}-on`).addEventListener('click', () => step(id, 1));
+  const step = (direction) => change(id, () => handles[id].step(direction));
+  at(`${id}-back`).addEventListener('click', () => step(-1));
+  at(`${id}-on`).addEventListener('click', () => step(1));
   at(id).addEventListener('keydown', ({ key }) => {
     const direction = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[key];
-    if (direction) step(id, direction);
+    if (direction) step(direction);
   });
 }
 
 at('exact').addEventListener('change', ({ target }) => {
+  const wanted = trim.wanted ?? trim.start;
   trim.isExact = target.checked;
-  moveStart(trim.start);
+  moveStart(wanted);
+  trim.wanted = wanted;
   draw();
   play(trim.start);
 });
@@ -219,6 +241,7 @@ video.addEventListener('error', () => {
 at('leave').addEventListener('click', () => history.back());
 window.addEventListener('popstate', closeTrim);
 at('save').addEventListener('click', () => {
+  finishTyping();
   const { id, name, start, end, isExact } = trim;
   const body = JSON.stringify({ clip: id, start: Math.round(start), end: Math.round(end), exact: isExact });
   closeTrim();

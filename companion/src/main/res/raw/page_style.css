@@ -44,7 +44,7 @@ button, .button, #code, #address {
 button, .button { cursor: pointer; }
 .button { display: grid; align-content: center; }
 .main { min-height: 3.5rem; background: var(--mint); color: var(--night); font-size: 1.125rem; font-weight: 700; }
-button:focus-visible, .button:focus-within, #code:focus-visible, #address:focus-visible, .handle:focus-visible {
+button:focus-visible, .button:focus-within, #code:focus-visible, #address:focus-visible, .handle:focus-visible, .time:focus-within {
   outline: 3px solid #fff;
   outline-offset: 3px;
 }
@@ -148,9 +148,34 @@ video, #still { display: block; width: 100%; max-height: 50vh; border-radius: 0.
 #to { margin-left: 0; border-radius: 0 0.5rem 0.5rem 0; }
 #still { object-fit: contain; }
 #excerpt { margin-bottom: 1.5rem; }
-.steps { display: grid; grid-template-columns: 1fr 3.25rem 5rem 3.25rem; align-items: center; margin-top: 0.625rem; font-weight: 500; }
+.steps { display: grid; grid-template-columns: minmax(2.75rem, 1fr) 3.25rem minmax(5.75rem, 7.25rem) 3.25rem; align-items: center; margin-top: 0.625rem; font-weight: 500; }
 .steps button { min-height: 3rem; padding: 0; font-size: 1.5rem; line-height: 1; }
-.steps output { text-align: center; font-weight: 400; font-variant-numeric: tabular-nums; }
+.steps small { display: block; color: var(--quiet); font-size: 0.8125rem; font-weight: 400; line-height: 1.2; }
+/* Looks like one field. */
+.time {
+  display: flex;
+  align-items: center;
+  height: 3rem;
+  margin: 0 0.5rem;
+  border: 1px solid #56648a;
+  border-radius: 0.75rem;
+  background: var(--night);
+  font-variant-numeric: tabular-nums;
+}
+.time input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+  outline: none;
+}
+.time input:first-child { text-align: end; }
+.time input:last-child { flex-grow: 1.4; }
 #exact-choice { display: flex; align-items: center; gap: 0.75rem; min-height: 3rem; margin-top: 0.625rem; font-weight: 500; }
 #exact { flex: none; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--teal); }
 #exact-choice:has(:disabled) { color: var(--quiet); }

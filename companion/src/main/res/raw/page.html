@@ -28,6 +28,8 @@
   data-trim="{{trim}}"
   data-trim-named="{{trim_named}}"
   data-trim-length="{{trim_length}}"
+  data-minutes="{{minutes}}"
+  data-seconds="{{seconds}}"
   data-trimming="{{trimming}}"
   data-trim-stay="{{trim_stay}}"
   data-deleted="{{deleted}}">
@@ -81,13 +83,13 @@
         <div class="steps">
           <span>{{trim_start}}</span>
           <button id="from-back" type="button" aria-label="{{trim_start_earlier}}">−</button>
-          <output id="from-time"></output>
+          <div id="from-time" class="time" role="group" aria-label="{{trim_start}}"></div>
           <button id="from-on" type="button" aria-label="{{trim_start_later}}">+</button>
         </div>
         <div class="steps">
           <span>{{trim_end}}</span>
           <button id="to-back" type="button" aria-label="{{trim_end_earlier}}">−</button>
-          <output id="to-time"></output>
+          <div id="to-time" class="time" role="group" aria-label="{{trim_end}}"></div>
           <button id="to-on" type="button" aria-label="{{trim_end_later}}">+</button>
         </div>
         <p id="excerpt-length"></p>
@@ -134,15 +136,15 @@
       <div id="end" class="handle" role="slider" tabindex="0" aria-label="{{trim_end}}"></div>
     </div>
     <div class="steps">
-      <span>{{trim_start}}</span>
+      <span>{{trim_start}} <small id="at-mark" role="status" hidden>{{trim_mark}}</small></span>
       <button id="start-back" type="button" aria-label="{{trim_start_earlier}}">−</button>
-      <output id="start-time"></output>
+      <div id="start-time" class="time" role="group" aria-label="{{trim_start}}"></div>
       <button id="start-on" type="button" aria-label="{{trim_start_later}}">+</button>
     </div>
     <div class="steps">
       <span>{{trim_end}}</span>
       <button id="end-back" type="button" aria-label="{{trim_end_earlier}}">−</button>
-      <output id="end-time"></output>
+      <div id="end-time" class="time" role="group" aria-label="{{trim_end}}"></div>
       <button id="end-on" type="button" aria-label="{{trim_end_later}}">+</button>
     </div>
     <label id="exact-choice"><input id="exact" type="checkbox" aria-describedby="exact-hint">{{trim_exact}}</label>
@@ -155,6 +157,7 @@
   </section>
 </main>
 <script src="page.js"></script>
+<script src="time.js"></script>
 <script src="trim.js"></script>
 <script src="excerpt.js"></script>
 </body>

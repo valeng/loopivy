@@ -36,6 +36,7 @@ function excerptOf(bytes) {
 
 const inside = (time, first, last) => Math.max(first, Math.min(last, Math.round(time / SECOND) * SECOND));
 
+/** To `move` is for the handles and the buttons. To `type` a time takes it as it is, and the other end makes room. */
 const edges = {
   /** The end comes along, so that the user can look for a scene. */
   from: {
@@ -45,10 +46,20 @@ const edges = {
       excerpt.start = inside(time, 0, excerpt.duration - length);
       excerpt.end = excerpt.start + length;
     },
+    type(time) {
+      const length = excerpt.end - excerpt.start;
+      excerpt.start = inside(time, 0, excerpt.duration - SECOND);
+      excerpt.end = Math.min(excerpt.duration, excerpt.start + length);
+    },
   },
   to: {
     get time() { return excerpt.end; },
     move(time) { excerpt.end = inside(time, Math.min(excerpt.start + SECOND, excerpt.duration), excerpt.duration); },
+    type(time) {
+      const length = excerpt.end - excerpt.start;
+      excerpt.end = inside(time, SECOND, excerpt.duration);
+      if (excerpt.end < excerpt.start + SECOND) excerpt.start = Math.max(0, excerpt.end - length);
+    },
   },
 };
 
@@ -58,21 +69,21 @@ function drawExcerpt() {
   const percent = (time) => `${(time / excerpt.duration) * 100}%`;
   at('reel-frames').style.setProperty('--from', percent(excerpt.start));
   at('reel-frames').style.setProperty('--to', percent(excerpt.end));
-  for (const [id, { time }] of Object.entries(edges)) {
+  for (const [id, { time, show }] of Object.entries(edges)) {
     const handle = at(id);
     handle.style.left = percent(time);
     handle.setAttribute('aria-valuemin', 0);
     handle.setAttribute('aria-valuemax', Math.round(excerpt.duration / SECOND));
     handle.setAttribute('aria-valuenow', Math.round(time / SECOND));
     handle.setAttribute('aria-valuetext', wholeSeconds(time));
-    at(`${id}-time`).textContent = wholeSeconds(time);
+    show(wholeSeconds(time));
   }
   at('excerpt-length').textContent = `${texts.trimLength}: ${wholeSeconds(excerpt.end - excerpt.start)}`;
   excerpt.onChange();
 }
 
-function moveEdge(id, time) {
-  edges[id].move(time);
+function moveEdge(id, time, how = 'move') {
+  edges[id][how](time);
   drawExcerpt();
   showStill(edges[id].time);
 }
@@ -135,6 +146,7 @@ at('reel').addEventListener('pointerdown', (event) => {
 at('reel').addEventListener('pointermove', (event) => { if (held) dragEdge(event); });
 at('reel').addEventListener('lostpointercapture', () => { held = null; });
 for (const id of ['from', 'to']) {
+  edges[id].show = typedTime(id, (time) => moveEdge(id, time, 'type'));
   const stepEdge = (direction) => moveEdge(id, edges[id].time + direction * SECOND);
   at(`${id}-back`).addEventListener('click', () => stepEdge(-1));
   at(`${id}-on`).addEventListener('click', () => stepEdge(1));

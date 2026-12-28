@@ -317,7 +317,10 @@ at('link').addEventListener('submit', async (event) => {
 });
 at('versions').addEventListener('submit', async (event) => {
   event.preventDefault();
-  const choice = JSON.stringify({ id: new FormData(event.target).get('version'), ...chosenExcerpt() });
+  finishTyping();
+  const id = new FormData(event.target).get('version');
+  if (!id) return; // The part became too long for the room on the TV just now.
+  const choice = JSON.stringify({ id, ...chosenExcerpt() });
   showCard('');
   const known = new Set(JSON.parse(shownOnTv).map(({ id }) => id));
   await sendAll([[at('found').textContent, (row) => get('version', choice, row)]], texts.linkStay);
