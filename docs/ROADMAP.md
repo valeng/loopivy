@@ -170,16 +170,14 @@ The owner chose yt-dlp on 2026-12-27, through `youtubedl-android` (GPL-3.0), and
       three films: 4.5 to 5.3 seconds for a link instead of 18. Getting ready takes about 20 seconds, or 100 with a new
       player, and YouTube had two players in use at once. While it waits it takes about 82 MB of memory.
       The owner tried it with his phone in the debug app: it went well (2026-12-28)
-- [ ] **Next:** type the start and the end of a part with the keyboard (owner, 2026-12-28). In a long video the handles are
-      too sensitive for a finger, and − and + move one small step at a time. For both screens on the phone page: the part
-      of a YouTube video (`excerpt_script.js`) and Trim (`trim_script.js`). The times between − and + become fields. In
-      Trim without an exact start, a typed start can only go to a mark, so show which one it took
-- [ ] **Next:** show the version of Loopivy where it is easy to see (owner, 2026-12-28: maybe in the bottom right corner).
-      On "Your clips" that corner is free, next to the buttons. Small, in the colour of the hints, inside the overscan margin,
-      and not something that the remote stops on. Today only "Update" names the version
-- [ ] **Next:** the name "Loopivy" at the top, next to the icon (owner, 2026-12-28). Now the title of the screen stands there,
-      such as "Your clips" or "Storage". Keep that title readable from the sofa, and the same on every screen
-- [ ] Check on the owner's TV, once 0.4.0 is out: adding the part from GitHub, and an update that brings it along. The debug
+- [x] 0.4.1 with the faster links is out (2026-12-28)
+- [ ] Type the start and the end of a part with the keyboard (owner, 2026-12-28: in a long video the handles are too
+      sensitive for a finger). Built, TV check pending. For both screens on the phone page: the part of a YouTube video
+      and Trim. The times between − and + are fields for minutes and seconds. A typed time is taken as it is, and the other
+      end goes along when it is in the way. In Trim without an exact start, the start goes to the nearest mark and says so
+- [ ] Show the version in the bottom right corner of "Your clips", and the name "Loopivy" next to the icon at the top of the
+      screens (owner, 2026-12-28). Built, TV check pending
+- [ ] Check on the owner's TV, now that 0.4.1 is out: adding the part from GitHub, and an update that brings it along. The debug
       app cannot do either, because the parts on GitHub only fit the release
 
 This comes after the updater on purpose. YouTube imports break often, and fixes must reach TVs quickly.
