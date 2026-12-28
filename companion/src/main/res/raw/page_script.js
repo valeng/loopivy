@@ -345,6 +345,20 @@ at('cancel').addEventListener('click', () => {
   cancelled = true;
   request.abort();
 });
+/**
+ * The user writes and submits the report on GitHub. This fills in what helps to find the cause, and shows it first:
+ * the TV, the browser and the errors on the page, without the names or links of the clips.
+ */
+const aboutTv = at('facts').textContent;
+const newReport = at('report-write').href;
+function fillReport() {
+  const shown = document.querySelectorAll('#message:not([hidden]), .failed .status');
+  const errors = new Set([...shown].map(({ textContent }) => textContent));
+  const facts = [aboutTv, `Phone: ${navigator.userAgent}`, ...errors].join('\n');
+  at('facts').textContent = facts;
+  at('report-write').href = `${newReport}?body=${encodeURIComponent(`${texts.reportStory}\n\n\n\n\`\`\`\n${facts}\n\`\`\``)}`;
+}
+document.querySelectorAll('#report summary, #report-write').forEach((part) => part.addEventListener('click', fillReport));
 window.addEventListener('beforeunload', (event) => { if (request) event.preventDefault(); });
 
 /** The QR code opens the page with the code after the #. It works once, so it does not stay in the address. */

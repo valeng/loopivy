@@ -39,6 +39,9 @@ interface ClipTarget {
     /** The kinds of video that suit this TV, the best first, for the user. Empty when the TV does not say. */
     val bestVideo: String
 
+    /** For a report of a problem: the versions and the kind of TV. Nothing about the user or the clips. */
+    val facts: String
+
     /** The largest video that fits now. */
     val roomBytes: Long
 

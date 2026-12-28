@@ -127,6 +127,8 @@
     <string name="phone_percent">%1$d %%</string>
     <string name="phone_checking">Checking that this TV can play “%1$s”</string>
     <string name="phone_added">“%1$s” is on this TV.</string>
+    <!-- A report of a problem has these lines, for the people who look into it. So they stay in English. -->
+    <string name="report_facts" translatable="false">Loopivy %1$s\nProjectivy %2$s\nTV: %3$s\nAndroid %4$s\nPlays: %5$s</string>
     <!-- %1$s is a kind of HDR, such as “HLG”. -->
     <string name="phone_without_dolby">This TV does not show Dolby Vision, so the clip plays in %1$s.</string>
     <string name="phone_cancelled">“%1$s” was cancelled. Nothing was added.</string>

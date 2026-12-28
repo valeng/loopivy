@@ -68,8 +68,7 @@ class Updates(
     var offersPart by mutableStateOf(false)
         private set
 
-    val installedVersion: String =
-        context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty()
+    val installedVersion: String = context.versionOf(context.packageName).orEmpty()
 
     fun check() = look(forPart = false)
 

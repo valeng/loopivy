@@ -8,7 +8,7 @@ internal class WebPage(resources: Resources, target: ClipTarget) {
     /** Made for the first phone that asks, which is never on the main thread. */
     private val files by lazy {
         mapOf(
-            "GET /" to HttpResponse(OK, "text/html", withTexts(resources, target.bestVideo).toByteArray()),
+            "GET /" to HttpResponse(OK, "text/html", withTexts(resources, target).toByteArray()),
             "GET /page.css" to HttpResponse(OK, "text/css", resources.readRaw(R.raw.page_style)),
             "GET /page.js" to HttpResponse(OK, "text/javascript", resources.readRaw(R.raw.page_script)),
             "GET /time.js" to HttpResponse(OK, "text/javascript", resources.readRaw(R.raw.time_script)),
@@ -98,11 +98,17 @@ private val TEXTS = mapOf(
     "trim_exact" to R.string.page_trim_exact,
     "trim_exact_hint" to R.string.page_trim_exact_hint,
     "trim_exact_no" to R.string.page_trim_exact_no,
+    "report" to R.string.page_report,
+    "report_text" to R.string.page_report_text,
+    "report_write" to R.string.page_report_write,
+    "report_story" to R.string.page_report_story,
 )
 
-private fun withTexts(resources: Resources, bestVideo: String): String {
+private fun withTexts(resources: Resources, target: ClipTarget): String {
+    val bestVideo = target.bestVideo
     val best = if (bestVideo.isEmpty()) "" else resources.getString(R.string.page_best, bestVideo)
-    val texts = TEXTS.mapValues { (_, text) -> resources.getString(text) } + ("best" to best)
+    val aboutTv = mapOf("best" to best, "facts" to target.facts)
+    val texts = TEXTS.mapValues { (_, text) -> resources.getString(text) } + aboutTv
     return texts.entries.fold(String(resources.readRaw(R.raw.page))) { html, (name, text) ->
         html.replace("{{$name}}", TextUtils.htmlEncode(text))
     }

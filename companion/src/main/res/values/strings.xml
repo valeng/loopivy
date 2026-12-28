@@ -79,6 +79,11 @@
     <string name="page_trim_exact">Exact start</string>
     <string name="page_trim_exact_hint">The clip starts and ends right where you choose. For that the TV makes the video again. That takes a few times as long as the clip, much longer for 4K, and costs a little quality. The sound is left out, and the whole clip stays on the TV.</string>
     <string name="page_trim_exact_no">Not for this clip: your TV could not play it after making it again. It is too large or too fast for that.</string>
+    <string name="page_report">Report a problem</string>
+    <string name="page_report_text">Reports are public on GitHub, and you need a free account there. The button opens a new report with the lines below filled in. Add what happened. You can change everything before you submit it.</string>
+    <string name="page_report_write">Write it on GitHub</string>
+    <!-- The first line of the report. The user answers it on GitHub. -->
+    <string name="page_report_story">What did you do, and what went wrong?</string>
     <string name="transfer_unnamed">Clip</string>
     <!-- Until its real name is known. -->
     <string name="transfer_youtube">YouTube video</string>

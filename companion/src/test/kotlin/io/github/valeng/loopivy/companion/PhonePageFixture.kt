@@ -89,6 +89,8 @@ internal abstract class PhonePageFixture {
 
         override var bestVideo = ""
 
+        override var facts = ""
+
         override var roomBytes = Long.MAX_VALUE
 
         val files = mutableMapOf<String, File>()

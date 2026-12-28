@@ -66,6 +66,8 @@ class Clips(
 
     override val bestVideo: String get() = bestVideoHere(context.resources)
 
+    override val facts: String get() = context.factsAboutTv()
+
     override val roomBytes: Long get() = store.room.bytes
 
     fun fileOf(clip: Clip): File = store.fileOf(clip)

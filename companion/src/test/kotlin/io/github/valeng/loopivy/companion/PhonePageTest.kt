@@ -55,6 +55,15 @@ internal class PhonePageTest : PhonePageFixture() {
     }
 
     @Test
+    fun `a report of a problem starts with the facts about this TV, also for a phone that cannot connect`() {
+        library.facts = "Loopivy 1.2.3\nTV: Box <4K>"
+
+        val page = request("GET", "").text
+        assertTrue(page, page.contains("""<pre id="facts">Loopivy 1.2.3${'\n'}TV: Box &lt;4K&gt;</pre>"""))
+        assertTrue(page, page.contains("""href="https://github.com/valeng/loopivy/issues/new""""))
+    }
+
+    @Test
     fun `the QR address carries the code where browsers do not send it`() {
         assertEquals("/", URL(page.urlWith("ABCD2345")).path)
         assertEquals("ABCD2345", URL(page.urlWith("ABCD2345")).ref)

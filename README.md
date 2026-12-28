@@ -53,7 +53,8 @@ uninstall Loopivy first: that deletes them.
 ## Does it work on your TV?
 
 [Tell us](https://github.com/valeng/loopivy/issues/new), also when all is well: the TV or box, its Android or Fire OS
-version, the Projectivy version, and what worked or did not.
+version, the Projectivy version, and what worked or did not. “Report a problem” at the bottom of the phone page fills in
+most of that for you.
 
 ## If something looks wrong
 
@@ -79,7 +80,9 @@ read videos. Loopivy uses that only for the drive you open, and changes nothing 
 straight from that website. It asks GitHub for the
 newest version only when you press “Update”, and for the part that reads YouTube links only when you paste such a link
 without having it. Once you have that part and have agreed to its notice, opening “Add from phone” also makes the TV ask
-YouTube for a free film, without downloading it, so that it is ready for your links. The page
+YouTube for a free film, without downloading it, so that it is ready for your links. “Report a problem” on the phone page
+shows what it fills in, without the names or links of your clips. Your phone passes that to GitHub only when you press
+“Write it on GitHub”, and it becomes public only when you submit it there. The page
 for adding clips is served by the TV itself, on your home network only, to one phone at a time and only while its screen is open. That connection is not
 encrypted, so use it on a network you trust.
 

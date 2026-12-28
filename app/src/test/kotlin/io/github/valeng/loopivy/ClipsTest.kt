@@ -1,6 +1,8 @@
 package io.github.valeng.loopivy
 
+import android.content.pm.PackageInfo
 import android.graphics.Bitmap
+import android.os.Build
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.companion.LinkException
@@ -22,6 +24,7 @@ import io.github.valeng.loopivy.media.RemakeException
 import io.github.valeng.loopivy.media.Shrink
 import io.github.valeng.loopivy.media.describe
 import io.github.valeng.loopivy.provider.CLIPS_PATH
+import io.github.valeng.loopivy.provider.PROJECTIVY_PACKAGE
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -33,6 +36,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.ShadowBuild
 import org.robolectric.shadows.ShadowMediaMetadataRetriever
 import org.robolectric.shadows.util.DataSource
 
@@ -72,6 +76,30 @@ class ClipsTest {
         assertEquals(listOf("Sea"), clips.library.clips.map { it.name })
         assertNull(clips.playing)
         assertEquals(4, changes)
+    }
+
+    @Test
+    fun `a report of a problem names the versions and the TV, and nothing of the user`() {
+        ShadowBuild.setManufacturer("Acme")
+        ShadowBuild.setModel("Box 4K")
+        ShadowBuild.setDevice("boxy")
+        ShadowBuild.setVersionRelease("14")
+        ShadowBuild.setSupportedAbis(arrayOf("armeabi-v7a", "armeabi"))
+        add("Sea")
+        val loopivy = app.packageManager.getPackageInfo(app.packageName, 0).versionName
+        val api = Build.VERSION.SDK_INT
+        fun facts(projectivy: String) = """
+            Loopivy $loopivy
+            Projectivy $projectivy
+            TV: Acme Box 4K (boxy)
+            Android 14 (API $api), armeabi-v7a
+            Plays: ?
+        """.trimIndent()
+        assertEquals(facts(projectivy = "not installed"), clips.facts)
+
+        val projectivy = PackageInfo().apply { packageName = PROJECTIVY_PACKAGE; versionName = "4.74" }
+        shadowOf(app.packageManager).installPackage(projectivy)
+        assertEquals(facts(projectivy = "4.74"), clips.facts)
     }
 
     @Test

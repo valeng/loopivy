@@ -32,7 +32,8 @@
   data-seconds="{{seconds}}"
   data-trimming="{{trimming}}"
   data-trim-stay="{{trim_stay}}"
-  data-deleted="{{deleted}}">
+  data-deleted="{{deleted}}"
+  data-report-story="{{report_story}}">
 <main>
   <header id="top">
     <img src="mark.svg" alt="">
@@ -155,6 +156,13 @@
     <p id="copy-hint" class="hint">{{trim_hint}}</p>
     <p id="exact-hint" class="hint" hidden>{{trim_exact_hint}}</p>
   </section>
+
+  <details id="report">
+    <summary>{{report}}</summary>
+    <p>{{report_text}}</p>
+    <pre id="facts">{{facts}}</pre>
+    <a id="report-write" class="button" href="https://github.com/valeng/loopivy/issues/new" target="_blank" rel="noopener noreferrer">{{report_write}}</a>
+  </details>
 </main>
 <script src="page.js"></script>
 <script src="time.js"></script>

@@ -44,7 +44,7 @@ button, .button, #code, #address {
 button, .button { cursor: pointer; }
 .button { display: grid; align-content: center; }
 .main { min-height: 3.5rem; background: var(--mint); color: var(--night); font-size: 1.125rem; font-weight: 700; }
-button:focus-visible, .button:focus-within, #code:focus-visible, #address:focus-visible, .handle:focus-visible, .time:focus-within {
+button:focus-visible, summary:focus-visible, .button:focus-within, #code:focus-visible, #address:focus-visible, .handle:focus-visible, .time:focus-within {
   outline: 3px solid #fff;
   outline-offset: 3px;
 }
@@ -181,3 +181,20 @@ video, #still { display: block; width: 100%; max-height: 50vh; border-radius: 0.
 #exact-choice:has(:disabled) { color: var(--quiet); }
 #length, #excerpt-length { margin: 1rem 0 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 #leave { margin-top: 0.75rem; }
+
+/* Always at the bottom, also when the phone cannot connect. */
+#report { margin-top: 2.5rem; border-top: 1px solid var(--raised); padding-top: 0.5rem; }
+summary { padding: 0.75rem 0; border-radius: 0.5rem; color: var(--quiet); font-weight: 500; cursor: pointer; }
+#report p { margin: 0.5rem 0 0.875rem; }
+#facts {
+  margin: 0 0 0.875rem;
+  padding: 0.875rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--panel);
+  color: var(--quiet);
+  font: inherit;
+  font-size: 0.9375rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#report-write { text-decoration: none; }
