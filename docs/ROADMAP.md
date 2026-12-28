@@ -194,7 +194,8 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
 
 ## 0.6 More ways in
 
-- [ ] USB drives, without the system file picker. In the code since 2026-12-28, TV check pending
+- [ ] USB drives, without the system file picker. In the code since 2026-12-28, and tried
+      on the owner's TV with a virtual drive. Still open: a real drive, and the owner's own check
 - [ ] Network folders
 - [ ] **Stream from the phone over Wi-Fi**, up to 4K, with a small optional phone app. Off until the user sets it up
   - [ ] Phone app: choose loops, share them in the background, show when sharing is on, stop with one press
