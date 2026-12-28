@@ -143,7 +143,8 @@ Copied into `.claude/skills`, so every session that opens this repo has them. Us
 ## Licence
 
 Loopivy is GPL-3.0-only (`LICENSE`). A new dependency must be GPL-3.0 compatible: Apache-2.0, MIT, BSD and
-GPL-3.0-or-later are fine. The owner approved x264, which is GPL-2.0-or-later, on 2026-12-26.
+GPL-3.0-or-later are fine. The owner approved x264, which is GPL-2.0-or-later, on 2026-12-26, and Google's
+`desugar_jdk_libs`, which is GPL-2.0 with the Classpath Exception, on 2026-12-28.
 
 ## Ask the owner first
 
@@ -176,6 +177,9 @@ developer verification. For anything else pick the sensible default, say which, 
 - The phone page runs only while its screen is open, on the local network, with a one-time code in
   the QR link. The code links the phone for good: the TV remembers one phone (as a hash) until another takes over, so it
   comes back without a code. Validate every upload's type and size.
+- Network folders are only read, and only on the home network. The TV remembers the user name and password, encrypted,
+  with a button to forget them. They can be typed on the TV and on the phone; the phone page encrypts them before it
+  sends them.
 - Streaming from the phone is off until set up. The TV notices by itself when the paired phone joins or leaves the
   network. `getWallpapers()` never waits for the phone: it reads a stored "phone is here" state, and without the phone it
   returns a clip stored on the TV. Home network only, paired phone only, read-only, and only the loops the user chose.

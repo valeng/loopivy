@@ -7,7 +7,6 @@ when its tests pass **and** the TV check is confirmed.
 
 | Decision | Needed before | Recommendation |
 |---|---|---|
-| Google's `desugar_jdk_libs` in the app, which gives Android 6 the parts of Java that smbj needs. Its licence is new here: GPL-2.0 with the Classpath Exception | Network folders in the app | Yes. The exception allows it in any app. Without it, network folders stay hidden on Android 6 |
 | Android developer verification (on hold since 2026-12-24) | The first public APK | Full account, $25. See below |
 
 ## 0.0 Skeleton (now)
@@ -200,8 +199,8 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
 - [ ] Network folders: the shared folders of a computer, a network drive or a router (SMB 2 and 3)
   - [x] Read them: list what a computer shares, open folders and files, as a guest or signed in. In the module `shares`,
         tested with a real file server (Samba), also one that signs and encrypts everything. Not in the app yet
-  - [ ] Android 6: smbj calls `Set.removeIf` while it signs in, which Android 6 lacks, so Loopivy would crash there. See
-        "Decisions waiting for the owner"
+  - [x] Android 6: smbj needs `Set.removeIf` to sign in, which came with Android 7. `desugar_jdk_libs` brings it along.
+        Seen in a trial build of the app, not run on Android 6
   - [ ] Screens on the TV. The list for USB drives fits: `driveFolderOf` takes any list of entries. `DriveSource`,
         `viewOf` and the texts still speak of drives. Look at an open folder less often than at a drive. The text
         `network_refused` says that Loopivy talks to the phone and to nothing else, so it has to change
@@ -210,7 +209,8 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
   - [ ] Remember the user name and password, encrypted with a key in the Android Keystore, with a button to forget them
   - [ ] Type them on the phone as well. The phone page has no https, so the password must be encrypted before it is sent:
         with a key in the QR code, after the `#`, which a browser never sends
-  - [ ] The shrunk APK: smbj finds its own listeners through annotations, which R8 may remove
+  - [ ] The shrunk APK. With `shares` it builds, but smbj finds its own listeners through annotations, which R8 may
+        remove, and Bouncy Castle's data files, which nothing here reads, make the APK over 1 MB larger: leave them out
   - [ ] TV check with a shared folder on the owner's laptop. Windows 11 refuses guests, and with a Microsoft account it
         wants that password and not the PIN. The screen has to say so
 - [ ] **Stream from the phone over Wi-Fi**, up to 4K, with a small optional phone app. Off until the user sets it up
@@ -278,6 +278,7 @@ Add new ones here first; they move up when they get a version.
 - 2026-12-28: network folders may use `ACCESS_LOCAL_NETWORK` too. Until then it was for the phone page only.
 - 2026-12-28: the TV remembers the user name and password of a shared folder, encrypted. They can be typed on the TV and
   on the phone.
+- 2026-12-28: the app may include `desugar_jdk_libs` (GPL-2.0 with the Classpath Exception), for Android 6.
 - 2026-12-28: shared folders are read with smbj (Apache-2.0). jcifs-ng is LGPL, and the usual library that lists what a
   computer shares, dcerpc, needs parts of Java that Android does not have, so that one call is our own.
 - 2026-12-28: for USB drives, Loopivy may ask for `READ_MEDIA_VIDEO`, and up to Android 12 for `READ_EXTERNAL_STORAGE`.
