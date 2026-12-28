@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-28
+
 ### Added
 - Type the start and the end of a clip on the phone page, in minutes and seconds. In a long video that is much more exact
   than a finger. It works in Trim and when you choose the part of a YouTube video. Without “Exact start”, a clip starts at
