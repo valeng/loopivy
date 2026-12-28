@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import io.github.valeng.loopivy.core.driveFolderOf
+import io.github.valeng.loopivy.shares.FoundComputer
 import io.github.valeng.loopivy.shares.ShareException
 import io.github.valeng.loopivy.shares.ShareProblem
 import io.github.valeng.loopivy.shares.SharedFolders
@@ -17,14 +18,32 @@ import kotlin.concurrent.thread
 /** Neither a user name nor a password can have one. */
 private const val BETWEEN = '\n'
 
-/** The computers on the home network whose shared folders the user has opened, each by its address. */
+/** The computers on the home network that share folders. Those that the user has opened are remembered. */
 class Computers(
     private val memory: SharedPreferences,
     private val vault: Vault,
+    private val find: () -> List<FoundComputer>,
     val connect: (address: String, SignIn?) -> SharedFolders,
 ) {
+    /** The addresses of the ones that the user has opened. */
     var known: List<String> by mutableStateOf(readKnown())
         private set
+
+    /** By their number, which only one of them has at a time. */
+    private var found: Map<String, FoundComputer> by mutableStateOf(emptyMap())
+
+    /** The known ones, then the ones that [look] found: the address, and the name or the address again. */
+    val listed: Map<String, String>
+        get() = known.associateWith { it } + found.values.flatMap { computer ->
+            listOf(computer.address, computer.number).filter(known::contains).ifEmpty { listOf(computer.address) }
+                .map { it to computer.name }
+        }
+
+    /** Asks the home network who shares folders. Who answered once stays, because an answer can get lost. Slow. */
+    fun look() {
+        val now = find().sortedBy { it.name.lowercase() }.associateBy(FoundComputer::number)
+        synchronized(this) { found += now }
+    }
 
     private fun readKnown() = memory.all.keys.sorted()
 

@@ -172,10 +172,15 @@
     <string name="computer_open">Open</string>
     <string name="computer_address_bad">This is no address. An address is a number such as 192.168.1.20, or a name without spaces.</string>
     <string name="computer_address_hint">On a Windows PC, the number is in Settings → Network &amp; internet, in the properties of your network, as “IPv4 address”. A network drive shows it on its own page.</string>
+    <string name="computer_looking">Looking for computers on your home network…</string>
+    <string name="computer_none">No computer or network drive has answered yet. Loopivy keeps looking. You can also type an address.</string>
+    <string name="computer_none_hint">A Windows PC only answers when its network is a private one, with “Network discovery” turned on. The steps are on the phone page, which “Add from phone” opens, under “Help with shared folders”.</string>
+    <string name="computer_type">Type an address</string>
     <string name="computer_choose">Choose a computer</string>
+    <string name="computer_choose_looking">Choose a computer. Looking for others…</string>
     <string name="computer_other">Type another address</string>
     <string name="computer_choice_hint">Press OK to see its shared folders.</string>
-    <string name="computer_other_hint">For another computer or network drive on your home network.</string>
+    <string name="computer_other_hint">For a computer or network drive that is not in this list.</string>
     <string name="computer_forget">Forget this one</string>
     <string name="computer_forget_question">Forget %1$s?</string>
     <string name="computer_forget_detail">Loopivy then no longer knows its address, your user name and your password. Your clips stay, and nothing changes on the computer.</string>
@@ -183,7 +188,7 @@
     <string name="computer_forget_confirm">Forget it</string>
     <string name="computer_opening">Opening %1$s…</string>
     <string name="computer_no_answer">%1$s does not answer. Check the address, and that the computer is on, awake and on the same network as this TV. If you typed a name, try the number instead, such as 192.168.1.20.</string>
-    <string name="computer_no_answer_hint">Often a firewall or a VPN on the computer keeps the TV out. The steps are on the phone page: choose “Add from phone” under your clips, and open “Help with shared folders” there.</string>
+    <string name="computer_no_answer_hint">Often a firewall or a VPN on the computer keeps the TV out. The steps are on the phone page, which “Add from phone” opens, under “Help with shared folders”.</string>
     <string name="computer_not_at_home">%1$s is not on your home network, and Loopivy opens shared folders only there.</string>
     <string name="computer_not_allowed">This user may not open the folder. Sign in as someone else, or change on the computer who may open it.</string>
     <string name="computer_sign_in_needed">%1$s asks for a user name and a password.</string>
@@ -199,11 +204,11 @@
     <string name="computer_video_hint">Press OK to copy the video to this TV. It also stays on the computer.</string>
     <string name="computer_cut_off">The copy stopped before it was finished. Check that the computer is still on and awake, then try again.</string>
     <string name="computer_why">Loopivy needs your permission to open shared folders on your home network.</string>
-    <string name="computer_refused">Without the permission Loopivy cannot open shared folders. On your home network it talks only to your phone, and to a computer when you open its shared folders.</string>
+    <string name="computer_refused">Without the permission Loopivy cannot open shared folders. On your home network it talks only to your phone and, for “Add from network”, to the computers that share folders.</string>
     <string name="computer_blocked">Without the permission Loopivy cannot open shared folders. On the TV, open Settings → Apps → Loopivy → Permissions and allow it, then come back.</string>
 
     <string name="network_why">Loopivy needs your permission to reach phones on your home network.</string>
-    <string name="network_refused">Your phone can only send videos when Loopivy may use the home network. There it talks only to your phone, and to a computer when you open its shared folders.</string>
+    <string name="network_refused">Your phone can only send videos when Loopivy may use the home network. There it talks only to your phone and, for “Add from network”, to the computers that share folders.</string>
     <string name="permission_ask_again">Ask again</string>
     <string name="network_blocked">Your phone can only send videos when Loopivy may use the home network. On the TV, open Settings → Apps → Loopivy → Permissions and allow it, then come back.</string>
     <string name="permission_open_settings">Open settings</string>

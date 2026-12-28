@@ -1,11 +1,14 @@
 package io.github.valeng.loopivy
 
 import android.app.Application
+import android.util.Log
+import io.github.valeng.loopivy.companion.homeNetworkAddress
 import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.LibraryUnreadableException
 import io.github.valeng.loopivy.provider.PlayingClip
 import io.github.valeng.loopivy.provider.PlayingClipSource
 import io.github.valeng.loopivy.provider.announceClipChange
+import io.github.valeng.loopivy.shares.ComputerFinder
 import io.github.valeng.loopivy.shares.FileServer
 import java.io.File
 
@@ -18,7 +21,8 @@ class LoopivyApp : Application(), PlayingClipSource {
 
     /** Shared folders on the home network. */
     val computers: Computers by lazy {
-        Computers(getSharedPreferences("computers", MODE_PRIVATE), Vault()) { address, signIn ->
+        val finder = ComputerFinder(::homeNetworkAddress) { Log.w("Loopivy", it) }
+        Computers(getSharedPreferences("computers", MODE_PRIVATE), Vault(), finder::find) { address, signIn ->
             FileServer(address, signIn)
         }
     }

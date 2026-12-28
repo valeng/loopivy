@@ -35,11 +35,8 @@ fun NetworkScreen(clips: Clips, computers: Computers, place: NetworkPlace, ways:
                 chosen = ChosenComputer(address)
             }
         }
-        // An address that did not work comes back here, to be corrected.
-        computers.known.isEmpty() || address != null && address !in computers.known ->
-            AddressForm(address.orEmpty(), open) {
-                if (computers.known.isEmpty()) ways.toClips() else chosen = ChosenComputer()
-            }
+        // A typed address that did not work comes back here, to be corrected.
+        address != null && address !in computers.listed -> AddressForm(address, open) { chosen = ChosenComputer() }
         else -> ComputerChoice(computers, address, open, onOther = { chosen = ChosenComputer("") })
     }
 }

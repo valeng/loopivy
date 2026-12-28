@@ -2,6 +2,7 @@ package io.github.valeng.loopivy
 
 import androidx.test.core.app.ApplicationProvider
 import io.github.valeng.loopivy.core.FolderEntry
+import io.github.valeng.loopivy.shares.FoundComputer
 import io.github.valeng.loopivy.shares.ShareException
 import io.github.valeng.loopivy.shares.ShareProblem
 import io.github.valeng.loopivy.shares.SharedFolders
@@ -24,8 +25,11 @@ internal class FakeNetwork(private val disk: TemporaryFolder) {
 
     var beforeLook: () -> Unit = {}
 
+    /** Who answers when the TV looks for computers. */
+    @Volatile var neighbours: () -> List<FoundComputer> = { emptyList() }
+
     private val memory = ApplicationProvider.getApplicationContext<LoopivyApp>().getSharedPreferences("test", 0)
-    val computers = Computers(memory, Vault { testKey(1) }) { address, signIn ->
+    val computers = Computers(memory, Vault { testKey(1) }, { neighbours() }) { address, signIn ->
         visits += listOfNotNull(address, signIn?.user, signIn?.password).joinToString(" ")
         FakeComputer(address, signIn)
     }

@@ -88,7 +88,7 @@ Kotlin, Compose for TV, Media3. Ship 32-bit and 64-bit ARM and x86 whenever nati
 | `core` | Pure Kotlin rules: library, playlists, schedules, link parsing, releases on GitHub | nothing |
 | `media` | What this TV can play (decoder checks), and cutting a clip: copied, or re-encoded with x264 for an exact start, a smaller file or a version that plays | nothing of ours |
 | `companion` | The phone page: a small web server, its web page, the one-time code, the QR code, downloads from links, the YouTube cards, the folders of computers at home, the sign-ins that the phone encrypts, and the trim screen | `core` |
-| `shares` | Shared folders on the home network (SMB), read with smbj. Without Android classes, so its tests use a real Samba | `core` |
+| `shares` | Shared folders on the home network (SMB), read with smbj, and finding who has some (mDNS and WS-Discovery). Without Android classes, so its tests use a real Samba | `core` |
 | `provider` | The service Projectivy calls | `core`, `projectivy-api` |
 | `app` | TV screens and wiring | all of ours |
 | `source-youtube` | Programs only, no code: yt-dlp with Python and QuickJS, as an optional split APK of Loopivy, one per kind of processor. The app builds and is useful without it | nothing |

@@ -18,6 +18,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.core.LibraryStore
+import io.github.valeng.loopivy.shares.FoundComputer
 import io.github.valeng.loopivy.shares.ShareProblem
 import io.github.valeng.loopivy.shares.SignIn
 import java.io.File
@@ -66,7 +67,7 @@ class NetworkScreenTest {
             }
         }
         compose.press(R.string.library_add_computer)
-        compose.waitForIdle()
+        compose.waitForText(R.string.computer_none)
     }
 
     @After
@@ -121,8 +122,58 @@ class NetworkScreenTest {
 
         compose.text(R.string.computer_address_bad).assertIsDisplayed()
         back()
+        compose.waitForFocusOn(string(R.string.computer_type))
+        back()
         compose.waitForText(R.string.library_title)
         assertTrue(visits.isEmpty())
+    }
+
+    @Test
+    fun `finds computers by itself, and nobody has to type an address`() {
+        val answer = CountDownLatch(1)
+        lookAgain { answer.await().let { listOf(attic, laptop) } }
+        compose.waitForText(R.string.computer_looking)
+        compose.text(R.string.computer_type).assertIsFocused()
+        answer.countDown()
+
+        compose.waitForFocusOn("LAPTOP")
+        compose.press(Key.DirectionDown)
+        compose.waitForFocusOn("NAS in the attic")
+        compose.onNodeWithText(NAS, useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText(string(R.string.computer_forget)).assertDoesNotExist()
+        ok()
+        compose.waitForFocusOn("Family")
+        assertEquals("only the one that was chosen", listOf(NAS), visits)
+
+        back()
+        compose.waitForFocusOn("NAS in the attic")
+        compose.text(R.string.computer_forget).assertIsDisplayed()
+    }
+
+    @Test
+    fun `computers that turn up later leave the remote where it is`() {
+        computers.remember("attic", signIn = null)
+        compose.waitForFocusOn("attic")
+        compose.press(Key.DirectionDown)
+        compose.waitForFocusOn(string(R.string.computer_other))
+
+        network.neighbours = { (1..9).map { FoundComputer("PC $it", "10.0.0.$it", "10.0.0.$it") } }
+        compose.mainClock.advanceTimeBy(31_000)
+        compose.waitUntil(5_000) { computers.listed.size == 10 }
+        compose.waitForIdle()
+        compose.waitForFocusOn(string(R.string.computer_other))
+        compose.text(R.string.computer_other).assertIsDisplayed()
+    }
+
+    @Test
+    fun `a computer that was found and does not answer leads back to the list`() {
+        lookAgain { listOf(attic, laptop) }
+        compose.waitForFocusOn("LAPTOP")
+        ok()
+        compose.waitForText(R.string.computer_no_answer, laptop.address)
+
+        back()
+        compose.waitForFocusOn("LAPTOP")
     }
 
     @Test
@@ -258,6 +309,7 @@ class NetworkScreenTest {
 
     @Test
     fun `the arrows lead out of the fields and back`() {
+        compose.press(R.string.computer_type)
         compose.press(Key.DirectionDown)
         compose.text(R.string.computer_open).assertIsFocused()
         compose.press(Key.DirectionUp)
@@ -295,7 +347,19 @@ class NetworkScreenTest {
         return drawn.single().layoutInput.text.text
     }
 
+    private val attic = FoundComputer("NAS in the attic", NAS, "192.168.1.5")
+    private val laptop = FoundComputer("LAPTOP", "192.168.1.20", "192.168.1.20")
+
+    /** From the start, with other computers on the network. */
+    private fun lookAgain(neighbours: () -> List<FoundComputer>) {
+        network.neighbours = neighbours
+        back()
+        compose.press(R.string.library_add_computer)
+    }
+
+    /** Opens the form first, unless it is there. */
     private fun openAddress(typed: String) {
+        if (compose.hasText(R.string.computer_type)) compose.press(R.string.computer_type)
         val field = compose.onNodeWithContentDescription(string(R.string.computer_address)).assertIsFocused()
         field.performTextReplacement(typed)
         field.performImeAction()

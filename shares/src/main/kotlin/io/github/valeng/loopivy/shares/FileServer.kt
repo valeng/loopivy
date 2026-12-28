@@ -24,7 +24,7 @@ import java.net.Inet4Address
 import java.net.InetAddress
 import java.util.concurrent.TimeUnit
 
-private const val SMB_PORT = 445
+internal const val SMB_PORT = 445
 private const val SILENCE_SECONDS = 20L
 private val THIS_AND_PARENT = setOf(".", "..")
 
