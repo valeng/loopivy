@@ -21,7 +21,3 @@ internal fun bestAddress(addresses: List<Pair<String, InetAddress>>): InetAddres
             else -> 2
         }
     }?.second
-
-/** Nothing outside the home network gets an answer, even if a router forwards it here. */
-internal fun isNearby(address: InetAddress): Boolean =
-    address.isSiteLocalAddress || address.isLinkLocalAddress || address.isLoopbackAddress

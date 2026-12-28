@@ -14,11 +14,14 @@ import com.hierynomus.smbj.common.SMBRuntimeException
 import com.hierynomus.smbj.session.Session
 import com.hierynomus.smbj.share.DiskShare
 import io.github.valeng.loopivy.core.FolderEntry
+import io.github.valeng.loopivy.core.isNearby
 import java.io.Closeable
 import java.io.File
 import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
+import java.net.Inet4Address
+import java.net.InetAddress
 import java.util.concurrent.TimeUnit
 
 private const val SMB_PORT = 445
@@ -32,15 +35,27 @@ private val GONE = setOf(
     NtStatus.STATUS_NO_SUCH_FILE,
 )
 
+/** Shared folders that are open to be read, until [close]. Every call is slow, and throws a [ShareException]. */
+public interface SharedFolders : Closeable {
+    /** The folders and files in [folder], in any order. In an empty path, what the computer shares. */
+    public fun entriesIn(folder: File): List<FolderEntry>
+
+    public fun open(file: File): InputStream
+
+    /** Also ends a call or a stream that is still waiting for an answer. Talks to the network. */
+    override fun close()
+}
+
 /** Not a data class, so that the password cannot end up in a log. [user] can start with a domain: `HOME\anna`. */
 public class SignIn(public val user: String, public val password: String)
 
 /**
  * A computer on the home network that shares folders over SMB 2 or 3. It is only read, and every call is slow.
- * A path starts with the name of the shared folder, and an empty one is the computer itself.
- * Without [signIn], Loopivy comes as a guest. All calls throw a [ShareException] when it does not work out.
+ * [address] is its name or its number. A path starts with the name of the shared folder.
+ * Without [signIn], Loopivy comes as a guest.
  */
-public class FileServer(private val address: String, signIn: SignIn?, private val port: Int = SMB_PORT) : Closeable {
+public class FileServer(private val address: String, signIn: SignIn?, private val port: Int = SMB_PORT) :
+    SharedFolders {
     private val isGuest = signIn == null
     private val who = signIn?.run {
         AuthenticationContext(user.substringAfter('\\'), password.toCharArray(), user.substringBefore('\\', ""))
@@ -49,8 +64,7 @@ public class FileServer(private val address: String, signIn: SignIn?, private va
     private var client = clientFor(encrypts)
     private var session: Session? = null
 
-    /** The folders and files in [folder], in any order. */
-    public fun entriesIn(folder: File): List<FolderEntry> = explained {
+    override fun entriesIn(folder: File): List<FolderEntry> = explained {
         if (folder.path.isEmpty()) {
             sharedFolderNames(signedIn()).map { FolderEntry(File(it), isFolder = true, sizeBytes = 0) }
         } else {
@@ -59,7 +73,7 @@ public class FileServer(private val address: String, signIn: SignIn?, private va
         }
     }
 
-    public fun open(file: File): InputStream = explained {
+    override fun open(file: File): InputStream = explained {
         val remote = shareOf(file).openFile(
             file.pathInShare,
             setOf(AccessMask.GENERIC_READ),
@@ -71,7 +85,6 @@ public class FileServer(private val address: String, signIn: SignIn?, private va
         RemoteStream(remote.inputStream, remote)
     }
 
-    /** Also ends a call or a stream that is still waiting for an answer. */
     override fun close(): Unit = client.close()
 
     private fun shareOf(path: File): DiskShare =
@@ -82,7 +95,7 @@ public class FileServer(private val address: String, signIn: SignIn?, private va
     private fun signedIn(): Session = session?.takeIf { it.connection.isConnected } ?: signIn().also { session = it }
 
     private fun signIn(): Session = try {
-        client.connect(address, port).authenticate(who)
+        client.connect(numberOf(address), port).authenticate(who)
     } catch (e: SMBApiException) {
         client.close()
         if (encrypts || e.status != NtStatus.STATUS_ACCESS_DENIED) {
@@ -134,6 +147,11 @@ public class FileServer(private val address: String, signIn: SignIn?, private va
         }
     }
 }
+
+/** Looked up only once, so that nothing can change between this check and the connection. */
+private fun numberOf(address: String): String =
+    InetAddress.getAllByName(address).filter(::isNearby).minByOrNull { it !is Inet4Address }?.hostAddress
+        ?: throw ShareException(ShareProblem.NOT_AT_HOME)
 
 private fun clientFor(encrypts: Boolean) = SMBClient(
     SmbConfig.builder().withTimeout(SILENCE_SECONDS, TimeUnit.SECONDS).withEncryptData(encrypts)

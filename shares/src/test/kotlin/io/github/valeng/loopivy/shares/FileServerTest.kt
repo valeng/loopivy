@@ -90,6 +90,20 @@ class FileServerTest {
     }
 
     @Test
+    fun `a computer outside the home network is not asked at all`() {
+        FileServer("203.0.113.7", signIn = null).use { server ->
+            assertEquals(ShareProblem.NOT_AT_HOME, problemOf { server.entriesIn(ROOT) })
+        }
+    }
+
+    @Test
+    fun `a name that nobody has gives no answer`() {
+        FileServer("nobody.invalid", signIn = null).use { server ->
+            assertEquals(ShareProblem.NO_ANSWER, problemOf { server.entriesIn(ROOT) })
+        }
+    }
+
+    @Test
     fun `a server that comes back is used again`() {
         samba.server().use { server ->
             server.entriesIn(ROOT)

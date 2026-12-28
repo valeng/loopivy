@@ -17,34 +17,34 @@ private val ANDROID_FOLDERS = setOf(
 /** A folder or a file, on a USB drive or on a computer in the home network. */
 public data class FolderEntry(public val file: File, public val isFolder: Boolean, public val sizeBytes: Long)
 
-/** A video on a USB drive. */
+/** A video on a USB drive or on a computer in the home network. */
 public data class DriveVideo(public val file: File, public val sizeBytes: Long) {
     /** What its clip is called. */
     public val name: String get() = clipNameOf(file.name)
 }
 
-/** What the user can choose from in one folder of a USB drive, each by name. */
+/** What the user can choose from in one folder, each by name. */
 public data class DriveFolder(public val folders: List<File>, public val videos: List<DriveVideo>)
 
-/** Null when [list] cannot read [folder], such as when the drive was pulled out. Slow. */
-public fun driveFolderOf(folder: File, list: (File) -> List<FolderEntry>? = ::entriesOnDrive): DriveFolder? {
-    val all = list(folder) ?: return null
-    val (folders, files) = all.filterNot { isForSystem(it.file.name) }
+/** Null when nothing can read [folder], such as when the drive was pulled out. Slow. */
+public fun driveFolderOf(folder: File): DriveFolder? {
+    val entries = folder.listFiles() ?: return null
+    val shown = driveFolderOf(entries.map { FolderEntry(it, it.isDirectory, it.length()) })
+    return shown.copy(folders = shown.folders.filterNot(::isLeftEmpty))
+}
+
+/** Of all [entries] in a folder, on a drive or on a computer. */
+public fun driveFolderOf(entries: List<FolderEntry>): DriveFolder {
+    val (folders, files) = entries.filterNot { isForSystem(it.file.name) }
         .sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.file.name })
         .partition(FolderEntry::isFolder)
     val videos = files.filter { it.file.extension.lowercase() in VIDEO_ENDINGS }
-    return DriveFolder(
-        folders.map(FolderEntry::file).filterNot { isLeftEmpty(it, list) },
-        videos.map { DriveVideo(it.file, it.sizeBytes) },
-    )
+    return DriveFolder(folders.map(FolderEntry::file), videos.map { DriveVideo(it.file, it.sizeBytes) })
 }
 
-private fun entriesOnDrive(folder: File): List<FolderEntry>? =
-    folder.listFiles()?.map { FolderEntry(it, it.isDirectory, it.length()) }
-
-private fun isLeftEmpty(folder: File, list: (File) -> List<FolderEntry>?): Boolean {
+private fun isLeftEmpty(folder: File): Boolean {
     if (folder.name !in ANDROID_FOLDERS) return false
-    return driveFolderOf(folder, list)?.run { folders.isEmpty() && videos.isEmpty() } != false
+    return driveFolderOf(folder)?.run { folders.isEmpty() && videos.isEmpty() } != false
 }
 
 /** Windows starts such names with a "$", and the rest of the world with a dot. */

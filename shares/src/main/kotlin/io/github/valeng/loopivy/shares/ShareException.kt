@@ -7,6 +7,9 @@ public enum class ShareProblem {
     /** Off, not on the home network, or it does not share folders in a way that Loopivy knows. */
     NO_ANSWER,
 
+    /** An address on the internet. Loopivy opens shared folders on the home network only. */
+    NOT_AT_HOME,
+
     /** Guests may not see it. */
     SIGN_IN_NEEDED,
 

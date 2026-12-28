@@ -1,5 +1,6 @@
 package io.github.valeng.loopivy.companion
 
+import io.github.valeng.loopivy.core.isNearby
 import java.io.Closeable
 import java.io.IOException
 import java.net.InetAddress
@@ -56,6 +57,7 @@ internal class LocalServer(address: InetAddress, private val answer: (HttpReques
     private fun serve(socket: Socket) {
         try {
             socket.soTimeout = SILENCE_MILLIS
+            // Nothing outside the home network gets an answer, even if a router forwards it here.
             if (!isNearby(socket.inetAddress)) return
             answer(readRequest(socket.getInputStream().buffered()), socket).writeTo(socket.getOutputStream())
         } catch (_: IOException) {

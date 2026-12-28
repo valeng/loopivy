@@ -75,20 +75,16 @@ class DriveFolderTest {
         assertNull(driveFolderOf(File(drive.root, "gone")))
     }
 
+    /** To look into them would take long, and a guest may not see all of them. */
     @Test
-    fun `shows a folder on another computer by the same rules`() {
-        val computer = mapOf(
-            File("Films") to
-                listOf(entry("sea.mp4", 7), entry("a.txt", 1), folder("Movies"), folder("Trips"), folder("DCIM")),
-            File("Films/Movies") to emptyList(),
-            File("Films/DCIM") to listOf(entry("DCIM/me.mp4", 1)),
-        )
+    fun `shows a folder on another computer by the same rules, but also folders that may be empty`() {
+        val films =
+            listOf(entry("sea.mp4", 7), entry("a.txt", 1), folder("Trips"), folder("Movies"), folder("\$RECYCLE"))
 
-        val shown = driveFolderOf(File("Films"), computer::get)!!
+        val shown = driveFolderOf(films)
 
-        assertEquals(listOf(File("Films/DCIM"), File("Films/Trips")), shown.folders)
+        assertEquals(listOf(File("Films/Movies"), File("Films/Trips")), shown.folders)
         assertEquals(listOf(DriveVideo(File("Films/sea.mp4"), 7)), shown.videos)
-        assertNull(driveFolderOf(File("Gone"), computer::get))
     }
 
     private fun entry(path: String, sizeBytes: Long) = FolderEntry(File("Films", path), isFolder = false, sizeBytes)
