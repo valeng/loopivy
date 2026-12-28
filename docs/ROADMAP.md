@@ -7,6 +7,7 @@ when its tests pass **and** the TV check is confirmed.
 
 | Decision | Needed before | Recommendation |
 |---|---|---|
+| May a YouTube stream start by itself? Today every download starts with the user's press | 0.8 | Read YouTube's terms again first. If the answer is yes: only for videos and playlists that the user turned on for it, after the notice about rights |
 | Android developer verification (on hold since 2026-12-24) | The first public APK | Full account, $25. See below |
 
 ## 0.0 Skeleton (now)
@@ -15,7 +16,7 @@ when its tests pass **and** the TV check is confirmed.
 - [x] Projectivy plugin service that refuses other callers
 - [x] First-start setup screen
 - [ ] TV check: installs, setup screen works with the remote, Projectivy lists Loopivy
-- [ ] Compose 1.13 and newer needs Android 7. Stay on 1.12 while Projectivy supports Android 6, and look again at 0.11
+- [ ] Compose 1.13 and newer needs Android 7. Stay on 1.12 while Projectivy supports Android 6, and look again at 0.12
 
 ## 0.1 A clip plays
 
@@ -257,11 +258,29 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
 ## 0.7 Playlists and schedules
 
 - [ ] Several stored clips, in order or at random, then start again. Random plays every clip once before any repeats. The
-      rule lives in `core`, and streaming in 0.8 reuses it
+      rule lives in `core`, and streaming in 0.8 and 0.9 reuses it
 - [ ] By time of day, weekday and season
 - [ ] By Projectivy event: idle, now playing, focused app
 
-## 0.8 Streaming from the phone
+## 0.8 YouTube videos as wallpapers
+
+- [ ] **Stream YouTube videos as wallpapers, and whole YouTube playlists** (owner, 2026-12-27). Only with the part for
+      YouTube links, and off until the user sets it up
+  - [ ] Before any code: the owner's decision about a stream that starts by itself (the table at the top), with YouTube's
+        terms read again for it
+  - [ ] Trial on the TV: whether Projectivy plays the addresses that a look gives, or Loopivy has to pass the video on as
+        `content://`. The Overflight plugin shows that Projectivy plays videos from the web, but not that it plays these
+  - [ ] Play a playlist in order or at random, with the rule built for the playlists in 0.7. A video that needs a sign-in,
+        or is closed for an age or a region, is left out and never worked around
+  - [ ] Look ahead, also when Loopivy's screen is closed, because `getWallpapers()` never waits. The addresses expire after
+        some hours, and a new look takes about 25 seconds, or 100 after YouTube changes its player, unless the program for
+        looks stays open. Weigh what that costs a weak TV
+  - [ ] A temporary copy with a size limit, because a wallpaper that repeats all day would fetch the same video again and
+        again. It never pushes out a clip of the library
+  - [ ] YouTube does not answer: play a clip stored on the TV. Never a frozen or empty wallpaper
+  - [ ] TV check: a playlist for some hours, past the time when the addresses expire, and then without the internet
+
+## 0.9 Streaming from the phone
 
 - [ ] **Stream from the phone over Wi-Fi**, up to 4K, with a small optional phone app. Off until the user sets it up
   - [ ] Phone app: choose loops, share them in the background, show when sharing is on, stop with one press
@@ -271,19 +290,19 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
   - [ ] Notice by itself when the paired phone joins or leaves the TV's network, and switch without a press
   - [ ] Phone away, asleep or too slow: play a clip stored on the TV. Never a frozen or empty wallpaper
   - [ ] Offer 4K only where the TV decodes it in hardware and the measured Wi-Fi speed is enough for the clip
-  - [ ] Read a loop once, repeat it from a temporary copy with a size limit, so the phone's battery is spared
+  - [ ] Read a loop once, repeat it from a temporary copy with a size limit, as in 0.8, so the phone's battery is spared
   - [ ] TV check: a 4K loop for an hour, then the phone leaves and comes back
 
-## 0.9 Clean loops
+## 0.10 Clean loops
 
 - [ ] Suggest a loop point and preview the seam
 - [ ] Optional crossfade (re-encodes)
 
-## 0.10 Backup and restore
+## 0.11 Backup and restore
 
 - [ ] The whole library in one file, to USB or the phone, and back
 
-## 0.11 Hardening
+## 0.12 Hardening
 
 - [ ] Reports in [DEVICES.md](DEVICES.md) from an Android TV or Google TV, a Fire TV, and a projector or box
 - [ ] Memory and speed on a 1 GB device
@@ -304,24 +323,12 @@ Add new ones here first; they move up when they get a version.
 - Pause heavy clips on weak devices
 - Loopivy's own dimming or colour filter for text that is hard to read over a clip
 - More languages
-- **Stream YouTube videos as wallpapers, and whole YouTube playlists**, in order or at random (owner, 2026-12-27). It uses
-  the rule for order and random from 0.7, and a clip stored on the TV plays whenever YouTube does not answer. Before it
-  gets a version:
-  - A trial on the TV: whether Projectivy plays the addresses that a look gives, or Loopivy has to pass the video on as
-    `content://`. The Overflight plugin shows that Projectivy plays videos from the web, but not that it plays these
-  - The addresses expire after some hours, and a new look takes about 25 seconds, or 100 after YouTube changes its player,
-    unless the program for looks stays open.
-    `getWallpapers()` never waits, so Loopivy has to look ahead by itself, also when its screen is closed. Weigh what
-    that costs a weak TV
-  - A wallpaper that repeats all day would fetch the same video again and again. Keep a temporary copy with a size limit,
-    as for the phone in 0.8
-  - A decision by the owner: today every download starts with the user's press, and a stream would start by itself.
-    YouTube's terms also have to be read again for this
 
 ## Decided
 
-- 2026-12-28: 0.6.0 ships without streaming from the phone. It comes after the playlists, as 0.8, and the versions after it
-  move up by one. Nothing of it was in the code yet.
+- 2026-12-28: YouTube videos and playlists as streamed wallpapers get a version: 0.8, directly after the playlists. Streaming
+  from the phone becomes 0.9, and clean loops, backup and hardening become 0.10, 0.11 and 0.12.
+- 2026-12-28: 0.6.0 ships without streaming from the phone. It comes after the playlists. Nothing of it was in the code yet.
 - 2026-12-28: network folders can be opened on the phone page too, not only on the TV.
 - 2026-12-28: network folders may use `ACCESS_LOCAL_NETWORK` too. Until then it was for the phone page only.
 - 2026-12-28: the TV remembers the user name and password of a shared folder, encrypted. They can be typed on the TV and
