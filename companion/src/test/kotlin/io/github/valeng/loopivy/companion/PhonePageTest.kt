@@ -193,6 +193,12 @@ internal class PhonePageTest : PhonePageFixture() {
         assertEquals("added", transferSeenBy(session).getString("status"))
     }
 
+    /** [upload] would ask again and hide it. */
+    @Test
+    fun `the phone gets an answer when its clip has arrived`() {
+        assertEquals(200, request("POST", "clips", connect(), mapOf("X-Loopivy-Name" to "sea.mp4"), video).status)
+    }
+
     @Test
     fun `both screens hear what the TV changed about a clip`() {
         val session = connect()

@@ -16,6 +16,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Changed
 - “Add from phone” under the clips is now behind “Add a clip”, next to “Add from USB”.
 
+### Fixed
+- After a video arrived from the phone, the TV hung up without an answer. The phone page asked again and showed the right
+  result, so it only cost a moment.
+
 ## [0.5.0] - 2026-12-28
 
 ### Added

@@ -32,6 +32,9 @@ private class LimitedInputStream(input: InputStream, private var remaining: Long
         if (count > 0) remaining -= count
         return count
     }
+
+    /** Whoever reads the body may close it at its end, but the connection is still needed for the answer. */
+    override fun close() = Unit
 }
 
 internal class BadRequestException(message: String) : IOException(message)
