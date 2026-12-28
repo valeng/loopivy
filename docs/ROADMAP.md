@@ -15,7 +15,7 @@ when its tests pass **and** the TV check is confirmed.
 - [x] Projectivy plugin service that refuses other callers
 - [x] First-start setup screen
 - [ ] TV check: installs, setup screen works with the remote, Projectivy lists Loopivy
-- [ ] Compose 1.13 and newer needs Android 7. Stay on 1.12 while Projectivy supports Android 6, and look again at 0.9
+- [ ] Compose 1.13 and newer needs Android 7. Stay on 1.12 while Projectivy supports Android 6, and look again at 0.10
 
 ## 0.1 A clip plays
 
@@ -171,6 +171,16 @@ The owner chose yt-dlp on 2026-12-27, through `youtubedl-android` (GPL-3.0), and
       player, and YouTube had two players in use at once. While it waits it takes about 82 MB of memory.
       The owner tried it with his phone in the debug app: it went well (2026-12-28)
 - [x] 0.4.1 with the faster links is out (2026-12-28)
+- [x] An update that brings the part for YouTube links along: the released 0.4.0 replaced itself with 0.4.1 on the owner's TV
+      (2026-12-28), and the clips and the wallpaper stayed. Its first look for the update failed at random, because GitHub
+      did not say how large its answer was. Fixed in 0.5.0
+- [ ] Check on the owner's TV: adding the part from GitHub, on a Loopivy without it. The debug app cannot do that, because the
+      parts on GitHub only fit the release
+
+This comes after the updater on purpose. YouTube imports break often, and fixes must reach TVs quickly.
+
+## 0.5 Exact times from the phone
+
 - [x] Type the start and the end of a part with the keyboard (owner, 2026-12-28: in a long video the handles are too
       sensitive for a finger). For both screens on the phone page: the part of a YouTube video
       and Trim. The times between − and + are fields for minutes and seconds. A typed time is taken as it is, and the other
@@ -179,15 +189,10 @@ The owner chose yt-dlp on 2026-12-27, through `youtubedl-android` (GPL-3.0), and
       and 0:20.5 again with "Exact start", which the TV began to cut. In a film of 10:34, 3:23 showed the right scene
 - [x] Show the version in the bottom right corner of "Your clips", and the name "Loopivy" next to the icon at the top of the
       screens (owner, 2026-12-28). Seen on the owner's TV the same day, over ADB
-- [x] An update that brings the part for YouTube links along: the released 0.4.0 replaced itself with 0.4.1 on the owner's TV
-      (2026-12-28), and the clips and the wallpaper stayed. Its first look for the update failed at random, because GitHub
-      did not say how large its answer was. Fixed in `fd359bd`, for the next release
-- [ ] Check on the owner's TV: adding the part from GitHub, on a Loopivy without it. The debug app cannot do that, because the
-      parts on GitHub only fit the release
+- [x] The owner tried both himself and confirmed the TV check (2026-12-28)
+- [x] "Update" finds a new version also when GitHub does not say how large its answer is
 
-This comes after the updater on purpose. YouTube imports break often, and fixes must reach TVs quickly.
-
-## 0.5 More ways in
+## 0.6 More ways in
 
 - [ ] USB drives, without the system file picker
 - [ ] Network folders
@@ -195,7 +200,7 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
   - [ ] Phone app: choose loops, share them in the background, show when sharing is on, stop with one press
   - [ ] Set up once: pair the phone and choose the loops to share. "Forget this phone" undoes it
   - [ ] Select several loops and play them in order or at random, then start again. Random plays every loop once before
-        any repeats. The rule lives in `core`, and the playlists in 0.6 reuse it
+        any repeats. The rule lives in `core`, and the playlists in 0.7 reuse it
   - [ ] Fetch the next loop before it is needed, and carry on with the list when the phone comes back
   - [ ] Notice by itself when the paired phone joins or leaves the TV's network, and switch without a press
   - [ ] Phone away, asleep or too slow: play a clip stored on the TV. Never a frozen or empty wallpaper
@@ -203,22 +208,22 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
   - [ ] Read a loop once, repeat it from a temporary copy with a size limit, so the phone's battery is spared
   - [ ] TV check: a 4K loop for an hour, then the phone leaves and comes back
 
-## 0.6 Playlists and schedules
+## 0.7 Playlists and schedules
 
-- [ ] Several stored clips, in order or at random, with the rule built for streaming in 0.5
+- [ ] Several stored clips, in order or at random, with the rule built for streaming in 0.6
 - [ ] By time of day, weekday and season
 - [ ] By Projectivy event: idle, now playing, focused app
 
-## 0.7 Clean loops
+## 0.8 Clean loops
 
 - [ ] Suggest a loop point and preview the seam
 - [ ] Optional crossfade (re-encodes)
 
-## 0.8 Backup and restore
+## 0.9 Backup and restore
 
 - [ ] The whole library in one file, to USB or the phone, and back
 
-## 0.9 Hardening
+## 0.10 Hardening
 
 - [ ] Reports in [DEVICES.md](DEVICES.md) from an Android TV or Google TV, a Fire TV, and a projector or box
 - [ ] Memory and speed on a 1 GB device
@@ -238,7 +243,7 @@ Add new ones here first; they move up when they get a version.
 - Loopivy's own dimming or colour filter for text that is hard to read over a clip
 - More languages
 - **Stream YouTube videos as wallpapers, and whole YouTube playlists**, in order or at random (owner, 2026-12-27). It uses
-  the rule for order and random from 0.5, and a clip stored on the TV plays whenever YouTube does not answer. Before it
+  the rule for order and random from 0.6, and a clip stored on the TV plays whenever YouTube does not answer. Before it
   gets a version:
   - A trial on the TV: whether Projectivy plays the addresses that a look gives, or Loopivy has to pass the video on as
     `content://`. The Overflight plugin shows that Projectivy plays videos from the web, but not that it plays these
@@ -247,7 +252,7 @@ Add new ones here first; they move up when they get a version.
     `getWallpapers()` never waits, so Loopivy has to look ahead by itself, also when its screen is closed. Weigh what
     that costs a weak TV
   - A wallpaper that repeats all day would fetch the same video again and again. Keep a temporary copy with a size limit,
-    as for the phone in 0.5
+    as for the phone in 0.6
   - A decision by the owner: today every download starts with the user's press, and a stream would start by itself.
     YouTube's terms also have to be read again for this
 
