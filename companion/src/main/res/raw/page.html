@@ -22,6 +22,9 @@
   data-gone="{{gone}}"
   data-unlinked="{{unlinked}}"
   data-wallpaper="{{wallpaper}}"
+  data-storage-clips="{{storage_clips}}"
+  data-storage-other="{{storage_other}}"
+  data-storage-free="{{storage_free}}"
   data-versions-about="{{versions_about}}"
   data-versions-full="{{versions_full}}"
   data-versions-gone="{{versions_gone}}"
@@ -120,6 +123,8 @@
       <button class="close" type="button">{{close}}</button>
     </div>
     <h2>{{on_tv}}</h2>
+    <div id="bar" aria-hidden="true"></div>
+    <p id="storage" class="hint"></p>
     <p id="on-tv-empty" class="hint">{{on_tv_empty}}</p>
     <ul id="on-tv"></ul>
     <p class="hint">{{linked}}</p>

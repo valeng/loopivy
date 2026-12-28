@@ -59,7 +59,7 @@ class Clips(
     val rescues = Rescues(store.waitingRoom, verify, findPlayable)
 
     /** Measured each time. */
-    val storage: Storage get() = store.storage()
+    override val storage: Storage get() = store.storage()
 
     override val clips: List<TvClip>
         get() = store.library.run { clips.map { TvClip(it.id, it.name, it.sizeBytes, it.id == chosenClipId) } }

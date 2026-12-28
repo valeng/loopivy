@@ -1,5 +1,6 @@
 package io.github.valeng.loopivy.companion
 
+import io.github.valeng.loopivy.core.Storage
 import java.io.IOException
 import org.json.JSONArray
 import org.json.JSONObject
@@ -103,5 +104,8 @@ internal fun List<TvClip>.toResponse(): HttpResponse = jsonResponse(
         },
     ),
 )
+
+internal fun Storage.toResponse(): HttpResponse =
+    jsonResponse(JSONObject().put("clips", clipsBytes).put("other", otherBytes).put("free", freeBytes))
 
 internal fun jsonResponse(json: Any) = HttpResponse(OK, "application/json", json.toString().toByteArray())

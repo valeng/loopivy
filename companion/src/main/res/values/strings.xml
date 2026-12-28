@@ -52,6 +52,10 @@
     <string name="page_gone">The TV is not ready. Open “Add from phone” on the TV. This page then connects by itself.</string>
     <string name="page_unlinked">This phone is not linked to the TV any more. Open “Add from phone” on the TV and scan the new code.</string>
     <string name="page_on_tv">On your TV</string>
+    <!-- How full the TV is. The page fills in a size, such as "74 MB". -->
+    <string name="page_storage_clips" formatted="false">Your clips %s</string>
+    <string name="page_storage_other" formatted="false">Everything else %s</string>
+    <string name="page_storage_free" formatted="false">Free %s</string>
     <string name="page_on_tv_empty">No clips yet.</string>
     <string name="page_wallpaper">Your wallpaper</string>
     <string name="page_linked">This phone stays linked. Keep this page or bookmark it, and open “Add from phone” on the TV to use it again.</string>

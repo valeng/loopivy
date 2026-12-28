@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import io.github.valeng.loopivy.core.ClipDraft
 import io.github.valeng.loopivy.core.ClipSource
+import io.github.valeng.loopivy.core.Storage
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -92,6 +93,8 @@ internal abstract class PhonePageFixture {
         override var facts = ""
 
         override var roomBytes = Long.MAX_VALUE
+
+        override var storage = Storage(clipsBytes = 0, freeBytes = 0, totalBytes = 0)
 
         val files = mutableMapOf<String, File>()
 

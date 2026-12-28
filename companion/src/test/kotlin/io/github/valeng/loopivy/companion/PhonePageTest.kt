@@ -3,6 +3,7 @@ package io.github.valeng.loopivy.companion
 import android.text.TextUtils
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.core.NotEnoughSpaceException
+import io.github.valeng.loopivy.core.Storage
 import java.io.IOException
 import java.net.ConnectException
 import java.net.HttpURLConnection
@@ -11,6 +12,7 @@ import java.net.Socket
 import java.net.SocketTimeoutException
 import java.net.URL
 import org.json.JSONArray
+import org.json.JSONObject
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -137,6 +139,16 @@ internal class PhonePageTest : PhonePageFixture() {
         assertEquals("<b>", clips.getJSONObject(1).getString("name"))
         assertEquals(true, clips.getJSONObject(1).getBoolean("wallpaper"))
         assertEquals(FORBIDDEN, request("GET", "clips", session = "guess").status)
+    }
+
+    @Test
+    fun `the phone sees how full the TV is`() {
+        library.storage = Storage(clipsBytes = 20, freeBytes = 30, totalBytes = 100)
+
+        val storage = JSONObject(request("GET", "storage", session = connect()).text)
+        val parts = storage.keys().asSequence().associateWith(storage::getLong)
+        assertEquals(mapOf("clips" to 20L, "other" to 50L, "free" to 30L), parts)
+        assertEquals(FORBIDDEN, request("GET", "storage", session = "guess").status)
     }
 
     @Test

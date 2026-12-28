@@ -4,6 +4,7 @@ import android.content.res.Resources
 import android.net.Uri
 import io.github.valeng.loopivy.core.ClipDraft
 import io.github.valeng.loopivy.core.ClipSource
+import io.github.valeng.loopivy.core.Storage
 import io.github.valeng.loopivy.core.VIDEO_START_BYTES
 import io.github.valeng.loopivy.core.WebLink
 import io.github.valeng.loopivy.core.clipNameOf
@@ -44,6 +45,9 @@ interface ClipTarget {
 
     /** The largest video that fits now. */
     val roomBytes: Long
+
+    /** How full the TV is now. */
+    val storage: Storage
 
     /**
      * Copies, checks and adds the clip. [onProgress] gets the bytes received so far.
@@ -166,8 +170,13 @@ internal class ClipReceiver(
         return name
     }
 
-    /** One sheet of still pictures of the video that YouTube has, or null. */
-    fun sheet(number: Int?): ByteArray? = youTubeDesk.sheet(number)
+    /** What there is to choose from, before the TV gets a clip by itself. */
+    fun show(request: HttpRequest): HttpResponse = when (request.route) {
+        "GET /stills" ->
+            youTubeDesk.sheet(request.headers["x-loopivy-sheet"]?.toIntOrNull())?.let(::pictureResponse)
+                ?: HttpResponse(NOT_FOUND)
+        else -> HttpResponse(NOT_FOUND)
+    }
 
     fun cancel() = running.cancel()
 }

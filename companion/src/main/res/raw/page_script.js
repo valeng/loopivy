@@ -43,11 +43,14 @@ async function refresh() {
   if (!used || sending) return;
   try {
     const signal = AbortSignal.timeout?.(REFRESH_MILLIS);
-    const answer = await fetch('clips', { headers: { 'X-Loopivy-Session': used }, signal });
-    const clips = answer.ok ? await answer.json() : null;
+    const [clips, storage] = await Promise.all(['clips', 'storage'].map(async (route) => {
+      const answer = await fetch(route, { headers: { 'X-Loopivy-Session': used }, signal });
+      return answer.ok ? answer.json() : null;
+    }));
     if (used !== session || sending) return;
-    if (clips) {
+    if (clips && storage) {
       showOnTv(clips);
+      showStorage(storage);
       show('add');
       return keepVideo();
     }
@@ -72,6 +75,23 @@ function showOnTv(clips) {
     return row;
   }));
   loadPictures(clips);
+}
+
+/** The same three parts as in Storage on the TV. */
+function showStorage({ clips, other, free }) {
+  const parts = [['clips', clips, texts.storageClips], ['other', other, texts.storageOther], ['free', free, texts.storageFree]];
+  at('bar').replaceChildren(...parts.map(([name, bytes]) => {
+    const part = document.createElement('div');
+    part.className = name;
+    part.style.flexGrow = bytes;
+    return part;
+  }));
+  at('storage').replaceChildren(...parts.map(([name, bytes, text]) => {
+    const part = document.createElement('span');
+    part.className = name;
+    part.textContent = text.replace('%s', sizeOf(bytes));
+    return part;
+  }));
 }
 
 const pictures = new Map(); // By clip: the address of its picture, or '' when it has none.
