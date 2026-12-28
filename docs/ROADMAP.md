@@ -198,7 +198,8 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
       on the owner's TV with a virtual drive. Still open: a real drive, and the owner's own check
 - [ ] “Report a problem” on the phone page (owner, 2026-12-28): opens a new GitHub issue with the versions, the TV, the
       browser and the errors on the page filled in. No server and no new permission. In the code since 2026-12-28, and
-      tried in Chrome with a stand-in for the TV. Still open: the check with the owner's TV and phone
+      tried in Chrome with a stand-in for the TV. The owner's TV filled in the right facts the same day, opened from the
+      laptop. Still open: the owner's check with his phone, also whether the GitHub app takes the text over
 - [ ] Network folders: the shared folders of a computer, a network drive or a router (SMB 2 and 3)
   - [x] Read them: list what a computer shares, open folders and files, as a guest or signed in. In the module `shares`,
         tested with a real file server (Samba), also one that signs and encrypts everything. Not in the app yet
