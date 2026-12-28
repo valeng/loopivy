@@ -1,18 +1,20 @@
-Loopivy 0.4 - what to try before the release
+Loopivy after 0.4.1 - what to try
 
-"loopivy-0.4-rehearsal.apk" is the real Loopivy, signed with the release key, not the debug app. It still says 0.3.0, so
-that it can update itself to 0.4.0 later. "youtube-part-rehearsal.apk" is its part for YouTube links, for the 32-bit
-Chromecast with Google TV. All of 0.4 was tried in the debug app. This checks the real one.
+"loopivy-0.4.1-debug.apk" is the debug app with typed times, and with the name and the version on the TV.
+"youtube-part.apk" is its part for YouTube links. Your clips stay as they are.
 
-S1. In platform-tools, run "Install on TV.bat". It installs both over your Loopivy 0.3.0.
-S2. Open Loopivy, the one without the DEBUG mark. Are all your clips there, and is the same one your wallpaper?
-S3. In Projectivy, with Loopivy (not debug) as the wallpaper source: does the wallpaper play on the home screen?
-S4. Open "Add from phone". On the phone, paste a link to a YouTube video that is yours or free, such as
-    https://www.youtube.com/watch?v=aqz-KE-bpKQ, read the notice and go on. The first time can take two minutes.
-S5. Choose the resolution, and drag the start and the end over the small pictures. Do they move well under your finger?
-S6. Trim opens by itself. Save, and make the clip your wallpaper. Does it look right in Projectivy?
-If the TV says that it could not do something, note its words.
-Adding the part from inside Loopivy, and an update that brings it along, can only be tried with the released 0.4.0.
+T1. In platform-tools, delete "loopivy-0.3-rehearsal.apk", "loopivy-0.4-debug.apk", "loopivy-0.4-rehearsal.apk" and
+    "youtube-part-rehearsal.apk", so that only the new one is left. Then run "Install on TV.bat".
+T2. Open the Loopivy with the DEBUG mark. Can you read "Loopivy", "Your clips" and, in the bottom right corner, the
+    version from the sofa? Is anything cut off?
+T3. Open "Add from phone". On the phone, press Trim at a clip and tap the time of the start. Do you get number keys, and is
+    the old number replaced when you type? Type minutes and seconds.
+T4. Without "Exact start", the start may go to the nearest mark and says so. Tick "Exact start": is it your time now?
+T5. Paste a link to a YouTube video, such as https://www.youtube.com/watch?v=aqz-KE-bpKQ, and type the start and the end of
+    the part. Do the small picture and the length follow?
+
+And in the real Loopivy, the one without the DEBUG mark:
+U1. Press Update and install 0.4.1. Does "Add from phone" still take YouTube links, without asking for the extra part?
 
 The steps below are for a first install, with the debug app.
 
