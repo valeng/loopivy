@@ -259,8 +259,11 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
 
 - [ ] Several stored clips, in order or at random, then start again. Random plays every clip once before any repeats. The
       rule lives in `core`, and streaming in 0.8 and 0.9 reuses it. In the code since 2026-12-29, with a screen on the TV
-  - [ ] TV check: how often Projectivy really asks. After “Update delay” and at the end of a video, one clip must follow
-        the other. Coming home from an app, or a change in Loopivy, must not skip through several
+  - [ ] TV check: how often Projectivy really asks. On the owner's TV on 2026-12-29, a playlist of two clips was made with
+        the remote. Projectivy asked once after “Make wallpaper” and Home, so nothing was skipped. Then the clips took
+        turns every 31 to 33 seconds, and once after 95. That is less than any “Update delay”, so probably it asks at the
+        end of a video, and repeats a short clip until its list of half a minute is too old. Still open: the owner's look
+        at it, at random, and with only “Update delay”
   - [ ] Playlists on the phone page. It only marks the clips that take turns so far
 - [ ] By time of day, weekday and season
 - [ ] By Projectivy event: idle, now playing, focused app

@@ -31,7 +31,7 @@
 
     <string name="playlists_title">Playlists</string>
     <string name="playlists_about">In a playlist, several clips take turns as your wallpaper. They play in order or at random, and then start again.</string>
-    <string name="playlists_timer">“Update delay” in Projectivy’s wallpaper settings is how long each clip stays.</string>
+    <string name="playlists_timer">Projectivy decides when the next clip comes: after “Update delay” in its wallpaper settings, or at the end of a video.</string>
     <string name="playlists_new">New playlist</string>
     <string name="playlist_name">Playlist %1$d</string>
     <string name="playlist_no_clips">No clips</string>
