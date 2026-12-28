@@ -5,10 +5,12 @@ import io.github.valeng.loopivy.core.FolderEntry
 import io.github.valeng.loopivy.shares.FoundComputer
 import io.github.valeng.loopivy.shares.ShareException
 import io.github.valeng.loopivy.shares.ShareProblem
+import io.github.valeng.loopivy.shares.SharedFile
 import io.github.valeng.loopivy.shares.SharedFolders
 import io.github.valeng.loopivy.shares.SignIn
 import java.io.File
 import java.io.InputStream
+import java.io.RandomAccessFile
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import org.junit.rules.TemporaryFolder
@@ -62,6 +64,17 @@ internal class FakeNetwork(private val disk: TemporaryFolder) {
             val video = File(disk.root, file.path)
             if (video.name == "Stuck.mp4") end.await() else if (video.name != "Broken.mp4") return video.inputStream()
             throw ShareException(ShareProblem.NO_ANSWER)
+        }
+
+        override fun openAnywhere(file: File): SharedFile = object : SharedFile {
+            private val video = RandomAccessFile(File(disk.root, file.path), "r")
+
+            override fun read(position: Long, buffer: ByteArray, offset: Int, length: Int): Int {
+                video.seek(position)
+                return video.read(buffer, offset, length)
+            }
+
+            override fun close() = video.close()
         }
 
         override fun close() {

@@ -48,6 +48,25 @@ class FileServerTest {
     }
 
     @Test
+    fun `a file can be read from any place in it`() {
+        val bytes = Random(1).nextBytes(3_000_001)
+        File(samba.films, "Wave.mp4").writeBytes(bytes)
+
+        samba.server().use { server ->
+            server.openAnywhere(File("Films/Wave.mp4")).use { file ->
+                for ((position, length) in listOf(2_999_990L to 100, 1_234_567L to 65_536, 0L to 8)) {
+                    val buffer = ByteArray(length + 5)
+                    val count = file.read(position, buffer, 5, length)
+                    assertEquals(minOf(length, bytes.size - position.toInt()), count)
+                    val there = bytes.copyOfRange(position.toInt(), position.toInt() + count)
+                    assertArrayEquals(there, buffer.copyOfRange(5, 5 + count))
+                }
+                assertEquals("the end", -1, file.read(bytes.size.toLong(), ByteArray(8), 0, 8))
+            }
+        }
+    }
+
+    @Test
     fun `a private folder asks a guest to sign in`() {
         samba.server().use { server ->
             assertEquals(ShareProblem.SIGN_IN_NEEDED, problemOf { server.entriesIn(File("Family")) })
@@ -77,6 +96,7 @@ class FileServerTest {
             assertEquals(ShareProblem.GONE, problemOf { server.entriesIn(File("Films/Gone")) })
             assertEquals(ShareProblem.GONE, problemOf { server.entriesIn(File("Gone")) })
             assertEquals(ShareProblem.GONE, problemOf { server.open(File("Films/Gone.mp4")) })
+            assertEquals(ShareProblem.GONE, problemOf { server.openAnywhere(File("Films/Gone.mp4")) })
         }
     }
 
@@ -112,6 +132,18 @@ class FileServerTest {
             samba.start()
 
             assertEquals(2, server.entriesIn(ROOT).size)
+        }
+    }
+
+    @Test
+    fun `a file whose server goes away gives no answer`() {
+        File(samba.films, "Wave.mp4").writeText("waves")
+        samba.server().use { server ->
+            val file = server.openAnywhere(File("Films/Wave.mp4"))
+            samba.stop()
+
+            assertEquals(ShareProblem.NO_ANSWER, problemOf { file.read(0, ByteArray(5), 0, 5) })
+            assertEquals(ShareProblem.NO_ANSWER, problemOf { file.close() })
         }
     }
 

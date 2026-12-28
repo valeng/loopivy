@@ -13,6 +13,7 @@ import com.hierynomus.smbj.auth.AuthenticationContext
 import com.hierynomus.smbj.common.SMBRuntimeException
 import com.hierynomus.smbj.session.Session
 import com.hierynomus.smbj.share.DiskShare
+import com.hierynomus.smbj.share.File as OpenFile
 import io.github.valeng.loopivy.core.FolderEntry
 import io.github.valeng.loopivy.core.isNearby
 import java.io.Closeable
@@ -42,8 +43,17 @@ public interface SharedFolders : Closeable {
 
     public fun open(file: File): InputStream
 
+    /** For a few parts of [file], such as a picture from the middle of a video. */
+    public fun openAnywhere(file: File): SharedFile
+
     /** Also ends a call or a stream that is still waiting for an answer. Talks to the network. */
     override fun close()
+}
+
+/** A file that can be read from any place in it. Every call is slow, and throws a [ShareException]. */
+public interface SharedFile : Closeable {
+    /** Returns how many bytes arrived, which can be fewer than [length], or -1 at the end of the file. */
+    public fun read(position: Long, buffer: ByteArray, offset: Int, length: Int): Int
 }
 
 /** Not a data class, so that the password cannot end up in a log. [user] can start with a domain: `HOME\anna`. */
@@ -74,16 +84,20 @@ public class FileServer(private val address: String, signIn: SignIn?, private va
     }
 
     override fun open(file: File): InputStream = explained {
-        val remote = shareOf(file).openFile(
-            file.pathInShare,
-            setOf(AccessMask.GENERIC_READ),
-            null,
-            SMB2ShareAccess.ALL,
-            SMB2CreateDisposition.FILE_OPEN,
-            null,
-        )
+        val remote = remoteOf(file)
         RemoteStream(remote.inputStream, remote)
     }
+
+    override fun openAnywhere(file: File): SharedFile = explained { RemoteFile(remoteOf(file)) }
+
+    private fun remoteOf(file: File) = shareOf(file).openFile(
+        file.pathInShare,
+        setOf(AccessMask.GENERIC_READ),
+        null,
+        SMB2ShareAccess.ALL,
+        SMB2CreateDisposition.FILE_OPEN,
+        null,
+    )
 
     override fun close(): Unit = client.close()
 
@@ -145,6 +159,13 @@ public class FileServer(private val address: String, signIn: SignIn?, private va
             super.close()
             remote.close()
         }
+    }
+
+    private inner class RemoteFile(private val remote: OpenFile) : SharedFile {
+        override fun read(position: Long, buffer: ByteArray, offset: Int, length: Int): Int =
+            explained { remote.read(buffer, position, offset, length) }
+
+        override fun close() = explained { remote.close() }
     }
 }
 
