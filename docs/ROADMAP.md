@@ -213,12 +213,15 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
   - [ ] Find computers by itself, next to the ones it knows and “Type another address”. Network drives and Macs announce themselves over mDNS
         (`_smb._tcp`). Windows does not: it answers WS-Discovery. Home network addresses only
   - [x] Remember the user name and password, encrypted with a key in the Android Keystore, with a button to forget them.
-        The Keystore itself is not in the tests on the JVM, so the TV check has to show that it remembers
+        The Keystore itself is not in the tests on the JVM. On Android 6 in the emulator it remembered a sign-in over a
+        restart, with a real Samba and the shrunk app (2026-12-28)
   - [ ] Type them on the phone as well. The phone page has no https, so the password must be encrypted before it is sent:
         with a key in the QR code, after the `#`, which a browser never sends
   - [x] Leave Bouncy Castle's data files out of the APK: nothing here reads them, and they made it 1.2 MB larger
   - [ ] TV check with a shared folder on the owner's laptop. Windows 11 refuses guests, and with a Microsoft account it
-        wants that password and not the PIN. The screen has to say so
+        wants that password and not the PIN. The screen says so. The laptop uses a VPN, which can keep the TV out.
+        Tried on the owner's TV on 2026-12-28: typing with its keyboard, waiting and an address without an answer.
+        Still open: a real folder, the sign-in and a copy
 - [ ] **Stream from the phone over Wi-Fi**, up to 4K, with a small optional phone app. Off until the user sets it up
   - [ ] Phone app: choose loops, share them in the background, show when sharing is on, stop with one press
   - [ ] Set up once: pair the phone and choose the loops to share. "Forget this phone" undoes it

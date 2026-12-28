@@ -179,7 +179,7 @@
     <string name="computer_forget_keep">Keep it</string>
     <string name="computer_forget_confirm">Forget it</string>
     <string name="computer_opening">Opening %1$s…</string>
-    <string name="computer_no_answer">%1$s does not answer. Check the address, and that the computer is on, awake and on the same network as this TV. If you typed a name, try the number instead, such as 192.168.1.20.</string>
+    <string name="computer_no_answer">%1$s does not answer. Check the address, and that the computer is on, awake and on the same network as this TV. A VPN or a firewall on the computer can be in the way. If you typed a name, try the number instead, such as 192.168.1.20.</string>
     <string name="computer_not_at_home">%1$s is not on your home network, and Loopivy opens shared folders only there.</string>
     <string name="computer_not_allowed">This user may not open the folder. Sign in as someone else, or change on the computer who may open it.</string>
     <string name="computer_sign_in_needed">%1$s asks for a user name and a password.</string>
