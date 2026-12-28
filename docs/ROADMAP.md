@@ -230,8 +230,8 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
         wants that password and not the PIN. The screen says so. The laptop uses a VPN, which can keep the TV out.
         Tried on the owner's TV on 2026-12-28: typing with its keyboard, waiting and an address without an answer. The
         shared folder on the laptop opened once Bitdefender's firewall let the TV in. “Help with shared folders” on the
-        phone page has the steps, and the TV points there. Still open: the owner's word on a copy, and on coming back
-        without a new sign-in
+        phone page has the steps, and the TV points there. The TV still knew the sign-in after an update of Loopivy.
+        Still open: the owner's word on a copy, and on the help on his phone
 - [ ] **Stream from the phone over Wi-Fi**, up to 4K, with a small optional phone app. Off until the user sets it up
   - [ ] Phone app: choose loops, share them in the background, show when sharing is on, stop with one press
   - [ ] Set up once: pair the phone and choose the loops to share. "Forget this phone" undoes it
