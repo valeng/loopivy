@@ -58,6 +58,8 @@ class Clips(
 
     val turns = Turns(context)
 
+    override val playlists = PhonePlaylists(this, context.resources)
+
     val rescues = Rescues(store.waitingRoom, verify, findPlayable)
 
     /** Measured each time. */

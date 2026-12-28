@@ -69,6 +69,26 @@ class PlaylistTest {
         assertTrue(atRandom.next(null)!!.nowId in atRandom.clipIds)
     }
 
+    @Test
+    fun `a clip goes in at the end, and out from anywhere`() {
+        assertEquals(listOf("a", "b", "c", "d"), inOrder.toggle("d").clipIds)
+        assertEquals(listOf("b", "c", "a"), inOrder.toggle("a").toggle("a").clipIds)
+    }
+
+    @Test
+    fun `a name is short enough for the title, and never empty`() {
+        assertEquals("Late", inOrder.rename("  Late ").name)
+        assertEquals("Evening", inOrder.rename("   ").name)
+        assertEquals("x".repeat(40), inOrder.rename("x".repeat(41)).name)
+    }
+
+    @Test
+    fun `a new playlist gets the first name that is free`() {
+        val library = Library(playlists = listOf(inOrder.copy(name = "List 1"), atRandom.copy(name = "List 3")))
+        assertEquals("List 2", library.newPlaylistName { "List $it" })
+        assertEquals("List 1", Library().newPlaylistName { "List $it" })
+    }
+
     private fun Playlist.nextId(round: Round) = next(round)?.nowId
 
     private fun Playlist.play(count: Int, random: Random = Random(1)): List<String> =

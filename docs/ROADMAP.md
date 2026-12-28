@@ -265,7 +265,9 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
         end of a video, and repeats a short clip until its list of half a minute is too old. With a clip of one minute it asked again
         after one minute. Still open: the owner's look
         at it, at random, and with only “Update delay”
-  - [ ] Playlists on the phone page. It only marks the clips that take turns so far
+  - [ ] Playlists on the phone page (owner, 2026-12-29). In the code since the same day, and tried in Chrome with the real
+        library behind it: quick taps, a playlist that the TV deletes meanwhile, and a TV that cannot save. The phone
+        sends one change at a time, so it never overwrites what the TV changed. Still open: the owner's phone
 - [ ] By time of day, weekday and season
 - [ ] By Projectivy event: idle, now playing, focused app
 

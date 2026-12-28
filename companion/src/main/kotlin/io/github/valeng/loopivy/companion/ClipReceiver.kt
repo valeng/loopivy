@@ -49,6 +49,8 @@ interface ClipTarget {
     /** How full the TV is now. */
     val storage: Storage
 
+    val playlists: TvPlaylists
+
     /**
      * Copies, checks and adds the clip. [onProgress] gets the bytes received so far.
      *

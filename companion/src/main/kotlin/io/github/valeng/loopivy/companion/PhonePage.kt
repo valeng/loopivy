@@ -36,6 +36,7 @@ class PhonePage(
     private val pairing = Pairing(memory)
     private val receiver = ClipReceiver(resources, target, youTube, computers, openLink) { announce() }
     private val trimDesk = TrimDesk(target)
+    private val playlistDesk = PlaylistDesk(target.playlists)
     private val signInDesk = SignInDesk(pairing::key, computers)
     private val server = LocalServer(address, ::answer)
 
@@ -80,20 +81,20 @@ class PhonePage(
         else -> HttpResponse(change(request, socket))
     }
 
-    private fun show(request: HttpRequest): HttpResponse = when (request.route) {
-        "GET /clips" -> target.clips.toResponse()
-        "GET /storage" -> target.storage.toResponse()
-        "GET /transfer" -> receiver.transfer.toResponse(target.roomBytes)
-        "GET /trim" -> trimDesk.open(request.clip)
-        "GET /sign-in" -> signInDesk.newTicket()
-        "GET /picture" -> target.pictureOf(request.clip)?.let(::pictureResponse) ?: HttpResponse(NOT_FOUND)
-        else -> receiver.show(request)
-    }
+    private fun show(request: HttpRequest): HttpResponse =
+        target.stateFor(request.route, playlistDesk) ?: when (request.route) {
+            "GET /transfer" -> receiver.transfer.toResponse(target.roomBytes)
+            "GET /trim" -> trimDesk.open(request.clip)
+            "GET /sign-in" -> signInDesk.newTicket()
+            "GET /picture" -> target.pictureOf(request.clip)?.let(::pictureResponse) ?: HttpResponse(NOT_FOUND)
+            else -> receiver.show(request)
+        }
 
     private val HttpRequest.clip get() = headers["x-loopivy-clip"].orEmpty()
 
     private fun change(request: HttpRequest, socket: Socket): Int = when (request.route) {
         "POST /clips" -> receiver.receive(request, socket)
+        "POST /playlist" -> withText(request, playlistDesk::order)
         "POST /sign-in" -> withText(request, signInDesk::take)
         "POST /youtube" -> OK.also { youTube.agree() }
         "DELETE /transfer" -> OK.also { cancelTransfer() }
@@ -112,6 +113,14 @@ class PhonePage(
         announce()
         return if (session == null) HttpResponse(FORBIDDEN) else HttpResponse(OK, body = session.toByteArray())
     }
+}
+
+/** What the page asks for every few seconds. Null for anything else. */
+private fun ClipTarget.stateFor(route: String, playlistDesk: PlaylistDesk): HttpResponse? = when (route) {
+    "GET /clips" -> clips.toResponse()
+    "GET /storage" -> storage.toResponse()
+    "GET /playlists" -> playlistDesk.list()
+    else -> null
 }
 
 internal fun pictureResponse(jpeg: ByteArray) =

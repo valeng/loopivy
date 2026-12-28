@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.valeng.loopivy.core.ClipDraft
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.DriveFolder
+import io.github.valeng.loopivy.core.Playlist
 import io.github.valeng.loopivy.core.Storage
 import java.io.File
 import java.io.FileOutputStream
@@ -102,6 +103,8 @@ internal abstract class PhonePageFixture {
 
         override var storage = Storage(clipsBytes = 0, freeBytes = 0, totalBytes = 0)
 
+        override val playlists = FakePlaylists()
+
         val files = mutableMapOf<String, File>()
 
         val pictures = mutableMapOf<String, ByteArray>()
@@ -158,6 +161,29 @@ internal abstract class PhonePageFixture {
         override fun explain(problem: IOException): String =
             (problem as? LinkException)?.problem?.name ?: (problem as? ComputerException)?.problem?.name
                 ?: problem.javaClass.simpleName
+    }
+
+    class FakePlaylists : TvPlaylists {
+        override var all: List<Playlist> = emptyList()
+
+        override var playingId: String? = null
+
+        override val newName = "Playlist 1"
+
+        var refuse: IOException? = null
+
+        override fun edit(playlist: Playlist, change: Playlist.() -> Playlist) {
+            refuse?.let { throw it }
+            all = all.filter { it.id != playlist.id } + (all.find { it.id == playlist.id } ?: playlist).change()
+        }
+
+        override fun play(playlistId: String) {
+            playingId = playlistId
+        }
+
+        override fun delete(playlistId: String) {
+            all = all.filter { it.id != playlistId }
+        }
     }
 
     class FakeComputers : HomeComputers {

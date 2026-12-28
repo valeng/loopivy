@@ -14,6 +14,22 @@ public data class Playlist(
     val isRandom: Boolean = false,
 )
 
+/** What fits in the title of a screen. */
+private const val LONGEST_NAME = 40
+
+/** Puts the clip in at the end, or takes it out. */
+public fun Playlist.toggle(clipId: String): Playlist =
+    copy(clipIds = if (clipId in clipIds) clipIds - clipId else clipIds + clipId)
+
+/** Keeps the old name when the new one is empty. */
+public fun Playlist.rename(wanted: String): Playlist = copy(name = wanted.trim().take(LONGEST_NAME).ifEmpty { name })
+
+/** The first one that no playlist has. [nameOf] makes a name from a number. */
+public fun Library.newPlaylistName(nameOf: (Int) -> String): String {
+    val taken = playlists.map(Playlist::name)
+    return generateSequence(1, Int::inc).map(nameOf).first { it !in taken }
+}
+
 /** What a playlist has played since it last started over, the newest last. Never empty. */
 public data class Round(val playlistId: String, val played: List<String>) {
     /** The clip whose turn it is. */

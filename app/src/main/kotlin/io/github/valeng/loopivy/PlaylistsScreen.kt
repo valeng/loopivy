@@ -33,7 +33,9 @@ fun PlaylistsScreen(clips: Clips, onLeave: () -> Unit) {
 
     if (isOpen && id != null) {
         BackHandler { isOpen = false }
-        PlaylistScreen(clips, changes, library.playlists.find { it.id == id } ?: newPlaylist(id, library)) {
+        // It is saved with its first clip, so opening it and going back leaves nothing behind.
+        val newPlaylist = Playlist(id, LocalResources.current.newPlaylistName(library), emptyList())
+        PlaylistScreen(clips, changes, library.playlists.find { it.id == id } ?: newPlaylist) {
             isOpen = false
         }
     } else {
@@ -42,15 +44,6 @@ fun PlaylistsScreen(clips: Clips, onLeave: () -> Unit) {
             isOpen = true
         }
     }
-}
-
-/** It is saved with its first clip, so opening it and going back leaves nothing behind. */
-@Composable
-private fun newPlaylist(id: String, library: Library): Playlist {
-    val texts = LocalResources.current
-    val names = library.playlists.map(Playlist::name)
-    val free = generateSequence(1, Int::inc).map { texts.getString(R.string.playlist_name, it) }.first { it !in names }
-    return Playlist(id, free, emptyList())
 }
 
 @Composable

@@ -19,8 +19,10 @@ let shownOnTv = '[]';
 
 function show(part, message = '') {
   at('connect').hidden = part !== 'connect';
-  at('top').hidden = part === 'add' && isTrimming();
-  at('add').hidden = part !== 'add' || isTrimming();
+  const inside = isTrimming() || isInPlaylist();
+  at('top').hidden = part === 'add' && inside;
+  at('add').hidden = part !== 'add' || inside;
+  at('playlist').hidden = part !== 'add' || !isInPlaylist();
   at('trim').hidden = part !== 'add' || !isTrimming();
   at('message').hidden = !message;
   at('message').textContent = message;
@@ -51,15 +53,16 @@ async function refresh() {
   if (!used || sending) return;
   try {
     const signal = AbortSignal.timeout?.(REFRESH_MILLIS);
-    const [clips, storage, version] = await Promise.all(['clips', 'storage', 'version'].map(async (route) => {
+    const [clips, storage, version, lists] = await Promise.all(['clips', 'storage', 'version', 'playlists'].map(async (route) => {
       const answer = await fetch(route, { headers: { 'X-Loopivy-Session': used }, signal });
       return answer.ok ? answer.json() : null;
     }));
     if (used !== session || sending) return;
     if (version !== texts.version) return location.reload(); // The TV has another version of the page after an update.
-    if (clips && storage) {
+    if (clips && storage && lists) {
       showOnTv(clips);
       showStorage(storage);
+      showPlaylists(lists);
       show('add');
       return keepVideo();
     }
@@ -125,7 +128,7 @@ async function loadPictures(clips) {
     } catch {
       break;
     }
-    document.querySelector(`[data-clip="${CSS.escape(id)}"]`)?.replaceWith(pictureOf(id));
+    document.querySelectorAll(`[data-clip="${CSS.escape(id)}"]`).forEach((picture) => picture.replaceWith(pictureOf(id)));
   }
   loadPictures.running = false;
 }

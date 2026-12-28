@@ -20,9 +20,8 @@ import io.github.valeng.loopivy.core.Playlist
 import io.github.valeng.loopivy.core.deletePlaylist
 import io.github.valeng.loopivy.core.edit
 import io.github.valeng.loopivy.core.play
-
-/** What fits in the title of the screen. */
-private const val LONGEST_NAME = 40
+import io.github.valeng.loopivy.core.rename
+import io.github.valeng.loopivy.core.toggle
 
 /** What the buttons of one playlist do. */
 private class PlaylistWays(
@@ -61,7 +60,7 @@ fun PlaylistScreen(clips: Clips, changes: LibraryChanges, playlist: Playlist, on
         when (asking) {
             null -> {}
             Asking.NAME -> NameDialog(playlist.name, onClose = { asking = null }) { name ->
-                ways.onEdit { copy(name = name) }
+                ways.onEdit { rename(name) }
             }
             Asking.DELETE -> ConfirmDialog(questionAbout(playlist)) { confirmed ->
                 asking = null
@@ -90,7 +89,7 @@ private fun ClipsToPutIn(
             else -> ClipMark.Place(index + 1)
         }
         ClipToMark(clip, pictures.small(clip), sign = null, mark, place) {
-            onEdit { copy(clipIds = if (clip.id in clipIds) clipIds - clip.id else clipIds + clip.id) }
+            onEdit { toggle(clip.id) }
         }
     }
 }
@@ -132,8 +131,7 @@ private fun PlaylistPanel(playlist: Playlist, isPlaying: Boolean, isSaved: Boole
 private fun NameDialog(old: String, onClose: () -> Unit, onName: (String) -> Unit) = PanelDialog(onClose) {
     val text = rememberTextFieldState(old)
     val save = {
-        val name = text.text.trim().take(LONGEST_NAME).toString()
-        if (name.isNotEmpty()) onName(name)
+        onName(text.text.toString())
         onClose()
     }
     TvField(

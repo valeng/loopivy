@@ -58,6 +58,23 @@
     <string name="page_storage_free" formatted="false">Free %s</string>
     <string name="page_on_tv_empty">No clips yet.</string>
     <string name="page_wallpaper">Your wallpaper</string>
+    <string name="page_playlists">Playlists</string>
+    <string name="page_playlists_hint">In a playlist, several clips take turns as your wallpaper.</string>
+    <string name="page_playlist_new">New playlist</string>
+    <string name="page_playlist_one">1 clip</string>
+    <string name="page_playlist_order">%s clips, in order</string>
+    <string name="page_playlist_random">%s clips, at random</string>
+    <string name="page_playlist_edit">Edit</string>
+    <string name="page_playlist_named">Edit “%s”</string>
+    <string name="page_playlist_name">Name of the playlist</string>
+    <string name="page_playlist_hint">Tap the clips in the order they should play. Tap again to take one out.</string>
+    <string name="page_playlist_at_random">Play at random. Each clip plays once before any repeats.</string>
+    <string name="page_playlist_play">Make wallpaper</string>
+    <string name="page_playlist_done">Done</string>
+    <string name="page_playlist_delete">Delete playlist</string>
+    <string name="page_playlist_delete_question">Delete the playlist “%s”? Its clips stay on the TV.</string>
+    <string name="page_playlist_gone">That playlist is not on the TV any more.</string>
+    <string name="page_playlist_full">The TV could not save that, so nothing was changed. It may be out of storage. Free some space on the TV and try again.</string>
     <string name="page_linked">This phone stays linked. Keep this page or bookmark it, and open “Add from phone” on the TV to use it again.</string>
     <string name="page_trim">Trim</string>
     <!-- %s is the name of the clip. For a screen reader. -->
