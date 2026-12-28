@@ -254,4 +254,6 @@ developer verification. For anything else pick the sensible default, say which, 
 - Never remove, shorten or weaken one of the owner's rules, here or in the project instructions, without saying exactly
   which one and why.
 - In every report, say whether the claude.ai project instructions need an update, and give the exact text to change.
+  Change the copy in the claude.ai project's files (`claude/loopivy-project-instructions.md`) without asking first
+  (owner, 2026-12-28). Only the owner can change the instructions field itself.
 - Report briefly: what changed, commits, test and gate results, the push, the TV check, open decisions.
