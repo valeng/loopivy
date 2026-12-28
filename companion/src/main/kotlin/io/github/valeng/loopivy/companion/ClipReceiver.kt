@@ -27,7 +27,6 @@ private const val LENGTH_REQUIRED = 411
 private const val TOO_LARGE = 413
 internal const val BAD_REQUEST = 400
 private const val MAX_TEXT_BYTES = 4_096
-private const val PERCENT = 100
 
 /** A clip as the phone shows it. */
 data class TvClip(val id: String, val name: String, val sizeBytes: Long, val isWallpaper: Boolean)
@@ -155,9 +154,7 @@ internal class ClipReceiver(
         }
     }
 
-    private fun receive(source: ClipSource) = target.add(source) {
-        running.show(Transfer.Receiving(source.name, (it * PERCENT / source.sizeBytes).toInt()))
-    }
+    private fun receive(source: ClipSource) = target.add(source) { running.received(source, it) }
 
     /** Returns what to call the clip. */
     private fun begin(givenName: String, source: Closeable): String {
@@ -189,7 +186,8 @@ private fun trimIn(text: String): Trim? = try {
     null
 }
 
-private fun checkedVideo(body: InputStream, notAVideo: () -> IOException): InputStream {
+/** The same bytes as [body]. Throws what [notAVideo] makes when they do not start like a video. */
+fun checkedVideo(body: InputStream, notAVideo: () -> IOException): InputStream {
     val start = ByteArray(VIDEO_START_BYTES)
     var length = 0
     while (length < start.size) {

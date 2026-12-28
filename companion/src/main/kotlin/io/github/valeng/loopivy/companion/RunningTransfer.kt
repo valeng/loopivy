@@ -1,5 +1,6 @@
 package io.github.valeng.loopivy.companion
 
+import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.NotEnoughSpaceException
 import java.io.Closeable
 import java.io.IOException
@@ -9,8 +10,8 @@ private const val ALL = 100
 private const val ACCEPTED = 202
 internal const val CONFLICT = 409
 
-/** The one clip that is on its way into the library, as both screens follow it. */
-internal class RunningTransfer(private val explain: (IOException) -> String, private val onChange: () -> Unit) {
+/** The one clip that is on its way into the library, as the screens follow it. */
+class RunningTransfer(private val explain: (IOException) -> String, private val onChange: () -> Unit) {
     private val busy = AtomicBoolean()
 
     /** Where the clip comes from. Closing it is what cancels. */
@@ -45,6 +46,9 @@ internal class RunningTransfer(private val explain: (IOException) -> String, pri
         val next = if (now.percent >= ALL) Transfer.Checking(now.name) else now
         if (next != latest) latest = next
     }
+
+    fun received(source: ClipSource, bytes: Long) =
+        show(Transfer.Receiving(source.name, (bytes * ALL / source.sizeBytes).toInt()))
 
     /** [add] returns what the TV changed about the clip, for the user, or null. */
     fun finish(add: () -> String?) = end {
