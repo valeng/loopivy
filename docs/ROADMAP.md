@@ -216,7 +216,7 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
         The Keystore itself is not in the tests on the JVM, so the TV check has to show that it remembers
   - [ ] Type them on the phone as well. The phone page has no https, so the password must be encrypted before it is sent:
         with a key in the QR code, after the `#`, which a browser never sends
-  - [ ] Leave Bouncy Castle's data files out of the APK: nothing here reads them, and they make it over 1 MB larger
+  - [x] Leave Bouncy Castle's data files out of the APK: nothing here reads them, and they made it 1.2 MB larger
   - [ ] TV check with a shared folder on the owner's laptop. Windows 11 refuses guests, and with a Microsoft account it
         wants that password and not the PIN. The screen has to say so
 - [ ] **Stream from the phone over Wi-Fi**, up to 4K, with a small optional phone app. Off until the user sets it up

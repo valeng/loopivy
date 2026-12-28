@@ -64,6 +64,9 @@ android {
     // from inside an APK.
     packaging.jniLibs.useLegacyPackaging = true
 
+    // Tables for signatures that shared folders never use. They would make the APK a quarter larger.
+    packaging.resources.excludes += "org/bouncycastle/**.properties"
+
     buildFeatures.compose = true
     testOptions.unitTests.isIncludeAndroidResources = true
     // Real video files.
