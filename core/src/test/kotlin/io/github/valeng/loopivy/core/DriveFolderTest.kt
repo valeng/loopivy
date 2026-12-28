@@ -75,6 +75,26 @@ class DriveFolderTest {
         assertNull(driveFolderOf(File(drive.root, "gone")))
     }
 
+    @Test
+    fun `shows a folder on another computer by the same rules`() {
+        val computer = mapOf(
+            File("Films") to
+                listOf(entry("sea.mp4", 7), entry("a.txt", 1), folder("Movies"), folder("Trips"), folder("DCIM")),
+            File("Films/Movies") to emptyList(),
+            File("Films/DCIM") to listOf(entry("DCIM/me.mp4", 1)),
+        )
+
+        val shown = driveFolderOf(File("Films"), computer::get)!!
+
+        assertEquals(listOf(File("Films/DCIM"), File("Films/Trips")), shown.folders)
+        assertEquals(listOf(DriveVideo(File("Films/sea.mp4"), 7)), shown.videos)
+        assertNull(driveFolderOf(File("Gone"), computer::get))
+    }
+
+    private fun entry(path: String, sizeBytes: Long) = FolderEntry(File("Films", path), isFolder = false, sizeBytes)
+
+    private fun folder(path: String) = FolderEntry(File("Films", path), isFolder = true, sizeBytes = 0)
+
     private fun folders(vararg names: String) = names.forEach { File(drive.root, it).mkdir() }
 
     private fun files(vararg names: String) = names.forEach { File(drive.root, it).createNewFile() }
