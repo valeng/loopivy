@@ -14,6 +14,7 @@ internal class WebPage(resources: Resources, target: ClipTarget) {
             "GET /time.js" to HttpResponse(OK, "text/javascript", resources.readRaw(R.raw.time_script)),
             "GET /trim.js" to HttpResponse(OK, "text/javascript", resources.readRaw(R.raw.trim_script)),
             "GET /excerpt.js" to HttpResponse(OK, "text/javascript", resources.readRaw(R.raw.excerpt_script)),
+            "GET /cipher.js" to HttpResponse(OK, "text/javascript", resources.readRaw(R.raw.cipher_script)),
             "GET /network.js" to HttpResponse(OK, "text/javascript", resources.readRaw(R.raw.network_script)),
             "GET /mark.svg" to HttpResponse(OK, "image/svg+xml", resources.readRaw(R.raw.mark)),
             "GET /screen.svg" to HttpResponse(OK, "image/svg+xml", resources.readRaw(R.raw.screen)),

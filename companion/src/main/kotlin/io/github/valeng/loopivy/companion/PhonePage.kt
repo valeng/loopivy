@@ -43,8 +43,8 @@ class PhonePage(
 
     val state: PhonePageState get() = PhonePageState(pairing.code, pairing.knowsPhone, receiver.transfer)
 
-    /** For the QR code. A browser never sends the part after # over the network. */
-    fun urlWith(code: String): String = "$url#$code"
+    /** For the QR code. A browser never sends the part after #. The page then sends the code, but not the key. */
+    fun urlWith(code: String): String = "$url#$code.${pairing.newKey}"
 
     init {
         server.start()

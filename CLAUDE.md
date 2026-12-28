@@ -55,6 +55,7 @@ In priority order. The reference's behaviour is in brackets.
 the last released library format.
 Push only if the script passes. A tool that fails or is missing counts as not passed.
 The tests of `shares` start a real file server: `apt-get install samba` first, in every new session.
+The test of the phone page's cipher runs its script in Node.js, which the cloud session has.
 
 One test: `./gradlew :core:test --tests '*SetupStepTest'` (Android modules: `testDebugUnitTest`).
 

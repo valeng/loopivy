@@ -5,12 +5,13 @@ const at = (id) => document.getElementById(id);
 
 /** Kept in the browser, so that this phone stays linked to the TV. */
 const saved = {
-  get session() { try { return localStorage.getItem('session') || ''; } catch { return ''; } },
-  set session(value) { try { localStorage.setItem('session', value); } catch { /* A private tab: scan again. */ } },
+  read(name) { try { return localStorage.getItem(name) || ''; } catch { return ''; } },
+  write(name, value) { try { localStorage.setItem(name, value); } catch { /* A private tab: scan again. */ } },
 };
 const REFRESH_MILLIS = 3000;
 const MAX_MISSED = 10;
-let session = saved.session;
+let session = saved.read('session');
+let key = saved.read('key'); // For what only the TV may read. It came with the QR code and is never sent.
 let request = null; // The upload that is running.
 let cancelled = false;
 let sending = false;
@@ -25,12 +26,19 @@ function show(part, message = '') {
   at('message').textContent = message;
 }
 
-async function connect(code) {
+function link(newSession, newKey) {
+  session = newSession;
+  key = newKey;
+  saved.write('session', session);
+  saved.write('key', key);
+}
+
+/** A code that the user typed comes without a key. */
+async function connect(code, newKey = '') {
   try {
     const answer = await fetch('session', { method: 'POST', headers: { 'X-Loopivy-Code': code.replace(/[^a-z0-9]/gi, '') } });
     if (!answer.ok) return show('connect', texts.codeWrong);
-    session = await answer.text();
-    saved.session = session;
+    link(await answer.text(), newKey);
     await refresh();
   } catch {
     show('connect', texts.unlinked);
@@ -54,8 +62,7 @@ async function refresh() {
       show('add');
       return keepVideo();
     }
-    session = '';
-    saved.session = '';
+    link('', '');
     show('connect', texts.unlinked);
   } catch {
     if (used === session && !sending) show('away', texts.gone);
@@ -383,12 +390,12 @@ function fillReport() {
 document.querySelectorAll('#report summary, #report-write').forEach((part) => part.addEventListener('click', fillReport));
 window.addEventListener('beforeunload', (event) => { if (request) event.preventDefault(); });
 
-/** The QR code opens the page with the code after the #. It works once, so it does not stay in the address. */
+/** The QR code opens the page with the code and the key after the #. They do not stay in the address. */
 async function start() {
-  const code = location.hash.slice(1);
+  const [code, newKey] = location.hash.slice(1).split('.');
   if (code) {
     history.replaceState(null, '', location.pathname);
-    return connect(code);
+    return connect(code, newKey);
   }
   if (!session) return show('connect');
   await refresh();

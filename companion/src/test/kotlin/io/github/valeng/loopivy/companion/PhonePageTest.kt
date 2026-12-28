@@ -16,6 +16,7 @@ import org.json.JSONObject
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -38,7 +39,7 @@ internal class PhonePageTest : PhonePageFixture() {
         assertTrue(answer.header("Content-Security-Policy").contains("script-src 'self'"))
         assertEquals("no-store", answer.header("Cache-Control"))
         assertEquals("text/css; charset=utf-8", request("GET", "page.css").header("Content-Type"))
-        for (script in listOf("page.js", "time.js", "trim.js", "excerpt.js", "network.js")) {
+        for (script in listOf("page.js", "time.js", "trim.js", "excerpt.js", "cipher.js", "network.js")) {
             assertTrue(answer.text, answer.text.contains("src=\"$script\""))
             assertEquals("text/javascript; charset=utf-8", request("GET", script).header("Content-Type"))
         }
@@ -83,9 +84,16 @@ internal class PhonePageTest : PhonePageFixture() {
     }
 
     @Test
-    fun `the QR address carries the code where browsers do not send it`() {
-        assertEquals("/", URL(page.urlWith("ABCD2345")).path)
-        assertEquals("ABCD2345", URL(page.urlWith("ABCD2345")).ref)
+    fun `the QR address carries the code and the key where browsers do not send them`() {
+        val address = URL(page.urlWith("ABCD2345"))
+        assertEquals("/", address.path)
+        assertEquals("ABCD2345", address.ref.substringBefore('.'))
+
+        val key = address.ref.substringAfter('.')
+        val other = URL(pageFor {}.use { it.urlWith("ABCD2345") })
+        assertNotEquals("each code has its own", key, other.ref.substringAfter('.'))
+        connect()
+        assertEquals(key, memory.key)
     }
 
     @Test

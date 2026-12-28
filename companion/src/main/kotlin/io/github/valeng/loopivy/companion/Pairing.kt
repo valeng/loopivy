@@ -17,6 +17,9 @@ private const val MAX_WRONG_TRIES = 10
 interface PhoneMemory {
     /** Recognises the linked phone, without being its secret. Null when there is none. */
     var phone: String?
+
+    /** The key of the linked phone. Null when there is none, or when the TV cannot keep it safely. Slow. */
+    var key: String?
 }
 
 /**
@@ -26,10 +29,22 @@ interface PhoneMemory {
 internal class Pairing(private val memory: PhoneMemory) {
     private var wrongTries = 0
 
+    /** Some TVs cannot keep the key. There it lasts until the page closes. */
+    private var claimedKey: String? = null
+
     /** Null once a phone is connected. */
     var code: String? = newSecret(CODE_LENGTH)
         private set
         @Synchronized get
+
+    /** Goes with the [code] in the QR code. A phone whose user typed the code does not have it. */
+    var newKey: String = newKey()
+        private set
+        @Synchronized get
+
+    /** Opens what the linked phone encrypts. Null when no phone can have it. Slow. */
+    val key: String?
+        @Synchronized get() = claimedKey ?: memory.key
 
     val knowsPhone: Boolean get() = memory.phone != null
 
@@ -38,6 +53,8 @@ internal class Pairing(private val memory: PhoneMemory) {
     fun claim(attempt: String): String? {
         if (matches(code, attempt.filterNot(Char::isWhitespace).uppercase())) {
             code = null
+            claimedKey = newKey
+            memory.key = newKey
             return newSecret(SECRET_LENGTH).also { memory.phone = fingerprint(it) }
         }
         wrongTries++
@@ -49,6 +66,8 @@ internal class Pairing(private val memory: PhoneMemory) {
     @Synchronized
     fun renew() {
         memory.phone = null
+        memory.key = null
+        claimedKey = null
         changeCode()
     }
 
@@ -63,6 +82,7 @@ internal class Pairing(private val memory: PhoneMemory) {
     private fun changeCode() {
         wrongTries = 0
         code = newSecret(CODE_LENGTH)
+        newKey = newKey()
     }
 }
 

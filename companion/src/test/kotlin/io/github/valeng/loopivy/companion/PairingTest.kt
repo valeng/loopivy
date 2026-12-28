@@ -86,6 +86,41 @@ class PairingTest {
     }
 
     @Test
+    fun `the key from the QR code stays with the phone until another one takes over`() {
+        assertNull("no phone is linked", pairing.key)
+        val key = pairing.newKey
+        val session = pairing.claim(pairing.code!!)!!
+        assertEquals(key, pairing.key)
+
+        val nextTime = Pairing(memory).apply { admits(session) }
+        assertNotEquals("each code has its own", key, nextTime.newKey)
+        assertEquals(key, nextTime.key)
+        val newKey = nextTime.newKey
+        nextTime.claim(nextTime.code.orEmpty())
+        assertEquals("the code was not needed", key, nextTime.key)
+
+        nextTime.renew()
+        assertNull(nextTime.key)
+        assertNotEquals(newKey, nextTime.newKey)
+    }
+
+    /** Some cheap boxes cannot keep a secret. There the phone scans again next time. */
+    @Test
+    fun `a TV that cannot keep the key has it as long as the page is open`() {
+        val forgetful = object : PhoneMemory by memory {
+            override var key: String?
+                get() = null
+                set(_) = Unit
+        }
+        val open = Pairing(forgetful)
+        val key = open.newKey
+        open.claim(open.code!!)
+
+        assertEquals(key, open.key)
+        assertNull(Pairing(forgetful).key)
+    }
+
+    @Test
     fun `a new code locks the old phone out`() {
         val session = pairing.claim(pairing.code!!)!!
         pairing.renew()
@@ -97,4 +132,5 @@ class PairingTest {
 
 internal class FakeMemory : PhoneMemory {
     override var phone: String? = null
+    override var key: String? = null
 }

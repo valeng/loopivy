@@ -23,6 +23,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - “Order by name” in Storage on the TV, and back to “Order by size”.
 
 ### Changed
+- The QR code on the TV also gives your phone a key, for encrypting what only your TV may read. A phone that was linked
+  before scans the code once more for that: choose “Connect another phone” on the TV.
 - “Add from phone” under the clips is now behind “Add a clip”, next to “Add from USB” and “Add from
   network”.
 

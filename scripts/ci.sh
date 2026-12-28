@@ -13,6 +13,8 @@ esac
 
 # The tests of shared folders use a real file server.
 command -v smbd >/dev/null || { echo "Missing: Samba. Install it with: apt-get install samba" >&2; exit 1; }
+# The test of the phone page's cipher runs its script.
+command -v node >/dev/null || { echo "Missing: Node.js. See https://nodejs.org/en/download" >&2; exit 1; }
 
 scripts/quality_gates.sh
 
