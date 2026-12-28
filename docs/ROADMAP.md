@@ -230,7 +230,8 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
         once more. Without https, browsers leave out `crypto.subtle`, so the cipher (AES-GCM) is in the page, and a test
         in Node compares it with the one of the TV. Each sign-in works once, so a recorded one is worth nothing. This
         keeps out who listens on the Wi-Fi, but not who can change the page on its way to the phone: only https could.
-        In the code since 2026-12-28. Still open: the owner's TV, also whether it still has the key after a restart
+        In the code since 2026-12-28. The QR code on the owner's TV has the key, and is still readable at a quarter of
+        its size. Still open: a sign-in from the owner's phone, also after a restart of the TV
   - [ ] Find computers by itself, next to the ones it knows and “Type another address”, for the TV and the phone page.
         Network drives and Macs announce themselves over mDNS (`_smb._tcp`). Windows does not: it answers WS-Discovery.
         Home network addresses only
