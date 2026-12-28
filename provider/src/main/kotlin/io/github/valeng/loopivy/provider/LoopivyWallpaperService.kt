@@ -4,11 +4,15 @@ import android.app.Service
 import android.content.Intent
 import android.os.Binder
 import android.os.IBinder
+import android.util.Log
 import tv.projectivy.plugin.wallpaperprovider.api.Event
 import tv.projectivy.plugin.wallpaperprovider.api.IWallpaperProviderService
 import tv.projectivy.plugin.wallpaperprovider.api.Wallpaper
 
 const val PROJECTIVY_PACKAGE: String = "com.spocky.projengmenu"
+
+/** Enough of a clip's id to tell it from the others. */
+private const val ID_START = 8
 
 /** Answers Projectivy's requests. Every call must stay light: local state only. */
 class LoopivyWallpaperService : Service() {
@@ -20,7 +24,10 @@ class LoopivyWallpaperService : Service() {
          * would pick at random.
          */
         override fun getWallpapers(event: Event?): List<Wallpaper> = forProjectivy {
-            listOfNotNull((application as PlayingClipSource).nextClip()?.let(application::wallpaperOf))
+            val clip = (application as PlayingClipSource).nextClip()
+            // For a report about clips that change too often or never. A clip's name is private, its file is not.
+            Log.i("Loopivy", "Projectivy asked (${event?.eventType}) and gets ${clip?.file?.name?.take(ID_START)}")
+            listOfNotNull(clip?.let(application::wallpaperOf))
         }
 
         override fun getPreferences(): String = forProjectivy { "" }

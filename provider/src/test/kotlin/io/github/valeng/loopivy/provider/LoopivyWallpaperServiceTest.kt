@@ -23,6 +23,7 @@ import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowBinder
+import org.robolectric.shadows.ShadowLog
 import tv.projectivy.plugin.wallpaperprovider.api.Event
 import tv.projectivy.plugin.wallpaperprovider.api.IWallpaperProviderService
 import tv.projectivy.plugin.wallpaperprovider.api.WallpaperType
@@ -77,6 +78,16 @@ class LoopivyWallpaperServiceTest {
         assertEquals("content", uri.scheme)
         assertArrayEquals(clip.readBytes(), app.contentResolver.openInputStream(uri)!!.use { it.readBytes() })
         assertEquals(listOf(Grant(PROJECTIVY_PACKAGE, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)), app.grants)
+    }
+
+    @Test
+    fun `the log tells which clip Projectivy got, but not its name`() {
+        chooseClip()
+        callFrom(PROJECTIVY_PACKAGE)
+        bind().getWallpapers(Event.TimeElapsed)
+
+        val line = ShadowLog.getLogsForTag("Loopivy").single().msg
+        assertEquals("Projectivy asked (1) and gets some-id", line)
     }
 
     @Test
