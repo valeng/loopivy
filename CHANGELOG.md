@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-28
+
 ### Changed
 - YouTube links are found much sooner: in about 5 seconds instead of 18 on a Chromecast with Google TV. The slow part,
   up to two minutes, now starts when you open “Add from phone”, and is done once for all links. For that, the TV asks
