@@ -177,6 +177,8 @@ The owner chose yt-dlp on 2026-12-27, through `youtubedl-android` (GPL-3.0), and
 - [ ] **Next:** show the version of Loopivy where it is easy to see (owner, 2026-12-28: maybe in the bottom right corner).
       On "Your clips" that corner is free, next to the buttons. Small, in the colour of the hints, inside the overscan margin,
       and not something that the remote stops on. Today only "Update" names the version
+- [ ] **Next:** the name "Loopivy" at the top, next to the icon (owner, 2026-12-28). Now the title of the screen stands there,
+      such as "Your clips" or "Storage". Keep that title readable from the sofa, and the same on every screen
 - [ ] Check on the owner's TV, once 0.4.0 is out: adding the part from GitHub, and an update that brings it along. The debug
       app cannot do either, because the parts on GitHub only fit the release
 
