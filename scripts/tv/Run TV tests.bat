@@ -104,6 +104,14 @@ if "%STEP%"=="overflight" if "%ARG%"=="store" adb -s "%TV%" shell am start -a an
 if "%STEP%"=="overflight" if "%ARG%"=="settings" adb -s "%TV%" shell am start -n tv.projectivy.plugin.wallpaperprovider.overflight/.SettingsActivity
 rem Types the address of hdr.m3u over what is in the text field that is open.
 if "%STEP%"=="overflight" if "%ARG%"=="source" adb -s "%TV%" shell "input keycombination 113 29; input keyevent 67; input text https://raw.githubusercontent.com/valeng/loopivy/main/scripts/tv/hdr.m3u"
+rem What is plugged in, the drives that the TV sees, and how many videos Android has found on each. No names of files.
+if "%STEP%"=="drives" adb -s "%TV%" shell "dumpsys usb; ls /sys/bus/usb/devices; grep . /sys/bus/usb/devices/*/product; cat /proc/filesystems; sm list-volumes all; dumpsys mount | grep -E 'DiskInfo|VolumeInfo|mountFlags|fsType|path='; ls -l /storage; content query --uri content://media/external/video/media --projection volume_name | awk '{print $3}' | sort | uniq -c" > "%OUT%\%ARG%.txt" 2>&1
+rem A test drive inside the TV, for when there is no real one: "disk on" and "disk off". See disk.sh.
+if "%STEP%"=="disk" (
+  adb -s "%TV%" push disk.sh /data/local/tmp/disk.sh
+  if "%ARG%"=="on" adb -s "%TV%" push test-drive /data/local/tmp/
+  adb -s "%TV%" shell sh /data/local/tmp/disk.sh %ARG%
+)
 rem Why Android ended Loopivy, the newest end first, and how much memory the TV has.
 if "%STEP%"=="ends" adb -s "%TV%" shell "dumpsys activity exit-info %APP%; cat /proc/meminfo" > "%OUT%\%ARG%.txt"
 exit /b 0
