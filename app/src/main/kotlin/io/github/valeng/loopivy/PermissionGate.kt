@@ -12,7 +12,7 @@ import android.provider.Settings
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts.RequestPermission
-import androidx.annotation.RequiresApi
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,62 +26,77 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 /** The first Android that asks the user before an app may talk to the home network. */
 private const val ASKS_FOR_LOCAL_NETWORK = 37
 
+/** What a screen says about the permission that it needs. */
+private class PermissionWords(
+    @StringRes val title: Int,
+    @StringRes val why: Int,
+    @StringRes val refused: Int,
+    /** For when only the settings of the TV can help. */
+    @StringRes val blocked: Int,
+)
+
+private val NETWORK_WORDS = PermissionWords(
+    title = R.string.phone_title,
+    why = R.string.network_why,
+    refused = R.string.network_refused,
+    blocked = R.string.network_blocked,
+)
+
 /** Shows [content] once Loopivy may use the home network. Before Android 17 that is always. */
 @Composable
-fun LocalNetworkGate(content: @Composable () -> Unit) {
-    if (Build.VERSION.SDK_INT < ASKS_FOR_LOCAL_NETWORK) content() else AskForLocalNetwork(content)
-}
+fun LocalNetworkGate(content: @Composable () -> Unit) =
+    if (Build.VERSION.SDK_INT < ASKS_FOR_LOCAL_NETWORK) {
+        content()
+    } else {
+        PermissionGate(Manifest.permission.ACCESS_LOCAL_NETWORK, NETWORK_WORDS, content)
+    }
 
-@RequiresApi(ASKS_FOR_LOCAL_NETWORK)
+/** Asks when it opens, and shows [content] after a yes. */
 @Composable
-private fun AskForLocalNetwork(content: @Composable () -> Unit) {
+private fun PermissionGate(permission: String, words: PermissionWords, content: @Composable () -> Unit) {
     val context = LocalContext.current
     val activity = LocalActivity.current
-    var allowed by remember { mutableStateOf(context.mayUseLocalNetwork()) }
+    var allowed by remember { mutableStateOf(context.has(permission)) }
     var refused by remember { mutableStateOf(false) }
     val request = rememberLauncherForActivityResult(RequestPermission()) {
         allowed = it
         refused = !it
     }
-    val ask = { request.launch(Manifest.permission.ACCESS_LOCAL_NETWORK) }
+    val ask = { request.launch(permission) }
 
     LaunchedEffect(Unit) { if (!allowed) ask() }
     // The user may come back from the settings.
     LifecycleResumeEffect(Unit) {
-        allowed = context.mayUseLocalNetwork()
+        allowed = context.has(permission)
         onPauseOrDispose { }
     }
 
     if (allowed) {
         content()
     } else {
-        TvScreen(stringResource(R.string.phone_title)) {
+        TvScreen(stringResource(words.title)) {
             // Until the answer, Android's own question is in front of this.
             if (refused) {
-                Refused(canAskAgain = activity?.canAskForLocalNetwork() == true, onAsk = ask, context::openAppSettings)
+                Refused(words, activity?.canAskFor(permission) == true, onAsk = ask, context::openAppSettings)
             } else {
-                BodyText(stringResource(R.string.network_why))
+                BodyText(stringResource(words.why))
             }
         }
     }
 }
 
 @Composable
-private fun Refused(canAskAgain: Boolean, onAsk: () -> Unit, onSettings: () -> Unit) =
+private fun Refused(words: PermissionWords, canAskAgain: Boolean, onAsk: () -> Unit, onSettings: () -> Unit) =
     if (canAskAgain) {
-        Message(R.string.network_refused, R.string.network_ask_again, onAsk)
+        Message(words.refused, R.string.permission_ask_again, onAsk)
     } else {
-        Message(R.string.network_blocked, R.string.network_open_settings, onSettings)
+        Message(words.blocked, R.string.permission_open_settings, onSettings)
     }
 
-@RequiresApi(ASKS_FOR_LOCAL_NETWORK)
-private fun Context.mayUseLocalNetwork() =
-    checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED
+private fun Context.has(permission: String) = checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
 /** False after two refusals. Android then answers "no" without asking the user. */
-@RequiresApi(ASKS_FOR_LOCAL_NETWORK)
-private fun Activity.canAskForLocalNetwork() =
-    shouldShowRequestPermissionRationale(Manifest.permission.ACCESS_LOCAL_NETWORK)
+private fun Activity.canAskFor(permission: String) = shouldShowRequestPermissionRationale(permission)
 
 private fun Context.openAppSettings() = try {
     startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))

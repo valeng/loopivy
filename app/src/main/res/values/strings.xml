@@ -141,9 +141,9 @@
 
     <string name="network_why">Loopivy needs your permission to reach phones on your home network.</string>
     <string name="network_refused">Your phone can only send videos when Loopivy may use the home network. Loopivy talks to your phone and to nothing else there.</string>
-    <string name="network_ask_again">Ask again</string>
+    <string name="permission_ask_again">Ask again</string>
     <string name="network_blocked">Your phone can only send videos when Loopivy may use the home network. On the TV, open Settings → Apps → Loopivy → Permissions and allow it, then come back.</string>
-    <string name="network_open_settings">Open settings</string>
+    <string name="permission_open_settings">Open settings</string>
 
     <string name="update_title">Update</string>
     <string name="update_idle">Loopivy looks for a new version on GitHub only when you press the button.</string>

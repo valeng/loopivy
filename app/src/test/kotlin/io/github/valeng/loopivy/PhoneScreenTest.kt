@@ -273,7 +273,7 @@ class PhoneScreenTest {
             it.activityResultRegistry.dispatchResult(asked.requestCode, Activity.RESULT_OK, no)
         }
         compose.text(R.string.network_blocked).assertIsDisplayed()
-        compose.press(R.string.network_open_settings)
+        compose.press(R.string.permission_open_settings)
         val settings = shadowOf(app).nextStartedActivity
         assertEquals(Uri.parse("package:${app.packageName}"), settings.data)
 
