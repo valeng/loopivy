@@ -83,6 +83,20 @@ internal class PhonePageTest : PhonePageFixture() {
         assertFalse("every text is filled in", page.contains("{{"))
     }
 
+    /** A phone can keep the page open while the TV gets an update. */
+    @Test
+    fun `an open page can see that the TV has another version of it`() {
+        val shown = versionIn(request("GET", "").text)
+        assertEquals("\"$shown\"", request("GET", "version").text)
+        page.close()
+
+        pageFor {}.use { assertEquals("the same page", shown, versionIn(URL(it.url).readText())) }
+        library.facts = "Loopivy 9.9.9"
+        pageFor {}.use { assertNotEquals(shown, versionIn(URL(it.url).readText())) }
+    }
+
+    private fun versionIn(html: String) = Regex("""data-version="(\w{64})"""").find(html)?.groupValues?.get(1)
+
     @Test
     fun `the QR address carries the code and the key where browsers do not send them`() {
         val address = URL(page.urlWith("ABCD2345"))

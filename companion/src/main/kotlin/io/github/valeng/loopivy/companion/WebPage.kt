@@ -2,23 +2,35 @@ package io.github.valeng.loopivy.companion
 
 import android.content.res.Resources
 import android.text.TextUtils
+import org.json.JSONObject
+
+private const val SCRIPT = "text/javascript"
+private const val PICTURE = "image/svg+xml"
+
+/** What `page.html` loads, by name: the type and the file. */
+private val PARTS = mapOf(
+    "page.css" to ("text/css" to R.raw.page_style),
+    "page.js" to (SCRIPT to R.raw.page_script),
+    "time.js" to (SCRIPT to R.raw.time_script),
+    "trim.js" to (SCRIPT to R.raw.trim_script),
+    "excerpt.js" to (SCRIPT to R.raw.excerpt_script),
+    "cipher.js" to (SCRIPT to R.raw.cipher_script),
+    "network.js" to (SCRIPT to R.raw.network_script),
+    "mark.svg" to (PICTURE to R.raw.mark),
+    "screen.svg" to (PICTURE to R.raw.screen),
+)
 
 /** The page that the phone sees. All of it comes from the TV, in the TV's language. */
 internal class WebPage(resources: Resources, target: ClipTarget) {
     /** Made for the first phone that asks, which is never on the main thread. */
     private val files by lazy {
-        mapOf(
-            "GET /" to HttpResponse(OK, "text/html", withTexts(resources, target).toByteArray()),
-            "GET /page.css" to HttpResponse(OK, "text/css", resources.readRaw(R.raw.page_style)),
-            "GET /page.js" to HttpResponse(OK, "text/javascript", resources.readRaw(R.raw.page_script)),
-            "GET /time.js" to HttpResponse(OK, "text/javascript", resources.readRaw(R.raw.time_script)),
-            "GET /trim.js" to HttpResponse(OK, "text/javascript", resources.readRaw(R.raw.trim_script)),
-            "GET /excerpt.js" to HttpResponse(OK, "text/javascript", resources.readRaw(R.raw.excerpt_script)),
-            "GET /cipher.js" to HttpResponse(OK, "text/javascript", resources.readRaw(R.raw.cipher_script)),
-            "GET /network.js" to HttpResponse(OK, "text/javascript", resources.readRaw(R.raw.network_script)),
-            "GET /mark.svg" to HttpResponse(OK, "image/svg+xml", resources.readRaw(R.raw.mark)),
-            "GET /screen.svg" to HttpResponse(OK, "image/svg+xml", resources.readRaw(R.raw.screen)),
-        )
+        val html = withTexts(resources, target)
+        val parts = PARTS.mapValues { (_, part) -> resources.readRaw(part.second) }
+        // Changes with every part. An open page compares it with its own, and loads again after an update of the TV.
+        val version = hashOf(parts.values.fold(html.toByteArray(), ByteArray::plus))
+        parts.map { (name, bytes) -> "GET /$name" to HttpResponse(OK, PARTS.getValue(name).first, bytes) }.toMap() +
+            ("GET /" to HttpResponse(OK, "text/html", html.replace("{{version}}", version).toByteArray())) +
+            ("GET /version" to jsonResponse(JSONObject.quote(version)))
     }
 
     /** Null for anything that is not part of the page itself. */

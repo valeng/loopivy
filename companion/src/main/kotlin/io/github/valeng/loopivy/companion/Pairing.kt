@@ -92,8 +92,10 @@ internal fun newSecret(length: Int): String =
     String(CharArray(length) { CODE_LETTERS[random.nextInt(CODE_LETTERS.length)] })
 
 /** The secret is long and random, so a plain hash cannot be turned back. */
-private fun fingerprint(secret: String): String =
-    MessageDigest.getInstance("SHA-256").digest(secret.toByteArray()).joinToString("") { "%02x".format(it) }
+private fun fingerprint(secret: String): String = hashOf(secret.toByteArray())
+
+internal fun hashOf(bytes: ByteArray): String =
+    MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 
 /** Takes as long for a wrong first letter as for a wrong last one. */
 internal fun matches(secret: String?, attempt: String) =

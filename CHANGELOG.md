@@ -29,6 +29,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   network”.
 
 ### Fixed
+- After an update of Loopivy on the TV, a phone page that was still open kept showing the old version. It now loads the
+  new one by itself.
 - After a video arrived from the phone, the TV hung up without an answer. The phone page asked again and showed the right
   result, so it only cost a moment.
 

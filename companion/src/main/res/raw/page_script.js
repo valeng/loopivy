@@ -51,11 +51,12 @@ async function refresh() {
   if (!used || sending) return;
   try {
     const signal = AbortSignal.timeout?.(REFRESH_MILLIS);
-    const [clips, storage] = await Promise.all(['clips', 'storage'].map(async (route) => {
+    const [clips, storage, version] = await Promise.all(['clips', 'storage', 'version'].map(async (route) => {
       const answer = await fetch(route, { headers: { 'X-Loopivy-Session': used }, signal });
       return answer.ok ? answer.json() : null;
     }));
     if (used !== session || sending) return;
+    if (version !== texts.version) return location.reload(); // The TV has another version of the page after an update.
     if (clips && storage) {
       showOnTv(clips);
       showStorage(storage);
