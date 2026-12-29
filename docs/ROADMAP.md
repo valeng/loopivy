@@ -7,7 +7,6 @@ when its tests pass **and** the TV check is confirmed.
 
 | Decision | Needed before | Recommendation |
 |---|---|---|
-| May a YouTube stream start by itself? Today every download starts with the user's press | 0.8 | Read YouTube's terms again first. If the answer is yes: only for videos and playlists that the user turned on for it, after the notice about rights |
 | Android developer verification (on hold since 2026-12-24) | The first public APK | Full account, $25. See below |
 
 ## 0.0 Skeleton (now)
@@ -16,7 +15,7 @@ when its tests pass **and** the TV check is confirmed.
 - [x] Projectivy plugin service that refuses other callers
 - [x] First-start setup screen
 - [ ] TV check: installs, setup screen works with the remote, Projectivy lists Loopivy
-- [ ] Compose 1.13 and newer needs Android 7. Stay on 1.12 while Projectivy supports Android 6, and look again at 0.12
+- [ ] Compose 1.13 and newer needs Android 7. Stay on 1.12 while Projectivy supports Android 6, and look again at 0.11
 
 ## 0.1 A clip plays
 
@@ -258,7 +257,7 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
 ## 0.7 Playlists and schedules
 
 - [ ] Several stored clips, in order or at random, then start again. Random plays every clip once before any repeats. The
-      rule lives in `core`, and streaming in 0.8 and 0.9 reuses it. In the code since 2026-12-29, with a screen on the TV
+      rule lives in `core`, and playing from elsewhere in 0.8 reuses it. In the code since 2026-12-29, with a screen on the TV
   - [ ] TV check: how often Projectivy really asks. On the owner's TV on 2026-12-29, a playlist of two clips was made with
         the remote. Projectivy asked once after “Make wallpaper” and Home, so nothing was skipped. Then the clips took
         turns every 31 to 33 seconds, and once after 95. That is less than any “Update delay”, so probably it asks at the
@@ -302,26 +301,37 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
 - [x] Released as 0.7.0 on 2026-12-29, when the owner said so after the list of what to try. He did not report on each
       point, so what has no tick above stays open
 
-## 0.8 YouTube videos as wallpapers
+## 0.7.1 A safety net under the library
 
-- [ ] **Stream YouTube videos as wallpapers, and whole YouTube playlists** (owner, 2026-12-27). Only with the part for
-      YouTube links, and off until the user sets it up
-  - [ ] Before any code: the owner's decision about a stream that starts by itself (the table at the top), with YouTube's
-        terms read again for it
-  - [ ] Trial on the TV: whether Projectivy plays the addresses that a look gives, or Loopivy has to pass the video on as
-        `content://`. The Overflight plugin shows that Projectivy plays videos from the web, but not that it plays these
-  - [ ] Play a playlist in order or at random, with the rule built for the playlists in 0.7. A video that needs a sign-in,
-        or is closed for an age or a region, is left out and never worked around
-  - [ ] Look ahead, also when Loopivy's screen is closed, because `getWallpapers()` never waits. The addresses expire after
-        some hours, and a new look takes about 25 seconds, or 100 after YouTube changes its player, unless the program for
-        looks stays open. Weigh what that costs a weak TV
-  - [ ] A temporary copy with a size limit, because a wallpaper that repeats all day would fetch the same video again and
-        again. It never pushes out a clip of the library
-  - [ ] YouTube does not answer: play a clip stored on the TV. Never a frozen or empty wallpaper
-  - [ ] TV check: a playlist for some hours, past the time when the addresses expire, and then without the internet
+Before 0.8 changes the library format (owner, 2026-12-29), so that nothing in 0.8 can cost a clip, a playlist or a schedule.
+0.8 has all of it too, for a TV that skips 0.7.1. No new format.
 
-## 0.9 Streaming from the phone
+- [ ] A second copy of the list. It takes over by itself when the list is damaged or missing, and the damaged one is kept
+      for a report. In the code since 2026-12-29
+- [ ] What is written is read back before it replaces the old list. Until then a list that reached the disk only partly
+      replaced the good one. In the code since 2026-12-29
+- [ ] The first change in a new format keeps the list as the old version left it, as `library.v5.json`. In the code since
+      2026-12-29
+- [ ] TV check: 0.7.1 over the version on the owner's TV. The clips, playlists and schedules are the same before and after
 
+## 0.8 Wallpapers that are not copied
+
+A clip of the library whose video stays where it is: on a USB drive, on a computer at home or on the phone (owner,
+2026-12-29). It can be the wallpaper and go into playlists and schedules like any other clip. What is away is left out, and
+when nothing else is left, a clip stored on the TV plays. In this order, because the phone also needs a second app.
+
+- [ ] The library knows where such a video is. Format 6, which the owner allowed for all of 0.8 on 2026-12-29
+- [ ] **Play from a USB drive**
+  - [ ] Choose on the drive: copy it, as before, or play it from the drive. Loopivy only reads the drive, so a video that has
+        to be changed before this TV plays it can only be copied
+  - [ ] Notice by itself when the drive comes and goes, also when no screen of Loopivy is open
+  - [ ] TV check: play, pull the drive out during the video, plug it in again, and restart the TV
+- [ ] **Stream from a computer or a network drive**, with the sign-in that the TV remembers
+  - [ ] Trial on the TV: whether Projectivy plays a `content://` address that Loopivy fills from the network while it plays
+        (`openProxyFileDescriptor`, Android 8 and newer). Older ones need the temporary copy
+  - [ ] Notice when the computer is there or away. `getWallpapers()` never waits for it
+  - [ ] Read a loop once, and repeat it from a temporary copy with a size limit. It never pushes out a clip of the library
+  - [ ] TV check: a 4K loop for an hour, then the computer goes to sleep and comes back
 - [ ] **Stream from the phone over Wi-Fi**, up to 4K, with a small optional phone app. Off until the user sets it up
   - [ ] Phone app: choose loops, share them in the background, show when sharing is on, stop with one press
   - [ ] Set up once: pair the phone and choose the loops to share. "Forget this phone" undoes it
@@ -330,19 +340,19 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
   - [ ] Notice by itself when the paired phone joins or leaves the TV's network, and switch without a press
   - [ ] Phone away, asleep or too slow: play a clip stored on the TV. Never a frozen or empty wallpaper
   - [ ] Offer 4K only where the TV decodes it in hardware and the measured Wi-Fi speed is enough for the clip
-  - [ ] Read a loop once, repeat it from a temporary copy with a size limit, as in 0.8, so the phone's battery is spared
+  - [ ] Read a loop once and repeat it from the temporary copy, so the phone's battery is spared
   - [ ] TV check: a 4K loop for an hour, then the phone leaves and comes back
 
-## 0.10 Clean loops
+## 0.9 Clean loops
 
 - [ ] Suggest a loop point and preview the seam
 - [ ] Optional crossfade (re-encodes)
 
-## 0.11 Backup and restore
+## 0.10 Backup and restore
 
 - [ ] The whole library in one file, to USB or the phone, and back
 
-## 0.12 Hardening
+## 0.11 Hardening
 
 - [ ] Reports in [DEVICES.md](DEVICES.md) from an Android TV or Google TV, a Fire TV, and a projector or box
 - [ ] Memory and speed on a 1 GB device
@@ -355,6 +365,23 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
 
 - [ ] Nothing open that loses a clip, and every TV check confirmed
 
+## Pinned
+
+- **Stream YouTube videos and playlists as wallpapers** (asked for by the owner on 2026-12-27, pinned by him on 2026-12-29).
+  YouTube's terms were read again that day. They allow its own player, which Projectivy cannot show as a wallpaper, and
+  nothing may cover that player. No code of it exists. If it ever comes back, these are the steps:
+  - [ ] Trial on the TV: whether Projectivy plays the addresses that a look gives, or Loopivy has to pass the video on as
+        `content://`. The Overflight plugin shows that Projectivy plays videos from the web, but not that it plays these
+  - [ ] Play a playlist in order or at random, with the rule built for the playlists in 0.7. A video that needs a sign-in,
+        or is closed for an age or a region, is left out and never worked around
+  - [ ] Look ahead, also when Loopivy's screen is closed, because `getWallpapers()` never waits. The addresses expire after
+        some hours, and a new look takes about 25 seconds, or 100 after YouTube changes its player, unless the program for
+        looks stays open. Weigh what that costs a weak TV
+  - [ ] A temporary copy with a size limit, because a wallpaper that repeats all day would fetch the same video again and
+        again. It never pushes out a clip of the library
+  - [ ] YouTube does not answer: play a clip stored on the TV. Never a frozen or empty wallpaper
+  - [ ] TV check: a playlist for some hours, past the time when the addresses expire, and then without the internet
+
 ## Ideas, not promised
 
 Add new ones here first; they move up when they get a version.
@@ -366,6 +393,9 @@ Add new ones here first; they move up when they get a version.
 
 ## Decided
 
+- 2026-12-29: streaming YouTube videos is pinned, because the owner wants no trouble with YouTube. 0.8 becomes wallpapers
+  that are not copied: from a USB drive, a computer at home and the phone. Clean loops, backup and hardening become 0.9,
+  0.10 and 0.11. The library may get format 6 for it, but only after 0.7.1 has put a safety net under it.
 - 2026-12-29: "Your clips" has two rows of five clips and scrolls down (owner), instead of one row that goes sideways. The
   clip under the remote still fills the screen behind them. With five clips or fewer there is one row, as before.
 - 2026-12-29: the version moves to the top right corner of "Your clips" (owner), so that every way has a button of its own
