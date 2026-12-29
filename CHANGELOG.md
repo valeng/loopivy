@@ -13,8 +13,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   later.
 - Schedules: other clips and playlists are your wallpaper at certain times, and the rest of the time you see the wallpaper
   that you chose. Choose “Schedules” under the clips, and then what plays, from when until when, on which days and in which
-  months. Several clips and playlists take turns in the order that you chose. When two schedules fit, the upper one in the list decides. A night counts as the day on which it began.
-  Projectivy decides when it looks: after “Update delay” in its wallpaper settings, or at the end of a video.
+  months. Several clips and playlists take turns in the order that you chose. When two schedules fit, the upper one in the
+  list decides. A night counts as the day on which it began. Projectivy decides when it looks: after “Update delay” in its
+  wallpaper settings, or at the end of a video.
 - A schedule can also wait for something to happen on the TV: nobody has used the remote for some minutes, music or a video
   plays, or the remote is on one of the apps that you chose. The wallpaper changes at once, and goes back when it is over.
   Together with times, days and months, both have to fit.

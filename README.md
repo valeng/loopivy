@@ -2,8 +2,9 @@
 
 Turns short videos into moving wallpapers for Projectivy Launcher on your TV.
 
-> **Early development.** You can add clips from a phone and choose one as the wallpaper. This is confirmed on
-> [one Google TV](docs/DEVICES.md) so far. See the [roadmap](docs/ROADMAP.md).
+> **Early development.** You can add clips from a phone, a link or a shared folder, and choose one as the wallpaper, let
+> several take turns, or give them a schedule. This is confirmed on [one Google TV](docs/DEVICES.md) so far. See the
+> [roadmap](docs/ROADMAP.md).
 >
 > [Does it work on your TV?](#does-it-work-on-your-tv) Please tell us.
 
@@ -75,11 +76,13 @@ The APK ends up in `app/build/outputs/apk/debug/`.
 
 ## Privacy
 
-No analytics, no accounts, no developer server. Clips stay on the TV. For “Add from USB”, Android asks whether Loopivy may
-read videos. Loopivy uses that only for the drive you open, and changes nothing on it. “Add from network” asks
-your home network who shares folders. It reads only the shared folders of the computer that you choose, on your home
-network only, and changes nothing there. When you use it on the phone page, the TV also sends your phone the names of
-the computers that it finds, and of the folders and videos that you open there. The TV
+No analytics, no accounts, no developer server. Clips stay on the TV. A schedule can be for some of the apps on your
+TV. For that, Loopivy reads their names. It sends them to your phone when you choose apps or change such a schedule on the
+phone page. For “Add from USB”, Android asks whether Loopivy may read videos. Loopivy uses that only for the drive you
+open, and changes nothing on it. “Add from network” asks your home network who shares folders. It reads only the shared
+folders of the computer that you choose, on your home network only, and changes nothing there. When you use it on the
+phone page, the TV also sends your phone the names of the computers that it finds, and of the folders and videos that you
+open there. The TV
 remembers its address, and your user name and password, encrypted, until you choose “Forget this one”. When you paste a
 link, the TV gets the video straight from that website. It asks GitHub for the
 newest version only when you press “Update”, and for the part that reads YouTube links only when you paste such a link
