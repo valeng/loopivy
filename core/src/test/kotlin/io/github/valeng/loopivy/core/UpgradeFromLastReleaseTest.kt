@@ -7,14 +7,17 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.junit.runners.Parameterized
 
 /**
- * What the last release left on a TV has to survive an update.
+ * What a release left on a TV has to survive an update, also when the TV skipped the releases in between.
  *
- * [LAST_RELEASED_FORMAT] is the format of the newest release, and of 0.1.0 before that is out. Raise it in the release
- * commit that ships a new format. Never edit the sample of a format that has been released: TVs hold files like it.
+ * [releasedFormats] has the format of every release. Add a new one in the release commit that ships it. Never edit the
+ * sample of a format that has been released: TVs hold files like it.
  */
-class UpgradeFromLastReleaseTest {
+@RunWith(Parameterized::class)
+class UpgradeFromLastReleaseTest(private val format: Int) {
     @get:Rule
     val folder = TemporaryFolder()
 
@@ -23,7 +26,7 @@ class UpgradeFromLastReleaseTest {
     @Before
     fun leaveWhatTheLastReleaseLeft() {
         directory = folder.newFolder("library")
-        val sample = checkNotNull(javaClass.getResource("/library/v$LAST_RELEASED_FORMAT.json")).readText()
+        val sample = checkNotNull(javaClass.getResource("/library/v$format.json")).readText()
         File(directory, "library.json").writeText(sample)
         File(directory, "clips").mkdirs()
         listOf(AURORA, SEA).forEach { File(directory, "clips/$it").writeText("video of $it") }
@@ -68,10 +71,12 @@ class UpgradeFromLastReleaseTest {
     @Test
     fun `clips from before the update can get a schedule`() {
         val night = Schedule("night", listOf(AURORA), startMinute = 22 * 60, endMinute = 6 * 60)
-        LibraryStore.open(directory).edit(night) { this }
+        val store = LibraryStore.open(directory)
+        val before = store.library.schedules
+        store.edit(night) { this }
 
         val reopened = LibraryStore.open(directory)
-        assertEquals(listOf(night), reopened.library.schedules)
+        assertEquals("a new one is the upper one", listOf(night) + before, reopened.library.schedules)
         assertEquals("the choice from before", SEA, reopened.library.chosenClip?.id)
     }
 
@@ -79,9 +84,12 @@ class UpgradeFromLastReleaseTest {
 
     private fun LibraryStore.videos() = library.clips.map { fileOf(it).readText() }
 
-    private companion object {
-        const val LAST_RELEASED_FORMAT = 1
-        const val AURORA = "5f0c7f0e-6b0e-4a53-9a43-0d9b8d9f3c11"
-        const val SEA = "0d5b6f8a-0f5b-4c0e-8f6f-2f3a1b7c9d22"
+    companion object {
+        @JvmStatic
+        @Parameterized.Parameters(name = "format {0}")
+        fun releasedFormats() = listOf(1)
+
+        private const val AURORA = "5f0c7f0e-6b0e-4a53-9a43-0d9b8d9f3c11"
+        private const val SEA = "0d5b6f8a-0f5b-4c0e-8f6f-2f3a1b7c9d22"
     }
 }
