@@ -271,7 +271,12 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
 - [ ] By time of day, weekday and season. The rule lives in `core`, and the TV has a screen for it. In the code since
       2026-12-29. A schedule has months instead of fixed seasons, because seasons differ by country. It has no timer of its
       own: Projectivy finds the change when it asks
-  - [ ] TV check: how soon after the start and the end of a schedule Projectivy really changes the wallpaper
+  - [x] TV check: how soon Projectivy changes the wallpaper. On the owner's TV on 2026-12-29, a schedule from 14:30 until
+        15:00 was made with the remote, over a playlist with clips of one minute. It began at 14:30:49, at the end of the
+        clip that was playing, and ended at 15:00:12, because a clip of 10 seconds is asked about every 33 seconds. The
+        playlist then went on where it was. So there it takes one video at most, or half a minute
+        when the video is shorter, and Loopivy needs no timer
+  - [ ] The owner's look at the change itself, and a TV where Projectivy uses only “Update delay”
   - [ ] Schedules on the phone page, where any minute can be typed
 - [ ] By Projectivy event: idle, now playing, focused app
 
