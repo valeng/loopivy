@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 
@@ -59,8 +60,19 @@ fun ColorSign(color: Color, text: String, textColor: Color = Look.Quiet) {
     }
 }
 
+/** What a row in a list is about. */
 @Composable
-fun WallpaperSign() = ColorSign(Look.Mint, stringResource(R.string.library_wallpaper), Look.Mint)
+fun OneLine(text: String, modifier: Modifier = Modifier) =
+    Text(text, modifier, style = Look.Item, maxLines = 1, overflow = TextOverflow.Ellipsis)
+
+/** [isChosen] by the user for all times without a schedule. Mint is only for what plays now. */
+@Composable
+fun WallpaperSign(isNow: Boolean, isChosen: Boolean) = when {
+    isNow && isChosen -> ColorSign(Look.Mint, stringResource(R.string.library_wallpaper), Look.Mint)
+    isNow -> ColorSign(Look.Mint, stringResource(R.string.library_scheduled), Look.Mint)
+    isChosen -> ColorSign(Look.Dim, stringResource(R.string.library_unscheduled))
+    else -> {}
+}
 
 /** The number stands on a small screen, like the ones in the icon. */
 @Composable

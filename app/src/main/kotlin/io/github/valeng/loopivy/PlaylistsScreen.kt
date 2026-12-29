@@ -7,10 +7,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
-import io.github.valeng.loopivy.core.Library
 import io.github.valeng.loopivy.core.Playlist
 
 private val PlaylistTexts = AllTexts(
@@ -29,7 +27,7 @@ fun PlaylistsScreen(clips: Clips, onLeave: () -> Unit) {
         things = library.playlists,
         idOf = Playlist::id,
         onLeave = onLeave,
-        row = { playlist, pictures, place, onOpen -> PlaylistRow(playlist, library, pictures, place, onOpen) },
+        row = { playlist, pictures, place, onOpen -> PlaylistRow(playlist, clips, pictures, place, onOpen) },
     ) { id, changes, onClose ->
         val newPlaylist = Playlist(id, LocalResources.current.newPlaylistName(library), emptyList())
         PlaylistScreen(clips, changes, library.playlists.find { it.id == id } ?: newPlaylist, onClose)
@@ -39,19 +37,26 @@ fun PlaylistsScreen(clips: Clips, onLeave: () -> Unit) {
 @Composable
 private fun PlaylistRow(
     playlist: Playlist,
-    library: Library,
+    clips: Clips,
     pictures: ClipPictures,
     modifier: Modifier,
     onClick: () -> Unit,
 ) = TvRow(modifier, onClick, startSpace = 8.dp) {
-    val first = library.clips.find { it.id == playlist.clipIds.firstOrNull() }
+    val first = clips.library.clips.find { it.id == playlist.clipIds.firstOrNull() }
     ClipPicture(first?.let(pictures::small), Modifier.size(width = 96.dp, height = 54.dp))
     Column(Modifier.weight(1f)) {
-        Text(playlist.name, style = Look.Item, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        if (playlist == library.playingPlaylist) WallpaperSign()
+        OneLine(playlist.name)
+        PlaylistSign(playlist, clips)
     }
     Text(summaryOf(playlist), style = Look.Item)
 }
+
+/** Whether it is the wallpaper. */
+@Composable
+fun PlaylistSign(playlist: Playlist, clips: Clips) = WallpaperSign(
+    isNow = playlist.id == clips.playing.playingPlaylist?.id,
+    isChosen = playlist.id == clips.library.playingPlaylist?.id,
+)
 
 @Composable
 private fun summaryOf(playlist: Playlist): String {

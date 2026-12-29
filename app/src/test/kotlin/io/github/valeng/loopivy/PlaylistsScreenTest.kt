@@ -1,7 +1,5 @@
 package io.github.valeng.loopivy
 
-import androidx.activity.compose.setContent
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
@@ -20,7 +18,6 @@ import androidx.compose.ui.test.requestFocus
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.Playlist
 import io.github.valeng.loopivy.core.edit
@@ -190,10 +187,10 @@ class PlaylistsScreenTest {
 
     @Test
     fun `all clips that take turns are the wallpaper on the clips screen`() {
-        add("Sea", "Forest")
+        clips.addAll("Sea", "Forest")
         clips.change { edit(evening()) { this } }
         clips.change { play("evening") }
-        show { LibraryScreen(clips, "1.2.3", LibraryWays({}, {}, {}, { left++ }, {}, {}, {})) }
+        scenario = compose.show { LibraryScreen(clips, "1.2.3", libraryWays(toPlaylists = { left++ })) }
 
         compose.text(R.string.library_takes_turns, "Evening").assertIsDisplayed()
         compose.press(Key.DirectionRight)
@@ -228,18 +225,9 @@ class PlaylistsScreenTest {
         compose.waitForIdle()
     }
 
-    private fun add(vararg names: String) =
-        names.forEach { clips.add(ClipSource(it, 1, byteArrayOf(1).inputStream())) {} }
-
     private fun open(vararg names: String, made: LibraryStore.(Playlist) -> Unit = {}) {
-        add(*names)
+        clips.addAll(*names)
         clips.change { made(evening()) }
-        show { PlaylistsScreen(clips) { left++ } }
-    }
-
-    private fun show(screen: @Composable () -> Unit) {
-        scenario = ActivityScenario.launch(MainActivity::class.java)
-        scenario.onActivity { it.setContent { screen() } }
-        compose.waitForIdle()
+        scenario = compose.show { PlaylistsScreen(clips) { left++ } }
     }
 }

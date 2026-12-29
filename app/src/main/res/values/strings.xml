@@ -28,6 +28,9 @@
     <string name="library_newer">Your clips were saved by a newer version of Loopivy. They are safe. Update Loopivy to use them.</string>
     <string name="library_damaged">The list of your clips cannot be read. Loopivy left it and your clips as they are. Restart the TV and open Loopivy again. If that does not help, report it at github.com/valeng/loopivy.</string>
     <string name="library_takes_turns">Takes turns in “%1$s”</string>
+    <string name="library_scheduled">Your wallpaper now, by schedule</string>
+    <string name="library_unscheduled">Your wallpaper when no schedule is on</string>
+    <string name="library_more">More</string>
 
     <string name="playlists_title">Playlists</string>
     <string name="playlists_about">In a playlist, several clips take turns as your wallpaper. They play in order or at random, and then start again.</string>
@@ -56,6 +59,52 @@
     <string name="playlist_rename_cancel">Cancel</string>
     <string name="playlist_delete_question">Delete the playlist “%1$s”?</string>
     <string name="playlist_delete_detail">Its clips stay on this TV.</string>
+
+    <string name="schedules_title">Schedules</string>
+    <string name="schedules_about">With a schedule, a clip or a playlist is your wallpaper at certain times: in the evening, at weekends or in winter. At all other times you see the wallpaper that you chose.</string>
+    <string name="schedules_hint">When two schedules fit, the upper one decides. Projectivy changes the wallpaper after “Update delay” in its wallpaper settings, or at the end of a video.</string>
+    <string name="schedules_new">New schedule</string>
+    <string name="schedule_title">Schedule</string>
+    <string name="schedule_choose">Choose a clip or a playlist</string>
+    <string name="schedule_nothing">Nothing to play</string>
+    <string name="schedule_on">On now</string>
+    <string name="schedule_from">From</string>
+    <string name="schedule_until">Until</string>
+    <string name="schedule_days">Days: %1$s</string>
+    <string name="schedule_every_day">every day</string>
+    <string name="schedule_months">Months: %1$s</string>
+    <string name="schedule_all_year">all year</string>
+    <string name="schedule_always">Always</string>
+    <!-- Two times, days or months. -->
+    <string name="schedule_range">%1$s–%2$s</string>
+    <string name="schedule_hint">The same time twice means the whole day. No days means every day, and no months means all year.</string>
+    <string name="schedule_put_first">Put first</string>
+    <string name="schedule_delete">Delete schedule</string>
+    <string name="schedule_delete_question">Delete this schedule?</string>
+    <string name="schedule_delete_detail">Its clip or playlist stays on this TV.</string>
+    <string-array name="weekdays">
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
+        <item>Sun</item>
+    </string-array>
+    <string-array name="months">
+        <item>Jan</item>
+        <item>Feb</item>
+        <item>Mar</item>
+        <item>Apr</item>
+        <item>May</item>
+        <item>Jun</item>
+        <item>Jul</item>
+        <item>Aug</item>
+        <item>Sep</item>
+        <item>Oct</item>
+        <item>Nov</item>
+        <item>Dec</item>
+    </string-array>
 
     <string name="delete_question">Delete “%1$s”?</string>
     <string name="delete_detail">It is removed from this TV. This cannot be undone.</string>

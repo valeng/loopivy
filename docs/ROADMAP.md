@@ -268,7 +268,11 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
   - [ ] Playlists on the phone page (owner, 2026-12-29). In the code since the same day, and tried in Chrome with the real
         library behind it: quick taps, a playlist that the TV deletes meanwhile, and a TV that cannot save. The phone
         sends one change at a time, so it never overwrites what the TV changed. Still open: the owner's phone
-- [ ] By time of day, weekday and season
+- [ ] By time of day, weekday and season. The rule lives in `core`, and the TV has a screen for it. In the code since
+      2026-12-29. A schedule has months instead of fixed seasons, because seasons differ by country. It has no timer of its
+      own: Projectivy finds the change when it asks
+  - [ ] TV check: how soon after the start and the end of a schedule Projectivy really changes the wallpaper
+  - [ ] Schedules on the phone page, where any minute can be typed
 - [ ] By Projectivy event: idle, now playing, focused app
 
 ## 0.8 YouTube videos as wallpapers

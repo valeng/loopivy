@@ -51,8 +51,8 @@ fun PlaylistScreen(clips: Clips, changes: LibraryChanges, playlist: Playlist, on
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
             ClipsToPutIn(clips, playlist, Modifier.weight(1f), ways.onEdit)
             PlaylistPanel(
+                clips = clips,
                 playlist = playlist,
-                isPlaying = playlist.id == clips.library.playingPlaylist?.id,
                 isSaved = clips.library.playlists.any { it.id == playlist.id },
                 ways = ways,
             )
@@ -95,15 +95,15 @@ private fun ClipsToPutIn(
 }
 
 @Composable
-private fun PlaylistPanel(playlist: Playlist, isPlaying: Boolean, isSaved: Boolean, ways: PlaylistWays) =
+private fun PlaylistPanel(clips: Clips, playlist: Playlist, isSaved: Boolean, ways: PlaylistWays) =
     Column(Modifier.width(PanelWidth), Arrangement.spacedBy(16.dp)) {
         val doneButton = remember { FocusRequester() }
-        if (isPlaying) WallpaperSign()
+        PlaylistSign(playlist, clips)
         HintText(
             stringResource(if (playlist.isRandom) R.string.playlist_hint_random else R.string.playlist_hint_order),
         )
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (!isPlaying && playlist.clipIds.isNotEmpty()) {
+            if (playlist.id != clips.library.playingPlaylist?.id && playlist.clipIds.isNotEmpty()) {
                 WideTvButton(stringResource(R.string.playlist_play)) {
                     // This button goes away.
                     doneButton.requestFocus()

@@ -7,12 +7,17 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
@@ -24,6 +29,7 @@ import androidx.compose.ui.test.requestFocus
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.media.PictureSize
 import org.junit.Assert.assertEquals
 import org.robolectric.Shadows.shadowOf
@@ -88,6 +94,36 @@ internal fun ComposeTestRule.press(@StringRes id: Int) {
 internal fun ComposeTestRule.addFromPhone() {
     if (hasText(R.string.library_add_clip)) press(R.string.library_add_clip)
     press(R.string.library_add)
+}
+
+/** Small files that count as videos for a library that does not check them. */
+internal fun Clips.addAll(vararg names: String) =
+    names.forEach { add(ClipSource(it, 1, byteArrayOf(1).inputStream())) {} }
+
+/** Buttons that lead nowhere, unless the test wants to know about them. */
+internal fun libraryWays(toPlaylists: () -> Unit = {}, toSchedules: () -> Unit = {}) =
+    LibraryWays({}, {}, {}, toPlaylists, toSchedules, {}, {}, {})
+
+/** Opens the app with only this screen. */
+internal fun ComposeTestRule.show(screen: @Composable () -> Unit): ActivityScenario<MainActivity> =
+    ActivityScenario.launch(MainActivity::class.java).also { scenario ->
+        scenario.onActivity { it.setContent { screen() } }
+        waitForIdle()
+    }
+
+/** What the remote is on in the panel in front of the screen. The screen behind it keeps its own focus. */
+internal fun ComposeTestRule.inDialog(): SemanticsNodeInteraction =
+    onNode(isFocused() and hasAnyAncestor(isDialog())).assertIsDisplayed()
+
+internal fun ComposeTestRule.pressInDialog(key: Key) {
+    inDialog().performKeyInput { pressKey(key) }
+    waitForIdle()
+}
+
+/** From the clips, when there are some. */
+internal fun ComposeTestRule.pressInMore(@StringRes id: Int) {
+    press(R.string.library_more)
+    press(id)
 }
 
 internal fun ComposeTestRule.waitForText(@StringRes id: Int, vararg arguments: Any) =

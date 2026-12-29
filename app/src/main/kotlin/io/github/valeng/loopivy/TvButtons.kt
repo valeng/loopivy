@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -27,6 +28,9 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -74,30 +78,14 @@ private fun WhiteWhenFocused(
     ) { Text(text, width, textAlign = TextAlign.Center, style = Look.Label) }
 }
 
-/** A thing in a list. It does not grow, because the ones around it are close. */
+/** A thing in a list. */
 @Composable
 fun TvRow(
     modifier: Modifier,
     onClick: () -> Unit,
     startSpace: Dp = 18.dp,
     content: @Composable RowScope.() -> Unit,
-) = Surface(
-    onClick = onClick,
-    modifier = modifier.fillMaxWidth().height(70.dp),
-    shape = ClickableSurfaceDefaults.shape(Look.ButtonShape),
-    colors = ClickableSurfaceDefaults.colors(
-        containerColor = Look.Panel,
-        contentColor = Look.Text,
-        focusedContainerColor = Look.Raised,
-        focusedContentColor = Look.Text,
-        pressedContainerColor = Look.Raised,
-        pressedContentColor = Look.Text,
-    ),
-    scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
-    border = ClickableSurfaceDefaults.border(
-        focusedBorder = Border(BorderStroke(4.dp, Color.White), shape = Look.ButtonShape),
-    ),
-) {
+) = LineWhenFocused(modifier.fillMaxWidth().height(70.dp), onClick, Look.Panel, Look.Raised) {
     Row(
         modifier = Modifier.fillMaxSize().padding(start = startSpace, end = 18.dp),
         horizontalArrangement = Arrangement.spacedBy(18.dp),
@@ -105,6 +93,43 @@ fun TvRow(
         content = content,
     )
 }
+
+/** Something to choose together with others next to it. It is blue while it is chosen, also under the remote. */
+@Composable
+fun TvChip(text: String, isChosen: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val color = if (isChosen) Look.Blue else Look.Raised
+    val look = modifier.height(46.dp).semantics { toggleableState = ToggleableState(isChosen) }
+    LineWhenFocused(look, onClick, color, color) {
+        Text(text, Modifier.align(Alignment.Center), style = Look.Label)
+    }
+}
+
+/** A white line shows the remote, so the colour can say something else. It does not grow, because others are close. */
+@Composable
+private fun LineWhenFocused(
+    modifier: Modifier,
+    onClick: () -> Unit,
+    color: Color,
+    focusedColor: Color,
+    content: @Composable BoxScope.() -> Unit,
+) = Surface(
+    onClick = onClick,
+    modifier = modifier,
+    shape = ClickableSurfaceDefaults.shape(Look.ButtonShape),
+    colors = ClickableSurfaceDefaults.colors(
+        containerColor = color,
+        contentColor = Look.Text,
+        focusedContainerColor = focusedColor,
+        focusedContentColor = Look.Text,
+        pressedContainerColor = focusedColor,
+        pressedContentColor = Look.Text,
+    ),
+    scale = ClickableSurfaceDefaults.scale(focusedScale = 1f),
+    border = ClickableSurfaceDefaults.border(
+        focusedBorder = Border(BorderStroke(4.dp, Color.White), shape = Look.ButtonShape),
+    ),
+    content = content,
+)
 
 @Composable
 fun RowIcon(@DrawableRes picture: Int) =

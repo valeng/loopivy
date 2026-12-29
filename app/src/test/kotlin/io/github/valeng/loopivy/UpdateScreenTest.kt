@@ -7,6 +7,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -64,9 +65,12 @@ class UpdateScreenTest {
         assertTrue(gitHub.requests.isEmpty())
         compose.text(R.string.library_add_clip).requestFocusByRemote()
         repeat(5) { pressOnFocus(Key.DirectionRight) }
-        compose.text(R.string.library_update).assertIsDisplayed().assertIsFocused()
+        compose.text(R.string.library_more).assertIsDisplayed().assertIsFocused()
 
         pressOnFocus(Key.DirectionCenter)
+        compose.pressInDialog(Key.DirectionRight)
+        compose.inDialog().assertTextEquals(app.getString(R.string.library_update))
+        compose.pressInDialog(Key.DirectionCenter)
 
         compose.waitForText(R.string.update_found, "9.0.0")
         compose.text(R.string.update_found_detail, updates.installedVersion, "1.4 MB").assertIsDisplayed()
@@ -201,8 +205,7 @@ class UpdateScreenTest {
     private fun openUpdate() {
         openClips()
         compose.text(R.string.library_add_clip).requestFocusByRemote()
-        repeat(5) { pressOnFocus(Key.DirectionRight) }
-        pressOnFocus(Key.DirectionCenter)
+        compose.pressInMore(R.string.library_update)
     }
 
     /** Half of the file arrives, and then nothing more. */

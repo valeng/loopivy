@@ -101,6 +101,7 @@ class LibraryScreenTest {
         tile("City").assertIsFocused().performKeyInput { pressKey(Key.DirectionDown) }
         compose.text(R.string.library_add_clip).assertIsFocused().performKeyInput { pressKey(Key.DirectionRight) }
         compose.text(R.string.playlists_title).assertIsFocused().performKeyInput { pressKey(Key.DirectionRight) }
+        compose.text(R.string.schedules_title).assertIsFocused().performKeyInput { pressKey(Key.DirectionRight) }
         compose.text(R.string.library_delete).assertIsFocused()
         compose.onNodeWithText("City").assertIsDisplayed()
 
@@ -212,7 +213,7 @@ class LibraryScreenTest {
 
         tile("Sea").performKeyInput { pressKey(Key.DirectionDown) }
         repeat(6) { compose.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionRight) } }
-        compose.text(R.string.library_update).assertIsFocused()
+        compose.text(R.string.library_more).assertIsFocused()
     }
 
     @Test
@@ -236,7 +237,7 @@ class LibraryScreenTest {
         for (name in names) clips.add(ClipSource(name, 1, byteArrayOf(1).inputStream())) {}
         clips.library.clips.find { it.name == wallpaper }?.let(clips::choose)
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        scenario.onActivity { it.setContent { LibraryScreen(clips, "1.2.3", LibraryWays({}, {}, {}, {}, {}, {}, {})) } }
+        scenario.onActivity { it.setContent { LibraryScreen(clips, "1.2.3", libraryWays()) } }
         compose.waitForIdle()
     }
 

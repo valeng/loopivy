@@ -1,5 +1,6 @@
 package io.github.valeng.loopivy
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -44,7 +45,6 @@ import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import io.github.valeng.loopivy.core.Clip
-import io.github.valeng.loopivy.core.Library
 
 private val SideMargin = Modifier.padding(horizontal = 48.dp)
 
@@ -64,6 +64,7 @@ class LibraryWays(
     val toDrive: () -> Unit,
     val toNetwork: () -> Unit,
     val toPlaylists: () -> Unit,
+    val toSchedules: () -> Unit,
     val toStorage: () -> Unit,
     val toSetup: () -> Unit,
     val toUpdate: () -> Unit,
@@ -73,7 +74,7 @@ class LibraryWays(
 @Composable
 fun LibraryScreen(clips: Clips, version: String, ways: LibraryWays) {
     val library = clips.library
-    var lastFocused by remember { mutableStateOf(library.wallpaperIds.firstOrNull()) }
+    var lastFocused by remember { mutableStateOf(clips.playing.wallpaperIds.firstOrNull()) }
     val shown = library.clips.find { it.id == lastFocused } ?: library.chosenClip ?: library.clips.firstOrNull()
 
     if (shown == null) {
@@ -114,7 +115,6 @@ private fun ClipsOnScreen(
     val addButton = remember { FocusRequester() }
     val pictures = rememberClipPictures(clips, shown)
     var asking by remember { mutableStateOf(false) }
-    var adding by remember { mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize().background(Look.Night)) {
         Backdrop(pictures.largest(shown))
@@ -124,34 +124,34 @@ private fun ClipsOnScreen(
             modifier = Modifier.align(Alignment.BottomStart).padding(vertical = 27.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            ClipFacts(shown, clips.library, changes.failed, SideMargin)
+            ClipFacts(shown, clips, changes.failed, SideMargin)
             ClipRow(clips, shown, pictures, onFocus, onChoose = { changes.save { clips.choose(it) } })
             Row(
                 modifier = SideMargin.fillMaxWidth().focusRestorer(addButton).focusGroup(),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
                 verticalAlignment = Alignment.Bottom,
             ) {
-                TvButton(stringResource(R.string.library_add_clip), Modifier.focusRequester(addButton)) {
-                    adding = true
-                }
+                WaysButton(
+                    R.string.library_add_clip,
+                    title = R.string.library_add_from,
+                    R.string.library_add to ways.toPhone,
+                    R.string.library_add_drive to ways.toDrive,
+                    R.string.library_add_computer to ways.toNetwork,
+                    modifier = Modifier.focusRequester(addButton),
+                )
                 TvButton(stringResource(R.string.playlists_title), onClick = ways.toPlaylists)
+                TvButton(stringResource(R.string.schedules_title), onClick = ways.toSchedules)
                 TvButton(stringResource(R.string.library_delete)) { asking = true }
                 TvButton(stringResource(R.string.storage_title), onClick = ways.toStorage)
-                TvButton(stringResource(R.string.library_setup), onClick = ways.toSetup)
-                TvButton(stringResource(R.string.library_update), onClick = ways.toUpdate)
+                WaysButton(
+                    R.string.library_more,
+                    title = R.string.library_more,
+                    R.string.library_setup to ways.toSetup,
+                    R.string.library_update to ways.toUpdate,
+                )
                 Spacer(Modifier.weight(1f))
                 VersionText(version)
             }
-        }
-    }
-    if (adding) {
-        PanelDialog(onBack = { adding = false }) {
-            Text(stringResource(R.string.library_add_from), style = Look.Question)
-            Choices(
-                R.string.library_add to ways.toPhone,
-                R.string.library_add_drive to ways.toDrive,
-                R.string.library_add_computer to ways.toNetwork,
-            )
         }
     }
     if (asking) {
@@ -162,6 +162,24 @@ private fun ClipsOnScreen(
                 addButton.requestFocus()
                 changes.save { clips.delete(listOf(shown)) }
             }
+        }
+    }
+}
+
+/** One button for several ways to go. It shows them in a panel. */
+@Composable
+private fun WaysButton(
+    @StringRes text: Int,
+    @StringRes title: Int,
+    vararg ways: Pair<Int, () -> Unit>,
+    modifier: Modifier = Modifier,
+) {
+    var isOpen by remember { mutableStateOf(false) }
+    TvButton(stringResource(text), modifier) { isOpen = true }
+    if (isOpen) {
+        PanelDialog(onBack = { isOpen = false }) {
+            Text(stringResource(title), style = Look.Question)
+            Choices(*ways)
         }
     }
 }
@@ -183,27 +201,33 @@ private fun Backdrop(picture: ImageBitmap?) {
 }
 
 @Composable
-private fun ClipFacts(clip: Clip, library: Library, saveFailed: Boolean, modifier: Modifier) {
+private fun ClipFacts(clip: Clip, clips: Clips, saveFailed: Boolean, modifier: Modifier) {
     Column(modifier) {
         ClipTitle(clip.name)
         if (saveFailed) {
             BodyText(stringResource(R.string.library_save_failed))
         } else {
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                wallpaperSign(clip, library)?.let { ColorSign(Look.Mint, it, Look.Mint) }
-                    ?: HintText(stringResource(R.string.library_hint))
+                SignOrHint(clip, clips)
                 HintText(shortSize(clip.sizeBytes))
             }
         }
     }
 }
 
-/** Null when the clip is not the wallpaper. */
+/** What the clip does as the wallpaper, or how to make it that. */
 @Composable
-private fun wallpaperSign(clip: Clip, library: Library): String? = when {
-    clip.id !in library.wallpaperIds -> null
-    else -> library.playingPlaylist?.let { stringResource(R.string.library_takes_turns, it.name) }
-        ?: stringResource(R.string.library_wallpaper)
+private fun SignOrHint(clip: Clip, clips: Clips) {
+    val playing = clips.playing
+    val isNow = clip.id in playing.wallpaperIds
+    val isChosen = clip.id in clips.library.wallpaperIds
+    val playlist = playing.playingPlaylist
+    when {
+        isNow && playlist != null ->
+            ColorSign(Look.Mint, stringResource(R.string.library_takes_turns, playlist.name), Look.Mint)
+        isNow || isChosen -> WallpaperSign(isNow, isChosen)
+        else -> HintText(stringResource(R.string.library_hint))
+    }
 }
 
 /** Opens with the focus on [shown], and gives it back to the last clip when the focus comes up from the buttons. */
@@ -216,6 +240,7 @@ private fun ClipRow(
     onChoose: (Clip) -> Unit,
 ) {
     val library = clips.library
+    val playingIds = clips.playing.wallpaperIds
     val state = rememberLazyListState(initialFirstVisibleItemIndex = library.clips.indexOf(shown))
     var opening by remember { mutableStateOf(true) }
     LazyRow(
@@ -231,7 +256,7 @@ private fun ClipRow(
                 name = clip.name,
                 picture = pictures.small(clip),
                 isShown = isShown,
-                isWallpaper = clip.id in library.wallpaperIds,
+                isWallpaper = clip.id in playingIds,
                 modifier = if (isShown && opening) Modifier.focusRequester(rememberFirstFocus()) else Modifier,
                 onFocus = {
                     opening = false

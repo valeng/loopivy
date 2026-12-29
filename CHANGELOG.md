@@ -11,10 +11,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   any repeats. Projectivy decides when the next one comes: after “Update delay” in its wallpaper settings, or at the end
   of a video, but not sooner than half a minute. Making a single clip your wallpaper ends the playlist and keeps it for
   later.
+- Schedules: a clip or a playlist is your wallpaper at certain times, and the rest of the time you see the wallpaper that
+  you chose. Choose “Schedules” under the clips, and then what plays, from when until when, on which days and in which
+  months. When two schedules fit, the upper one in the list decides. A night counts as the day on which it began.
+  Projectivy decides when it looks: after “Update delay” in its wallpaper settings, or at the end of a video.
 - Playlists on the phone page too: tap the clips in and out, give the playlist a name and make it your wallpaper. The TV and
   the phone change the same playlists.
 
 ### Changed
+- “Setup steps” and “Update” are behind “More” now, to make room for “Schedules”.
 - The list of clips on the TV has a new format, which also holds playlists and schedules. Your clips and your wallpaper
   stay as they are. An older Loopivy cannot open the new list.
 

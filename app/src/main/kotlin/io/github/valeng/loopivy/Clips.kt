@@ -59,6 +59,9 @@ class Clips(
     var library: Library by mutableStateOf(store.library)
         private set
 
+    /** [library] with what plays now, which a schedule may decide. */
+    val playing: Library get() = library.at(now())
+
     val turns = Turns(context)
 
     override val playlists = PhonePlaylists(this, context.resources)
@@ -157,7 +160,7 @@ class Clips(
 }
 
 /** The wallpaper at this time. When a playlist plays, each call moves on to the next clip. */
-fun Clips.next(): PlayingClip? = turns.next(library.at(now()))?.let { PlayingClip(it.name, fileOf(it)) }
+fun Clips.next(): PlayingClip? = turns.next(playing)?.let { PlayingClip(it.name, fileOf(it)) }
 
 /** Not from the main thread, like all the others below. */
 fun Clips.choose(clip: Clip) = change { choose(clip.id) }
