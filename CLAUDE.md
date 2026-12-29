@@ -131,8 +131,8 @@ Copied into `.claude/skills`, so every session that opens this repo has them. Us
 - Never change `applicationId` (`io.github.valeng.loopivy`, and `io.github.valeng.loopivy.phone` for the phone app), the
   plugin UUIDs or the release signing key.
 - Never commit, print or upload the release signing key or its password. `app/debug.keystore` is only for `.debug` builds.
-  - Exception 1: the owner keeps an encrypted backup of the key file in his private Google Drive. The password is never
-    stored there. Claude never opens, copies or moves that file.
+  - Exception 1: the owner keeps an encrypted backup of the key file in a private place, which the project
+    instructions name. The password is never stored there. Claude never opens, copies or moves that file.
   - Exception 2: the owner stores the key and its password himself as encrypted GitHub Actions secrets,
     `LOOPIVY_KEYSTORE_BASE64` and `LOOPIVY_KEYSTORE_PASSWORD`. Only `release.yml` uses them, and it never prints them.
 - Never create another release key. It exists since 2026-12-24 (alias `loopivy`). Its public certificate SHA-256 is
@@ -238,20 +238,21 @@ developer verification. For anything else pick the sensible default, say which, 
   stable release. Every release uses the same key, or TVs cannot update in place. A release has a signed APK, its
   SHA-256 and short notes, and ships only after the owner confirms the TV check.
 - After a push that changes the app, Claude tests it on the owner's TV (owner, 2026-12-26): put the APK in
-  `Claude/Loopivy/platform-tools` in his Google Drive, ask him to start `Run TV tests.bat` there on his laptop unless it
-  runs already, and give it steps as `test/steps-NNN.txt`. Never take pictures of his laptop's screen (owner,
-  2026-12-28). Pictures of the TV through the steps are fine. Look at the TV first, and do not interrupt someone who
-  watches. Leave his clips as they were, and never delete one. The owner judges how a video looks in Projectivy: a
-  screenshot does not show it.
+  `platform-tools` in his test folder, ask him to start `Run TV tests.bat` there on his laptop unless it runs already,
+  and give it steps as `test/steps-NNN.txt`. Never take pictures of his laptop's screen (owner, 2026-12-28). Pictures
+  of the TV through the steps are fine. Look at the TV first, and do not interrupt someone who watches. Leave his
+  clips as they were, and never delete one. The owner judges how a video looks in Projectivy: a screenshot does not show
+  it.
   End the steps after an install, and check in `steps.log` that it worked before the next ones press a key. Take a picture
   before OK on a screen with a delete button. On 2026-12-29 an install failed, the keys went to the old app, and OK opened
   its question before deleting a clip. `install-part` fails when the part on the laptop has another version code.
   Prefer `picture` to `text` in the steps: `text` seems to cut off Projectivy's accessibility service for a moment.
   Projectivy then came to the front once, and the next keys went to it (2026-12-28).
 - When the laptop is off, or for what only the owner can judge, put the APK, `Install on TV.bat` and a short checklist in
-  `Claude/Loopivy`. The Drive connector works when the PC is off, and takes files up to about 7.5 MB.
+  his test folder. It is private, and the project instructions say where it is. The Drive connector works when the PC is
+  off, and takes files up to about 7.5 MB.
   Delete the files these replace, and any marked `old`, in that folder only: to Drive's trash, once the new ones are there.
-- Put files in that folder with the Drive connector, not through `G:` on the laptop (owner, 2026-12-28), also the APK and
+- Put files in that folder with the Drive connector, not through the laptop (owner, 2026-12-28), also the APK and
   the steps for the TV test: the connector can only delete what it uploaded itself. Only a file that is too large for it,
   such as the part for YouTube links, goes through the laptop.
 

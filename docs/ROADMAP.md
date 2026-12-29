@@ -29,7 +29,7 @@ when its tests pass **and** the TV check is confirmed.
       (2026-12-24)
 - [x] Release signing key, made by the owner and stored in GitHub's encrypted secrets (2026-12-24)
 - [x] `release.yml`: its script is tested with throwaway keys, and a rehearsal on GitHub signed with the real key
-      (2026-12-25, after GitHub Support unlocked the owner's account)
+      (2026-12-25)
 - [x] First library-format sample and the upgrade test (`UpgradeFromLastReleaseTest`)
 - [x] Install steps in the README for Android TV, Fire TV and boxes without an app store. Not yet tried on a device
 - [x] The `release: 0.1.0` commit: date the changelog section, and take "There is no release yet" out of the README
@@ -213,9 +213,9 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
         seconds. A sign-in that failed is never tried again by itself, because Windows locks an account after a few
   - [x] Show a picture of the video that the remote is on, as for USB drives. Android reads the video through a
         `MediaDataSource`, only the parts that it needs, and ends when the remote moves on. A sign-in that the computer
-        refused is not tried again for a picture either. On the owner's TV on 2026-12-28, both videos in the shared
-        folder of his laptop had their picture within about two seconds: an HDR10 clip and one from his phone. He tried
-        it himself the same day, and it was fine
+        refused is not tried again for a picture either. On the owner's TV on 2026-12-28, both videos in a shared
+        folder of a computer had their picture within about two seconds: an HDR10 clip and one filmed with a phone. The
+        owner tried it himself the same day, and it was fine
   - [x] “Add from network” on the phone page (owner, 2026-12-28): choose a computer, open folders, tap a video. The TV
         copies it straight from the computer, so nothing goes through the phone, and the page shows the same progress
         and Cancel as for a link.
@@ -238,18 +238,18 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
   - [ ] Find computers by itself, next to the ones it knows and “Type another address”, for the TV and the phone page.
         Network drives and Macs announce themselves over mDNS (`_smb._tcp`). Windows does not: it answers WS-Discovery.
         Home network addresses only. In the code since 2026-12-28, and tried here with a real Avahi and wsdd. wsdd leaves
-        out where it tells its name until it is asked again, and Windows may do the same. The owner's TV found his
-        Windows laptop by name the same day, with its VPN and Bitdefender on, and opened it with the remembered sign-in.
-        The list on his phone works too. Still open: a computer that the TV has never opened, and a real network drive
+        out where it tells its name until it is asked again, and Windows may do the same. The owner's TV found a
+        Windows computer by name the same day, also with a VPN and a firewall on it, and opened it with the
+        remembered sign-in. The list on the phone works too. Still open: a computer that the TV has never opened, and a real network drive
         or Mac
   - [x] Remember the user name and password, encrypted with a key in the Android Keystore, with a button to forget them.
         The Keystore itself is not in the tests on the JVM. On Android 6 in the emulator it remembered a sign-in over a
         restart, with a real Samba and the shrunk app (2026-12-28)
   - [x] Leave Bouncy Castle's data files out of the APK: nothing here reads them, and they made it 1.2 MB larger
-  - [x] TV check with a shared folder on the owner's laptop. Windows 11 refuses guests, and with a Microsoft account it
-        wants that password and not the PIN. The screen says so. The laptop uses a VPN, which can keep the TV out.
+  - [x] TV check with a shared folder on a Windows computer. Windows 11 refuses guests, and with a Microsoft account it
+        wants that password and not the PIN. The screen says so. A VPN on the computer can keep the TV out.
         Tried on the owner's TV on 2026-12-28: typing with its keyboard, waiting and an address without an answer. The
-        shared folder on the laptop opened once Bitdefender's firewall let the TV in. “Help with shared folders” on the
+        shared folder opened once the computer's firewall let the TV in. “Help with shared folders” on the
         phone page has the steps, and the TV points there. The TV still knew the sign-in after an update of Loopivy.
         The owner copied a video from it with his phone. The help on his phone is clear
 - [x] The owner tried the rehearsal of 0.6.0 on his TV and with his phone, and confirmed the TV check (2026-12-28)

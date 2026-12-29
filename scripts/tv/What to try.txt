@@ -3,14 +3,12 @@ Loopivy 0.7.0 - what is left to try before the release
 This is the signed trial build: the real Loopivy, without the DEBUG mark. It still says 0.6.0 at the top, because the
 version changes with the release itself. It is on your TV already. Only you can judge these:
 
-T1. Open Loopivy, the one without the DEBUG mark. It has one clip now. On 28 December it had two: the other one was the
-    cartoon rabbit film. Did you delete that one yourself? If not, tell Claude before anything is released.
-T2. On Projectivy's home screen: does your wallpaper play as before?
-T3. In "Loopivy (debug)", with your eleven clips: are two rows of five right, also when you go down and up?
-T4. On Projectivy's home screen: do the clips of your playlist change the way you want? Try "at random" once too.
-T5. A schedule that waits for something, on your phone: "Add from phone", then Schedules. Choose nobody using the remote,
+T1. On Projectivy's home screen: does your wallpaper play as before?
+T2. In "Loopivy (debug)", with more than five clips: are two rows of five right, also when you go down and up?
+T3. On Projectivy's home screen: do the clips of your playlist change the way you want? Try "at random" once too.
+T4. A schedule that waits for something, on your phone: "Add from phone", then Schedules. Choose nobody using the remote,
     or an app. Does the wallpaper change, and come back?
-T6. Only if it is easy: a schedule for when music or a video plays. This one was never tried on a TV.
+T5. Only if it is easy: a schedule for when music or a video plays. This one was never tried on a TV.
 
 The steps below are for a first install, with the debug app.
 
