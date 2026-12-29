@@ -483,6 +483,7 @@ class LibraryStoreTest {
         val store = open()
         val clip = store.import(source(byteArrayOf(1)), {}) {}
         libraryFile.delete()
+        File(directory, "library.copy.json").delete()
 
         val error = assertThrows(LibraryUnreadableException::class.java) { open() }
         assertEquals(DAMAGED, error.reason)

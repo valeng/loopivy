@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+- Your clips, playlists and schedules now survive a damaged list. Loopivy keeps a second copy of it and uses that by
+  itself. Until now it could only say that the list was damaged.
+- A new list is read back before it replaces the old one, so one that the TV stored only partly can no longer do that.
+- When a later version changes how the list is stored, the old one is kept as it was.
+
 ## [0.7.0] - 2026-12-29
 
 ### Added

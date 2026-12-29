@@ -21,7 +21,7 @@ import kotlinx.serialization.json.jsonPrimitive
  * 4: a schedule has a list of what it plays, instead of one clip or playlist. 5: a schedule also has an occasion, and
  * before that it was on at any.
  */
-private const val FORMAT_VERSION = 5
+internal const val FORMAT_VERSION = 5
 
 private const val LISTS_VERSION = 4
 
@@ -42,6 +42,13 @@ internal fun decodeLibrary(text: String): Library = try {
 } catch (e: IllegalArgumentException) {
     // Covers wrong JSON too: SerializationException is an IllegalArgumentException.
     throw LibraryUnreadableException(Reason.DAMAGED, e)
+}
+
+/** Null when it is not a list of any format. */
+internal fun formatOf(text: String): Int? = try {
+    json.parseToJsonElement(text).jsonObject["formatVersion"]?.jsonPrimitive?.int
+} catch (_: IllegalArgumentException) {
+    null
 }
 
 /** To [LISTS_VERSION]. */

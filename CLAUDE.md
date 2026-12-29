@@ -187,6 +187,8 @@ developer verification. For anything else pick the sensible default, say which, 
 - Cyclomatic complexity under 10, no duplicated blocks, no new warnings, no unexplained surviving mutants in `core`.
 - Import writes to a temporary file, verifies, then renames. A failed or cancelled import changes nothing.
 - The library store is versioned, with tested migrations. An update never loses clips or selections.
+  Every write of the list goes through `LibraryFile`: it reads back what it wrote, keeps a second copy, and keeps the list
+  of an older format before the first change in a new one. After a new format, `SafetyCopyTest` covers that one too.
 - Copy streams by default. Re-encode only when the user picks something that needs it.
 - The phone page runs only while its screen is open, on the local network, with a one-time code in
   the QR link. The code links the phone for good: the TV remembers one phone (as a hash) until another takes over, so it

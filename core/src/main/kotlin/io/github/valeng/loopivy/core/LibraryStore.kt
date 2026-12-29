@@ -25,7 +25,7 @@ public class ClipDraft(public val sizeBytes: Long, public val writer: ClipWriter
 
 /**
  * The clips on this TV. Everything is in one directory:
- * - `library.json`: the list of clips, the playlists, the schedules and the choice
+ * - `library.json`: the list of clips, the playlists, the schedules and the choice. [LibraryFile] keeps it safe
  * - `clips/<id>`: the videos
  * - `incoming/<id>`: imports that are not finished, and refused videos that wait
  * - `spare`: room that is given up to save the list when the TV is completely full
@@ -38,11 +38,11 @@ public class LibraryStore internal constructor(
     private val freeBytes: () -> Long,
     private val now: () -> Long,
     private val totalBytes: () -> Long,
-    private val write: (File, ByteArray) -> Unit,
+    write: (File, ByteArray) -> Unit,
 ) {
     private val clipsDirectory = File(directory, "clips")
     private val incomingDirectory = File(directory, "incoming")
-    private val libraryFile = File(directory, "library.json")
+    private val list = LibraryFile(directory, write)
     private val spareRoom = SpareRoom(File(directory, "spare"), write)
 
     public val waitingRoom: WaitingRoom = WaitingRoom(incomingDirectory)
@@ -57,7 +57,7 @@ public class LibraryStore internal constructor(
         incomingDirectory.deleteRecursively()
         incomingDirectory.mkdirs()
         clipsDirectory.mkdirs()
-        if (!libraryFile.exists()) save(library)
+        list.settle(library)
         spareRoom.keep()
     }
 
@@ -142,16 +142,14 @@ public class LibraryStore internal constructor(
     }
 
     private fun save(changed: Library) {
-        val temporary = File(directory, "library.json.tmp")
-        write(temporary, encodeLibrary(changed).toByteArray())
-        temporary.moveTo(libraryFile)
+        list.save(changed)
         library = changed
     }
 
-    private fun read(): Library = when {
-        libraryFile.exists() -> decodeLibrary(libraryFile.readText())
-        clipsDirectory.list().isNullOrEmpty() -> Library()
-        else -> throw LibraryUnreadableException(LibraryUnreadableException.Reason.DAMAGED)
+    private fun read(): Library {
+        list.read(isLost = { !fileOf(it).exists() })?.let { return it }
+        if (clipsDirectory.list().isNullOrEmpty()) return Library()
+        throw LibraryUnreadableException(LibraryUnreadableException.Reason.DAMAGED)
     }
 
     public companion object {

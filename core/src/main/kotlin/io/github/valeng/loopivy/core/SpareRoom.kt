@@ -3,7 +3,7 @@ package io.github.valeng.loopivy.core
 import java.io.File
 import java.io.IOException
 
-/** Enough for a list of about a thousand clips. */
+/** Enough for a list of about five hundred clips, its copy, and the one of an older version. */
 private const val SPARE_BYTES = 256 * 1024
 
 /**

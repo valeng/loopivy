@@ -77,6 +77,19 @@ class FullTvTest {
     }
 
     @Test
+    fun `clips can be deleted on the full TV right after an update to a new format`() {
+        val list = File(directory, "library.json")
+        list.writeText(list.readText().replace(Regex("""(?<="formatVersion":)\d+"""), "4"))
+        File(directory, "library.copy.json").delete()
+        val old = list.readText()
+        fillTheTv()
+
+        open().delete(clips[0].id)
+        assertEquals(clips.drop(1), open().library.clips)
+        assertEquals(old, File(directory, "library.v4.json").readText())
+    }
+
+    @Test
     fun `a library from before the spare room gets it when there is space`() {
         File(directory, "spare").delete()
         open()
