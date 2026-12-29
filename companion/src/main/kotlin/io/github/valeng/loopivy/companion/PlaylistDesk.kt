@@ -3,15 +3,9 @@ package io.github.valeng.loopivy.companion
 import io.github.valeng.loopivy.core.Playlist
 import io.github.valeng.loopivy.core.rename
 import io.github.valeng.loopivy.core.toggle
-import java.io.IOException
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
-
-private const val NO_ROOM = 507
-
-/** What an id looks like: the TV makes a UUID, and the phone 32 digits. */
-private val PlaylistId = Regex("[0-9a-zA-Z-]{1,64}")
 
 /** The playlists on the TV. What changes something throws an IOException when it cannot be saved. */
 interface TvPlaylists {
@@ -42,20 +36,14 @@ internal class PlaylistDesk(private val playlists: TvPlaylists) {
     }
 
     /** Answers with an HTTP status. */
-    fun order(text: String): Int = try {
-        carryOut(JSONObject(text))
-    } catch (_: JSONException) {
-        BAD_REQUEST
-    } catch (_: IOException) {
-        NO_ROOM
-    }
+    fun order(text: String): Int = orderIn(text, ::carryOut)
 
     private fun carryOut(order: JSONObject): Int {
         val id = order.getString("id")
         val known = playlists.all.find { it.id == id }
         val wanted = order.getString("do")
         // Only a clip can start a playlist. Anything else is about one that is gone.
-        val playlist = if (wanted == "clip" && known == null) newPlaylist(id, order) else known
+        val playlist = if (wanted == "clip" && known == null) newPlaylist(order) else known
         if (playlist != null) carryOut(wanted, playlist, order)
         return if (playlist != null) OK else NOT_FOUND
     }
@@ -73,9 +61,9 @@ internal class PlaylistDesk(private val playlists: TvPlaylists) {
         else -> throw JSONException("No order $wanted")
     }
 
-    private fun newPlaylist(id: String, order: JSONObject): Playlist {
-        val playlist = Playlist(id, "", emptyList()).rename(order.getString("name"))
-        if (!PlaylistId.matches(id) || playlist.name.isEmpty()) throw JSONException("Not a playlist")
+    private fun newPlaylist(order: JSONObject): Playlist {
+        val playlist = Playlist(order.newId("id"), "", emptyList()).rename(order.getString("name"))
+        if (playlist.name.isEmpty()) throw JSONException("Not a playlist")
         return playlist
     }
 }

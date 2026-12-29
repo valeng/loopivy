@@ -48,11 +48,11 @@
   data-playlist-one="{{playlist_one}}"
   data-playlist-order="{{playlist_order}}"
   data-playlist-random="{{playlist_random}}"
-  data-playlist-edit="{{playlist_edit}}"
-  data-playlist-named="{{playlist_named}}"
+  data-edit="{{edit}}"
+  data-edit-named="{{edit_named}}"
   data-playlist-delete="{{playlist_delete_question}}"
   data-playlist-gone="{{playlist_gone}}"
-  data-playlist-full="{{playlist_full}}"
+  data-not-saved="{{not_saved}}"
   data-report-story="{{report_story}}">
 <svg hidden>
   <symbol id="icon-add" viewBox="0 0 32 32"><path fill="currentColor" d="M14.5,6h3v8.5H26v3h-8.5V26h-3v-8.5H6v-3h8.5z"/></symbol>
@@ -192,10 +192,10 @@
     <input id="playlist-name" maxlength="40" autocomplete="off" enterkeyhint="done">
     <p id="playlist-playing" class="added" hidden><span class="status">{{wallpaper}}</span></p>
     <p class="hint">{{playlist_hint}}</p>
-    <ul id="playlist-clips"></ul>
+    <ul id="playlist-clips" class="to-tap"></ul>
     <label class="tick"><input id="playlist-random" type="checkbox">{{playlist_at_random}}</label>
     <button id="playlist-delete" type="button">{{playlist_delete}}</button>
-    <div id="playlist-dock">
+    <div class="dock">
       <p id="playlist-problem" class="failed" role="alert" hidden></p>
       <button id="playlist-play" class="main" type="button">{{playlist_play}}</button>
       <button id="playlist-done" type="button">{{playlist_done}}</button>
@@ -260,6 +260,7 @@
 <script src="excerpt.js"></script>
 <script src="cipher.js"></script>
 <script src="network.js"></script>
+<script src="lists.js"></script>
 <script src="playlists.js"></script>
 </body>
 </html>

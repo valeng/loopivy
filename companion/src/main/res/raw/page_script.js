@@ -19,10 +19,10 @@ let shownOnTv = '[]';
 
 function show(part, message = '') {
   at('connect').hidden = part !== 'connect';
-  const inside = isTrimming() || isInPlaylist();
+  const inside = isTrimming() || isInList();
   at('top').hidden = part === 'add' && inside;
   at('add').hidden = part !== 'add' || inside;
-  at('playlist').hidden = part !== 'add' || !isInPlaylist();
+  lists.forEach(({ name, edited }) => { at(name).hidden = part !== 'add' || !edited; });
   at('trim').hidden = part !== 'add' || !isTrimming();
   at('message').hidden = !message;
   at('message').textContent = message;
@@ -50,19 +50,20 @@ async function connect(code, newKey = '') {
 /** Shows what is on the TV, or what to do when the TV does not answer. While clips are sent, they have the word. */
 async function refresh() {
   const used = session;
+  const before = changes;
   if (!used || sending) return;
   try {
     const signal = AbortSignal.timeout?.(REFRESH_MILLIS);
-    const [clips, storage, version, lists] = await Promise.all(['clips', 'storage', 'version', 'playlists'].map(async (route) => {
+    const [clips, storage, version, foundPlaylists] = await Promise.all(['clips', 'storage', 'version', 'playlists'].map(async (route) => {
       const answer = await fetch(route, { headers: { 'X-Loopivy-Session': used }, signal });
       return answer.ok ? answer.json() : null;
     }));
-    if (used !== session || sending) return;
+    if (used !== session || sending || before !== changes) return;
     if (version !== texts.version) return location.reload(); // The TV has another version of the page after an update.
-    if (clips && storage && lists) {
+    if (clips && storage && foundPlaylists) {
       showOnTv(clips);
       showStorage(storage);
-      showPlaylists(lists);
+      playlists.show(foundPlaylists);
       show('add');
       return keepVideo();
     }

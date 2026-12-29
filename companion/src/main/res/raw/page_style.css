@@ -108,7 +108,7 @@ progress::-webkit-progress-value { background: none; }
 #bar .free, #storage .free::before { background: var(--raised); }
 .clip-list { display: grid; gap: 1rem; }
 .clip-list li { display: grid; grid-template-columns: 6.5rem 1fr auto; align-items: center; column-gap: 0.875rem; }
-.clip-list .picture, #playlist-clips .picture { grid-area: 1 / 1 / span 2; aspect-ratio: 16 / 9; border-radius: 0.375rem; background: #000 center / cover; box-shadow: inset 0 0 0 1px #ffffff38; }
+.clip-list .picture, .to-tap .picture { grid-area: 1 / 1 / span 2; aspect-ratio: 16 / 9; border-radius: 0.375rem; background: #000 center / cover; box-shadow: inset 0 0 0 1px #ffffff38; }
 .clip-list .name { align-self: end; }
 .clip-list .status { grid-area: 2 / 2; align-self: start; font-size: 0.9375rem; }
 .clip-list .small { grid-area: 1 / 3 / span 2; }
@@ -117,17 +117,17 @@ progress::-webkit-progress-value { background: none; }
 #playlists:empty + #playlist-new { margin-top: 0; }
 #playlist-name { width: 100%; min-height: 3.25rem; margin-top: 0.5rem; padding: 0.75rem 1rem; border: 1px solid #56648a; border-radius: 0.75rem; background: var(--panel); color: var(--text); font: inherit; font-weight: 700; }
 #playlist-playing { margin: 0.875rem 0 0; }
-/* The whole row is the button, and the number is its turn. */
-#playlist-clips { display: grid; gap: 0.625rem; margin: 1rem 0; }
-#playlist-clips button { display: grid; grid-template-columns: 6.5rem 1fr 2rem; align-items: center; column-gap: 0.875rem; padding: 0.5rem 0.75rem 0.5rem 0.5rem; background: var(--panel); text-align: start; }
-#playlist-clips .turn { display: grid; place-content: center; height: 2rem; border: 2px solid var(--quiet); border-radius: 0.5rem; font-variant-numeric: tabular-nums; }
-#playlist-clips .picture { grid-area: auto; }
-#playlist-clips [aria-pressed=true] { background: var(--raised); }
-#playlist-clips [aria-pressed=true] .turn { border-color: var(--blue); background: var(--blue); }
+/* The whole row is the button. In a playlist, the mark is its turn. */
+.to-tap { display: grid; gap: 0.625rem; margin: 1rem 0; }
+.to-tap button { display: grid; grid-template-columns: 6.5rem 1fr 2rem; align-items: center; column-gap: 0.875rem; padding: 0.5rem 0.75rem 0.5rem 0.5rem; background: var(--panel); text-align: start; }
+.to-tap .mark { display: grid; place-content: center; height: 2rem; border: 2px solid var(--quiet); border-radius: 0.5rem; font-variant-numeric: tabular-nums; }
+.to-tap .picture { grid-area: auto; }
+.to-tap [aria-pressed=true] { background: var(--raised); }
+.to-tap [aria-pressed=true] .mark { border-color: var(--blue); background: var(--blue); }
 #playlist-delete { margin-top: 0.625rem; }
 /* Within reach of the thumb, however many clips there are. */
-#playlist-dock { position: sticky; bottom: 0; display: grid; gap: 0.625rem; margin-top: 1rem; padding: 0.75rem 0; background: var(--night); }
-#playlist-dock p { margin: 0; }
+.dock { position: sticky; bottom: 0; display: grid; gap: 0.625rem; margin-top: 1rem; padding: 0.75rem 0; background: var(--night); }
+.dock p { margin: 0; }
 .small { width: auto; min-height: 3rem; padding: 0.5rem 1rem; }
 
 .card { margin-top: 1.5rem; padding: 1.25rem; border-radius: 1rem; background: var(--panel); }
