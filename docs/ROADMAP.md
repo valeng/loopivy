@@ -299,6 +299,8 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
         brought a clip at once, also after an update of Loopivy
   - [ ] Now playing: only passes the tests. Nothing played on the owner's TV during the TV checks
   - [ ] The owner's look at it, and choosing on his phone
+- [x] Released as 0.7.0 on 2026-12-29, when the owner said so after the list of what to try. He did not report on each
+      point, so what has no tick above stays open
 
 ## 0.8 YouTube videos as wallpapers
 
