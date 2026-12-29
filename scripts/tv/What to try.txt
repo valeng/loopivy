@@ -1,18 +1,16 @@
-Loopivy 0.6.0 - what is left to try before the release
+Loopivy 0.7.0 - what is left to try before the release
 
-This is the signed trial build: the real Loopivy, without the DEBUG mark. It still says 0.5.0 in the corner, because the
-version changes with the release itself. Only you can judge these:
+This is the signed trial build: the real Loopivy, without the DEBUG mark. It still says 0.6.0 at the top, because the
+version changes with the release itself. It is on your TV already. Only you can judge these:
 
-T1. On Projectivy's home screen: does your wallpaper still play as before? Look at the top right corner too: is there
-    a noisy grey strip behind the clock? It is in the pictures that Claude took, and it should not be there.
-T2. In Loopivy, are all your clips there? Does "Add a clip" offer the phone, USB and the network?
-T3. Choose "Add from phone" and open the page on your phone. Is it right how full the TV is?
-T4. On the phone, choose "Add from network". Is your laptop in the list? When it asks for a sign-in, scan the code once
-    more: on the TV, choose "Connect another phone".
-T5. Read "Help with shared folders" on the phone. Is it clear?
-T6. At the bottom of the phone page, choose "Report a problem", then "Write it on GitHub". Is the text filled in, also
-    when the GitHub app opens? You do not have to send it.
-T7. Only if you have a USB stick that the TV sees: "Add from USB". So far it was tried with a virtual drive only.
+T1. Open Loopivy, the one without the DEBUG mark. It has one clip now. On 28 December it had two: the other one was the
+    cartoon rabbit film. Did you delete that one yourself? If not, tell Claude before anything is released.
+T2. On Projectivy's home screen: does your wallpaper play as before?
+T3. In "Loopivy (debug)", with your eleven clips: are two rows of five right, also when you go down and up?
+T4. On Projectivy's home screen: do the clips of your playlist change the way you want? Try "at random" once too.
+T5. A schedule that waits for something, on your phone: "Add from phone", then Schedules. Choose nobody using the remote,
+    or an app. Does the wallpaper change, and come back?
+T6. Only if it is easy: a schedule for when music or a video plays. This one was never tried on a TV.
 
 The steps below are for a first install, with the debug app.
 
