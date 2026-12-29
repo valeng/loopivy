@@ -57,11 +57,10 @@ uninstall Loopivy first: that deletes them.
 version, the Projectivy version, and what worked or did not. “Report a problem” at the bottom of the phone page fills in
 most of that for you.
 
-## Support
+## Special requests
 
-All of Loopivy is free. If you like it, you can [buy me a coffee on Ko-fi](https://ko-fi.com/valeng1).
-
-For a special request, or an app of your own, see my [services on Ko-fi](https://ko-fi.com/valeng1/commissions).
+All of Loopivy is free. For a special request, or an app of your own, see my
+[services on Ko-fi](https://ko-fi.com/valeng1/commissions).
 
 ## If something looks wrong
 
