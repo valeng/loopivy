@@ -14,6 +14,8 @@ import io.github.valeng.loopivy.core.ClipDraft
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.NotEnoughSpaceException
+import io.github.valeng.loopivy.core.Occasion.APP
+import io.github.valeng.loopivy.core.Occasion.IDLE
 import io.github.valeng.loopivy.core.Playlist
 import io.github.valeng.loopivy.core.Schedule
 import io.github.valeng.loopivy.core.WrongSizeException
@@ -172,6 +174,64 @@ class ClipsTest {
         onPhone.delete("winter")
         assertEquals(listOf("evening"), clips.library.schedules.map(Schedule::id))
         assertEquals("each one is announced", before + 4, changes)
+    }
+
+    @Test
+    fun `an event brings the clip of its schedule, and the end of it brings the wallpaper of the user back`() {
+        listOf("Sea", "Forest", "Alps").forEach(::add)
+        val (_, forest, alps) = clips.library.clips.map { it.id }
+        clips.change { edit(Schedule("films", listOf(forest), occasion = APP, apps = setOf("tv.films"))) { this } }
+        clips.change { edit(Schedule("idle", listOf(alps), occasion = IDLE)) { this } }
+        assertEquals("Sea", clips.next()!!.name)
+
+        assertEquals("Forest", clips.clipAfter { copy(focusedApp = "tv.films") }!!.name)
+        assertEquals("the timer stays with it", "Forest", clips.next()!!.name)
+        assertEquals("films", clips.schedules.onId)
+        assertEquals("Alps", clips.clipAfter { copy(isIdle = true) }!!.name)
+        assertEquals("Forest", clips.clipAfter { copy(isIdle = false) }!!.name)
+        assertEquals("Sea", clips.clipAfter { copy(focusedApp = null) }!!.name)
+        assertNull(clips.schedules.onId)
+    }
+
+    @Test
+    fun `an event without a schedule of its own leaves the wallpaper alone, and the playlist where it is`() {
+        listOf("Sea", "Forest", "Alps").forEach(::add)
+        val (sea, forest, alps) = clips.library.clips.map { it.id }
+        clips.change {
+            edit(Playlist("all", "All", listOf(sea, forest))) { this }
+            play("all")
+            edit(Schedule("films", listOf(alps), occasion = APP, apps = setOf("tv.films", "tv.series"))) { this }
+        }
+        assertEquals("Sea", clips.next()!!.name)
+
+        assertNull(clips.clipAfter { copy(isIdle = true) })
+        assertNull(clips.clipAfter { copy(focusedApp = "tv.music") })
+        assertNull("nothing new", clips.clipAfter { this })
+        assertEquals("Forest", clips.next()!!.name)
+
+        assertEquals("Alps", clips.clipAfter { copy(focusedApp = "tv.films") }!!.name)
+        assertNull("an app of the same schedule", clips.clipAfter { copy(focusedApp = "tv.series") })
+    }
+
+    /** Coming out of idle as its home opens, Projectivy only tells that, and does not ask as it does otherwise. */
+    @Test
+    fun `an event brings a clip when Projectivy has not asked since the last change`() {
+        listOf("Sea", "Forest").forEach(::add)
+        assertEquals("Sea", clips.next()!!.name)
+        assertNull(clips.clipAfter { copy(isIdle = true) })
+
+        clips.choose(clips.library.clips.last())
+        assertEquals("Forest", clips.clipAfter { copy(isIdle = false) }!!.name)
+        assertNull("only once", clips.clipAfter { copy(isIdle = true) })
+    }
+
+    @Test
+    fun `an event brings a clip after a restart, because an update takes away what Projectivy may read`() {
+        add("Sea")
+        clips.next()
+        val restarted = Clips(app, LibraryStore.open(File(app.filesDir, "library")), onChange = {})
+        assertEquals("Sea", restarted.clipAfter { copy(isIdle = false) }!!.name)
+        assertNull(restarted.clipAfter { copy(focusedApp = "tv.films") })
     }
 
     @Test

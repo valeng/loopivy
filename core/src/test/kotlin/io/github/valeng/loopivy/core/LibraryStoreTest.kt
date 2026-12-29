@@ -391,8 +391,8 @@ class LibraryStoreTest {
     }
 
     @Test
-    fun `format 4 is read and written exactly as the sample`() {
-        val sample = sample("v4")
+    fun `format 5 is read and written exactly as the sample`() {
+        val sample = sample("v5")
         write(sample)
 
         val store = open()
@@ -426,14 +426,25 @@ class LibraryStoreTest {
                         endMinute = 6 * 60,
                         days = setOf(5, 6),
                         months = setOf(12, 1, 2),
+                        occasion = Occasion.APP,
+                        apps = setOf("com.example.films", "com.example.series"),
                     ),
-                    Schedule("e2b94c56-7a0f-4d31-8b6e-1c5d9f3a7e24"),
+                    Schedule("e2b94c56-7a0f-4d31-8b6e-1c5d9f3a7e24", occasion = Occasion.IDLE),
                 ),
             ),
             store.library,
         )
         store.play("a4f1c2de-3b5a-4c6d-8e7f-90a1b2c3d4e5")
         assertEquals(sample, libraryFile.readText())
+    }
+
+    @Test
+    fun `format 4 has the same schedules, on any occasion`() {
+        write(sample("v5"))
+        val withOccasions = open().library
+        write(sample("v4"))
+        val onAnyOccasion = withOccasions.schedules.map { it.copy(occasion = Occasion.ANY, apps = emptySet()) }
+        assertEquals(withOccasions.copy(schedules = onAnyOccasion), open().library)
     }
 
     @Test
@@ -455,7 +466,7 @@ class LibraryStoreTest {
 
     @Test
     fun `a library from a newer Loopivy is refused and left alone`() =
-        refusedAndLeftAlone(NEWER_FORMAT, """{"formatVersion":5,"events":[]}""")
+        refusedAndLeftAlone(NEWER_FORMAT, """{"formatVersion":6,"events":[]}""")
 
     @Test
     fun `a damaged library is refused and left alone`() {

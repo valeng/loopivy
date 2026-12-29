@@ -55,7 +55,7 @@ private fun PlaylistRow(
 /** Whether it is the wallpaper. */
 @Composable
 fun PlaylistSign(playlist: Playlist, clips: Clips) = WallpaperSign(
-    isNow = playlist.id in clips.library.playlistIdsAt(clips.now()),
+    isNow = playlist.id in clips.library.playlistIdsAt(clips.moment),
     isChosen = playlist.id == clips.library.playingPlaylist?.id,
 )
 

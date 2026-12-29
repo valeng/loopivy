@@ -1,6 +1,5 @@
 package io.github.valeng.loopivy.core
 
-import java.util.Calendar
 import kotlin.random.Random
 
 /** What a schedule can play: a clip, or a playlist that has some. */
@@ -22,17 +21,17 @@ public fun Library.playablesOf(schedule: Schedule): List<Playable> =
     schedule.wallpaperIds.mapNotNull(playables.associateBy(Playable::id)::get)
 
 /** The schedule that decides now, or null when the choice of the user does. One with nothing to play is left out. */
-public fun Library.scheduleAt(now: Calendar): Schedule? =
+public fun Library.scheduleAt(now: Moment): Schedule? =
     schedules.find { it.isOn(now) && playablesOf(it).isNotEmpty() }
 
-/** The playlists that play at that time. A schedule can have several. */
-public fun Library.playlistIdsAt(now: Calendar): Set<String> {
+/** The playlists that play at that moment. A schedule can have several. */
+public fun Library.playlistIdsAt(now: Moment): Set<String> {
     val schedule = scheduleAt(now) ?: return setOfNotNull(playingPlaylist?.id)
     return playlists.map(Playlist::id).intersect(schedule.wallpaperIds.toSet())
 }
 
-/** The same library, with what plays at that time as if the user had chosen it. */
-public fun Library.at(now: Calendar, random: Random = Random): Library {
+/** The same library, with what plays at that moment as if the user had chosen it. */
+public fun Library.at(now: Moment, random: Random = Random): Library {
     val schedule = scheduleAt(now) ?: return this
     val ids = playablesOf(schedule).map(Playable::id)
     val id = ids.singleOrNull()

@@ -286,7 +286,18 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
   - [x] Schedules on the phone page, where any minute can be chosen. In the code since 2026-12-29, and tried in Chrome with
         the real library behind it: quick taps, a schedule or its playlist that the TV deletes meanwhile, a TV that cannot
         save, and the time that passes. The owner confirms on 2026-12-29 that it works on his phone
-- [ ] By Projectivy event: idle, now playing, focused app
+- [ ] By Projectivy event: idle, now playing, focused app. In the code since 2026-12-29, as something that a schedule can
+      wait for besides its times, so the order of the list decides here too. The library has format 5 for it
+  - [x] TV check: idle. On the owner's TV on 2026-12-29, Projectivy told it two and a half minutes after the last key, and
+        the clip for it began 0.7 seconds later. It is 10 seconds long, and Projectivy asked again at each end of it, also
+        within its half minute, so nothing else came in between. The next key brought the playlist back, at its next clip
+  - [x] TV check: an app. The same evening, the clip came when the remote reached the card of Downloader, stayed at each of
+        its ends, and the playlist came back when the remote left the card. Icons at the top of Projectivy's home and its
+        own cards have no app, and on those icons the last app counts until the remote reaches another card
+  - [ ] TV check: Projectivy comes out of idle just as its home opens. The first build kept a clip then that Projectivy could
+        not read any more. The fix passes the tests
+  - [ ] Now playing: only passes the tests. Nothing played on the owner's TV during the TV checks
+  - [ ] The owner's look at it, and choosing on his phone
 
 ## 0.8 YouTube videos as wallpapers
 
@@ -352,6 +363,8 @@ Add new ones here first; they move up when they get a version.
 
 ## Decided
 
+- 2026-12-29: an event is a condition of a schedule and not a list of its own. One order decides everything, and "while
+  idle, in the evening" needs nothing extra. Loopivy lists the apps on the TV through `<queries>`, which is no permission.
 - 2026-12-28: the library format may change in 0.7, for playlists, schedules and events. Each step gets its own number, a
   migration and a sample. Format 2 has the playlists.
 - 2026-12-28: a playlist moves on when Projectivy asks: after its “Update delay”, or at the end of each video when “ignore

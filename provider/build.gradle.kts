@@ -30,6 +30,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core"))
     implementation(project(":projectivy-api"))
     implementation(libs.androidx.core)
 

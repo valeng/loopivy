@@ -105,7 +105,7 @@ fun RowToMark(
 }
 
 @Composable
-private fun MarkBox(mark: ClipMark?) {
+fun MarkBox(mark: ClipMark?) {
     val shape = RoundedCornerShape(7.dp)
     val look = if (mark == null) Modifier.border(2.dp, Look.Quiet, shape) else Modifier.background(Look.Blue, shape)
     Box(Modifier.size(28.dp).then(look), Alignment.Center) {

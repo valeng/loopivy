@@ -35,8 +35,8 @@
             <!-- Half a minute. A change is announced, but until this runs out a missed announcement leaves Projectivy with
                  the old clip, even a deleted one. Our answer is one clip from memory, so asking often costs nothing. -->
             <meta-data android:name="itemsCacheDurationMillis" android:value="30000" />
-            <!-- TIME_ELAPSED only: other modes are requested when a feature uses them. -->
-            <meta-data android:name="updateMode" android:value="1" />
+            <!-- The timer (1), and for schedules: now playing (2), the app under the remote (4) and idle (16). -->
+            <meta-data android:name="updateMode" android:value="23" />
         </service>
     </application>
 </manifest>

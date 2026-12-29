@@ -166,6 +166,12 @@ developer verification. For anything else pick the sensible default, say which, 
   end of a video, but not before the cache runs out.
 - Event calls (idle, now playing, card focus) are not cached. Request only the update modes in use: card focus
   can fire about once a second.
+- An event gets a clip only when it changes which schedule is on. Measured on the owner's TV on 2026-12-29: an empty
+  answer leaves the video and the timer alone, and after a clip for an event Projectivy asks again at its end, without
+  its cache. Its own cards, such as the one for its settings, come without a package name.
+- An update or a forced stop of Loopivy takes away Projectivy's permission to read its clip. It then shows nothing, and
+  asks nothing until its home screen opens again: press Home first in a TV test. When it comes out of idle at that
+  moment, it sends only the event and does not ask. So the first event after a start or a change always gets a clip.
 - Check the caller in every service method. Serve clips as `content://` with read permission for
   `com.spocky.projengmenu` only.
 - After a library or selection change, send `WALLPAPER_PROVIDER_UPDATED` with our UUID.

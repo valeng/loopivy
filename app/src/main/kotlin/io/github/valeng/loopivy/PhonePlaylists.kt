@@ -14,7 +14,7 @@ import io.github.valeng.loopivy.core.playlistIdsAt
 class PhonePlaylists(private val clips: Clips, private val resources: Resources) : TvPlaylists {
     override val all: List<Playlist> get() = clips.library.playlists
 
-    override val playingIds: Set<String> get() = clips.library.playlistIdsAt(clips.now())
+    override val playingIds: Set<String> get() = clips.library.playlistIdsAt(clips.moment)
 
     override val chosenId: String? get() = clips.library.playingPlaylist?.id
 

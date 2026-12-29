@@ -9,6 +9,7 @@ import android.net.Uri
 import androidx.core.content.FileProvider
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.valeng.loopivy.core.Launcher
 import java.io.File
 import java.util.UUID
 import org.junit.Assert.assertArrayEquals
@@ -27,6 +28,10 @@ import org.robolectric.shadows.ShadowLog
 import tv.projectivy.plugin.wallpaperprovider.api.Event
 import tv.projectivy.plugin.wallpaperprovider.api.IWallpaperProviderService
 import tv.projectivy.plugin.wallpaperprovider.api.WallpaperType
+import tv.projectivy.plugin.wallpaperprovider.api.WallpaperUpdateEventType.Companion.CARD_FOCUSED
+import tv.projectivy.plugin.wallpaperprovider.api.WallpaperUpdateEventType.Companion.LAUNCHER_IDLE_MODE_CHANGED
+import tv.projectivy.plugin.wallpaperprovider.api.WallpaperUpdateEventType.Companion.NOW_PLAYING_CHANGED
+import tv.projectivy.plugin.wallpaperprovider.api.WallpaperUpdateEventType.Companion.TIME_ELAPSED
 
 @RunWith(AndroidJUnit4::class)
 @Config(application = LoopivyWallpaperServiceTest.TestApp::class)
@@ -91,6 +96,65 @@ class LoopivyWallpaperServiceTest {
     }
 
     @Test
+    fun `Projectivy tells about idle, now playing and the app under the remote, and nothing that no feature uses`() {
+        val service = app.packageManager
+            .queryIntentServices(Intent("tv.projectivy.plugin.WALLPAPER_PROVIDER"), PackageManager.GET_META_DATA)
+            .single().serviceInfo
+        val used = listOf(TIME_ELAPSED, NOW_PLAYING_CHANGED, CARD_FOCUSED, LAUNCHER_IDLE_MODE_CHANGED)
+        assertEquals(used.sum(), service.metaData.getInt("updateMode"))
+    }
+
+    @Test
+    fun `what Projectivy tells is remembered until it says otherwise`() {
+        callFrom(PROJECTIVY_PACKAGE)
+        val service = bind()
+        val told = listOf(
+            Event.LauncherIdleModeChanged(isIdle = true),
+            Event.NowPlayingChanged(isPlaying = true, title = "Song"),
+            Event.CardFocused(title = "Films", packageName = "tv.films"),
+            Event.LauncherIdleModeChanged(isIdle = false),
+            Event.CardFocused(title = "Settings", packageName = null),
+            Event.NowPlayingChanged(isPlaying = false),
+        ).map {
+            service.getWallpapers(it)
+            app.launcher
+        }
+
+        val expected = listOf(
+            Launcher(isIdle = true),
+            Launcher(isIdle = true, isPlaying = true),
+            Launcher(isIdle = true, isPlaying = true, focusedApp = "tv.films"),
+            Launcher(isPlaying = true, focusedApp = "tv.films"),
+            Launcher(isPlaying = true),
+            Launcher(),
+        )
+        assertEquals(expected, told)
+    }
+
+    @Test
+    fun `an event gets the clip that it brings, and the timer the next one`() {
+        chooseClip()
+        callFrom(PROJECTIVY_PACKAGE)
+        val service = bind()
+
+        assertEquals("nothing changes", emptyList<Any>(), service.getWallpapers(Event.CardFocused()))
+        app.clipOfEvent = PlayingClip("Forest", app.clip!!.file)
+        assertEquals("Forest", service.getWallpapers(Event.LauncherIdleModeChanged()).single().title)
+        assertEquals("Sea", service.getWallpapers(Event.TimeElapsed).single().title)
+    }
+
+    @Test
+    fun `the log is not filled by a remote that moves over the cards`() {
+        chooseClip()
+        callFrom(PROJECTIVY_PACKAGE)
+        bind().getWallpapers(Event.CardFocused(title = "Films", packageName = "tv.films"))
+        assertEquals(emptyList<Any>(), ShadowLog.getLogsForTag("Loopivy"))
+
+        bind().getWallpapers(Event.LauncherIdleModeChanged(isIdle = true))
+        assertEquals("Projectivy asked (16) and gets null", ShadowLog.getLogsForTag("Loopivy").single().msg)
+    }
+
+    @Test
     fun `clips are closed to every app without a grant`() {
         assertFalse(clipProvider().exported)
         assertTrue(clipProvider().grantUriPermissions)
@@ -103,6 +167,8 @@ class LoopivyWallpaperServiceTest {
 
         assertThrows(SecurityException::class.java) { bind().getWallpapers(Event.TimeElapsed) }
         assertEquals(emptyList<Grant>(), app.grants)
+        assertThrows(SecurityException::class.java) { bind().getWallpapers(Event.LauncherIdleModeChanged()) }
+        assertEquals("an event of another app is not believed", Launcher(), app.launcher)
     }
 
     @Test
@@ -154,6 +220,8 @@ class LoopivyWallpaperServiceTest {
     /** Robolectric allows every app everything, so the grants are written down instead. */
     class TestApp : Application(), PlayingClipSource {
         var clip: PlayingClip? = null
+        var clipOfEvent: PlayingClip? = null
+        var launcher = Launcher()
         val grants = mutableListOf<Grant>()
 
         override fun grantUriPermission(toPackage: String, uri: Uri, modeFlags: Int) {
@@ -161,6 +229,11 @@ class LoopivyWallpaperServiceTest {
         }
 
         override fun nextClip(): PlayingClip? = clip
+
+        override fun clipAfter(event: Launcher.() -> Launcher): PlayingClip? {
+            launcher = launcher.event()
+            return clipOfEvent
+        }
     }
 
     private companion object {

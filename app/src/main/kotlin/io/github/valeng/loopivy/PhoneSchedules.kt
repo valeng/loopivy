@@ -12,7 +12,7 @@ import io.github.valeng.loopivy.core.scheduleAt
 class PhoneSchedules(private val clips: Clips, private val context: Context) : TvSchedules {
     override val all: List<Schedule> get() = clips.library.schedules
 
-    override val onId: String? get() = clips.library.scheduleAt(clips.now())?.id
+    override val onId: String? get() = clips.library.scheduleAt(clips.moment)?.id
 
     override fun whenText(schedule: Schedule): String = context.whenText(schedule)
 

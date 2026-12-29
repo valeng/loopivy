@@ -39,11 +39,12 @@ private const val STEP_MINUTES = 30
 
 private const val DAYS_IN_ROW = 7
 private const val MONTHS_IN_ROW = 6
-private val ListHeight = 320.dp
-private val ChoiceWidth = 200.dp
+/** Of the lists in front of this screen, and of what is next to them. */
+val ListHeight = 320.dp
+val ChoiceWidth = 200.dp
 
 /** What is open in front of the screen. */
-private enum class Open { WALLPAPER, START, END, DELETE }
+private enum class Open { WALLPAPER, START, END, OCCASION, DELETE }
 
 /** One schedule: what plays, and when. */
 @Composable
@@ -65,6 +66,7 @@ fun ScheduleScreen(clips: Clips, changes: LibraryChanges, schedule: Schedule, on
                     TimeRow(R.string.schedule_from, schedule.startMinute, Modifier.weight(1f)) { open = Open.START }
                     TimeRow(R.string.schedule_until, schedule.endMinute, Modifier.weight(1f)) { open = Open.END }
                 }
+                OccasionRow(schedule) { open = Open.OCCASION }
                 DaysAndMonths(schedule, onEdit)
             }
             SchedulePanel(clips, changes, schedule, onDelete = { open = Open.DELETE }, onLeave)
@@ -80,6 +82,7 @@ fun ScheduleScreen(clips: Clips, changes: LibraryChanges, schedule: Schedule, on
             Open.END -> TimeDialog(R.string.schedule_until, schedule.endMinute, close) {
                 onEdit { copy(endMinute = it) }
             }
+            Open.OCCASION -> OccasionDialog(schedule, close, onEdit)
             Open.DELETE -> ConfirmDialog(questionAboutSchedule()) { confirmed ->
                 close()
                 if (confirmed) {
@@ -108,22 +111,18 @@ private fun TimeRow(@StringRes label: Int, minute: Int, modifier: Modifier, onCl
 
 @Composable
 private fun DaysAndMonths(schedule: Schedule, onEdit: (Schedule.() -> Schedule) -> Unit) {
-    val context = LocalContext.current
-    val days = context.daysText(schedule.days) ?: stringResource(R.string.schedule_every_day)
-    Chips(stringResource(R.string.schedule_days, days), R.array.weekdays, DAYS_IN_ROW, schedule.days) {
+    Chips(R.array.weekdays, DAYS_IN_ROW, schedule.days) {
         onEdit { copy(days = this.days.toggle(it)) }
     }
-    val months = context.monthsText(schedule.months) ?: stringResource(R.string.schedule_all_year)
-    Chips(stringResource(R.string.schedule_months, months), R.array.months, MONTHS_IN_ROW, schedule.months) {
+    Chips(R.array.months, MONTHS_IN_ROW, schedule.months) {
         onEdit { copy(months = this.months.toggle(it)) }
     }
 }
 
 /** Numbered from 1. */
 @Composable
-private fun Chips(label: String, @ArrayRes names: Int, inRow: Int, chosen: Set<Int>, onToggle: (Int) -> Unit) =
+private fun Chips(@ArrayRes names: Int, inRow: Int, chosen: Set<Int>, onToggle: (Int) -> Unit) =
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        HintText(label)
         stringArrayResource(names).withIndex().chunked(inRow).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 for ((index, name) in row) {

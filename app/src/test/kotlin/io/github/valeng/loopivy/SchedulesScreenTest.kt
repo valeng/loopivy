@@ -1,7 +1,13 @@
 package io.github.valeng.loopivy
 
+import android.content.ComponentName
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageInfo
 import androidx.activity.ComponentDialog
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsOff
@@ -11,18 +17,22 @@ import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.core.LibraryStore
+import io.github.valeng.loopivy.core.Occasion
 import io.github.valeng.loopivy.core.Playlist
 import io.github.valeng.loopivy.core.Schedule
 import io.github.valeng.loopivy.core.edit
 import io.github.valeng.loopivy.core.play
+import io.github.valeng.loopivy.core.toggleApp
 import java.io.File
 import java.util.Calendar
 import java.util.GregorianCalendar
@@ -32,6 +42,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
@@ -100,18 +111,15 @@ class SchedulesScreenTest {
     }
 
     @Test
-    fun `days and months are blue while they are chosen, and none means all`() {
+    fun `days and months are blue while they are chosen`() {
         open("Sea", made = { edit(evening().copy(days = setOf(2))) { this } })
         compose.press(Key.DirectionCenter)
         chip("Tue").assertIsOn()
         chip("Wed").assertIsOff()
-        compose.text(R.string.schedule_days, "Tue").assertIsDisplayed()
 
         pressOn("Tue")
         waitFor { days.isEmpty() }
         chip("Tue").assertIsOff().assertIsFocused()
-        compose.text(R.string.schedule_days, string(R.string.schedule_every_day)).assertIsDisplayed()
-        compose.text(R.string.schedule_months, string(R.string.schedule_all_year)).assertIsDisplayed()
     }
 
     @Test
@@ -136,6 +144,68 @@ class SchedulesScreenTest {
         }
         compose.waitForIdle()
         button("All").assertIsFocused()
+    }
+
+    @Test
+    fun `a schedule can be for an idle TV, or for something that plays`() {
+        open("Sea", made = { edit(evening().copy(startMinute = 0)) { this } })
+        compose.press(Key.DirectionCenter)
+        openOccasions(string(R.string.schedule_any_occasion))
+
+        compose.inDialog().assertTextContains(string(R.string.schedule_any_occasion)).assertIsOn()
+        compose.pressInDialog(Key.DirectionDown)
+        compose.pressInDialog(Key.DirectionCenter)
+        waitFor { occasion == Occasion.IDLE }
+        compose.inDialog().assertTextContains(string(R.string.schedule_while_idle)).assertIsOn()
+        compose.pressInDialog(Key.DirectionDown)
+        compose.pressInDialog(Key.DirectionCenter)
+        waitFor { occasion == Occasion.PLAYING }
+        compose.pressInDialog(Key.DirectionRight)
+        // The hint above the button must leave room for its text.
+        compose.inDialog().assertTextEquals(string(R.string.playlist_done)).assertHeightIsAtLeast(44.dp)
+        compose.pressInDialog(Key.DirectionCenter)
+
+        button(string(R.string.schedule_while_playing)).assertIsFocused()
+        compose.goBack(scenario)
+        button(string(R.string.schedule_while_playing)).assertIsFocused()
+        compose.text(R.string.schedule_on).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a schedule can be for some of the apps on the TV, which are listed by name`() {
+        installApps("tv.games" to "Games", "tv.films" to "films")
+        open("Sea", made = { edit(evening()) { this } })
+        compose.press(Key.DirectionCenter)
+        openOccasions(string(R.string.schedule_any_occasion))
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("films").fetchSemanticsNodes().isNotEmpty() }
+
+        repeat(3) { compose.pressInDialog(Key.DirectionDown) }
+        compose.inDialog().assertTextContains("films").assertIsOff()
+        compose.pressInDialog(Key.DirectionCenter)
+        waitFor { apps == setOf("tv.films") }
+        compose.pressInDialog(Key.DirectionDown)
+        compose.pressInDialog(Key.DirectionCenter)
+        waitFor { apps == setOf("tv.films", "tv.games") && occasion == Occasion.APP }
+        compose.pressInDialog(Key.DirectionRight)
+        compose.pressInDialog(Key.DirectionCenter)
+        button(string(R.string.schedule_on_app, "films, Games")).assertIsFocused()
+
+        compose.press(Key.DirectionCenter)
+        compose.waitUntil(5_000) { compose.onAllNodesWithText("Games").fetchSemanticsNodes().isNotEmpty() }
+        compose.inDialog().assertTextContains("films").assertIsOn()
+    }
+
+    @Test
+    fun `an app that is gone can be taken out, and then the schedule is for any occasion`() {
+        open("Sea", made = { edit(evening().toggleApp("tv.gone")) { this } })
+        compose.onNodeWithText("Remote on tv.gone · ", substring = true).assertIsDisplayed()
+        compose.press(Key.DirectionCenter)
+        openOccasions(string(R.string.schedule_on_app, "tv.gone"))
+
+        compose.inDialog().assertTextContains("tv.gone").assertIsOn()
+        compose.pressInDialog(Key.DirectionCenter)
+        waitFor { apps.isEmpty() && occasion == Occasion.ANY }
+        compose.inDialog().assertIsDisplayed()
     }
 
     @Test
@@ -260,6 +330,34 @@ class SchedulesScreenTest {
         now = GregorianCalendar(2026, Calendar.DECEMBER, 29, 12, 0)
         compose.press(Key.DirectionCenter)
         compose.text(R.string.library_wallpaper).assertIsDisplayed()
+    }
+
+    private fun openOccasions(now: String) {
+        button(now).requestFocus()
+        button(now).assertIsFocused()
+        compose.press(Key.DirectionCenter)
+    }
+
+    /** Pairs of a package name and what the user sees. */
+    private fun installApps(vararg apps: Pair<String, String>) {
+        for ((id, label) in apps) {
+            val packages = shadowOf(app.packageManager)
+            val screen = ComponentName(id, "$id.Main")
+            packages.installPackage(
+                PackageInfo().apply {
+                    packageName = id
+                    applicationInfo = ApplicationInfo().apply {
+                        packageName = id
+                        nonLocalizedLabel = label
+                    }
+                },
+            )
+            packages.addActivityIfNotPresent(screen)
+            packages.addIntentFilterForActivity(
+                screen,
+                IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER) },
+            )
+        }
     }
 
     /** Opens the list of times, goes [presses] rows and chooses. */

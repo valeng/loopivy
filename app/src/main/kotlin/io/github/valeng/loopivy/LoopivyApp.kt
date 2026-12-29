@@ -3,6 +3,7 @@ package io.github.valeng.loopivy
 import android.app.Application
 import android.util.Log
 import io.github.valeng.loopivy.companion.homeNetworkAddress
+import io.github.valeng.loopivy.core.Launcher
 import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.LibraryUnreadableException
 import io.github.valeng.loopivy.provider.PlayingClip
@@ -29,9 +30,13 @@ class LoopivyApp : Application(), PlayingClipSource {
 
     val updates: Updates by lazy { Updates(this) }
 
+    override fun nextClip(): PlayingClip? = clipFrom { next() }
+
+    override fun clipAfter(event: Launcher.() -> Launcher): PlayingClip? = clipFrom { clipAfter(event) }
+
     /** Projectivy keeps its wallpaper when the library cannot be read. The screen says what is wrong. */
-    override fun nextClip(): PlayingClip? = try {
-        clips.next()
+    private inline fun clipFrom(choose: Clips.() -> PlayingClip?): PlayingClip? = try {
+        clips.choose()
     } catch (_: LibraryUnreadableException) {
         null
     }

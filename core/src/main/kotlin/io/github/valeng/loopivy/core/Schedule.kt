@@ -25,12 +25,24 @@ public data class Schedule(
     val days: Set<Int> = emptySet(),
     /** From 1 for January to 12. None means all year. Months fit any season, also south of the equator. */
     val months: Set<Int> = emptySet(),
+    val occasion: Occasion = Occasion.ANY,
+    /** The package names of the apps for [Occasion.APP]. With none, it is never on. */
+    val apps: Set<String> = emptySet(),
 ) {
     val isWholeDay: Boolean get() = startMinute == endMinute
 }
 
+public fun Schedule.isOn(now: Moment): Boolean = isOnDuring(now.launcher) && isOnAt(now.time)
+
+private fun Schedule.isOnDuring(launcher: Launcher): Boolean = when (occasion) {
+    Occasion.ANY -> true
+    Occasion.IDLE -> launcher.isIdle
+    Occasion.PLAYING -> launcher.isPlaying
+    Occasion.APP -> launcher.focusedApp in apps
+}
+
 /** After midnight, the day and the month are still those in which it began: Friday night ends on Saturday. */
-public fun Schedule.isOn(now: Calendar): Boolean {
+private fun Schedule.isOnAt(now: Calendar): Boolean {
     val minute = now.get(Calendar.HOUR_OF_DAY) * MINUTES_IN_HOUR + now.get(Calendar.MINUTE)
     fun sinceStart(minute: Int) = (minute - startMinute + MINUTES_IN_DAY) % MINUTES_IN_DAY
     if (sinceStart(minute) > sinceStart(endMinute - 1)) return false
@@ -57,7 +69,7 @@ public fun runsOf(numbers: Set<Int>, count: Int): List<Pair<Int, Int>> {
     return starts.sorted().map { start -> start to generateSequence(start, ::after).first { it in ends } }
 }
 
-public fun Set<Int>.toggle(number: Int): Set<Int> = if (number in this) this - number else this + number
+public fun <T> Set<T>.toggle(one: T): Set<T> = if (one in this) this - one else this + one
 
 /**
  * Changes the schedule with the id of [schedule], or adds that one, changed. A new one goes first, because it is most

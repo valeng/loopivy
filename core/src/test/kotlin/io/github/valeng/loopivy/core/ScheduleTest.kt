@@ -1,6 +1,5 @@
 package io.github.valeng.loopivy.core
 
-import java.util.Calendar
 import java.util.GregorianCalendar
 import kotlin.random.Random
 import org.junit.Assert.assertEquals
@@ -76,9 +75,63 @@ class ScheduleTest {
     @Test
     fun `asking does not change the time that was given`() {
         val now = at("2026-12-26", 2)
-        val before = now.timeInMillis
+        val before = now.time.timeInMillis
         always.copy(startMinute = 22 * 60, endMinute = 6 * 60).isOn(now)
-        assertEquals(before, now.timeInMillis)
+        assertEquals(before, now.time.timeInMillis)
+    }
+
+    @Test
+    fun `a schedule for an occasion is on only while the TV says so`() {
+        val occasions = listOf(
+            always.copy(occasion = Occasion.IDLE),
+            always.copy(occasion = Occasion.PLAYING),
+            always.copy(occasion = Occasion.APP, apps = setOf("tv.films", "tv.series")),
+        )
+        fun onDuring(launcher: Launcher) = occasions.map { it.isOn(at("2026-12-29").copy(launcher = launcher)) }
+
+        assertEquals(listOf(false, false, false), onDuring(Launcher()))
+        assertEquals(listOf(true, false, false), onDuring(Launcher(isIdle = true)))
+        assertEquals(listOf(false, true, false), onDuring(Launcher(isPlaying = true)))
+        assertEquals(listOf(false, false, true), onDuring(Launcher(focusedApp = "tv.films")))
+        assertEquals(listOf(false, false, true), onDuring(Launcher(focusedApp = "tv.series")))
+        assertEquals(listOf(false, false, false), onDuring(Launcher(focusedApp = "tv.music")))
+        assertTrue("any occasion", always.isOn(at("2026-12-29").copy(launcher = Launcher(true, true, "tv.films"))))
+    }
+
+    @Test
+    fun `a schedule for an occasion keeps to its times too`() {
+        val idleEvening = always.copy(startMinute = 18 * 60, occasion = Occasion.IDLE)
+        val idle = Launcher(isIdle = true)
+        assertFalse(idleEvening.isOn(at("2026-12-29", 17, 59).copy(launcher = idle)))
+        assertTrue(idleEvening.isOn(at("2026-12-29", 18).copy(launcher = idle)))
+        assertFalse(idleEvening.isOn(at("2026-12-29", 18)))
+    }
+
+    @Test
+    fun `an occasion decides like a time, by its place in the list`() {
+        val idle = always.copy(id = "idle", wallpaperIds = listOf("alps"), occasion = Occasion.IDLE)
+        val evening = always.copy(id = "evening", wallpaperIds = listOf("forest"), startMinute = 18 * 60)
+        val now = at("2026-12-29", 20)
+        val idleNow = now.copy(launcher = Launcher(isIdle = true))
+
+        assertEquals(setOf("alps"), library(idle, evening).at(idleNow).wallpaperIds)
+        assertEquals(setOf("forest"), library(idle, evening).at(now).wallpaperIds)
+        assertEquals(setOf("forest"), library(evening, idle).at(idleNow).wallpaperIds)
+    }
+
+    @Test
+    fun `an app that is pressed goes in, or out again, and without any the occasion is over too`() {
+        val films = always.toggleApp("tv.films")
+        assertEquals(always.copy(occasion = Occasion.APP, apps = setOf("tv.films")), films)
+        assertEquals(setOf("tv.films", "tv.series"), films.toggleApp("tv.series").apps)
+        assertEquals(films, films.toggleApp("tv.series").toggleApp("tv.series"))
+        assertEquals(always, films.toggleApp("tv.films"))
+        assertEquals("the first app ends another occasion", films, always.on(Occasion.IDLE).toggleApp("tv.films"))
+    }
+
+    @Test
+    fun `another occasion takes the place of the apps`() {
+        assertEquals(always.copy(occasion = Occasion.IDLE), always.toggleApp("tv.films").on(Occasion.IDLE))
     }
 
     @Test
@@ -202,8 +255,8 @@ class ScheduleTest {
         schedules = schedules.toList(),
     )
 
-    private fun at(date: String, hour: Int = 12, minute: Int = 0): Calendar {
+    private fun at(date: String, hour: Int = 12, minute: Int = 0): Moment {
         val (year, month, day) = date.split("-").map(String::toInt)
-        return GregorianCalendar(year, month - 1, day, hour, minute)
+        return Moment(GregorianCalendar(year, month - 1, day, hour, minute))
     }
 }

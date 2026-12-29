@@ -12,11 +12,14 @@ import io.github.valeng.loopivy.companion.TvClip
 import io.github.valeng.loopivy.core.Clip
 import io.github.valeng.loopivy.core.ClipDraft
 import io.github.valeng.loopivy.core.ClipSource
+import io.github.valeng.loopivy.core.Launcher
 import io.github.valeng.loopivy.core.Library
 import io.github.valeng.loopivy.core.LibraryStore
+import io.github.valeng.loopivy.core.Moment
 import io.github.valeng.loopivy.core.Storage
 import io.github.valeng.loopivy.core.at
 import io.github.valeng.loopivy.core.choose
+import io.github.valeng.loopivy.core.scheduleAt
 import io.github.valeng.loopivy.core.smallNameOf
 import io.github.valeng.loopivy.media.ClipCut
 import io.github.valeng.loopivy.media.ClipCutException
@@ -53,14 +56,28 @@ class Clips(
     private val repair: (File) -> Boolean = ::repairSpeed,
     val findShrink: (File) -> Shrink? = ::shrinkOf,
     findPlayable: (File) -> List<Shrink> = ::playableVersionsOf,
-    val now: () -> Calendar = Calendar::getInstance,
+    private val now: () -> Calendar = Calendar::getInstance,
     private val onChange: () -> Unit,
 ) : ClipTarget {
     var library: Library by mutableStateOf(store.library)
         private set
 
+    /** Only in memory. When Android has stopped Loopivy, the launcher tells it again with the next event. */
+    @Volatile
+    var launcher: Launcher = Launcher()
+
+    /**
+     * Whether Projectivy has had a clip since the last change, and since Loopivy started: an update takes away its
+     * permission to read the clip that it has.
+     */
+    @Volatile
+    var isAnswered: Boolean = false
+
+    /** Decides which schedule is on. */
+    val moment: Moment get() = Moment(now(), launcher)
+
     /** [library] with what plays now, which a schedule may decide. */
-    val playing: Library get() = library.at(now())
+    val playing: Library get() = library.at(moment)
 
     val turns = Turns(context)
 
@@ -75,7 +92,7 @@ class Clips(
 
     override val clips: List<TvClip>
         get() = store.library.run {
-            val playingIds = at(now()).wallpaperIds
+            val playingIds = at(moment).wallpaperIds
             clips.map { TvClip(it.id, it.name, it.sizeBytes, it.id in playingIds, it.id in wallpaperIds) }
         }
 
@@ -144,7 +161,9 @@ class Clips(
 
     /** For clips that an earlier version let in. Opens every clip, so not from the main thread. */
     fun repair() {
-        if (store.library.clips.count { repair(fileOf(it)) } > 0) onChange()
+        if (store.library.clips.count { repair(fileOf(it)) } == 0) return
+        isAnswered = false
+        onChange()
     }
 
     /** A computer only breaks off here while a video is copied. What is wrong with a folder comes explained. */
@@ -157,13 +176,28 @@ class Clips(
     fun <T> change(action: LibraryStore.() -> T): T {
         val result = store.action()
         library = store.library
+        isAnswered = false
         onChange()
         return result
     }
 }
 
 /** The wallpaper at this time. When a playlist plays, each call moves on to the next clip. */
-fun Clips.next(): PlayingClip? = turns.next(playing)?.let { PlayingClip(it.name, fileOf(it)) }
+fun Clips.next(): PlayingClip? {
+    isAnswered = true
+    return turns.next(playing)?.let { PlayingClip(it.name, fileOf(it)) }
+}
+
+/**
+ * The wallpaper after an [event], when that puts another schedule on, or ends one. Otherwise null, so that what plays
+ * goes on. Unless that is out of date: Projectivy does not always ask when its home opens. When it comes out of idle at
+ * that moment, it only tells that.
+ */
+fun Clips.clipAfter(event: Launcher.() -> Launcher): PlayingClip? = synchronized(this) {
+    val before = library.scheduleAt(moment)
+    launcher = launcher.event()
+    if (isAnswered && library.scheduleAt(moment) == before) null else next()
+}
 
 /** Not from the main thread, like all the others below. */
 fun Clips.choose(clip: Clip) = change { choose(clip.id) }

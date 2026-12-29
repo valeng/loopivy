@@ -61,8 +61,8 @@
     <string name="playlist_delete_detail">Its clips stay on this TV.</string>
 
     <string name="schedules_title">Schedules</string>
-    <string name="schedules_about">With a schedule, other clips and playlists are your wallpaper at certain times: in the evening, at weekends or in winter. At all other times you see the wallpaper that you chose.</string>
-    <string name="schedules_hint">When two schedules fit, the upper one decides. Projectivy changes the wallpaper after “Update delay” in its wallpaper settings, or at the end of a video.</string>
+    <string name="schedules_about">With a schedule, other clips and playlists are your wallpaper at certain times, such as in the evening or in winter, or while something happens: the TV is idle, music plays, or the remote is on one of your apps. The rest of the time you see the wallpaper that you chose.</string>
+    <string name="schedules_hint">When two schedules fit, the upper one decides. Projectivy looks at the time after “Update delay” in its wallpaper settings, or at the end of a video.</string>
     <string name="schedules_new">New schedule</string>
     <string name="schedule_title">Schedule</string>
     <string name="schedule_choose">Choose clips and playlists</string>
@@ -71,14 +71,17 @@
     <string name="schedule_on">On now</string>
     <string name="schedule_from">From</string>
     <string name="schedule_until">Until</string>
-    <string name="schedule_days">Days: %1$s</string>
-    <string name="schedule_every_day">every day</string>
-    <string name="schedule_months">Months: %1$s</string>
-    <string name="schedule_all_year">all year</string>
     <string name="schedule_always">Always</string>
     <!-- Two times, days or months. -->
     <string name="schedule_range">%1$s–%2$s</string>
     <string name="schedule_hint">The same time twice means the whole day. No days means every day, and no months means all year.</string>
+    <string name="schedule_occasion_title">When does it play?</string>
+    <string name="schedule_any_occasion">Whatever happens on the TV</string>
+    <string name="schedule_while_idle">While idle</string>
+    <string name="schedule_while_playing">While something plays</string>
+    <!-- One app, or several. -->
+    <string name="schedule_on_app">Remote on %1$s</string>
+    <string name="schedule_occasion_hint">Idle means some minutes without the remote. For an app, it plays while the remote is on that app.</string>
     <string name="schedule_put_first">Put first</string>
     <string name="schedule_delete">Delete schedule</string>
     <string name="schedule_delete_question">Delete this schedule?</string>

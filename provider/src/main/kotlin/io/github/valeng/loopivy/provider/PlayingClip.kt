@@ -3,6 +3,7 @@ package io.github.valeng.loopivy.provider
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
+import io.github.valeng.loopivy.core.Launcher
 import java.io.File
 import tv.projectivy.plugin.wallpaperprovider.api.Wallpaper
 import tv.projectivy.plugin.wallpaperprovider.api.WallpaperProviderContract
@@ -21,6 +22,12 @@ interface PlayingClipSource {
      * wallpaper that is showing.
      */
     fun nextClip(): PlayingClip?
+
+    /**
+     * Something happened on the TV, and [event] changes what we knew about it. Can come about once a second. Null when
+     * the wallpaper stays: what plays goes on, and a playlist does not move.
+     */
+    fun clipAfter(event: Launcher.() -> Launcher): PlayingClip?
 }
 
 /** Call it after every change to the clips or the choice. Projectivy then asks again instead of using its cache. */

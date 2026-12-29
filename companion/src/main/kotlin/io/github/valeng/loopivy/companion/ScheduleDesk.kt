@@ -9,6 +9,14 @@ import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 
+/** An app that can be opened on the TV. */
+data class TvApp(
+    /** Its package name. */
+    val id: String,
+    /** What the user sees. */
+    val name: String,
+)
+
 /** The schedules on the TV. What changes something throws an IOException when it cannot be saved. */
 interface TvSchedules {
     val all: List<Schedule>
