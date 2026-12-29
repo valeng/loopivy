@@ -18,6 +18,46 @@ const playables = () => [
 /** What there is to play in the schedule, in its order. */
 const playablesOf = ({ wallpapers }) => wallpapers.map((wanted) => playables().find(({ id }) => id === wanted)).filter(Boolean);
 
+const OCCASIONS = { ANY: texts.scheduleAny, IDLE: texts.scheduleIdle, PLAYING: texts.schedulePlaying };
+/** From the TV when they are first needed, because it takes a moment. */
+let appsOnTv = [];
+let isFindingApps = false;
+
+/** The occasions, and then the apps. The chosen ones that are not on the TV any more are there to be taken out. */
+function occasions(apps) {
+  const gone = apps.filter((app) => !appsOnTv.some(({ id }) => id === app));
+  return [...Object.entries(OCCASIONS), ...gone.map((id) => [id, id])].map(([id, name]) => ({ id, name })).concat(appsOnTv);
+}
+
+async function findApps() {
+  if (isFindingApps || appsOnTv.length) return;
+  isFindingApps = true;
+  try {
+    const answer = await fetch('apps', { headers: { 'X-Loopivy-Session': session } });
+    if (answer.ok) appsOnTv = (await answer.json()).apps;
+  } catch { /* The page says by itself that the TV is away. */ }
+  isFindingApps = false;
+  if (appsOnTv.length && schedules.edited) drawSchedule(schedules.edited);
+}
+
+function drawOccasion({ occasion, apps }) {
+  if (apps.length || at('schedule-occasion').open) findApps();
+  const isChosen = (id) => id === occasion || apps.includes(id);
+  const rows = occasions(apps);
+  const names = rows.filter(({ id }) => isChosen(id)).map(({ name }) => name).join(', ');
+  at('schedule-occasion').firstElementChild.textContent = `${texts.scheduleOccasion} ${names}`;
+  drawRowsToTap(at('schedule-occasions'), rows, tapOccasion, (id) => (isChosen(id) ? '✓' : null));
+}
+
+/** The TV does the same: an app ends another occasion, and without any app left it is any occasion again. */
+function tapOccasion(id) {
+  if (id in OCCASIONS) return schedules.order({ do: 'occasion', occasion: id }, { occasion: id, apps: [] });
+  const apps = toggled(schedules.edited.apps, id);
+  schedules.order({ do: 'app', app: id }, { apps, occasion: apps.length ? 'APP' : 'ANY' });
+}
+
+at('schedule-occasion').addEventListener('toggle', ({ target }) => { if (target.open) findApps(); });
+
 function scheduleRow(schedule) {
   const chosen = playablesOf(schedule);
   const name = chosen.map((one) => one.name).join(', ') || texts.scheduleNothing;
@@ -37,6 +77,7 @@ function drawSchedule(schedule) {
   drawRowsToTap(at('schedule-choices'), playables(), tapWallpaper, (one) => (chosen.includes(one) ? chosen.indexOf(one) + 1 : null));
   drawTime(at('schedule-start'), start);
   drawTime(at('schedule-end'), end);
+  drawOccasion(schedule);
   drawChips('day', days);
   drawChips('month', months);
   at('schedule-first').hidden = schedules.all.findIndex((one) => one.id === id) < 1;
@@ -88,7 +129,7 @@ function toggleChip(kind, number) {
   schedules.order({ do: kind, [kind]: number }, { [`${kind}s`]: toggled(schedules.edited[`${kind}s`], number) });
 }
 
-at('schedule-new').addEventListener('click', () => schedules.openNew({ wallpapers: [], start: 0, end: 0, days: [], months: [], when: '', on: false }));
+at('schedule-new').addEventListener('click', () => schedules.openNew({ wallpapers: [], start: 0, end: 0, days: [], months: [], occasion: 'ANY', apps: [], when: '', on: false }));
 at('schedule-first').addEventListener('click', () => schedules.order({ do: 'first' }));
 at('schedule-delete').addEventListener('click', () => {
   if (!confirm(texts.scheduleDelete)) return;

@@ -210,6 +210,8 @@ internal abstract class PhonePageFixture {
 
         override var onId: String? = null
 
+        override var apps: List<TvApp> = emptyList()
+
         var refuse: IOException? = null
 
         override fun whenText(schedule: Schedule) = "${schedule.startMinute} to ${schedule.endMinute}"

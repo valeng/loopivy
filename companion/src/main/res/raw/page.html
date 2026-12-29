@@ -57,6 +57,10 @@
   data-not-saved="{{not_saved}}"
   data-schedule-on="{{schedule_on}}"
   data-schedule-nothing="{{schedule_nothing}}"
+  data-schedule-occasion="{{schedule_occasion}}"
+  data-schedule-any="{{schedule_any}}"
+  data-schedule-idle="{{schedule_idle}}"
+  data-schedule-playing="{{schedule_playing}}"
   data-schedule-delete="{{schedule_delete_question}}"
   data-schedule-gone="{{schedule_gone}}"
   data-report-story="{{report_story}}">
@@ -222,6 +226,11 @@
       <label>{{schedule_from}}<input id="schedule-start" type="time" required></label>
       <label>{{schedule_until}}<input id="schedule-end" type="time" required></label>
     </div>
+    <details id="schedule-occasion">
+      <summary></summary>
+      <p class="hint">{{schedule_occasion_hint}}</p>
+      <ul id="schedule-occasions" class="to-tap" aria-label="{{schedule_occasion}}"></ul>
+    </details>
     <p id="schedule-days-label">{{schedule_days}}</p>
     <div id="schedule-days" class="chips" role="group" aria-labelledby="schedule-days-label"></div>
     <p id="schedule-months-label">{{schedule_months}}</p>

@@ -105,7 +105,7 @@ function listOnTv({ name, route, gone, about, draw, drawAll, others = () => [] }
   return list;
 }
 
-/** A row that is a button as a whole, with room for a mark at its end. [clip] gives the picture. */
+/** A row that is a button as a whole, with room for a mark at its end. [clip] gives the picture, if there is one. */
 function rowToTap({ id, name, clip }, onTap) {
   const row = document.createElement('li');
   const button = document.createElement('button');
@@ -115,7 +115,7 @@ function rowToTap({ id, name, clip }, onTap) {
   text.textContent = name;
   const mark = document.createElement('span');
   mark.className = 'mark';
-  button.append(pictureOf(clip), text, mark);
+  button.append(...(clip === undefined ? [] : [pictureOf(clip)]), text, mark);
   button.addEventListener('click', onTap);
   row.append(button);
   return row;

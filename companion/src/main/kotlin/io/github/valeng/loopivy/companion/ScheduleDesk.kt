@@ -3,8 +3,11 @@ package io.github.valeng.loopivy.companion
 import io.github.valeng.loopivy.core.DAYS_IN_WEEK
 import io.github.valeng.loopivy.core.MINUTES_IN_DAY
 import io.github.valeng.loopivy.core.MONTHS_IN_YEAR
+import io.github.valeng.loopivy.core.Occasion
 import io.github.valeng.loopivy.core.Schedule
+import io.github.valeng.loopivy.core.on
 import io.github.valeng.loopivy.core.toggle
+import io.github.valeng.loopivy.core.toggleApp
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -24,6 +27,9 @@ interface TvSchedules {
     /** The one that decides now. */
     val onId: String?
 
+    /** What a schedule can wait for the remote to be on. Opens every app for its name, so it takes a moment. */
+    val apps: List<TvApp>
+
     /** When it is on, in the words of the TV. */
     fun whenText(schedule: Schedule): String
 
@@ -37,6 +43,9 @@ interface TvSchedules {
     fun delete(scheduleId: String)
 }
 
+/** What a package name consists of. */
+private val AppId = Regex("[0-9a-zA-Z_.]{1,255}")
+
 /** The schedules for the phone, which sends one change at a time, as with the playlists. */
 internal class ScheduleDesk(private val schedules: TvSchedules) {
     fun list(): HttpResponse {
@@ -45,9 +54,15 @@ internal class ScheduleDesk(private val schedules: TvSchedules) {
             JSONObject().put("id", it.id).put("wallpapers", JSONArray(it.wallpaperIds))
                 .put("start", it.startMinute).put("end", it.endMinute)
                 .put("days", JSONArray(it.days)).put("months", JSONArray(it.months))
+                .put("occasion", it.occasion.name).put("apps", JSONArray(it.apps))
                 .put("when", schedules.whenText(it)).put("on", it.id == onId)
         }
         return jsonResponse(JSONObject().put("schedules", JSONArray(all)))
+    }
+
+    fun apps(): HttpResponse {
+        val all = schedules.apps.map { JSONObject().put("id", it.id).put("name", it.name) }
+        return jsonResponse(JSONObject().put("apps", JSONArray(all)))
     }
 
     /** Answers with an HTTP status. */
@@ -75,8 +90,18 @@ internal class ScheduleDesk(private val schedules: TvSchedules) {
         "end" -> copy(endMinute = order.numberIn(0 until MINUTES_IN_DAY, "minute"))
         "day" -> copy(days = days.toggle(order.numberIn(1..DAYS_IN_WEEK, "day")))
         "month" -> copy(months = months.toggle(order.numberIn(1..MONTHS_IN_YEAR, "month")))
+        "occasion" -> on(order.occasion())
+        "app" -> toggleApp(order.appId())
         else -> throw JSONException("No order $wanted")
     }
+
+    /** Without apps, a schedule for some of them would never be on. That is why each app comes by itself. */
+    private fun JSONObject.occasion(): Occasion = getString("occasion").let { name ->
+        Occasion.entries.find { it.name == name && it != Occasion.APP } ?: throw JSONException("No occasion $name")
+    }
+
+    private fun JSONObject.appId(): String =
+        getString("app").also { if (!AppId.matches(it)) throw JSONException("Not an app") }
 
     private fun JSONObject.numberIn(range: IntRange, name: String): Int =
         getInt(name).also { if (it !in range) throw JSONException("$name $it") }

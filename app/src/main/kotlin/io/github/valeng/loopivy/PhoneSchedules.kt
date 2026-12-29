@@ -1,6 +1,7 @@
 package io.github.valeng.loopivy
 
 import android.content.Context
+import io.github.valeng.loopivy.companion.TvApp
 import io.github.valeng.loopivy.companion.TvSchedules
 import io.github.valeng.loopivy.core.Schedule
 import io.github.valeng.loopivy.core.deleteSchedule
@@ -13,6 +14,8 @@ class PhoneSchedules(private val clips: Clips, private val context: Context) : T
     override val all: List<Schedule> get() = clips.library.schedules
 
     override val onId: String? get() = clips.library.scheduleAt(clips.moment)?.id
+
+    override val apps: List<TvApp> get() = context.tvApps()
 
     override fun whenText(schedule: Schedule): String = context.whenText(schedule)
 

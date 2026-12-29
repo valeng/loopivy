@@ -78,7 +78,7 @@
     <string name="page_playlist_gone">That playlist is not on the TV any more.</string>
     <string name="page_not_saved">The TV could not save that, so nothing was changed. It may be out of storage. Free some space on the TV and try again.</string>
     <string name="page_schedules">Schedules</string>
-    <string name="page_schedules_hint">With a schedule, other clips and playlists are your wallpaper at certain times. When two schedules fit, the upper one decides.</string>
+    <string name="page_schedules_hint">With a schedule, other clips and playlists are your wallpaper at certain times, or while something happens on the TV. When two schedules fit, the upper one decides.</string>
     <string name="page_schedule_new">New schedule</string>
     <string name="page_schedule">Schedule</string>
     <string name="page_schedule_on">On now</string>
@@ -86,6 +86,11 @@
     <string name="page_schedule_choose">Tap the clips and playlists in the order they should play. Tap again to take one out.</string>
     <string name="page_schedule_from">From</string>
     <string name="page_schedule_until">Until</string>
+    <string name="page_schedule_occasion">When does it play?</string>
+    <string name="page_schedule_any">Whatever happens on the TV</string>
+    <string name="page_schedule_idle">While idle</string>
+    <string name="page_schedule_playing">While something plays</string>
+    <string name="page_schedule_occasion_hint">Idle means some minutes without the remote. For an app, it plays while the remote is on that app. You can choose several apps.</string>
     <string name="page_schedule_days">Days</string>
     <string name="page_schedule_months">Months</string>
     <string name="page_schedule_hint">The same time twice means the whole day. No days means every day, and no months means all year. A night counts as the day on which it begins.</string>

@@ -18,6 +18,7 @@ internal class ListDesk(target: ClipTarget) {
     fun show(route: String): HttpResponse? = when (route) {
         "GET /playlists" -> playlists.list()
         "GET /schedules" -> schedules.list()
+        "GET /apps" -> schedules.apps()
         else -> null
     }
 

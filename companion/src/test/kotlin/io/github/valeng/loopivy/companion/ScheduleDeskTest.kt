@@ -1,8 +1,11 @@
 package io.github.valeng.loopivy.companion
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.valeng.loopivy.core.Occasion
 import io.github.valeng.loopivy.core.Schedule
+import io.github.valeng.loopivy.core.on
 import io.github.valeng.loopivy.core.toggle
+import io.github.valeng.loopivy.core.toggleApp
 import java.io.IOException
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -17,13 +20,14 @@ internal class ScheduleDeskTest : PhonePageFixture() {
 
     @Test
     fun `the phone sees the schedules, in the words of the TV, and which one is on`() {
-        schedules.all = listOf(weekend.toggle("all"), Schedule("b-2"))
+        schedules.all = listOf(weekend.toggle("all").toggleApp("tv.films"), Schedule("b-2", occasion = Occasion.IDLE))
         schedules.onId = "a-1"
 
         val expected = """{"schedules":[
             {"id":"a-1","wallpapers":["sea","all"],"start":1110,"end":65,"days":[6,7],"months":[12,1],
-            "when":"1110 to 65","on":true},
-            {"id":"b-2","wallpapers":[],"start":0,"end":0,"days":[],"months":[],"when":"0 to 0","on":false}]}"""
+            "occasion":"APP","apps":["tv.films"],"when":"1110 to 65","on":true},
+            {"id":"b-2","wallpapers":[],"start":0,"end":0,"days":[],"months":[],"occasion":"IDLE","apps":[],
+            "when":"0 to 0","on":false}]}"""
         val answer = request("GET", "schedules", session = connect())
         assertEquals(JSONObject(expected).toString(), JSONObject(answer.text).toString())
     }
@@ -49,6 +53,30 @@ internal class ScheduleDeskTest : PhonePageFixture() {
             assertEquals(change, 200, order(session, """{"id":"a-1",$change}"""))
         }
         assertEquals(listOf(Schedule("a-1", listOf("alps", "all"), 0, 1439, setOf(6, 1), setOf(12, 11))), schedules.all)
+    }
+
+    @Test
+    fun `the phone changes what has to happen on the TV`() {
+        schedules.all = listOf(weekend)
+        val session = connect()
+        fun after(change: String): Schedule {
+            assertEquals(change, 200, order(session, """{"id":"a-1",$change}"""))
+            return schedules.all.single()
+        }
+
+        assertEquals(weekend.on(Occasion.IDLE), after(""""do":"occasion","occasion":"IDLE""""))
+        assertEquals(weekend.toggleApp("tv.films_2"), after(""""do":"app","app":"tv.films_2""""))
+        assertEquals(weekend.on(Occasion.PLAYING), after(""""do":"occasion","occasion":"PLAYING""""))
+        assertEquals(weekend, after(""""do":"occasion","occasion":"ANY""""))
+    }
+
+    @Test
+    fun `the phone gets the names of the apps on the TV`() {
+        schedules.apps = listOf(TvApp("tv.films", "Films \"HD\""), TvApp("tv.games", "Games"))
+        val expected = """{"apps":[{"id":"tv.films","name":"Films \"HD\""},{"id":"tv.games","name":"Games"}]}"""
+        val answer = request("GET", "apps", session = connect())
+        assertEquals(JSONObject(expected).toString(), JSONObject(answer.text).toString())
+        assertEquals("not for a stranger", 403, request("GET", "apps", session = "x").status)
     }
 
     @Test
@@ -83,6 +111,9 @@ internal class ScheduleDeskTest : PhonePageFixture() {
             """{"id":"a-1","do":"day","day":0}""", """{"id":"a-1","do":"day","day":8}""",
             """{"id":"a-1","do":"month","month":0}""", """{"id":"a-1","do":"month","month":13}""",
             """{"id":"a-1","do":"wallpaper","wallpaper":"../x"}""",
+            """{"id":"a-1","do":"occasion","occasion":"LATER"}""", """{"id":"a-1","do":"occasion"}""",
+            """{"id":"a-1","do":"occasion","occasion":"APP"}""",
+            """{"id":"a-1","do":"app","app":""}""", """{"id":"a-1","do":"app","app":"tv films"}""",
             """{"id":"../x","new":true,"do":"start","minute":5}""",
         )
         assertRefused("schedule", wrong)
