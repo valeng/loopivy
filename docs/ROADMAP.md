@@ -396,6 +396,9 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
 Add new ones here first; they move up when they get a version.
 
 - Buttons that also work with an air-mouse remote, common on TV boxes (TV Material buttons only take keys)
+- "Make it play here" for HDR10 and HLG too, on a TV that does not show them (owner, 2026-12-30). It needs tone
+  mapping, which turns HDR colours into normal ones. Today such a clip is refused, with the advice to try a version
+  without HDR. First measure how long it takes on a weak TV. The owner judges the colours
 - Pause heavy clips on weak devices
 - Loopivy's own dimming or colour filter for text that is hard to read over a clip
 - More languages
