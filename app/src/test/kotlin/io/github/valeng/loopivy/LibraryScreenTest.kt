@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.height
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -34,6 +35,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
@@ -204,6 +206,11 @@ class LibraryScreenTest {
         free = 164_000_000
         scenario.moveToState(Lifecycle.State.RESUMED)
         compose.waitForText(R.string.storage_almost_full, "164 MB")
+
+        val version = compose.text(R.string.library_version, "1.2.3").getUnclippedBoundsInRoot()
+        val warning = compose.text(R.string.storage_almost_full, "164 MB").getUnclippedBoundsInRoot()
+        assertTrue("$warning is below $version", warning.top >= version.bottom)
+        assertEquals(version.right.value, warning.right.value, 1f)
     }
 
     @Test
@@ -212,8 +219,37 @@ class LibraryScreenTest {
         assertNameAndVersion()
 
         tile("Sea").performKeyInput { pressKey(Key.DirectionDown) }
-        repeat(6) { compose.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionRight) } }
-        compose.text(R.string.library_more).assertIsFocused()
+        repeat(7) { compose.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionRight) } }
+        compose.text(R.string.library_update).assertIsFocused()
+    }
+
+    @Test
+    fun `every button is in one row, with all of its text, inside the overscan margin`() {
+        open()
+        val buttons = listOf(
+            R.string.library_add_clip, R.string.playlists_title, R.string.schedules_title, R.string.library_delete,
+            R.string.storage_title, R.string.library_setup, R.string.library_update,
+        ).map { compose.text(it).assertIsDisplayed() }
+
+        val places = buttons.map { it.getUnclippedBoundsInRoot() }
+        assertEquals("one row", 1, places.map { it.top }.distinct().size)
+        assertEquals("one line of text in each", 1, places.map { it.height }.distinct().size)
+        assertEquals("from left to right", places.sortedBy { it.left }, places)
+        assertTrue("${places.last()}", places.last().right.value <= 912f)
+    }
+
+    /** Android has a setting for it, and the font of some TVs is wider. */
+    @Test
+    fun `with larger text, the row of buttons moves along with the remote`() {
+        RuntimeEnvironment.setFontScale(1.3f)
+        open()
+        tile("Sea").performKeyInput { pressKey(Key.DirectionDown) }
+        val oneLine = compose.text(R.string.library_add_clip).assertIsFocused().getUnclippedBoundsInRoot().height
+        repeat(6) { compose.press(Key.DirectionRight) }
+
+        val last = compose.text(R.string.library_update).assertIsFocused().getUnclippedBoundsInRoot()
+        assertEquals(oneLine.value, last.height.value, 1f)
+        assertEquals("next to the overscan margin", 912f, last.right.value, 4f)
     }
 
     @Test
@@ -227,10 +263,10 @@ class LibraryScreenTest {
         compose.text(R.string.library_title).assertIsDisplayed()
         val version = compose.text(R.string.library_version, "1.2.3").assertIsDisplayed()
         version.assertShowsAll()
-        // In the bottom right corner, inside the overscan margin.
+        // In the top right corner, inside the overscan margin.
         val place = version.getUnclippedBoundsInRoot()
         assertEquals(912f, place.right.value, 1f)
-        assertTrue("$place", place.bottom.value in 480f..513f)
+        assertTrue("$place", place.top.value >= 27f && place.bottom.value <= 63f)
     }
 
     private fun open(names: List<String> = listOf("Sea", "Forest"), wallpaper: String? = names.firstOrNull()) {

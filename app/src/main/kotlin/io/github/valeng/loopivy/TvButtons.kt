@@ -41,7 +41,7 @@ import androidx.tv.material3.ClickableSurfaceDefaults
 import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 
-private val ButtonPadding = PaddingValues(horizontal = 24.dp, vertical = 12.dp)
+private val ButtonPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp)
 
 @Composable
 fun TvButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) =

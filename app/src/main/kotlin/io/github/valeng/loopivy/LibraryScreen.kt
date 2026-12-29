@@ -1,17 +1,16 @@
 package io.github.valeng.loopivy
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -19,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,7 +38,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Border
 import androidx.tv.material3.ClickableSurfaceDefaults
@@ -48,10 +47,13 @@ import io.github.valeng.loopivy.core.Clip
 
 private val SideMargin = Modifier.padding(horizontal = 48.dp)
 
+/** Of the button under the remote, at each side. What scrolls cuts off the rest. */
+private val ButtonGrowth = 4.dp
+
 /** Keeps the text readable on any picture, and leaves the middle of the picture clear. */
 private val Shade = Brush.verticalGradient(
     0f to Look.Night.copy(alpha = 0.8f),
-    0.11f to Look.Night.copy(alpha = 0.66f),
+    0.16f to Look.Night.copy(alpha = 0.66f),
     0.24f to Look.Night.copy(alpha = 0.1f),
     0.45f to Look.Night.copy(alpha = 0.64f),
     0.66f to Look.Night.copy(alpha = 0.92f),
@@ -85,7 +87,10 @@ fun LibraryScreen(clips: Clips, version: String, ways: LibraryWays) {
 }
 
 @Composable
-private fun NoClips(version: String, ways: LibraryWays) = TvScreen(stringResource(R.string.library_title)) {
+private fun NoClips(
+    version: String,
+    ways: LibraryWays,
+) = TvScreen(stringResource(R.string.library_title), version = version) {
     BodyText(stringResource(R.string.library_empty))
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         TvButton(stringResource(R.string.library_add), Modifier.focusRequester(rememberFirstFocus()), ways.toPhone)
@@ -94,14 +99,7 @@ private fun NoClips(version: String, ways: LibraryWays) = TvScreen(stringResourc
         TvButton(stringResource(R.string.library_setup), onClick = ways.toSetup)
         TvButton(stringResource(R.string.library_update), onClick = ways.toUpdate)
     }
-    Spacer(Modifier.weight(1f))
-    VersionText(version, Modifier.align(Alignment.End))
 }
-
-/** In the bottom right corner, for who has to tell it to someone. On two lines when the buttons need the room. */
-@Composable
-private fun VersionText(version: String, modifier: Modifier = Modifier) =
-    Text(stringResource(R.string.library_version, version), modifier, style = Look.Hint, textAlign = TextAlign.End)
 
 @Composable
 private fun ClipsOnScreen(
@@ -118,8 +116,10 @@ private fun ClipsOnScreen(
 
     Box(Modifier.fillMaxSize().background(Look.Night)) {
         Backdrop(pictures.largest(shown))
-        ScreenTitle(stringResource(R.string.library_title), Modifier.padding(OverscanMargin))
-        AlmostFull(clips, Modifier.align(Alignment.TopEnd).padding(OverscanMargin))
+        Column(Modifier.padding(OverscanMargin)) {
+            ScreenTitle(stringResource(R.string.library_title), version)
+            AlmostFull(clips, Modifier.align(Alignment.End))
+        }
         Column(
             modifier = Modifier.align(Alignment.BottomStart).padding(vertical = 27.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -127,30 +127,18 @@ private fun ClipsOnScreen(
             ClipFacts(shown, clips, changes.failed, SideMargin)
             ClipRow(clips, shown, pictures, onFocus, onChoose = { changes.save { clips.choose(it) } })
             Row(
-                modifier = SideMargin.fillMaxWidth().focusRestorer(addButton).focusGroup(),
-                horizontalArrangement = Arrangement.spacedBy(14.dp),
-                verticalAlignment = Alignment.Bottom,
+                // They fit, unless the text is larger or the font wider. Then the row moves along with the remote.
+                modifier = Modifier.padding(horizontal = 48.dp - ButtonGrowth).focusRestorer(addButton).focusGroup()
+                    .horizontalScroll(rememberScrollState()).padding(horizontal = ButtonGrowth),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                WaysButton(
-                    R.string.library_add_clip,
-                    title = R.string.library_add_from,
-                    R.string.library_add to ways.toPhone,
-                    R.string.library_add_drive to ways.toDrive,
-                    R.string.library_add_computer to ways.toNetwork,
-                    modifier = Modifier.focusRequester(addButton),
-                )
+                AddButton(ways, Modifier.focusRequester(addButton))
                 TvButton(stringResource(R.string.playlists_title), onClick = ways.toPlaylists)
                 TvButton(stringResource(R.string.schedules_title), onClick = ways.toSchedules)
                 TvButton(stringResource(R.string.library_delete)) { asking = true }
                 TvButton(stringResource(R.string.storage_title), onClick = ways.toStorage)
-                WaysButton(
-                    R.string.library_more,
-                    title = R.string.library_more,
-                    R.string.library_setup to ways.toSetup,
-                    R.string.library_update to ways.toUpdate,
-                )
-                Spacer(Modifier.weight(1f))
-                VersionText(version)
+                TvButton(stringResource(R.string.library_setup), onClick = ways.toSetup)
+                TvButton(stringResource(R.string.library_update), onClick = ways.toUpdate)
             }
         }
     }
@@ -166,20 +154,19 @@ private fun ClipsOnScreen(
     }
 }
 
-/** One button for several ways to go. It shows them in a panel. */
+/** Asks in a panel where the video is. */
 @Composable
-private fun WaysButton(
-    @StringRes text: Int,
-    @StringRes title: Int,
-    vararg ways: Pair<Int, () -> Unit>,
-    modifier: Modifier = Modifier,
-) {
+private fun AddButton(ways: LibraryWays, modifier: Modifier) {
     var isOpen by remember { mutableStateOf(false) }
-    TvButton(stringResource(text), modifier) { isOpen = true }
+    TvButton(stringResource(R.string.library_add_clip), modifier) { isOpen = true }
     if (isOpen) {
         PanelDialog(onBack = { isOpen = false }) {
-            Text(stringResource(title), style = Look.Question)
-            Choices(*ways)
+            Text(stringResource(R.string.library_add_from), style = Look.Question)
+            Choices(
+                R.string.library_add to ways.toPhone,
+                R.string.library_add_drive to ways.toDrive,
+                R.string.library_add_computer to ways.toNetwork,
+            )
         }
     }
 }

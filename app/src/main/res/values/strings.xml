@@ -30,7 +30,6 @@
     <string name="library_takes_turns">Takes turns in “%1$s”</string>
     <string name="library_scheduled">Your wallpaper now, by schedule</string>
     <string name="library_unscheduled">Your wallpaper when no schedule is on</string>
-    <string name="library_more">More</string>
 
     <string name="playlists_title">Playlists</string>
     <string name="playlists_about">In a playlist, several clips take turns as your wallpaper. They play in order or at random, and then start again.</string>

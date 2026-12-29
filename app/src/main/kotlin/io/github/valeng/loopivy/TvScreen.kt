@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -53,12 +54,17 @@ private const val MARK_HEIGHT = 37f
 
 /** The frame of most screens: background, margins and title. */
 @Composable
-fun TvScreen(title: String, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) = TvTheme {
+fun TvScreen(
+    title: String,
+    modifier: Modifier = Modifier,
+    version: String? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) = TvTheme {
     Column(
         modifier = modifier.fillMaxSize().background(Look.Night).padding(OverscanMargin),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
-        ScreenTitle(title)
+        ScreenTitle(title, version)
         content()
     }
 }
@@ -70,14 +76,21 @@ fun TvTheme(content: @Composable () -> Unit) = MaterialTheme(
     content = content,
 )
 
-/** The icon and the name of the app, and then which screen this is. */
+/**
+ * The icon and the name of the app, and then which screen this is. The [version] is in the right corner, for who has to
+ * tell it to someone.
+ */
 @Composable
-fun ScreenTitle(title: String, modifier: Modifier = Modifier) {
-    Row(modifier, Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
+fun ScreenTitle(title: String, version: String? = null) {
+    Row(Modifier, Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
         LoopMark(Modifier.size(width = 74.dp, height = 36.dp))
         Text(stringResource(R.string.app_name), style = Look.Header, fontWeight = FontWeight.Bold)
         Box(Modifier.size(width = 2.dp, height = 26.dp).background(Look.Dim))
         Text(title, style = Look.Header)
+        if (version != null) {
+            Spacer(Modifier.weight(1f))
+            HintText(stringResource(R.string.library_version, version))
+        }
     }
 }
 

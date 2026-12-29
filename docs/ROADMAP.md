@@ -364,6 +364,8 @@ Add new ones here first; they move up when they get a version.
 
 ## Decided
 
+- 2026-12-29: the version moves to the top right corner of "Your clips" (owner), so that every way has a button of its own
+  again. “More” is gone. The buttons are a little narrower, and the row scrolls when larger text makes them wider.
 - 2026-12-29: an event is a condition of a schedule and not a list of its own. One order decides everything, and "while
   idle, in the evening" needs nothing extra. Loopivy lists the apps on the TV through `<queries>`, which is no permission.
 - 2026-12-28: the library format may change in 0.7, for playlists, schedules and events. Each step gets its own number, a

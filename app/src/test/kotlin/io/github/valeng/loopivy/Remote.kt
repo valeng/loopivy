@@ -120,12 +120,6 @@ internal fun ComposeTestRule.pressInDialog(key: Key) {
     waitForIdle()
 }
 
-/** From the clips, when there are some. */
-internal fun ComposeTestRule.pressInMore(@StringRes id: Int) {
-    press(R.string.library_more)
-    press(id)
-}
-
 internal fun ComposeTestRule.waitForText(@StringRes id: Int, vararg arguments: Any) =
     waitUntil(timeoutMillis = 5_000) { hasText(id, *arguments) }
 
