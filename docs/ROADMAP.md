@@ -312,7 +312,14 @@ Before 0.8 changes the library format (owner, 2026-12-29), so that nothing in 0.
       replaced the good one. In the code since 2026-12-29
 - [ ] The first change in a new format keeps the list as the old version left it, as `library.v5.json`. In the code since
       2026-12-29
-- [ ] TV check: 0.7.1 over the version on the owner's TV. The clips, playlists and schedules are the same before and after
+- [x] TV check: 0.7.1 over the version on the owner's TV. The clips, playlists and schedules are the same before and after.
+      On 2026-12-29 (`16e3109`, debug app, over ADB): 11 clips, a playlist of two and a schedule came through the update.
+      The picture of the schedule is the same to the pixel. A clip was put into the playlist and taken out again, and the
+      playlist was right after a restart. Damage to the list cannot be tried there, so only the tests cover it
+- [ ] Once, all text was missing that "Your clips" drew when it opened: title, buttons and size. Text that came later, such
+      as the name of the next clip, was there. On the owner's TV on 2026-12-29, in 1 of 12 restarts, 9 of 0.7.1 and 3 of
+      0.7.0. That time Projectivy had started Loopivy in the background one or two seconds before. Five more tries of the
+      same steps did not bring it back, but Projectivy did not start it then. Cause unknown
 
 ## 0.8 Wallpapers that are not copied
 
