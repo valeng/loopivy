@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-29
+
 ### Fixed
 - Your clips, playlists and schedules now survive a damaged list. Loopivy keeps a second copy of it and uses that by
   itself. Until now it could only say that the list was damaged.
