@@ -74,13 +74,19 @@ async function refresh() {
   }
 }
 
+/** What a clip or a playlist is, now and when no schedule is on. Empty when it is neither. */
+function signOf(isNow, isChosen) {
+  if (isNow) return isChosen ? texts.wallpaper : texts.scheduled;
+  return isChosen ? texts.unscheduled : '';
+}
+
 function showOnTv(clips) {
   const now = JSON.stringify(clips);
   if (now === shownOnTv) return;
   shownOnTv = now;
   at('on-tv-empty').hidden = clips.length > 0;
   at('on-tv').replaceChildren(...clips.map((clip) => {
-    const row = textRow(clip.name, clip.wallpaper ? texts.wallpaper : `${(clip.bytes / 1e6).toFixed(1)} MB`);
+    const row = textRow(clip.name, signOf(clip.wallpaper, clip.chosen) || `${(clip.bytes / 1e6).toFixed(1)} MB`);
     if (clip.wallpaper) row.className = 'added';
     row.prepend(pictureOf(clip.id));
     row.append(trimButton(clip, row));

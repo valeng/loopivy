@@ -30,7 +30,7 @@ internal class TrimTest : PhonePageFixture() {
 
     @Before
     fun setUp() {
-        library.clips = listOf(TvClip("sea", "Sea", text.length.toLong(), isWallpaper = false))
+        library.clips = listOf(TvClip("sea", "Sea", text.length.toLong()))
         library.files["sea"] = file(text)
     }
 

@@ -58,6 +58,8 @@
     <string name="page_storage_free" formatted="false">Free %s</string>
     <string name="page_on_tv_empty">No clips yet.</string>
     <string name="page_wallpaper">Your wallpaper</string>
+    <string name="page_scheduled">Your wallpaper now, by schedule</string>
+    <string name="page_unscheduled">Your wallpaper when no schedule is on</string>
     <string name="page_playlists">Playlists</string>
     <string name="page_playlists_hint">In a playlist, several clips take turns as your wallpaper.</string>
     <string name="page_playlist_new">New playlist</string>

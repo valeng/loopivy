@@ -72,8 +72,9 @@ class Clips(
     override val storage: Storage get() = store.storage()
 
     override val clips: List<TvClip>
-        get() = store.library.at(now()).run {
-            clips.map { TvClip(it.id, it.name, it.sizeBytes, it.id in wallpaperIds) }
+        get() = store.library.run {
+            val playingIds = at(now()).wallpaperIds
+            clips.map { TvClip(it.id, it.name, it.sizeBytes, it.id in playingIds, it.id in wallpaperIds) }
         }
 
     override val bestVideo: String get() = bestVideoHere(context.resources)

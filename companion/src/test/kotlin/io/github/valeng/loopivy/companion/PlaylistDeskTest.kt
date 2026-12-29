@@ -17,10 +17,11 @@ internal class PlaylistDeskTest : PhonePageFixture() {
     fun `the phone sees the playlists, which one plays, and a name for the next one`() {
         playlists.all = listOf(evening, Playlist("b-2", "Mix", emptyList(), isRandom = true))
         playlists.playingId = "a-1"
+        playlists.chosenId = "b-2"
 
         val expected = """{"newName":"Playlist 1","playlists":[
-            {"id":"a-1","name":"Evening","clips":["sea","alps"],"random":false,"playing":true},
-            {"id":"b-2","name":"Mix","clips":[],"random":true,"playing":false}]}"""
+            {"id":"a-1","name":"Evening","clips":["sea","alps"],"random":false,"playing":true,"chosen":false},
+            {"id":"b-2","name":"Mix","clips":[],"random":true,"playing":false,"chosen":true}]}"""
         val answer = request("GET", "playlists", session = connect())
         assertEquals(JSONObject(expected).toString(), JSONObject(answer.text).toString())
     }
@@ -44,7 +45,7 @@ internal class PlaylistDeskTest : PhonePageFixture() {
         assertEquals(listOf(evening.copy(name = "Late", isRandom = true)), playlists.all)
 
         assertEquals(200, order(session, """{"id":"a-1","do":"play"}"""))
-        assertEquals("a-1", playlists.playingId)
+        assertEquals("a-1", playlists.chosenId)
 
         assertEquals(200, order(session, """{"id":"a-1","do":"delete"}"""))
         assertEquals(emptyList<Playlist>(), playlists.all)
@@ -57,7 +58,7 @@ internal class PlaylistDeskTest : PhonePageFixture() {
             assertEquals(change, 404, order(session, """{"id":"a-1",$change}"""))
         }
         assertEquals(emptyList<Playlist>(), playlists.all)
-        assertEquals(null, playlists.playingId)
+        assertEquals(null, playlists.chosenId)
     }
 
     @Test

@@ -116,7 +116,7 @@ progress::-webkit-progress-value { background: none; }
 #playlist-new { margin-top: 1rem; }
 #playlists:empty + #playlist-new { margin-top: 0; }
 #playlist-name { width: 100%; min-height: 3.25rem; margin-top: 0.5rem; padding: 0.75rem 1rem; border: 1px solid #56648a; border-radius: 0.75rem; background: var(--panel); color: var(--text); font: inherit; font-weight: 700; }
-#playlist-playing { margin: 0.875rem 0 0; }
+#playlist-sign { margin: 0.875rem 0 0; }
 /* The whole row is the button. In a playlist, the mark is its turn. */
 .to-tap { display: grid; gap: 0.625rem; margin: 1rem 0; }
 .to-tap button { display: grid; grid-template-columns: 6.5rem 1fr 2rem; align-items: center; column-gap: 0.875rem; padding: 0.5rem 0.75rem 0.5rem 0.5rem; background: var(--panel); text-align: start; }

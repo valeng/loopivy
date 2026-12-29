@@ -100,7 +100,7 @@ internal fun List<TvClip>.toResponse(): HttpResponse = jsonResponse(
     JSONArray(
         map {
             JSONObject().put("id", it.id).put("name", it.name)
-                .put("bytes", it.sizeBytes).put("wallpaper", it.isWallpaper)
+                .put("bytes", it.sizeBytes).put("wallpaper", it.isWallpaper).put("chosen", it.isChosen)
         },
     ),
 )

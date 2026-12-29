@@ -94,6 +94,8 @@ private val TEXTS = mapOf(
     "storage_free" to R.string.page_storage_free,
     "on_tv_empty" to R.string.page_on_tv_empty,
     "wallpaper" to R.string.page_wallpaper,
+    "scheduled" to R.string.page_scheduled,
+    "unscheduled" to R.string.page_unscheduled,
     "playlists" to R.string.page_playlists,
     "playlists_hint" to R.string.page_playlists_hint,
     "playlist_new" to R.string.page_playlist_new,

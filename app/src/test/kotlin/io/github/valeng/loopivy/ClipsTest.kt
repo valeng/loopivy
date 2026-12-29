@@ -71,7 +71,7 @@ class ClipsTest {
         assertEquals("Sea", clips.next()!!.name)
         val (sea, forest) = clips.library.clips.map { it.id }
         val onPhone =
-            listOf(TvClip(sea, "Sea", 3, isWallpaper = true), TvClip(forest, "Forest", 3, isWallpaper = false))
+            listOf(TvClip(sea, "Sea", 3, isWallpaper = true, isChosen = true), TvClip(forest, "Forest", 3))
         assertEquals(onPhone, clips.clips)
 
         clips.choose(clips.library.clips.last())
@@ -112,7 +112,24 @@ class ClipsTest {
         now.set(Calendar.HOUR_OF_DAY, 18)
         assertEquals("Forest", clips.next()!!.name)
         assertEquals(listOf(forest), clips.clips.filter(TvClip::isWallpaper).map(TvClip::id))
-        assertEquals("the choice stays", sea, clips.library.chosenClipId)
+        assertEquals("the choice stays", listOf(sea), clips.clips.filter(TvClip::isChosen).map(TvClip::id))
+    }
+
+    @Test
+    fun `the phone sees the playlist of a schedule that is on, and the one that plays otherwise`() {
+        add("Sea")
+        val sea = clips.library.clips.single().id
+        clips.change {
+            for (id in listOf("day", "night")) edit(Playlist(id, id, listOf(sea))) { this }
+            play("day")
+            edit(Schedule("evening", "night", startMinute = 18 * 60)) { this }
+        }
+        val onPhone = clips.playlists
+
+        now.set(Calendar.HOUR_OF_DAY, 17)
+        assertEquals("day" to "day", onPhone.playingId to onPhone.chosenId)
+        now.set(Calendar.HOUR_OF_DAY, 18)
+        assertEquals("night" to "day", onPhone.playingId to onPhone.chosenId)
     }
 
     @Test

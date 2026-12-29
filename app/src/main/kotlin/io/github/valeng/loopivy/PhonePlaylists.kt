@@ -13,7 +13,9 @@ import io.github.valeng.loopivy.core.play
 class PhonePlaylists(private val clips: Clips, private val resources: Resources) : TvPlaylists {
     override val all: List<Playlist> get() = clips.library.playlists
 
-    override val playingId: String? get() = clips.library.playingPlaylist?.id
+    override val playingId: String? get() = clips.playing.playingPlaylist?.id
+
+    override val chosenId: String? get() = clips.library.playingPlaylist?.id
 
     override val newName: String get() = resources.newPlaylistName(clips.library)
 

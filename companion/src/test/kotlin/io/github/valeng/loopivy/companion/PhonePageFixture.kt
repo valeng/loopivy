@@ -168,6 +168,8 @@ internal abstract class PhonePageFixture {
 
         override var playingId: String? = null
 
+        override var chosenId: String? = null
+
         override val newName = "Playlist 1"
 
         var refuse: IOException? = null
@@ -178,7 +180,7 @@ internal abstract class PhonePageFixture {
         }
 
         override fun play(playlistId: String) {
-            playingId = playlistId
+            chosenId = playlistId
         }
 
         override fun delete(playlistId: String) {

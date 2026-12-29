@@ -23,6 +23,8 @@
   data-gone="{{gone}}"
   data-unlinked="{{unlinked}}"
   data-wallpaper="{{wallpaper}}"
+  data-scheduled="{{scheduled}}"
+  data-unscheduled="{{unscheduled}}"
   data-storage-clips="{{storage_clips}}"
   data-storage-other="{{storage_other}}"
   data-storage-free="{{storage_free}}"
@@ -190,7 +192,7 @@
   <form id="playlist" hidden>
     <label for="playlist-name">{{playlist_name}}</label>
     <input id="playlist-name" maxlength="40" autocomplete="off" enterkeyhint="done">
-    <p id="playlist-playing" class="added" hidden><span class="status">{{wallpaper}}</span></p>
+    <p id="playlist-sign" hidden><span class="status"></span></p>
     <p class="hint">{{playlist_hint}}</p>
     <ul id="playlist-clips" class="to-tap"></ul>
     <label class="tick"><input id="playlist-random" type="checkbox">{{playlist_at_random}}</label>

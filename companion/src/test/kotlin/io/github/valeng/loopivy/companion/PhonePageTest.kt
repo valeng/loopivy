@@ -150,7 +150,7 @@ internal class PhonePageTest : PhonePageFixture() {
     @Test
     fun `the phone sees what is on the TV`() {
         library.clips =
-            listOf(TvClip("a", "Mökki 🌊", 12, isWallpaper = false), TvClip("b", "<b>", 34, isWallpaper = true))
+            listOf(TvClip("a", "Mökki 🌊", 12, isChosen = true), TvClip("b", "<b>", 34, isWallpaper = true))
         val answer = request("GET", "clips", session = connect())
 
         assertEquals("application/json; charset=utf-8", answer.header("Content-Type"))
@@ -159,8 +159,10 @@ internal class PhonePageTest : PhonePageFixture() {
         assertEquals("a", clips.getJSONObject(0).getString("id"))
         assertEquals("Mökki 🌊", clips.getJSONObject(0).getString("name"))
         assertEquals(false, clips.getJSONObject(0).getBoolean("wallpaper"))
+        assertEquals(true, clips.getJSONObject(0).getBoolean("chosen"))
         assertEquals("<b>", clips.getJSONObject(1).getString("name"))
         assertEquals(true, clips.getJSONObject(1).getBoolean("wallpaper"))
+        assertEquals(false, clips.getJSONObject(1).getBoolean("chosen"))
         assertEquals(FORBIDDEN, request("GET", "clips", session = "guess").status)
     }
 

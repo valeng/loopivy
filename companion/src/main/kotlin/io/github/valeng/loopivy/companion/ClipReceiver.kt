@@ -30,7 +30,15 @@ internal const val BAD_REQUEST = 400
 private const val MAX_TEXT_BYTES = 4_096
 
 /** A clip as the phone shows it. */
-data class TvClip(val id: String, val name: String, val sizeBytes: Long, val isWallpaper: Boolean)
+data class TvClip(
+    val id: String,
+    val name: String,
+    val sizeBytes: Long,
+    /** Now. */
+    val isWallpaper: Boolean = false,
+    /** Whether it is the wallpaper when no schedule is on. */
+    val isChosen: Boolean = false,
+)
 
 /** Where the clips go. */
 interface ClipTarget {

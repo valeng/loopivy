@@ -13,24 +13,27 @@ const playlists = listOnTv({
 });
 
 function playlistRow(playlist) {
-  const { name, clips, random, playing } = playlist;
+  const { name, clips, random, playing, chosen } = playlist;
   const several = random ? texts.playlistRandom : texts.playlistOrder;
-  const row = textRow(name, playing ? texts.wallpaper : (clips.length === 1 ? texts.playlistOne : several).replace('%s', clips.length));
+  const count = (clips.length === 1 ? texts.playlistOne : several).replace('%s', clips.length);
+  const row = textRow(name, signOf(playing, chosen) || count);
   if (playing) row.className = 'added';
   row.prepend(pictureOf(clips[0] || ''));
   row.append(playlists.editButton(playlist, name));
   return row;
 }
 
-function drawPlaylist({ name, clips, random, playing, isSaved }) {
+function drawPlaylist({ name, clips, random, playing, chosen, isSaved }) {
   const things = clipsOnTv().map((clip) => ({ id: clip.id, name: clip.name, clip: clip.id }));
   drawRowsToTap(at('playlist-clips'), things, tapClip, (id) => {
     const index = clips.indexOf(id);
     return index < 0 ? null : (random ? '\u2713' : index + 1);
   });
   if (document.activeElement !== at('playlist-name')) at('playlist-name').value = name;
-  at('playlist-playing').hidden = !playing;
-  at('playlist-play').hidden = playing || !clips.length;
+  at('playlist-sign').hidden = !playing && !chosen;
+  at('playlist-sign').className = playing ? 'added' : '';
+  at('playlist-sign').firstChild.textContent = signOf(playing, chosen);
+  at('playlist-play').hidden = chosen || !clips.length;
   at('playlist-random').checked = random;
   at('playlist-random').parentNode.hidden = clips.length < 2;
   at('playlist-delete').hidden = !isSaved;
@@ -43,7 +46,7 @@ function tapClip(id) {
 
 at('playlist-new').addEventListener('click', ({ target }) => {
   at('playlist-name').value = target.value;
-  playlists.openNew({ name: target.value, clips: [], random: false, playing: false });
+  playlists.openNew({ name: target.value, clips: [], random: false, playing: false, chosen: false });
 });
 at('playlist-name').addEventListener('change', ({ target }) => {
   const { edited } = playlists;
