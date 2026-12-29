@@ -55,6 +55,11 @@
   data-playlist-delete="{{playlist_delete_question}}"
   data-playlist-gone="{{playlist_gone}}"
   data-not-saved="{{not_saved}}"
+  data-schedule-on="{{schedule_on}}"
+  data-schedule-nothing="{{schedule_nothing}}"
+  data-schedule-change="{{schedule_change}}"
+  data-schedule-delete="{{schedule_delete_question}}"
+  data-schedule-gone="{{schedule_gone}}"
   data-report-story="{{report_story}}">
 <svg hidden>
   <symbol id="icon-add" viewBox="0 0 32 32"><path fill="currentColor" d="M14.5,6h3v8.5H26v3h-8.5V26h-3v-8.5H6v-3h8.5z"/></symbol>
@@ -181,6 +186,12 @@
       <button id="playlist-new" type="button">{{playlist_new}}</button>
       <p class="hint">{{playlists_hint}}</p>
     </div>
+    <div id="schedules-part" hidden>
+      <h2>{{schedules}}</h2>
+      <ul id="schedules" class="clip-list"></ul>
+      <button id="schedule-new" type="button">{{schedule_new}}</button>
+      <p class="hint">{{schedules_hint}}</p>
+    </div>
     <h2>{{on_tv}}</h2>
     <div id="bar" aria-hidden="true"></div>
     <p id="storage" class="hint"></p>
@@ -201,6 +212,32 @@
       <p id="playlist-problem" class="failed" role="alert" hidden></p>
       <button id="playlist-play" class="main" type="button">{{playlist_play}}</button>
       <button id="playlist-done" type="button">{{playlist_done}}</button>
+    </div>
+  </form>
+
+  <form id="schedule" hidden>
+    <h2>{{schedule}}</h2>
+    <p id="schedule-on" class="added" hidden><span class="status">{{schedule_on}}</span></p>
+    <p id="schedule-when"></p>
+    <ul id="schedule-wallpaper" class="clip-list"></ul>
+    <div id="schedule-choose">
+      <p id="schedule-choose-label">{{schedule_choose}}</p>
+      <ul id="schedule-choices" class="to-tap" aria-labelledby="schedule-choose-label"></ul>
+    </div>
+    <div id="schedule-times">
+      <label>{{schedule_from}}<input id="schedule-start" type="time" required></label>
+      <label>{{schedule_until}}<input id="schedule-end" type="time" required></label>
+    </div>
+    <p id="schedule-days-label">{{schedule_days}}</p>
+    <div id="schedule-days" class="chips" role="group" aria-labelledby="schedule-days-label"></div>
+    <p id="schedule-months-label">{{schedule_months}}</p>
+    <div id="schedule-months" class="chips" role="group" aria-labelledby="schedule-months-label"></div>
+    <p class="hint">{{schedule_hint}}</p>
+    <button id="schedule-first" type="button">{{schedule_first}}</button>
+    <button id="schedule-delete" type="button">{{schedule_delete}}</button>
+    <div class="dock">
+      <p id="schedule-problem" class="failed" role="alert" hidden></p>
+      <button id="schedule-done" class="main" type="button">{{playlist_done}}</button>
     </div>
   </form>
 
@@ -264,5 +301,6 @@
 <script src="network.js"></script>
 <script src="lists.js"></script>
 <script src="playlists.js"></script>
+<script src="schedules.js"></script>
 </body>
 </html>

@@ -54,16 +54,16 @@ async function refresh() {
   if (!used || sending) return;
   try {
     const signal = AbortSignal.timeout?.(REFRESH_MILLIS);
-    const [clips, storage, version, foundPlaylists] = await Promise.all(['clips', 'storage', 'version', 'playlists'].map(async (route) => {
+    const [clips, storage, version, ...found] = await Promise.all(['clips', 'storage', 'version', ...lists.map(({ route }) => route)].map(async (route) => {
       const answer = await fetch(route, { headers: { 'X-Loopivy-Session': used }, signal });
       return answer.ok ? answer.json() : null;
     }));
     if (used !== session || sending || before !== changes) return;
     if (version !== texts.version) return location.reload(); // The TV has another version of the page after an update.
-    if (clips && storage && foundPlaylists) {
+    if (clips && storage && !found.includes(null)) {
       showOnTv(clips);
       showStorage(storage);
-      playlists.show(foundPlaylists);
+      lists.forEach((list, index) => list.show(found[index]));
       show('add');
       return keepVideo();
     }

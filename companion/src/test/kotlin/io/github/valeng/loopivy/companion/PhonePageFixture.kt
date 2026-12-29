@@ -6,6 +6,7 @@ import io.github.valeng.loopivy.core.ClipDraft
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.DriveFolder
 import io.github.valeng.loopivy.core.Playlist
+import io.github.valeng.loopivy.core.Schedule
 import io.github.valeng.loopivy.core.Storage
 import java.io.File
 import java.io.FileOutputStream
@@ -73,6 +74,20 @@ internal abstract class PhonePageFixture {
 
     protected fun connect(): String = claim(page.state.code!!).text
 
+    /** One change to a list on the TV. */
+    protected fun order(path: String, session: String, text: String): Int =
+        request("POST", path, session = session, body = text.toByteArray()).status
+
+    /** Nothing that is not from our page or our phone gets through. */
+    protected fun assertRefused(path: String, wrong: List<String>) {
+        val session = connect()
+        for (text in wrong + listOf("nonsense", "{}", """{"id":"a-1"}""", """{"id":"a-1","do":"other"}""")) {
+            assertEquals(text, 400, order(path, session, text))
+        }
+        assertEquals("another phone", 403, order(path, "wrong", """{"id":"a-1","do":"delete"}"""))
+        assertEquals(403, request("GET", "${path}s", session = "wrong").status)
+    }
+
     protected fun transferSeenBy(session: String) = JSONObject(request("GET", "transfer", session = session).text)
 
     protected fun httpHead(vararg lines: String): ByteArray =
@@ -104,6 +119,8 @@ internal abstract class PhonePageFixture {
         override var storage = Storage(clipsBytes = 0, freeBytes = 0, totalBytes = 0)
 
         override val playlists = FakePlaylists()
+
+        override val schedules = FakeSchedules()
 
         val files = mutableMapOf<String, File>()
 
@@ -185,6 +202,29 @@ internal abstract class PhonePageFixture {
 
         override fun delete(playlistId: String) {
             all = all.filter { it.id != playlistId }
+        }
+    }
+
+    class FakeSchedules : TvSchedules {
+        override var all: List<Schedule> = emptyList()
+
+        override var onId: String? = null
+
+        var refuse: IOException? = null
+
+        override fun whenText(schedule: Schedule) = "${schedule.startMinute} to ${schedule.endMinute}"
+
+        override fun edit(schedule: Schedule, change: Schedule.() -> Schedule) {
+            refuse?.let { throw it }
+            all = all.filter { it.id != schedule.id } + (all.find { it.id == schedule.id } ?: schedule).change()
+        }
+
+        override fun putFirst(scheduleId: String) {
+            all = all.sortedByDescending { it.id == scheduleId }
+        }
+
+        override fun delete(scheduleId: String) {
+            all = all.filter { it.id != scheduleId }
         }
     }
 

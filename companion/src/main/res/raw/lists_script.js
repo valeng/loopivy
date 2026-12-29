@@ -18,7 +18,7 @@ function listOnTv({ name, route, gone, about, draw, drawAll, others = () => [] }
   let opened = null; // As it was before its first change.
   let orders = Promise.resolve(); // One after the other, so that quick taps count in their order.
   let waiting = 0;
-  const list = { name, all: [], edited: null }; // All as the TV has them. A new one is saved with its first change.
+  const list = { name, route, all: [], edited: null }; // All as the TV has them. A new one is saved with its first change.
   lists.push(list);
 
   /** Not while a tap is on its way: the TV does not have it yet. */

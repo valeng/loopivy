@@ -59,6 +59,8 @@ interface ClipTarget {
 
     val playlists: TvPlaylists
 
+    val schedules: TvSchedules
+
     /**
      * Copies, checks and adds the clip. [onProgress] gets the bytes received so far.
      *

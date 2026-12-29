@@ -17,6 +17,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   Projectivy decides when it looks: after “Update delay” in its wallpaper settings, or at the end of a video.
 - Playlists on the phone page too: tap the clips in and out, give the playlist a name and make it your wallpaper. The TV and
   the phone change the same playlists.
+- Schedules on the phone page too, where a schedule can begin and end at any minute.
 - The phone page says what is your wallpaper now because of a schedule, and what is when no schedule is on.
 
 ### Changed

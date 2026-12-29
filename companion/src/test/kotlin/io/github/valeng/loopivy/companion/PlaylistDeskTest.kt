@@ -64,15 +64,12 @@ internal class PlaylistDeskTest : PhonePageFixture() {
     @Test
     fun `what does not come from our page changes nothing`() {
         playlists.all = listOf(evening)
-        val session = connect()
         val wrong = listOf(
-            "nonsense", "{}", """{"id":"a-1"}""", """{"id":"a-1","do":"other"}""", """{"id":"a-1","do":"clip"}""",
+            """{"id":"a-1","do":"clip"}""",
             """{"id":"../x","do":"clip","clip":"sea","name":"x"}""", """{"id":"new","do":"clip","clip":"sea"}""",
             """{"id":"","do":"clip","clip":"sea","name":"x"}""", """{"id":"new","do":"clip","clip":"sea","name":" "}""",
         )
-        for (text in wrong) assertEquals(text, 400, order(session, text))
-        assertEquals("another phone", 403, order("wrong", """{"id":"a-1","do":"delete"}"""))
-        assertEquals(403, request("GET", "playlists", session = "wrong").status)
+        assertRefused("playlist", wrong)
         assertEquals(listOf(evening), playlists.all)
     }
 
@@ -82,6 +79,5 @@ internal class PlaylistDeskTest : PhonePageFixture() {
         assertEquals(507, order(connect(), """{"id":"c-3","do":"clip","clip":"sea","name":"New"}"""))
     }
 
-    private fun order(session: String, text: String) =
-        request("POST", "playlist", session = session, body = text.toByteArray()).status
+    private fun order(session: String, text: String) = order("playlist", session, text)
 }

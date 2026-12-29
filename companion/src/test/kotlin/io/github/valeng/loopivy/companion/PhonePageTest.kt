@@ -39,7 +39,7 @@ internal class PhonePageTest : PhonePageFixture() {
         assertTrue(answer.header("Content-Security-Policy").contains("script-src 'self'"))
         assertEquals("no-store", answer.header("Cache-Control"))
         assertEquals("text/css; charset=utf-8", request("GET", "page.css").header("Content-Type"))
-        val names = listOf("page", "time", "trim", "excerpt", "cipher", "network", "lists", "playlists")
+        val names = listOf("page", "time", "trim", "excerpt", "cipher", "network", "lists", "playlists", "schedules")
         for (script in names.map { "$it.js" }) {
             assertTrue(answer.text, answer.text.contains("src=\"$script\""))
             assertEquals("text/javascript; charset=utf-8", request("GET", script).header("Content-Type"))

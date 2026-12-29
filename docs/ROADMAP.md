@@ -277,7 +277,9 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
         playlist then went on where it was. So there it takes one video at most, or half a minute
         when the video is shorter, and Loopivy needs no timer
   - [ ] The owner's look at the change itself, and a TV where Projectivy uses only “Update delay”
-  - [ ] Schedules on the phone page, where any minute can be typed
+  - [ ] Schedules on the phone page, where any minute can be chosen. In the code since 2026-12-29, and tried in Chrome with
+        the real library behind it: quick taps, a schedule or its playlist that the TV deletes meanwhile, a TV that cannot
+        save, and the time that passes. Still open: the owner's phone, also the time picker of Firefox
 - [ ] By Projectivy event: idle, now playing, focused app
 
 ## 0.8 YouTube videos as wallpapers

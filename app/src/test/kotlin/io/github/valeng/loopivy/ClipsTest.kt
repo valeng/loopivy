@@ -133,6 +133,28 @@ class ClipsTest {
     }
 
     @Test
+    fun `the phone changes the same schedules as the TV, and sees which one is on`() {
+        add("Sea")
+        val sea = clips.library.clips.single().id
+        val onPhone = clips.schedules
+        now.set(Calendar.HOUR_OF_DAY, 18)
+        val before = changes
+
+        onPhone.edit(Schedule("winter")) { copy(wallpaperId = sea, months = setOf(12, 1, 2)) }
+        onPhone.edit(Schedule("evening")) { copy(wallpaperId = sea, startMinute = 18 * 60) }
+        assertEquals(clips.library.schedules, onPhone.all)
+        assertEquals("a new one goes first", listOf("evening", "winter"), onPhone.all.map(Schedule::id))
+        assertEquals("evening", onPhone.onId)
+        assertEquals("Dec–Feb", onPhone.whenText(onPhone.all.last()))
+
+        onPhone.putFirst("winter")
+        assertEquals(listOf("winter", "evening"), clips.library.schedules.map(Schedule::id))
+        onPhone.delete("winter")
+        assertEquals(listOf("evening"), clips.library.schedules.map(Schedule::id))
+        assertEquals("each one is announced", before + 4, changes)
+    }
+
+    @Test
     fun `a playlist goes on where it was after a schedule has played another one`() {
         listOf("Sea", "Forest", "Alps").forEach(::add)
         val all = clips.library.clips.map { it.id }

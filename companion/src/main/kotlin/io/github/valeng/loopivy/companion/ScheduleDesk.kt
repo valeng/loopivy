@@ -1,0 +1,75 @@
+package io.github.valeng.loopivy.companion
+
+import io.github.valeng.loopivy.core.DAYS_IN_WEEK
+import io.github.valeng.loopivy.core.MINUTES_IN_DAY
+import io.github.valeng.loopivy.core.MONTHS_IN_YEAR
+import io.github.valeng.loopivy.core.Schedule
+import io.github.valeng.loopivy.core.toggle
+import org.json.JSONArray
+import org.json.JSONException
+import org.json.JSONObject
+
+/** The schedules on the TV. What changes something throws an IOException when it cannot be saved. */
+interface TvSchedules {
+    val all: List<Schedule>
+
+    /** The one that decides now. */
+    val onId: String?
+
+    /** When it is on, in the words of the TV. */
+    fun whenText(schedule: Schedule): String
+
+    /** Changes the schedule with the id of [schedule] as it is now, or adds that one, changed. */
+    fun edit(schedule: Schedule, change: Schedule.() -> Schedule)
+
+    /** It then decides before the others when more than one fits. */
+    fun putFirst(scheduleId: String)
+
+    /** What it played stays. */
+    fun delete(scheduleId: String)
+}
+
+/** The schedules for the phone, which sends one change at a time, as with the playlists. */
+internal class ScheduleDesk(private val schedules: TvSchedules) {
+    fun list(): HttpResponse {
+        val onId = schedules.onId
+        val all = schedules.all.map {
+            JSONObject().put("id", it.id).put("wallpaper", it.wallpaperId.orEmpty())
+                .put("start", it.startMinute).put("end", it.endMinute)
+                .put("days", JSONArray(it.days)).put("months", JSONArray(it.months))
+                .put("when", schedules.whenText(it)).put("on", it.id == onId)
+        }
+        return jsonResponse(JSONObject().put("schedules", JSONArray(all)))
+    }
+
+    /** Answers with an HTTP status. */
+    fun order(text: String): Int = orderIn(text) { order ->
+        val schedule = scheduleOf(order)
+        if (schedule != null) carryOut(order.getString("do"), schedule, order)
+        if (schedule != null) OK else NOT_FOUND
+    }
+
+    /** Null when it was deleted on the TV. For one that the phone has just made, it says so. */
+    private fun scheduleOf(order: JSONObject): Schedule? {
+        val id = order.newId("id")
+        return schedules.all.find { it.id == id } ?: Schedule(id).takeIf { order.optBoolean("new") }
+    }
+
+    private fun carryOut(wanted: String, schedule: Schedule, order: JSONObject) = when (wanted) {
+        "first" -> schedules.putFirst(schedule.id)
+        "delete" -> schedules.delete(schedule.id)
+        else -> schedules.edit(schedule) { changedBy(wanted, order) }
+    }
+
+    private fun Schedule.changedBy(wanted: String, order: JSONObject): Schedule = when (wanted) {
+        "wallpaper" -> copy(wallpaperId = order.newId("wallpaper"))
+        "start" -> copy(startMinute = order.numberIn(0 until MINUTES_IN_DAY, "minute"))
+        "end" -> copy(endMinute = order.numberIn(0 until MINUTES_IN_DAY, "minute"))
+        "day" -> copy(days = days.toggle(order.numberIn(1..DAYS_IN_WEEK, "day")))
+        "month" -> copy(months = months.toggle(order.numberIn(1..MONTHS_IN_YEAR, "month")))
+        else -> throw JSONException("No order $wanted")
+    }
+
+    private fun JSONObject.numberIn(range: IntRange, name: String): Int =
+        getInt(name).also { if (it !in range) throw JSONException("$name $it") }
+}

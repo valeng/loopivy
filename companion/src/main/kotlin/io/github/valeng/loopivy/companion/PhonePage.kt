@@ -36,7 +36,7 @@ class PhonePage(
     private val pairing = Pairing(memory)
     private val receiver = ClipReceiver(resources, target, youTube, computers, openLink) { announce() }
     private val trimDesk = TrimDesk(target)
-    private val playlistDesk = PlaylistDesk(target.playlists)
+    private val listDesk = ListDesk(target)
     private val signInDesk = SignInDesk(pairing::key, computers)
     private val server = LocalServer(address, ::answer)
 
@@ -82,7 +82,7 @@ class PhonePage(
     }
 
     private fun show(request: HttpRequest): HttpResponse =
-        target.stateFor(request.route, playlistDesk) ?: when (request.route) {
+        target.stateFor(request.route) ?: listDesk.show(request.route) ?: when (request.route) {
             "GET /transfer" -> receiver.transfer.toResponse(target.roomBytes)
             "GET /trim" -> trimDesk.open(request.clip)
             "GET /sign-in" -> signInDesk.newTicket()
@@ -94,11 +94,10 @@ class PhonePage(
 
     private fun change(request: HttpRequest, socket: Socket): Int = when (request.route) {
         "POST /clips" -> receiver.receive(request, socket)
-        "POST /playlist" -> withText(request, playlistDesk::order)
         "POST /sign-in" -> withText(request, signInDesk::take)
         "POST /youtube" -> OK.also { youTube.agree() }
         "DELETE /transfer" -> OK.also { cancelTransfer() }
-        else -> receiver.order(request)
+        else -> listDesk.order(request) ?: receiver.order(request)
     }
 
     private fun admits(session: String): Boolean {
@@ -116,10 +115,9 @@ class PhonePage(
 }
 
 /** What the page asks for every few seconds. Null for anything else. */
-private fun ClipTarget.stateFor(route: String, playlistDesk: PlaylistDesk): HttpResponse? = when (route) {
+private fun ClipTarget.stateFor(route: String): HttpResponse? = when (route) {
     "GET /clips" -> clips.toResponse()
     "GET /storage" -> storage.toResponse()
-    "GET /playlists" -> playlistDesk.list()
     else -> null
 }
 
