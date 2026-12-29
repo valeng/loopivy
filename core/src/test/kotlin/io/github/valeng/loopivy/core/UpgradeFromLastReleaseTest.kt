@@ -67,7 +67,7 @@ class UpgradeFromLastReleaseTest {
 
     @Test
     fun `clips from before the update can get a schedule`() {
-        val night = Schedule("night", AURORA, startMinute = 22 * 60, endMinute = 6 * 60)
+        val night = Schedule("night", listOf(AURORA), startMinute = 22 * 60, endMinute = 6 * 60)
         LibraryStore.open(directory).edit(night) { this }
 
         val reopened = LibraryStore.open(directory)

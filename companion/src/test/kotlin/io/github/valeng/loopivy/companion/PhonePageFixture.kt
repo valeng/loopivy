@@ -183,7 +183,7 @@ internal abstract class PhonePageFixture {
     class FakePlaylists : TvPlaylists {
         override var all: List<Playlist> = emptyList()
 
-        override var playingId: String? = null
+        override var playingIds: Set<String> = emptySet()
 
         override var chosenId: String? = null
 

@@ -103,7 +103,7 @@ class ClipsTest {
     fun `a schedule decides at its time, and the choice of the user at all others`() {
         listOf("Sea", "Forest").forEach(::add)
         val (sea, forest) = clips.library.clips.map { it.id }
-        clips.change { edit(Schedule("evening", forest, startMinute = 18 * 60)) { this } }
+        clips.change { edit(Schedule("evening", listOf(forest), startMinute = 18 * 60)) { this } }
 
         now.set(Calendar.HOUR_OF_DAY, 17)
         assertEquals("Sea", clips.next()!!.name)
@@ -116,20 +116,40 @@ class ClipsTest {
     }
 
     @Test
+    fun `several clips in a schedule take turns, and go on where they were the next evening`() {
+        listOf("Sea", "Forest", "Alps", "City").forEach(::add)
+        val (sea, forest, alps, city) = clips.library.clips.map { it.id }
+        clips.change {
+            edit(Playlist("both", "Both", listOf(alps, sea))) { this }
+            play("both")
+            edit(Schedule("evening", listOf(city, "both", forest), startMinute = 18 * 60)) { this }
+        }
+        fun namesAt(hour: Int, count: Int): List<String> {
+            now.set(Calendar.HOUR_OF_DAY, hour)
+            return List(count) { clips.next()!!.name }
+        }
+
+        assertEquals(listOf("City", "Alps"), namesAt(hour = 20, count = 2))
+        assertEquals("the choice of the user", listOf("Alps", "Sea", "Alps"), namesAt(hour = 12, count = 3))
+        assertEquals(listOf("Sea", "Forest", "City"), namesAt(hour = 20, count = 3))
+        assertEquals("all are the wallpaper", 4, clips.clips.count(TvClip::isWallpaper))
+    }
+
+    @Test
     fun `the phone sees the playlist of a schedule that is on, and the one that plays otherwise`() {
         add("Sea")
         val sea = clips.library.clips.single().id
         clips.change {
             for (id in listOf("day", "night")) edit(Playlist(id, id, listOf(sea))) { this }
             play("day")
-            edit(Schedule("evening", "night", startMinute = 18 * 60)) { this }
+            edit(Schedule("evening", listOf("night", sea), startMinute = 18 * 60)) { this }
         }
         val onPhone = clips.playlists
 
         now.set(Calendar.HOUR_OF_DAY, 17)
-        assertEquals("day" to "day", onPhone.playingId to onPhone.chosenId)
+        assertEquals(setOf("day") to "day", onPhone.playingIds to onPhone.chosenId)
         now.set(Calendar.HOUR_OF_DAY, 18)
-        assertEquals("night" to "day", onPhone.playingId to onPhone.chosenId)
+        assertEquals(setOf("night") to "day", onPhone.playingIds to onPhone.chosenId)
     }
 
     @Test
@@ -140,8 +160,8 @@ class ClipsTest {
         now.set(Calendar.HOUR_OF_DAY, 18)
         val before = changes
 
-        onPhone.edit(Schedule("winter")) { copy(wallpaperId = sea, months = setOf(12, 1, 2)) }
-        onPhone.edit(Schedule("evening")) { copy(wallpaperId = sea, startMinute = 18 * 60) }
+        onPhone.edit(Schedule("winter")) { copy(wallpaperIds = listOf(sea), months = setOf(12, 1, 2)) }
+        onPhone.edit(Schedule("evening")) { copy(wallpaperIds = listOf(sea), startMinute = 18 * 60) }
         assertEquals(clips.library.schedules, onPhone.all)
         assertEquals("a new one goes first", listOf("evening", "winter"), onPhone.all.map(Schedule::id))
         assertEquals("evening", onPhone.onId)
@@ -162,7 +182,7 @@ class ClipsTest {
         val evening = Playlist("evening", "Evening", all.reversed())
         for (playlist in listOf(day, evening)) clips.change { edit(playlist) { this } }
         clips.change { play(day.id) }
-        clips.change { edit(Schedule("s", evening.id, startMinute = 18 * 60)) { this } }
+        clips.change { edit(Schedule("s", listOf(evening.id), startMinute = 18 * 60)) { this } }
 
         fun namesAt(hour: Int): List<String> {
             now.set(Calendar.HOUR_OF_DAY, hour)

@@ -34,7 +34,7 @@ internal class ScheduleDesk(private val schedules: TvSchedules) {
     fun list(): HttpResponse {
         val onId = schedules.onId
         val all = schedules.all.map {
-            JSONObject().put("id", it.id).put("wallpaper", it.wallpaperId.orEmpty())
+            JSONObject().put("id", it.id).put("wallpapers", JSONArray(it.wallpaperIds))
                 .put("start", it.startMinute).put("end", it.endMinute)
                 .put("days", JSONArray(it.days)).put("months", JSONArray(it.months))
                 .put("when", schedules.whenText(it)).put("on", it.id == onId)
@@ -62,7 +62,7 @@ internal class ScheduleDesk(private val schedules: TvSchedules) {
     }
 
     private fun Schedule.changedBy(wanted: String, order: JSONObject): Schedule = when (wanted) {
-        "wallpaper" -> copy(wallpaperId = order.newId("wallpaper"))
+        "wallpaper" -> toggle(order.newId("wallpaper"))
         "start" -> copy(startMinute = order.numberIn(0 until MINUTES_IN_DAY, "minute"))
         "end" -> copy(endMinute = order.numberIn(0 until MINUTES_IN_DAY, "minute"))
         "day" -> copy(days = days.toggle(order.numberIn(1..DAYS_IN_WEEK, "day")))

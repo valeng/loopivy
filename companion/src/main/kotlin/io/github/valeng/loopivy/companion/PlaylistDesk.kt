@@ -11,8 +11,8 @@ import org.json.JSONObject
 interface TvPlaylists {
     val all: List<Playlist>
 
-    /** The one that plays now, which a schedule may decide. */
-    val playingId: String?
+    /** Those that play now. A schedule that is on can have several, or none. */
+    val playingIds: Set<String>
 
     /** The one that plays when no schedule is on. */
     val chosenId: String?
@@ -34,7 +34,7 @@ internal class PlaylistDesk(private val playlists: TvPlaylists) {
     fun list(): HttpResponse {
         val all = playlists.all.map {
             JSONObject().put("id", it.id).put("name", it.name).put("clips", JSONArray(it.clipIds))
-                .put("random", it.isRandom).put("playing", it.id == playlists.playingId)
+                .put("random", it.isRandom).put("playing", it.id in playlists.playingIds)
                 .put("chosen", it.id == playlists.chosenId)
         }
         return jsonResponse(JSONObject().put("newName", playlists.newName).put("playlists", JSONArray(all)))

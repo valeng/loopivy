@@ -6,11 +6,13 @@ import io.github.valeng.loopivy.core.Clip
 import io.github.valeng.loopivy.core.Library
 import io.github.valeng.loopivy.core.Playlist
 import io.github.valeng.loopivy.core.Round
+import io.github.valeng.loopivy.core.Schedule
 import io.github.valeng.loopivy.core.next
 
 /**
- * Whose turn it is in each playlist. Android may stop Loopivy between two clips, and a schedule may play another
- * playlist in between, so it is remembered. It is not in the library, because losing it only starts a playlist again.
+ * Whose turn it is in each playlist, and in each schedule with several clips. Android may stop Loopivy between two
+ * clips, and a schedule may play something else in between, so it is remembered. It is not in the library, because
+ * losing it only starts a playlist again.
  */
 class Turns(context: Context) {
     private val preferences = context.getSharedPreferences("turns", Context.MODE_PRIVATE)
@@ -20,7 +22,8 @@ class Turns(context: Context) {
     fun next(library: Library): Clip? {
         val round = library.playingPlaylist?.run { next(read(id)) } ?: return library.chosenClip
         preferences.edit {
-            val gone = preferences.all.keys - library.playlists.map(Playlist::id).toSet()
+            val here = library.playlists.map(Playlist::id) + library.schedules.map(Schedule::id)
+            val gone = preferences.all.keys - here.toSet()
             gone.forEach(::remove)
             putString(round.playlistId, round.played.joinToString(SEPARATOR))
         }

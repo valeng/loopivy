@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
@@ -64,11 +65,19 @@ class SchedulesScreenTest {
 
         compose.onNode(hasText(string(R.string.schedule_choose))).assertIsFocused()
         compose.press(Key.DirectionCenter)
-        compose.inDialog().assertTextEquals("Sea")
+        compose.inDialog().assertTextContains("Sea").assertIsOff()
         compose.pressInDialog(Key.DirectionDown)
         compose.pressInDialog(Key.DirectionCenter)
-        waitFor { wallpaperId == idOf("Forest") }
-        button("Forest").assertIsFocused()
+        waitFor { wallpaperIds == listOf(idOf("Forest")) }
+        compose.inDialog().assertTextContains("Forest").assertTextContains("1").assertIsOn()
+        compose.pressInDialog(Key.DirectionUp)
+        compose.pressInDialog(Key.DirectionCenter)
+        waitFor { wallpaperIds == listOf(idOf("Forest"), idOf("Sea")) }
+        compose.inDialog().assertTextContains("Sea").assertTextContains("2")
+        compose.pressInDialog(Key.DirectionRight)
+        compose.inDialog().assertTextEquals(string(R.string.playlist_done))
+        compose.pressInDialog(Key.DirectionCenter)
+        button("Forest, Sea").assertIsFocused()
 
         compose.press(Key.DirectionDown)
         chooseTime(from = "00:00", to = "18:00", presses = 36)
@@ -87,7 +96,7 @@ class SchedulesScreenTest {
 
         compose.press(R.string.playlist_done)
         button("18:00–23:30 · Fri–Sat · Dec–Jan").assertIsFocused()
-        compose.onNodeWithText("Forest", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText("Forest, Sea", useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test
@@ -106,27 +115,27 @@ class SchedulesScreenTest {
     }
 
     @Test
-    fun `playlists can be chosen too, and Back from the list changes nothing`() {
+    fun `playlists can be chosen too, one can be taken out again, and Back closes the list`() {
         open("Sea", "Forest", made = {
             edit(Playlist("p", "All", clips.library.clips.map { it.id })) { this }
             edit(evening()) { this }
         })
         compose.press(Key.DirectionCenter)
         compose.press(Key.DirectionCenter)
-        compose.inDialog().assertTextEquals("Sea")
+        compose.inDialog().assertTextContains("Sea").assertTextContains("1")
+        compose.pressInDialog(Key.DirectionCenter)
+        waitFor { wallpaperIds.isEmpty() }
+        compose.inDialog().assertTextContains("Sea").assertIsOff()
         compose.pressInDialog(Key.DirectionUp)
+        compose.inDialog().assertTextContains("All")
+        compose.pressInDialog(Key.DirectionCenter)
+        waitFor { wallpaperIds == listOf("p") }
+
         scenario.onActivity {
             (ShadowDialog.getLatestDialog() as ComponentDialog).onBackPressedDispatcher.onBackPressed()
         }
         compose.waitForIdle()
-        button("Sea").assertIsFocused()
-        assertEquals(idOf("Sea"), schedule()?.wallpaperId)
-
-        compose.press(Key.DirectionCenter)
-        compose.pressInDialog(Key.DirectionUp)
-        compose.inDialog().assertTextEquals("All")
-        compose.pressInDialog(Key.DirectionCenter)
-        waitFor { wallpaperId == "p" }
+        button("All").assertIsFocused()
     }
 
     @Test
@@ -143,7 +152,7 @@ class SchedulesScreenTest {
     fun `the list says what is on now, and any schedule can be put first`() {
         open("Sea", "Forest", made = {
             edit(evening()) { this }
-            edit(Schedule("winter", idOf("Forest"), months = setOf(12))) { this }
+            edit(Schedule("winter", listOf(idOf("Forest")), months = setOf(12))) { this }
         })
         button("Dec").assertIsFocused()
         compose.onNode(hasText(string(R.string.schedule_on))).assertIsDisplayed()
@@ -204,7 +213,7 @@ class SchedulesScreenTest {
     fun `everything is inside the overscan margin`() {
         open("Sea", made = {
             edit(evening()) { this }
-            edit(Schedule("winter", idOf("Sea"), months = setOf(12))) { this }
+            edit(Schedule("winter", listOf(idOf("Sea")), months = setOf(12))) { this }
         })
         compose.press(Key.DirectionDown)
         compose.press(Key.DirectionCenter)
@@ -216,8 +225,8 @@ class SchedulesScreenTest {
 
     @Test
     fun `the clips say what a schedule plays now, and what is the wallpaper without one`() {
-        clips.addAll("Sea", "Forest", "Alps")
-        clips.change { edit(evening().copy(wallpaperId = idOf("Forest"))) { this } }
+        clips.addAll("Sea", "Forest", "Alps", "City")
+        clips.change { edit(evening().copy(wallpaperIds = listOf(idOf("Forest"), idOf("City")))) { this } }
         scenario = compose.show { LibraryScreen(clips, "1.2.3", libraryWays(toSchedules = { left++ })) }
 
         compose.text(R.string.library_scheduled).assertIsDisplayed()
@@ -240,9 +249,9 @@ class SchedulesScreenTest {
     fun `the playlists say it too`() {
         clips.addAll("Sea", "Forest")
         clips.change { edit(Playlist("day", "Day", listOf(idOf("Sea")))) { this } }
-        clips.change { edit(Playlist("evening", "Evening", listOf(idOf("Forest")))) { this } }
+        clips.change { edit(Playlist("late", "Evening", listOf(idOf("Forest")))) { this } }
         clips.change { play("day") }
-        clips.change { edit(evening().copy(wallpaperId = "evening")) { this } }
+        clips.change { edit(evening().copy(wallpaperIds = listOf("late", idOf("Sea")))) { this } }
         scenario = compose.show { PlaylistsScreen(clips) {} }
 
         compose.onNode(hasText("Day") and hasText(string(R.string.library_unscheduled))).assertIsDisplayed()
@@ -262,7 +271,7 @@ class SchedulesScreenTest {
         compose.pressInDialog(Key.DirectionCenter)
     }
 
-    private fun evening() = Schedule("evening", idOf("Sea"), startMinute = 18 * 60)
+    private fun evening() = Schedule("evening", listOf(idOf("Sea")), startMinute = 18 * 60)
 
     private fun schedule() = clips.library.schedules.singleOrNull()
 

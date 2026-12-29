@@ -14,8 +14,8 @@ class ScheduleStoreTest {
     private lateinit var store: LibraryStore
     private lateinit var sea: Clip
     private lateinit var forest: Clip
-    private val evening get() = Schedule("evening", forest.id, startMinute = 18 * 60, endMinute = 23 * 60)
-    private val winter get() = Schedule("winter", forest.id, months = setOf(12, 1, 2))
+    private val evening get() = Schedule("evening", listOf(forest.id), startMinute = 18 * 60, endMinute = 23 * 60)
+    private val winter get() = Schedule("winter", listOf(forest.id), months = setOf(12, 1, 2))
     private val saved get() = open().library.schedules
 
     @Before
@@ -39,14 +39,15 @@ class ScheduleStoreTest {
     @Test
     fun `a change starts from what is stored, and a new schedule from what is given`() {
         val new = Schedule("new")
-        store.edit(new) { copy(wallpaperId = sea.id) }
+        store.edit(new) { toggle(sea.id) }
+        store.edit(new) { toggle(forest.id) }
         store.edit(new) { copy(days = days + 1) }
-        assertEquals(listOf(Schedule("new", sea.id, days = setOf(1))), saved)
+        assertEquals(listOf(Schedule("new", listOf(sea.id, forest.id), days = setOf(1))), saved)
     }
 
     @Test
     fun `any schedule can go first, and the others keep their order`() {
-        val summer = Schedule("summer", sea.id, months = setOf(6, 7, 8))
+        val summer = Schedule("summer", listOf(sea.id), months = setOf(6, 7, 8))
         listOf(summer, evening, winter).forEach { store.save(it) }
 
         store.putFirst(summer.id)
@@ -64,22 +65,29 @@ class ScheduleStoreTest {
     }
 
     @Test
-    fun `a schedule stays when its clip is deleted, and another clip can be chosen for it`() {
-        store.save(evening)
-        store.delete(forest.id)
-        assertEquals("evening", saved.single().id)
+    fun `a schedule stays when its clip or its playlist is deleted, and another one can be chosen for it`() {
+        val all = Playlist("all", "All", listOf(sea.id))
+        store.edit(all) { this }
+        store.save(evening.toggle(all.id))
+        val evening = saved.single()
+        assertEquals(listOf(forest.id, all.id), evening.wallpaperIds)
 
-        store.edit(evening) { copy(wallpaperId = sea.id) }
-        assertEquals(listOf(evening.copy(wallpaperId = sea.id)), saved)
+        store.delete(forest.id)
+        assertEquals(listOf(evening.copy(wallpaperIds = listOf(all.id))), saved)
+        store.deletePlaylist(all.id)
+        assertEquals(listOf(evening.copy(wallpaperIds = emptyList())), saved)
+
+        store.edit(evening) { toggle("gone").toggle(sea.id) }
+        assertEquals(listOf(evening.copy(wallpaperIds = listOf(sea.id))), saved)
     }
 
     @Test
     fun `a clip that takes the place of another also does so in the schedules`() {
         store.save(evening)
-        store.save(Schedule("other", sea.id))
+        store.save(Schedule("both", listOf(forest.id, sea.id)))
         store.save(Schedule("nothing yet"))
         store.replace(forest.id, sea.id)
-        assertEquals(listOf(null, sea.id, sea.id), saved.map(Schedule::wallpaperId))
+        assertEquals(listOf(emptyList(), listOf(sea.id), listOf(sea.id)), saved.map(Schedule::wallpaperIds))
     }
 
     private fun LibraryStore.save(schedule: Schedule) = edit(schedule) { schedule }

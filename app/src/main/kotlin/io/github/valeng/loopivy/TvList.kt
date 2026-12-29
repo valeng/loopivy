@@ -70,7 +70,7 @@ fun <T : Any> TvList(
 sealed interface ClipMark {
     data object Ticked : ClipMark
 
-    /** Its place in a playlist, from 1. */
+    /** Its place in a playlist or a schedule, from 1. */
     data class Place(val number: Int) : ClipMark
 }
 
@@ -83,13 +83,24 @@ fun ClipToMark(
     mark: ClipMark?,
     modifier: Modifier,
     onClick: () -> Unit,
+) = RowToMark(clip.name, picture, mark, modifier, sign, { Text(shortSize(clip.sizeBytes), style = Look.Item) }, onClick)
+
+@Composable
+fun RowToMark(
+    name: String,
+    picture: ImageBitmap?,
+    mark: ClipMark?,
+    modifier: Modifier,
+    sign: String? = null,
+    end: @Composable () -> Unit = {},
+    onClick: () -> Unit,
 ) = TvRow(modifier.semantics { toggleableState = ToggleableState(mark != null) }, onClick, startSpace = 8.dp) {
     ClipPicture(picture, Modifier.size(width = 96.dp, height = 54.dp))
     Column(Modifier.weight(1f)) {
-        Text(clip.name, style = Look.Item, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+        Text(name, style = Look.Item, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
         if (sign != null) ColorSign(Look.Mint, sign, Look.Mint)
     }
-    Text(shortSize(clip.sizeBytes), style = Look.Item)
+    end()
     MarkBox(mark)
 }
 

@@ -2,6 +2,7 @@ package io.github.valeng.loopivy.companion
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.core.Schedule
+import io.github.valeng.loopivy.core.toggle
 import java.io.IOException
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -11,18 +12,18 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 internal class ScheduleDeskTest : PhonePageFixture() {
     private val weekend =
-        Schedule("a-1", "sea", startMinute = 1110, endMinute = 65, days = setOf(6, 7), months = setOf(12, 1))
+        Schedule("a-1", listOf("sea"), startMinute = 1110, endMinute = 65, days = setOf(6, 7), months = setOf(12, 1))
     private val schedules get() = library.schedules
 
     @Test
     fun `the phone sees the schedules, in the words of the TV, and which one is on`() {
-        schedules.all = listOf(weekend, Schedule("b-2"))
+        schedules.all = listOf(weekend.toggle("all"), Schedule("b-2"))
         schedules.onId = "a-1"
 
         val expected = """{"schedules":[
-            {"id":"a-1","wallpaper":"sea","start":1110,"end":65,"days":[6,7],"months":[12,1],
+            {"id":"a-1","wallpapers":["sea","all"],"start":1110,"end":65,"days":[6,7],"months":[12,1],
             "when":"1110 to 65","on":true},
-            {"id":"b-2","wallpaper":"","start":0,"end":0,"days":[],"months":[],"when":"0 to 0","on":false}]}"""
+            {"id":"b-2","wallpapers":[],"start":0,"end":0,"days":[],"months":[],"when":"0 to 0","on":false}]}"""
         val answer = request("GET", "schedules", session = connect())
         assertEquals(JSONObject(expected).toString(), JSONObject(answer.text).toString())
     }
@@ -40,13 +41,14 @@ internal class ScheduleDeskTest : PhonePageFixture() {
         schedules.all = listOf(weekend)
         val session = connect()
         for (change in listOf(
-            """"do":"wallpaper","wallpaper":"alps"""", """"do":"start","minute":0""", """"do":"end","minute":1439""",
+            """"do":"wallpaper","wallpaper":"alps"""", """"do":"wallpaper","wallpaper":"all"""",
+            """"do":"wallpaper","wallpaper":"sea"""", """"do":"start","minute":0""", """"do":"end","minute":1439""",
             """"do":"day","day":7""", """"do":"day","day":1""",
             """"do":"month","month":1""", """"do":"month","month":11""",
         )) {
             assertEquals(change, 200, order(session, """{"id":"a-1",$change}"""))
         }
-        assertEquals(listOf(Schedule("a-1", "alps", 0, 1439, setOf(6, 1), setOf(12, 11))), schedules.all)
+        assertEquals(listOf(Schedule("a-1", listOf("alps", "all"), 0, 1439, setOf(6, 1), setOf(12, 11))), schedules.all)
     }
 
     @Test

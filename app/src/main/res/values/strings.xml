@@ -61,11 +61,12 @@
     <string name="playlist_delete_detail">Its clips stay on this TV.</string>
 
     <string name="schedules_title">Schedules</string>
-    <string name="schedules_about">With a schedule, a clip or a playlist is your wallpaper at certain times: in the evening, at weekends or in winter. At all other times you see the wallpaper that you chose.</string>
+    <string name="schedules_about">With a schedule, other clips and playlists are your wallpaper at certain times: in the evening, at weekends or in winter. At all other times you see the wallpaper that you chose.</string>
     <string name="schedules_hint">When two schedules fit, the upper one decides. Projectivy changes the wallpaper after “Update delay” in its wallpaper settings, or at the end of a video.</string>
     <string name="schedules_new">New schedule</string>
     <string name="schedule_title">Schedule</string>
-    <string name="schedule_choose">Choose a clip or a playlist</string>
+    <string name="schedule_choose">Choose clips and playlists</string>
+    <string name="schedule_choose_hint">Press OK on them in the order they should play. Press again to take one out.</string>
     <string name="schedule_nothing">Nothing to play</string>
     <string name="schedule_on">On now</string>
     <string name="schedule_from">From</string>
@@ -81,7 +82,7 @@
     <string name="schedule_put_first">Put first</string>
     <string name="schedule_delete">Delete schedule</string>
     <string name="schedule_delete_question">Delete this schedule?</string>
-    <string name="schedule_delete_detail">Its clip or playlist stays on this TV.</string>
+    <string name="schedule_delete_detail">Its clips and playlists stay on this TV.</string>
     <string-array name="weekdays">
         <item>Mon</item>
         <item>Tue</item>

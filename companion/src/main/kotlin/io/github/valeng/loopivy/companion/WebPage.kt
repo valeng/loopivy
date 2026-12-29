@@ -121,7 +121,6 @@ private val TEXTS = mapOf(
     "schedule_on" to R.string.page_schedule_on,
     "schedule_nothing" to R.string.page_schedule_nothing,
     "schedule_choose" to R.string.page_schedule_choose,
-    "schedule_change" to R.string.page_schedule_change,
     "schedule_from" to R.string.page_schedule_from,
     "schedule_until" to R.string.page_schedule_until,
     "schedule_days" to R.string.page_schedule_days,

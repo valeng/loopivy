@@ -10,6 +10,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import io.github.valeng.loopivy.core.Playlist
+import io.github.valeng.loopivy.core.playlistIdsAt
 
 private val PlaylistTexts = AllTexts(
     title = R.string.playlists_title,
@@ -54,7 +55,7 @@ private fun PlaylistRow(
 /** Whether it is the wallpaper. */
 @Composable
 fun PlaylistSign(playlist: Playlist, clips: Clips) = WallpaperSign(
-    isNow = playlist.id == clips.playing.playingPlaylist?.id,
+    isNow = playlist.id in clips.library.playlistIdsAt(clips.now()),
     isChosen = playlist.id == clips.library.playingPlaylist?.id,
 )
 

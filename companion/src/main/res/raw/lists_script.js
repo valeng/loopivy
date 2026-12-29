@@ -6,6 +6,8 @@ let changes = 0; // What the TV said before the latest one does not count any mo
 
 const isInList = () => lists.some(({ edited }) => edited);
 const clipsOnTv = () => JSON.parse(shownOnTv);
+/** What is tapped goes to the end, or out again. */
+const toggled = (all, one) => (all.includes(one) ? all.filter((other) => other !== one) : [...all, one]);
 
 /**
  * [name] is the part of the page for the thing that is open, and where its changes go. [route] gives the whole list.

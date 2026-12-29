@@ -2,6 +2,7 @@ package io.github.valeng.loopivy.core
 
 import java.util.Calendar
 import java.util.GregorianCalendar
+import kotlin.random.Random
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -10,7 +11,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ScheduleTest {
-    private val always = Schedule("s", "sea")
+    private val always = Schedule("s", listOf("sea"))
 
     @Test
     fun `without times, days and months it is always on`() {
@@ -82,8 +83,8 @@ class ScheduleTest {
 
     @Test
     fun `the first schedule that fits decides, and otherwise the choice of the user`() {
-        val evening = always.copy(id = "evening", wallpaperId = "forest", startMinute = 18 * 60)
-        val winter = always.copy(id = "winter", wallpaperId = "all", months = setOf(12, 1, 2))
+        val evening = always.copy(id = "evening", wallpaperIds = listOf("forest"), startMinute = 18 * 60)
+        val winter = always.copy(id = "winter", wallpaperIds = listOf("all"), months = setOf(12, 1, 2))
         val library = library(evening, winter)
 
         val now = library.at(at("2026-12-29", 20))
@@ -98,17 +99,76 @@ class ScheduleTest {
 
     @Test
     fun `a schedule with nothing to play leaves its time to the next one`() {
-        val nothing = listOf(null, "gone", "empty").map { always.copy(wallpaperId = it) }
+        val nothing = listOf(emptyList(), listOf("gone"), listOf("empty", "gone"))
+            .map { always.copy(wallpaperIds = it) }
         val sea = always.copy(id = "sea")
         assertEquals(sea, library(*nothing.toTypedArray(), sea).scheduleAt(at("2026-12-29")))
         assertNull(library(*nothing.toTypedArray()).scheduleAt(at("2026-12-29")))
     }
 
     @Test
+    fun `a schedule plays its clips and playlists in the order that the user chose`() {
+        val mixed = always.copy(wallpaperIds = listOf("alps", "empty", "all", "gone"))
+        val library = library(mixed)
+        assertEquals(listOf("Alps", "All"), library.playablesOf(mixed).map(Playable::name))
+
+        val now = library.at(at("2026-12-29"))
+        assertEquals(listOf("alps", "sea", "forest"), now.playingPlaylist?.clipIds)
+        assertEquals("one round for each schedule", mixed.id, now.playingPlaylist?.id)
+        assertEquals("the playlists stay as they are", library.playlists, now.playlists.dropLast(1))
+    }
+
+    @Test
+    fun `a clip that is also in a playlist of the schedule plays once, in its first place`() {
+        val mixed = always.copy(wallpaperIds = listOf("forest", "all"))
+        assertEquals(listOf("forest", "sea"), library(mixed).at(at("2026-12-29")).playingPlaylist?.clipIds)
+    }
+
+    @Test
+    fun `a random playlist in a schedule is mixed, but keeps its place between the others`() {
+        val many = (1..9).map { "c$it" }
+        val library = Library(
+            clips = (many + "first" + "last").map { Clip(it, it, 1, 0) },
+            playlists = listOf(Playlist("random", "Random", many, isRandom = true)),
+            schedules = listOf(always.copy(wallpaperIds = listOf("first", "random", "last"))),
+        )
+        val orders = (1..20).map { library.at(at("2026-12-29"), Random(it)).playingPlaylist!!.clipIds }
+        for (order in orders) {
+            assertEquals("first" to "last", order.first() to order.last())
+            assertEquals(many, order.drop(1).dropLast(1).sorted())
+        }
+        assertTrue("$orders", orders.distinct().size > 1)
+    }
+
+    @Test
+    fun `the playlists of a schedule play, and otherwise the one that the user chose`() {
+        val evening = always.copy(wallpaperIds = listOf("sea", "other", "more"), startMinute = 18 * 60)
+        val library = library(evening)
+        assertEquals(setOf("all"), library.playlistIdsAt(at("2026-12-29", 12)))
+        assertEquals(setOf("other", "more"), library.playlistIdsAt(at("2026-12-29", 20)))
+        assertEquals(emptySet<String>(), library.copy(chosenPlaylistId = null).playlistIdsAt(at("2026-12-29", 12)))
+    }
+
+    @Test
+    fun `what is chosen for a schedule goes to the end, or out again`() {
+        val both = always.toggle("all")
+        assertEquals(listOf("sea", "all"), both.wallpaperIds)
+        assertEquals(listOf("all"), both.toggle("sea").wallpaperIds)
+        assertEquals(listOf("all", "sea"), both.toggle("sea").toggle("sea").wallpaperIds)
+    }
+
+    @Test
     fun `playlists and clips can be chosen for a schedule, but no empty playlist`() {
         val playables = library().playables.map { Triple(it.id, it.name, it.firstClip.id) }
         assertEquals(
-            listOf(Triple("all", "All", "sea"), Triple("sea", "Sea", "sea"), Triple("forest", "Forest", "forest")),
+            listOf(
+                Triple("all", "All", "sea"),
+                Triple("other", "Other", "alps"),
+                Triple("more", "More", "forest"),
+                Triple("sea", "Sea", "sea"),
+                Triple("forest", "Forest", "forest"),
+                Triple("alps", "Alps", "alps"),
+            ),
             playables,
         )
     }
@@ -130,9 +190,14 @@ class ScheduleTest {
     }
 
     private fun library(vararg schedules: Schedule) = Library(
-        clips = listOf(Clip("sea", "Sea", 1, 0), Clip("forest", "Forest", 1, 0)),
+        clips = listOf(Clip("sea", "Sea", 1, 0), Clip("forest", "Forest", 1, 0), Clip("alps", "Alps", 1, 0)),
         chosenClipId = "sea",
-        playlists = listOf(Playlist("all", "All", listOf("sea", "forest")), Playlist("empty", "Empty", emptyList())),
+        playlists = listOf(
+            Playlist("all", "All", listOf("sea", "forest")),
+            Playlist("other", "Other", listOf("alps")),
+            Playlist("more", "More", listOf("forest")),
+            Playlist("empty", "Empty", emptyList()),
+        ),
         chosenPlaylistId = "all",
         schedules = schedules.toList(),
     )

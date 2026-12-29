@@ -78,13 +78,12 @@
     <string name="page_playlist_gone">That playlist is not on the TV any more.</string>
     <string name="page_not_saved">The TV could not save that, so nothing was changed. It may be out of storage. Free some space on the TV and try again.</string>
     <string name="page_schedules">Schedules</string>
-    <string name="page_schedules_hint">With a schedule, a clip or a playlist is your wallpaper at certain times. When two schedules fit, the upper one decides.</string>
+    <string name="page_schedules_hint">With a schedule, other clips and playlists are your wallpaper at certain times. When two schedules fit, the upper one decides.</string>
     <string name="page_schedule_new">New schedule</string>
     <string name="page_schedule">Schedule</string>
     <string name="page_schedule_on">On now</string>
     <string name="page_schedule_nothing">Nothing to play</string>
-    <string name="page_schedule_choose">Choose a clip or a playlist</string>
-    <string name="page_schedule_change">Change</string>
+    <string name="page_schedule_choose">Tap the clips and playlists in the order they should play. Tap again to take one out.</string>
     <string name="page_schedule_from">From</string>
     <string name="page_schedule_until">Until</string>
     <string name="page_schedule_days">Days</string>
@@ -92,7 +91,7 @@
     <string name="page_schedule_hint">The same time twice means the whole day. No days means every day, and no months means all year. A night counts as the day on which it begins.</string>
     <string name="page_schedule_first">Put first</string>
     <string name="page_schedule_delete">Delete schedule</string>
-    <string name="page_schedule_delete_question">Delete this schedule? Its clip or playlist stays on the TV.</string>
+    <string name="page_schedule_delete_question">Delete this schedule? Its clips and playlists stay on the TV.</string>
     <string name="page_schedule_gone">That schedule is not on the TV any more.</string>
     <string name="page_linked">This phone stays linked. Keep this page or bookmark it, and open “Add from phone” on the TV to use it again.</string>
     <string name="page_trim">Trim</string>

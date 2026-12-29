@@ -43,6 +43,7 @@ internal fun Library.without(clipIds: Set<String>): Library = copy(
     clips = clips.filter { it.id !in clipIds },
     chosenClipId = chosenClipId.takeIf { it !in clipIds },
     playlists = playlists.map { it.copy(clipIds = it.clipIds - clipIds) },
+    schedules = schedules.map { it.copy(wallpaperIds = it.wallpaperIds - clipIds) },
 )
 
 /**
@@ -57,6 +58,6 @@ internal fun Library.replacing(clipId: String, withId: String): Library {
         clips = (clips - new).map { if (it == old) new.copy(name = old.name) else it },
         chosenClipId = chosenClipId?.let(::swap),
         playlists = playlists.map { it.copy(clipIds = it.clipIds.map(::swap).distinct()) },
-        schedules = schedules.map { it.copy(wallpaperId = it.wallpaperId?.let(::swap)) },
+        schedules = schedules.map { it.copy(wallpaperIds = it.wallpaperIds.map(::swap).distinct()) },
     )
 }

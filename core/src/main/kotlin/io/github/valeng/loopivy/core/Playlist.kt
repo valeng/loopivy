@@ -18,8 +18,9 @@ public data class Playlist(
 private const val LONGEST_NAME = 40
 
 /** Puts the clip in at the end, or takes it out. */
-public fun Playlist.toggle(clipId: String): Playlist =
-    copy(clipIds = if (clipId in clipIds) clipIds - clipId else clipIds + clipId)
+public fun Playlist.toggle(clipId: String): Playlist = copy(clipIds = clipIds.toggle(clipId))
+
+internal fun List<String>.toggle(id: String): List<String> = if (id in this) this - id else this + id
 
 /** Keeps the old name when the new one is empty. */
 public fun Playlist.rename(wanted: String): Playlist = copy(name = wanted.trim().take(LONGEST_NAME).ifEmpty { name })
@@ -84,5 +85,6 @@ public fun LibraryStore.deletePlaylist(playlistId: String): Unit = update {
     copy(
         playlists = playlists.filter { it.id != playlistId },
         chosenPlaylistId = chosenPlaylistId.takeIf { it != playlistId },
+        schedules = schedules.map { it.copy(wallpaperIds = it.wallpaperIds - playlistId) },
     )
 }

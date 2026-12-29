@@ -8,12 +8,13 @@ import io.github.valeng.loopivy.core.deletePlaylist
 import io.github.valeng.loopivy.core.edit
 import io.github.valeng.loopivy.core.newPlaylistName
 import io.github.valeng.loopivy.core.play
+import io.github.valeng.loopivy.core.playlistIdsAt
 
 /** The same playlists as on the TV, for the phone page. */
 class PhonePlaylists(private val clips: Clips, private val resources: Resources) : TvPlaylists {
     override val all: List<Playlist> get() = clips.library.playlists
 
-    override val playingId: String? get() = clips.playing.playingPlaylist?.id
+    override val playingIds: Set<String> get() = clips.library.playlistIdsAt(clips.now())
 
     override val chosenId: String? get() = clips.library.playingPlaylist?.id
 

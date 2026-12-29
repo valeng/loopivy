@@ -16,7 +16,7 @@ internal class PlaylistDeskTest : PhonePageFixture() {
     @Test
     fun `the phone sees the playlists, which one plays, and a name for the next one`() {
         playlists.all = listOf(evening, Playlist("b-2", "Mix", emptyList(), isRandom = true))
-        playlists.playingId = "a-1"
+        playlists.playingIds = setOf("a-1")
         playlists.chosenId = "b-2"
 
         val expected = """{"newName":"Playlist 1","playlists":[

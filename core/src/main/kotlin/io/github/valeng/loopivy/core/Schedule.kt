@@ -15,8 +15,8 @@ public const val MONTHS_IN_YEAR: Int = 12
 @Serializable
 public data class Schedule(
     val id: String,
-    /** A clip or a playlist, which may be gone by now. */
-    val wallpaperId: String? = null,
+    /** The clips and playlists that play, in the order that the user chose. */
+    val wallpaperIds: List<String> = emptyList(),
     /** After midnight, on the clock of the TV. */
     val startMinute: Int = 0,
     /** The first minute after it. Not later than the start means on the next day. */
@@ -42,30 +42,8 @@ public fun Schedule.isOn(now: Calendar): Boolean {
     return (days.isEmpty() || day in days) && (months.isEmpty() || began.get(Calendar.MONTH) + 1 in months)
 }
 
-/** What a schedule can play: a clip, or a playlist that has some. */
-public class Playable(
-    public val id: String,
-    /** What the user sees. */
-    public val name: String,
-    /** Its picture stands for all of them. */
-    public val firstClip: Clip,
-)
-
-public val Library.playables: List<Playable>
-    get() = playlists.mapNotNull { playlist ->
-        clips.find { it.id == playlist.clipIds.firstOrNull() }?.let { Playable(playlist.id, playlist.name, it) }
-    } + clips.map { Playable(it.id, it.name, it) }
-
-/** The schedule that decides now, or null when the choice of the user does. One with nothing to play is left out. */
-public fun Library.scheduleAt(now: Calendar): Schedule? =
-    schedules.find { it.wallpaperId in playables.map(Playable::id) && it.isOn(now) }
-
-/** The same library, with what plays at that time as if the user had chosen it. */
-public fun Library.at(now: Calendar): Library {
-    val id = scheduleAt(now)?.wallpaperId ?: return this
-    val isPlaylist = id in playlists.map(Playlist::id)
-    return if (isPlaylist) copy(chosenPlaylistId = id) else copy(chosenClipId = id, chosenPlaylistId = null)
-}
+/** Puts the clip or the playlist in at the end, or takes it out. */
+public fun Schedule.toggle(wallpaperId: String): Schedule = copy(wallpaperIds = wallpaperIds.toggle(wallpaperId))
 
 /**
  * The first and the last of all that are next to each other, out of 1 to [count]. After the last number comes the first
@@ -83,11 +61,18 @@ public fun Set<Int>.toggle(number: Int): Set<Int> = if (number in this) this - n
 
 /**
  * Changes the schedule with the id of [schedule], or adds that one, changed. A new one goes first, because it is most
- * likely an exception to the others. In one step, so quick changes after each other all count.
+ * likely an exception to the others. In one step, so quick changes after each other all count. Clips and playlists that
+ * are gone by now are left out.
  */
 public fun LibraryStore.edit(schedule: Schedule, change: Schedule.() -> Schedule): Unit = update {
     val all = if (schedule.id in schedules.map(Schedule::id)) schedules else listOf(schedule) + schedules
-    copy(schedules = all.map { if (it.id == schedule.id) it.change() else it })
+    val here = clips.map(Clip::id) + playlists.map(Playlist::id)
+    copy(
+        schedules = all.map { old ->
+            if (old.id != schedule.id) return@map old
+            old.change().run { copy(wallpaperIds = wallpaperIds.filter { it in here }) }
+        },
+    )
 }
 
 /** It then decides before the others when more than one fits. */

@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import io.github.valeng.loopivy.core.Playable
 import io.github.valeng.loopivy.core.Schedule
-import io.github.valeng.loopivy.core.playables
+import io.github.valeng.loopivy.core.playablesOf
 import io.github.valeng.loopivy.core.scheduleAt
 
 private val ScheduleTexts = AllTexts(
@@ -44,12 +44,12 @@ private fun ScheduleRow(
     modifier: Modifier,
     onClick: () -> Unit,
 ) = TvRow(modifier, onClick, startSpace = 8.dp) {
-    val playable = clips.playableOf(schedule)
-    ClipPicture(playable?.firstClip?.let(pictures::small), Modifier.size(width = 96.dp, height = 54.dp))
+    val playables = clips.library.playablesOf(schedule)
+    ClipPicture(playables.firstOrNull()?.firstClip?.let(pictures::small), Modifier.size(width = 96.dp, height = 54.dp))
     Column(Modifier.weight(1f)) {
         OneLine(LocalContext.current.whenText(schedule))
         Text(
-            text = playable?.name ?: stringResource(R.string.schedule_nothing),
+            text = playables.names() ?: stringResource(R.string.schedule_nothing),
             style = Look.Hint,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -58,8 +58,8 @@ private fun ScheduleRow(
     if (clips.isOn(schedule)) OnNowSign()
 }
 
-/** Null when nothing was chosen, or it is gone. */
-fun Clips.playableOf(schedule: Schedule): Playable? = library.playables.find { it.id == schedule.wallpaperId }
+/** In the order in which they play. Null when there is nothing to play. */
+fun List<Playable>.names(): String? = if (isEmpty()) null else joinToString { it.name }
 
 /** Whether this is the one schedule that decides now. */
 fun Clips.isOn(schedule: Schedule): Boolean = library.scheduleAt(now())?.id == schedule.id

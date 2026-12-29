@@ -3,8 +3,12 @@ package io.github.valeng.loopivy.core
 import io.github.valeng.loopivy.core.LibraryUnreadableException.Reason
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 
@@ -14,8 +18,11 @@ import kotlinx.serialization.json.jsonPrimitive
  *
  * 1: the clips and the chosen one. 2: also the playlists. 3: also the schedules. What an older format does not have is
  * empty, because that is what [Library] is by default, and the file gets the newest format with the next change.
+ * 4: a schedule has a list of what it plays, instead of one clip or playlist.
  */
-private const val FORMAT_VERSION = 3
+private const val FORMAT_VERSION = 4
+
+private const val LISTS_VERSION = 4
 
 @Serializable
 private class LibraryDocument(private val formatVersion: Int, val library: Library)
@@ -30,8 +37,19 @@ internal fun decodeLibrary(text: String): Library = try {
     val version = requireNotNull(root["formatVersion"]) { "No format version" }.jsonPrimitive.int
     if (version > FORMAT_VERSION) throw LibraryUnreadableException(Reason.NEWER_FORMAT)
     require(version >= 1) { "Unknown format version $version" }
-    json.decodeFromJsonElement<LibraryDocument>(root).library
+    json.decodeFromJsonElement<LibraryDocument>(if (version < LISTS_VERSION) root.withLists() else root).library
 } catch (e: IllegalArgumentException) {
     // Covers wrong JSON too: SerializationException is an IllegalArgumentException.
     throw LibraryUnreadableException(Reason.DAMAGED, e)
+}
+
+/** To [LISTS_VERSION]. */
+private fun JsonObject.withLists(): JsonObject {
+    val library = get("library")?.jsonObject ?: return this
+    val schedules = library["schedules"]?.jsonArray.orEmpty().map { schedule ->
+        val old = schedule.jsonObject
+        val played = listOfNotNull(old["wallpaperId"]) - JsonNull
+        JsonObject(old - "wallpaperId" + ("wallpaperIds" to JsonArray(played)))
+    }
+    return JsonObject(this + ("library" to JsonObject(library + ("schedules" to JsonArray(schedules)))))
 }

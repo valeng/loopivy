@@ -30,6 +30,7 @@ import io.github.valeng.loopivy.core.Schedule
 import io.github.valeng.loopivy.core.deleteSchedule
 import io.github.valeng.loopivy.core.edit
 import io.github.valeng.loopivy.core.playables
+import io.github.valeng.loopivy.core.playablesOf
 import io.github.valeng.loopivy.core.putFirst
 import io.github.valeng.loopivy.core.toggle
 
@@ -39,6 +40,7 @@ private const val STEP_MINUTES = 30
 private const val DAYS_IN_ROW = 7
 private const val MONTHS_IN_ROW = 6
 private val ListHeight = 320.dp
+private val ChoiceWidth = 200.dp
 
 /** What is open in front of the screen. */
 private enum class Open { WALLPAPER, START, END, DELETE }
@@ -58,7 +60,7 @@ fun ScheduleScreen(clips: Clips, changes: LibraryChanges, schedule: Schedule, on
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(vertical = 4.dp),
                 Arrangement.spacedBy(14.dp),
             ) {
-                WallpaperRow(clips.playableOf(schedule), pictures) { open = Open.WALLPAPER }
+                WallpaperRow(clips.library.playablesOf(schedule), pictures) { open = Open.WALLPAPER }
                 Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                     TimeRow(R.string.schedule_from, schedule.startMinute, Modifier.weight(1f)) { open = Open.START }
                     TimeRow(R.string.schedule_until, schedule.endMinute, Modifier.weight(1f)) { open = Open.END }
@@ -71,7 +73,7 @@ fun ScheduleScreen(clips: Clips, changes: LibraryChanges, schedule: Schedule, on
         val close = { open = null }
         when (open) {
             null -> {}
-            Open.WALLPAPER -> WallpaperDialog(clips, schedule, pictures, close) { onEdit { copy(wallpaperId = it) } }
+            Open.WALLPAPER -> WallpaperDialog(clips, schedule, pictures, close) { onEdit { toggle(it) } }
             Open.START -> TimeDialog(R.string.schedule_from, schedule.startMinute, close) {
                 onEdit { copy(startMinute = it) }
             }
@@ -88,16 +90,13 @@ fun ScheduleScreen(clips: Clips, changes: LibraryChanges, schedule: Schedule, on
         }
     }
 
+/** What plays, or a question for it. */
 @Composable
-private fun WallpaperRow(playable: Playable?, pictures: ClipPictures, onClick: () -> Unit) =
-    PlayableRow(playable, pictures, Modifier.focusRequester(rememberFirstFocus()), onClick)
-
-/** Asks for a choice when there is none. */
-@Composable
-private fun PlayableRow(playable: Playable?, pictures: ClipPictures, modifier: Modifier, onClick: () -> Unit) =
-    TvRow(modifier, onClick, startSpace = 8.dp) {
-        ClipPicture(playable?.firstClip?.let(pictures::small), Modifier.size(width = 96.dp, height = 54.dp))
-        OneLine(playable?.name ?: stringResource(R.string.schedule_choose), Modifier.weight(1f))
+private fun WallpaperRow(playables: List<Playable>, pictures: ClipPictures, onClick: () -> Unit) =
+    TvRow(Modifier.focusRequester(rememberFirstFocus()), onClick, startSpace = 8.dp) {
+        val first = playables.firstOrNull()?.firstClip
+        ClipPicture(first?.let(pictures::small), Modifier.size(width = 96.dp, height = 54.dp))
+        OneLine(playables.names() ?: stringResource(R.string.schedule_choose), Modifier.weight(1f))
     }
 
 @Composable
@@ -160,22 +159,29 @@ private fun SchedulePanel(
     }
 }
 
+/** Every playlist with clips, and every clip. The number is its turn. */
 @Composable
 private fun WallpaperDialog(
     clips: Clips,
     schedule: Schedule,
     pictures: ClipPictures,
     onClose: () -> Unit,
-    onChoose: (id: String) -> Unit,
+    onToggle: (id: String) -> Unit,
 ) {
     val playables = clips.library.playables
-    val chosen = playables.find { it.id == schedule.wallpaperId } ?: playables.firstOrNull()
+    val chosen = clips.library.playablesOf(schedule).map(Playable::id)
     PanelDialog(onClose) {
         Text(stringResource(R.string.schedule_choose), style = Look.Question)
-        TvList(playables, Playable::id, Modifier.height(ListHeight), chosen) { playable, place ->
-            PlayableRow(playable, pictures, place) {
-                onChoose(playable.id)
-                onClose()
+        Row(Modifier.height(ListHeight), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+            val first = playables.find { it.id == chosen.firstOrNull() } ?: playables.firstOrNull()
+            TvList(playables, Playable::id, Modifier.weight(1f), first) { playable, place ->
+                val index = chosen.indexOf(playable.id)
+                val mark = if (index < 0) null else ClipMark.Place(index + 1)
+                RowToMark(playable.name, pictures.small(playable.firstClip), mark, place) { onToggle(playable.id) }
+            }
+            Column(Modifier.width(ChoiceWidth), Arrangement.spacedBy(16.dp)) {
+                HintText(stringResource(R.string.schedule_choose_hint))
+                WideTvButton(stringResource(R.string.playlist_done), onClick = onClose)
             }
         }
     }

@@ -271,6 +271,9 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
 - [ ] By time of day, weekday and season. The rule lives in `core`, and the TV has a screen for it. In the code since
       2026-12-29. A schedule has months instead of fixed seasons, because seasons differ by country. It has no timer of its
       own: Projectivy finds the change when it asks
+  - [ ] Several clips and playlists in one schedule, in the order that the user chose (owner, 2026-12-29, after trying it
+        on the phone). In the code since the same day, on the TV and on the phone page. A random playlist stays random and
+        keeps its place, and each clip plays once in a round. Still open: the owner's look at it
   - [x] TV check: how soon Projectivy changes the wallpaper. On the owner's TV on 2026-12-29, a schedule from 14:30 until
         15:00 was made with the remote, over a playlist with clips of one minute. It began at 14:30:49, at the end of the
         clip that was playing, and ended at 15:00:12, because a clip of 10 seconds is asked about every 33 seconds. The

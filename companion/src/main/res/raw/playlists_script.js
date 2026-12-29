@@ -40,8 +40,7 @@ function drawPlaylist({ name, clips, random, playing, chosen, isSaved }) {
 }
 
 function tapClip(id) {
-  const { clips } = playlists.edited;
-  playlists.order({ do: 'clip', clip: id }, { clips: clips.includes(id) ? clips.filter((clip) => clip !== id) : [...clips, id] });
+  playlists.order({ do: 'clip', clip: id }, { clips: toggled(playlists.edited.clips, id) });
 }
 
 at('playlist-new').addEventListener('click', ({ target }) => {

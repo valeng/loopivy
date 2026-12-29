@@ -391,8 +391,8 @@ class LibraryStoreTest {
     }
 
     @Test
-    fun `format 3 is read and written exactly as the sample`() {
-        val sample = sample("v3")
+    fun `format 4 is read and written exactly as the sample`() {
+        val sample = sample("v4")
         write(sample)
 
         val store = open()
@@ -418,7 +418,10 @@ class LibraryStoreTest {
                 schedules = listOf(
                     Schedule(
                         id = "c7d3a1f0-5e2b-4b7a-9c1d-6f8e2a4b0d13",
-                        wallpaperId = "a4f1c2de-3b5a-4c6d-8e7f-90a1b2c3d4e5",
+                        wallpaperIds = listOf(
+                            "0d5b6f8a-0f5b-4c0e-8f6f-2f3a1b7c9d22",
+                            "a4f1c2de-3b5a-4c6d-8e7f-90a1b2c3d4e5",
+                        ),
                         startMinute = 18 * 60,
                         endMinute = 6 * 60,
                         days = setOf(5, 6),
@@ -434,8 +437,17 @@ class LibraryStoreTest {
     }
 
     @Test
-    fun `format 2 has the same clips and playlists, and no schedules`() {
+    fun `format 3 has one clip or playlist in a schedule, or none`() {
+        write(sample("v4"))
+        val withLists = open().library
         write(sample("v3"))
+        val onlyThePlaylist = withLists.schedules.map { it.copy(wallpaperIds = it.wallpaperIds.drop(1)) }
+        assertEquals(withLists.copy(schedules = onlyThePlaylist), open().library)
+    }
+
+    @Test
+    fun `format 2 has the same clips and playlists, and no schedules`() {
+        write(sample("v4"))
         val withSchedules = open().library
         write(sample("v2"))
         assertEquals(withSchedules.copy(schedules = emptyList()), open().library)
@@ -443,7 +455,7 @@ class LibraryStoreTest {
 
     @Test
     fun `a library from a newer Loopivy is refused and left alone`() =
-        refusedAndLeftAlone(NEWER_FORMAT, """{"formatVersion":4,"events":[]}""")
+        refusedAndLeftAlone(NEWER_FORMAT, """{"formatVersion":5,"events":[]}""")
 
     @Test
     fun `a damaged library is refused and left alone`() {
@@ -452,6 +464,7 @@ class LibraryStoreTest {
         refusedAndLeftAlone(DAMAGED, "{}")
         refusedAndLeftAlone(DAMAGED, """{"formatVersion":0,"library":{"clips":[],"chosenClipId":null}}""")
         refusedAndLeftAlone(DAMAGED, """{"formatVersion":1,"library":{"clips":[{"id":"a"}],"chosenClipId":null}}""")
+        refusedAndLeftAlone(DAMAGED, """{"formatVersion":3}""")
     }
 
     @Test

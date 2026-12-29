@@ -221,7 +221,8 @@ private fun SignOrHint(clip: Clip, clips: Clips) {
     val playing = clips.playing
     val isNow = clip.id in playing.wallpaperIds
     val isChosen = clip.id in clips.library.wallpaperIds
-    val playlist = playing.playingPlaylist
+    // Several clips of a schedule take turns too, but have no name.
+    val playlist = clips.library.playlists.find { it.id == playing.playingPlaylist?.id }
     when {
         isNow && playlist != null ->
             ColorSign(Look.Mint, stringResource(R.string.library_takes_turns, playlist.name), Look.Mint)
