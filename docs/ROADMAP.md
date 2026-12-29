@@ -306,11 +306,11 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
 Before 0.8 changes the library format (owner, 2026-12-29), so that nothing in 0.8 can cost a clip, a playlist or a schedule.
 0.8 has all of it too, for a TV that skips 0.7.1. No new format.
 
-- [ ] A second copy of the list. It takes over by itself when the list is damaged or missing, and the damaged one is kept
+- [x] A second copy of the list. It takes over by itself when the list is damaged or missing, and the damaged one is kept
       for a report. In the code since 2026-12-29
-- [ ] What is written is read back before it replaces the old list. Until then a list that reached the disk only partly
+- [x] What is written is read back before it replaces the old list. Until then a list that reached the disk only partly
       replaced the good one. In the code since 2026-12-29
-- [ ] The first change in a new format keeps the list as the old version left it, as `library.v5.json`. In the code since
+- [x] The first change in a new format keeps the list as the old version left it, as `library.v5.json`. In the code since
       2026-12-29
 - [x] TV check: 0.7.1 over the version on the owner's TV. The clips, playlists and schedules are the same before and after.
       On 2026-12-29 (`16e3109`, debug app, over ADB): 11 clips, a playlist of two and a schedule came through the update.
@@ -320,6 +320,8 @@ Before 0.8 changes the library format (owner, 2026-12-29), so that nothing in 0.
       as the name of the next clip, was there. On the owner's TV on 2026-12-29, in 1 of 12 restarts, 9 of 0.7.1 and 3 of
       0.7.0. That time Projectivy had started Loopivy in the background one or two seconds before. Five more tries of the
       same steps did not bring it back, but Projectivy did not start it then. Cause unknown
+- [x] Released as 0.7.1 on 2026-12-29, after the owner confirmed the TV check. The clip that was gone from the released app
+      the day before was deleted by the owner himself, so no update took it
 
 ## 0.8 Wallpapers that are not copied
 
