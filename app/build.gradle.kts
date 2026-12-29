@@ -23,7 +23,7 @@ android {
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = providers.gradleProperty("loopivy.versionCode").get().toInt()
-        versionName = "0.6.0"
+        versionName = "0.7.0"
     }
 
     signingConfigs {

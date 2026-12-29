@@ -87,7 +87,7 @@ class UpgradeFromLastReleaseTest(private val format: Int) {
     companion object {
         @JvmStatic
         @Parameterized.Parameters(name = "format {0}")
-        fun releasedFormats() = listOf(1)
+        fun releasedFormats() = listOf(1, 5)
 
         private const val AURORA = "5f0c7f0e-6b0e-4a53-9a43-0d9b8d9f3c11"
         private const val SEA = "0d5b6f8a-0f5b-4c0e-8f6f-2f3a1b7c9d22"

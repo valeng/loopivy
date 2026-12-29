@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-29
+
 ### Added
 - Playlists: several clips take turns as your wallpaper. Choose “Playlists” under the clips, press OK on the clips you
   want, and then “Make wallpaper”. They play in the order that you chose or at random, where every clip plays once before
