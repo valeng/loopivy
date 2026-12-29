@@ -25,7 +25,7 @@ public class ClipDraft(public val sizeBytes: Long, public val writer: ClipWriter
 
 /**
  * The clips on this TV. Everything is in one directory:
- * - `library.json`: the list of clips, the playlists and the choice
+ * - `library.json`: the list of clips, the playlists, the schedules and the choice
  * - `clips/<id>`: the videos
  * - `incoming/<id>`: imports that are not finished, and refused videos that wait
  * - `spare`: room that is given up to save the list when the TV is completely full

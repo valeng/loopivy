@@ -15,6 +15,7 @@ import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.Library
 import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.Storage
+import io.github.valeng.loopivy.core.at
 import io.github.valeng.loopivy.core.choose
 import io.github.valeng.loopivy.core.smallNameOf
 import io.github.valeng.loopivy.media.ClipCut
@@ -38,6 +39,7 @@ import io.github.valeng.loopivy.shares.ShareException
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
+import java.util.Calendar
 
 private const val PERCENT = 100
 private const val JPEG_QUALITY = 85
@@ -51,6 +53,7 @@ class Clips(
     private val repair: (File) -> Boolean = ::repairSpeed,
     val findShrink: (File) -> Shrink? = ::shrinkOf,
     findPlayable: (File) -> List<Shrink> = ::playableVersionsOf,
+    val now: () -> Calendar = Calendar::getInstance,
     private val onChange: () -> Unit,
 ) : ClipTarget {
     var library: Library by mutableStateOf(store.library)
@@ -66,7 +69,9 @@ class Clips(
     override val storage: Storage get() = store.storage()
 
     override val clips: List<TvClip>
-        get() = store.library.run { clips.map { TvClip(it.id, it.name, it.sizeBytes, it.id in wallpaperIds) } }
+        get() = store.library.at(now()).run {
+            clips.map { TvClip(it.id, it.name, it.sizeBytes, it.id in wallpaperIds) }
+        }
 
     override val bestVideo: String get() = bestVideoHere(context.resources)
 
@@ -151,8 +156,8 @@ class Clips(
     }
 }
 
-/** The wallpaper. When a playlist plays, each call moves on to the next clip. */
-fun Clips.next(): PlayingClip? = turns.next(library)?.let { PlayingClip(it.name, fileOf(it)) }
+/** The wallpaper at this time. When a playlist plays, each call moves on to the next clip. */
+fun Clips.next(): PlayingClip? = turns.next(library.at(now()))?.let { PlayingClip(it.name, fileOf(it)) }
 
 /** Not from the main thread, like all the others below. */
 fun Clips.choose(clip: Clip) = change { choose(clip.id) }

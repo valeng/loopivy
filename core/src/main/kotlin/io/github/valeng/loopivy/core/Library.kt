@@ -12,7 +12,7 @@ public data class Clip(
     val addedAtMillis: Long,
 )
 
-/** Every clip in the order it was added, the playlists, and what plays. */
+/** Every clip in the order it was added, the playlists, what plays, and what plays instead at certain times. */
 @Serializable
 public data class Library(
     val clips: List<Clip> = emptyList(),
@@ -20,6 +20,8 @@ public data class Library(
     val chosenClipId: String? = null,
     val playlists: List<Playlist> = emptyList(),
     val chosenPlaylistId: String? = null,
+    /** The first one that fits decides. See [at]. */
+    val schedules: List<Schedule> = emptyList(),
 ) {
     val chosenClip: Clip? get() = clips.find { it.id == chosenClipId }
 
@@ -44,7 +46,8 @@ internal fun Library.without(clipIds: Set<String>): Library = copy(
 )
 
 /**
- * Without the first clip, and with the other one in its place, under its name. The choice and the playlists go along.
+ * Without the first clip, and with the other one in its place, under its name. The choice, the playlists and the
+ * schedules go along.
  */
 internal fun Library.replacing(clipId: String, withId: String): Library {
     val old = existing(clipId)
@@ -54,5 +57,6 @@ internal fun Library.replacing(clipId: String, withId: String): Library {
         clips = (clips - new).map { if (it == old) new.copy(name = old.name) else it },
         chosenClipId = chosenClipId?.let(::swap),
         playlists = playlists.map { it.copy(clipIds = it.clipIds.map(::swap).distinct()) },
+        schedules = schedules.map { it.copy(wallpaperId = it.wallpaperId?.let(::swap)) },
     )
 }

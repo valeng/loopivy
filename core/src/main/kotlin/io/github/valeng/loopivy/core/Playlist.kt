@@ -60,7 +60,7 @@ public fun LibraryStore.choose(clipId: String): Unit =
 
 /** Until [choose]. */
 public fun LibraryStore.play(playlistId: String): Unit = update {
-    require(playlists.any { it.id == playlistId }) { "No playlist $playlistId in the library" }
+    require(playlistId in playlists.map(Playlist::id)) { "No playlist $playlistId in the library" }
     copy(chosenPlaylistId = playlistId)
 }
 
@@ -69,8 +69,7 @@ public fun LibraryStore.play(playlistId: String): Unit = update {
  * other all count. Clips that are gone by now are left out.
  */
 public fun LibraryStore.edit(playlist: Playlist, change: Playlist.() -> Playlist): Unit = update {
-    val isNew = playlists.none { it.id == playlist.id }
-    val all = if (isNew) playlists + playlist else playlists
+    val all = if (playlist.id in playlists.map(Playlist::id)) playlists else playlists + playlist
     val here = clips.map(Clip::id)
     copy(
         playlists = all.map { old ->

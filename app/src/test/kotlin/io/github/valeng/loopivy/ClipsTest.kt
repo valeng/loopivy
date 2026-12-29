@@ -15,6 +15,7 @@ import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.NotEnoughSpaceException
 import io.github.valeng.loopivy.core.Playlist
+import io.github.valeng.loopivy.core.Schedule
 import io.github.valeng.loopivy.core.WrongSizeException
 import io.github.valeng.loopivy.core.edit
 import io.github.valeng.loopivy.core.play
@@ -30,6 +31,7 @@ import io.github.valeng.loopivy.provider.PROJECTIVY_PACKAGE
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.util.Calendar
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -49,6 +51,7 @@ class ClipsTest {
     private var version: Shrink? = null
     private var withoutDolby: String? = null
     private var repairs: (File) -> Boolean = { false }
+    private val now = Calendar.getInstance()
     private val clips = Clips(
         app,
         LibraryStore.open(File(app.filesDir, "library")),
@@ -56,6 +59,7 @@ class ClipsTest {
         withoutDolby = { file -> withoutDolby.also { if (it != null) file.appendText("!") } },
         repair = { repairs(it) },
         findPlayable = { listOfNotNull(version) },
+        now = { now },
         onChange = { changes++ },
     )
 
@@ -93,6 +97,42 @@ class ClipsTest {
 
         val restarted = Clips(app, LibraryStore.open(File(app.filesDir, "library")), onChange = {})
         assertEquals(listOf("Forest", "Alps", "Sea"), List(3) { restarted.next()!!.name })
+    }
+
+    @Test
+    fun `a schedule decides at its time, and the choice of the user at all others`() {
+        listOf("Sea", "Forest").forEach(::add)
+        val (sea, forest) = clips.library.clips.map { it.id }
+        clips.change { edit(Schedule("evening", forest, startMinute = 18 * 60)) { this } }
+
+        now.set(Calendar.HOUR_OF_DAY, 17)
+        assertEquals("Sea", clips.next()!!.name)
+        assertEquals(listOf(sea), clips.clips.filter(TvClip::isWallpaper).map(TvClip::id))
+
+        now.set(Calendar.HOUR_OF_DAY, 18)
+        assertEquals("Forest", clips.next()!!.name)
+        assertEquals(listOf(forest), clips.clips.filter(TvClip::isWallpaper).map(TvClip::id))
+        assertEquals("the choice stays", sea, clips.library.chosenClipId)
+    }
+
+    @Test
+    fun `a playlist goes on where it was after a schedule has played another one`() {
+        listOf("Sea", "Forest", "Alps").forEach(::add)
+        val all = clips.library.clips.map { it.id }
+        val day = Playlist("day", "Day", all)
+        val evening = Playlist("evening", "Evening", all.reversed())
+        for (playlist in listOf(day, evening)) clips.change { edit(playlist) { this } }
+        clips.change { play(day.id) }
+        clips.change { edit(Schedule("s", evening.id, startMinute = 18 * 60)) { this } }
+
+        fun namesAt(hour: Int): List<String> {
+            now.set(Calendar.HOUR_OF_DAY, hour)
+            return List(2) { clips.next()!!.name }
+        }
+        assertEquals(listOf("Sea", "Forest"), namesAt(12))
+        assertEquals(listOf("Alps", "Forest"), namesAt(20))
+        assertEquals(listOf("Alps", "Sea"), namesAt(12))
+        assertEquals(listOf("Sea", "Alps"), namesAt(20))
     }
 
     @Test

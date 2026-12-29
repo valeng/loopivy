@@ -12,10 +12,10 @@ import kotlinx.serialization.json.jsonPrimitive
  * Any change to what is stored, an added field included, needs the next number, a migration and a sample in
  * `src/test/resources/library`. An app that does not know a field must not write the file back without it.
  *
- * 1: the clips and the chosen one. 2: also the playlists. A file in format 1 reads as a library without playlists,
- * because that is what [Library] is by default, and becomes format 2 with the next change.
+ * 1: the clips and the chosen one. 2: also the playlists. 3: also the schedules. What an older format does not have is
+ * empty, because that is what [Library] is by default, and the file gets the newest format with the next change.
  */
-private const val FORMAT_VERSION = 2
+private const val FORMAT_VERSION = 3
 
 @Serializable
 private class LibraryDocument(private val formatVersion: Int, val library: Library)
