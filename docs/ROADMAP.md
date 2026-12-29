@@ -294,8 +294,9 @@ This comes after the updater on purpose. YouTube imports break often, and fixes 
   - [x] TV check: an app. The same evening, the clip came when the remote reached the card of Downloader, stayed at each of
         its ends, and the playlist came back when the remote left the card. Icons at the top of Projectivy's home and its
         own cards have no app, and on those icons the last app counts until the remote reaches another card
-  - [ ] TV check: Projectivy comes out of idle just as its home opens. The first build kept a clip then that Projectivy could
-        not read any more. The fix passes the tests
+  - [x] TV check: Projectivy comes out of idle just as its home opens. The first build kept a clip then that Projectivy could
+        not read any more, and the TV stayed without a wallpaper for 8 minutes. With the fix, the same steps on the same day
+        brought a clip at once, also after an update of Loopivy
   - [ ] Now playing: only passes the tests. Nothing played on the owner's TV during the TV checks
   - [ ] The owner's look at it, and choosing on his phone
 
