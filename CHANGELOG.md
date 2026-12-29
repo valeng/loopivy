@@ -25,6 +25,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The phone page says what is your wallpaper now because of a schedule, and what is when no schedule is on.
 
 ### Changed
+- “Your clips” shows two rows of five clips on the TV, and the others come up when you go down. The clips are a little
+  larger too.
 - The version of Loopivy is in the top right corner of “Your clips” now, to make room for the new buttons.
 - The list of clips on the TV has a new format, which also holds playlists and schedules. Your clips and your wallpaper
   stay as they are. An older Loopivy cannot open the new list.

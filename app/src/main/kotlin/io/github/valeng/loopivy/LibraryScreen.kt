@@ -1,25 +1,16 @@
 package io.github.valeng.loopivy
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -30,18 +21,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Border
-import androidx.tv.material3.ClickableSurfaceDefaults
-import androidx.tv.material3.Surface
 import androidx.tv.material3.Text
 import io.github.valeng.loopivy.core.Clip
 
@@ -50,15 +35,17 @@ private val SideMargin = Modifier.padding(horizontal = 48.dp)
 /** Of the button under the remote, at each side. What scrolls cuts off the rest. */
 private val ButtonGrowth = 4.dp
 
-/** Keeps the text readable on any picture, and leaves the middle of the picture clear. */
-private val Shade = Brush.verticalGradient(
-    0f to Look.Night.copy(alpha = 0.8f),
-    0.16f to Look.Night.copy(alpha = 0.66f),
-    0.24f to Look.Night.copy(alpha = 0.1f),
-    0.45f to Look.Night.copy(alpha = 0.64f),
-    0.66f to Look.Night.copy(alpha = 0.92f),
-    1f to Look.Night,
+/**
+ * Keeps the text readable on any picture, and leaves the picture clear between the title and the name of the clip. For
+ * one row of clips, and for two. Each stop is a part of the height, with how dark it is there.
+ */
+private val Shades = listOf(
+    shadeOf(0f to 0.8f, 0.16f to 0.66f, 0.23f to 0.15f, 0.46f to 0.64f, 0.66f to 0.9f, 1f to 1f),
+    shadeOf(0f to 0.8f, 0.16f to 0.66f, 0.23f to 0.15f, 0.3f to 0.64f, 0.5f to 0.9f, 1f to 1f),
 )
+
+private fun shadeOf(vararg stops: Pair<Float, Float>): Brush =
+    Brush.verticalGradient(*stops.map { (at, dark) -> at to Look.Night.copy(alpha = dark) }.toTypedArray())
 
 /** Where the buttons of the clips lead. */
 class LibraryWays(
@@ -72,7 +59,7 @@ class LibraryWays(
     val toUpdate: () -> Unit,
 )
 
-/** The clips in a row, and the one that the remote was on last fills the screen, as it would as the wallpaper. */
+/** The clips, and the one that the remote was on last fills the screen behind them, as it would as the wallpaper. */
 @Composable
 fun LibraryScreen(clips: Clips, version: String, ways: LibraryWays) {
     val library = clips.library
@@ -115,7 +102,7 @@ private fun ClipsOnScreen(
     var asking by remember { mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize().background(Look.Night)) {
-        Backdrop(pictures.largest(shown))
+        Backdrop(pictures.largest(shown), Shades[clipRows(clips.library.clips.size) - 1])
         Column(Modifier.padding(OverscanMargin)) {
             ScreenTitle(stringResource(R.string.library_title), version)
             AlmostFull(clips, Modifier.align(Alignment.End))
@@ -125,7 +112,7 @@ private fun ClipsOnScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             ClipFacts(shown, clips, changes.failed, SideMargin)
-            ClipRow(clips, shown, pictures, onFocus, onChoose = { changes.save { clips.choose(it) } })
+            ClipGrid(clips, shown, pictures, onFocus, onChoose = { changes.save { clips.choose(it) } })
             Row(
                 // They fit, unless the text is larger or the font wider. Then the row moves along with the remote.
                 modifier = Modifier.padding(horizontal = 48.dp - ButtonGrowth).focusRestorer(addButton).focusGroup()
@@ -180,11 +167,11 @@ private fun AlmostFull(clips: Clips, modifier: Modifier) {
 }
 
 @Composable
-private fun Backdrop(picture: ImageBitmap?) {
+private fun Backdrop(picture: ImageBitmap?, shade: Brush) {
     if (picture != null) {
         Image(picture, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
     }
-    Box(Modifier.fillMaxSize().background(Shade))
+    Box(Modifier.fillMaxSize().background(shade))
 }
 
 @Composable
@@ -215,79 +202,5 @@ private fun SignOrHint(clip: Clip, clips: Clips) {
             ColorSign(Look.Mint, stringResource(R.string.library_takes_turns, playlist.name), Look.Mint)
         isNow || isChosen -> WallpaperSign(isNow, isChosen)
         else -> HintText(stringResource(R.string.library_hint))
-    }
-}
-
-/** Opens with the focus on [shown], and gives it back to the last clip when the focus comes up from the buttons. */
-@Composable
-private fun ClipRow(
-    clips: Clips,
-    shown: Clip,
-    pictures: ClipPictures,
-    onFocus: (Clip) -> Unit,
-    onChoose: (Clip) -> Unit,
-) {
-    val library = clips.library
-    val playingIds = clips.playing.wallpaperIds
-    val state = rememberLazyListState(initialFirstVisibleItemIndex = library.clips.indexOf(shown))
-    var opening by remember { mutableStateOf(true) }
-    LazyRow(
-        modifier = Modifier.focusRestorer(),
-        state = state,
-        // Room for the clip under the remote, which grows.
-        contentPadding = PaddingValues(horizontal = 48.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(24.dp),
-    ) {
-        items(library.clips, key = { it.id }, contentType = { "clip" }) { clip ->
-            val isShown = clip.id == shown.id
-            ClipTile(
-                name = clip.name,
-                picture = pictures.small(clip),
-                isShown = isShown,
-                isWallpaper = clip.id in playingIds,
-                modifier = if (isShown && opening) Modifier.focusRequester(rememberFirstFocus()) else Modifier,
-                onFocus = {
-                    opening = false
-                    onFocus(clip)
-                },
-                onClick = { onChoose(clip) },
-            )
-        }
-    }
-}
-
-@Composable
-private fun ClipTile(
-    name: String,
-    picture: ImageBitmap?,
-    isShown: Boolean,
-    isWallpaper: Boolean,
-    modifier: Modifier,
-    onFocus: () -> Unit,
-    onClick: () -> Unit,
-) {
-    // Also without the focus, so that "Delete" is clear about which clip it means.
-    val quietBorder = if (isShown) Border(BorderStroke(2.dp, Look.Quiet), shape = Look.PictureShape) else Border.None
-    Surface(
-        onClick = onClick,
-        modifier = modifier
-            .size(width = 144.dp, height = 81.dp)
-            .onFocusChanged { if (it.isFocused) onFocus() }
-            .semantics { contentDescription = name },
-        shape = ClickableSurfaceDefaults.shape(Look.PictureShape),
-        scale = ClickableSurfaceDefaults.scale(focusedScale = 1.15f),
-        border = ClickableSurfaceDefaults.border(
-            border = quietBorder,
-            focusedBorder = Border(BorderStroke(4.dp, Color.White), shape = Look.PictureShape),
-        ),
-    ) {
-        ClipPicture(picture, Modifier.fillMaxSize())
-        if (isWallpaper) {
-            Box(
-                Modifier.align(Alignment.BottomStart).padding(8.dp).size(width = 24.dp, height = 16.dp)
-                    .background(Look.Mint, RoundedCornerShape(4.dp))
-                    .border(2.dp, Look.Night, RoundedCornerShape(4.dp)),
-            )
-        }
     }
 }

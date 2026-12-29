@@ -20,6 +20,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
@@ -57,13 +58,60 @@ class LibraryScreenTest {
     fun tearDown() = scenario.close()
 
     @Test
-    fun `opens on the wallpaper, also when it is far down the row`() {
+    fun `opens on the wallpaper, also when it is far down`() {
         val names = (1..30).map { "Clip $it" }
         open(names, wallpaper = "Clip 25")
 
         tile("Clip 25").assertIsDisplayed().assertIsFocused()
         compose.onNodeWithText("Clip 25").assertIsDisplayed()
         compose.text(R.string.library_wallpaper).assertIsDisplayed()
+    }
+
+    @Test
+    fun `two rows of five clips are in sight, and the others come up with the remote`() {
+        open((1..17).map { "Clip $it" })
+        val top = placeOf("Clip 1").top
+        val second = placeOf("Clip 6").top
+        val buttons = compose.text(R.string.library_add_clip).getUnclippedBoundsInRoot().top
+        assertEquals("five in a row", List(5) { top }, (1..5).map { placeOf("Clip $it").top })
+        assertEquals(List(5) { second }, (6..10).map { placeOf("Clip $it").top })
+        assertEquals(48f to 912f, placeOf("Clip 1").left.value to placeOf("Clip 5").right.value)
+        assertTrue("a second row above the buttons", second > top && placeOf("Clip 10").bottom < buttons)
+
+        compose.press(Key.DirectionRight)
+        for (name in listOf("Clip 7", "Clip 12", "Clip 17")) {
+            compose.press(Key.DirectionDown)
+            tile(name).assertIsFocused()
+            assertEquals(name, second.value, placeOf(name).top.value, 1f)
+        }
+        assertEquals("the row before it stays in sight", top.value, placeOf("Clip 12").top.value, 1f)
+
+        for (name in listOf("Clip 12", "Clip 7", "Clip 2")) {
+            compose.press(Key.DirectionUp)
+            tile(name).assertIsFocused()
+            assertEquals(name, top.value, placeOf(name).top.value, 1f)
+        }
+    }
+
+    @Test
+    fun `a row that is not full can be reached from every column, and then come the buttons`() {
+        open((1..7).map { "Clip $it" }, wallpaper = "Clip 5")
+        compose.press(Key.DirectionDown)
+        tile("Clip 7").assertIsFocused()
+        compose.press(Key.DirectionRight)
+        tile("Clip 7").assertIsFocused()
+
+        compose.press(Key.DirectionDown)
+        compose.text(R.string.library_add_clip).assertIsFocused()
+        compose.press(Key.DirectionUp)
+        tile("Clip 7").assertIsFocused()
+    }
+
+    @Test
+    fun `a single row leaves the rest of the screen to the picture`() {
+        open((1..5).map { "Clip $it" })
+        val buttons = compose.text(R.string.library_add_clip).getUnclippedBoundsInRoot().top
+        assertTrue("${placeOf("Clip 1")}", placeOf("Clip 1").bottom > buttons - 40.dp)
     }
 
     @Test
@@ -278,6 +326,8 @@ class LibraryScreenTest {
     }
 
     private fun atMost(size: Float) = MeasureSpec.makeMeasureSpec(size.toInt(), MeasureSpec.AT_MOST)
+
+    private fun placeOf(name: String) = tile(name).getUnclippedBoundsInRoot()
 
     private fun tile(name: String) = compose.onNodeWithContentDescription(name)
 

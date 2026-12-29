@@ -364,6 +364,8 @@ Add new ones here first; they move up when they get a version.
 
 ## Decided
 
+- 2026-12-29: "Your clips" has two rows of five clips and scrolls down (owner), instead of one row that goes sideways. The
+  clip under the remote still fills the screen behind them. With five clips or fewer there is one row, as before.
 - 2026-12-29: the version moves to the top right corner of "Your clips" (owner), so that every way has a button of its own
   again. “More” is gone. The buttons are a little narrower, and the row scrolls when larger text makes them wider.
 - 2026-12-29: an event is a condition of a schedule and not a list of its own. One order decides everything, and "while
