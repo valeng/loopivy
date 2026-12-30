@@ -15,7 +15,7 @@ when its tests pass **and** the TV check is confirmed.
 - [x] Projectivy plugin service that refuses other callers
 - [x] First-start setup screen
 - [ ] TV check: installs, setup screen works with the remote, Projectivy lists Loopivy
-- [ ] Compose 1.13 and newer needs Android 7. Stay on 1.12 while Projectivy supports Android 6, and look again at 0.11
+- [ ] Compose 1.13 and newer needs Android 7. Stay on 1.12 while Projectivy supports Android 6, and look again at 0.12
 
 ## 0.1 A clip plays
 
@@ -361,7 +361,26 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
 
 - [ ] The whole library in one file, to USB or the phone, and back
 
-## 0.11 Hardening
+## 0.11 Monet Launcher
+
+Loopivy as the wallpaper source of [Monet Launcher](https://github.com/Klevico/Monet-Launcher) too (owner, 2026-12-30).
+Monet takes wallpaper plugins since 1.1.8. Another plugin for Projectivy,
+[Sofadrop](https://github.com/rfmarcos/projectivy-plugin-sofadrop), says that it works there and that Monet asks no money
+for plugins. Monet's code is not public and nothing here is measured yet, so the trial comes first. This needs nothing from
+0.8 to 0.10 and no new library format, so it can move up.
+
+- [ ] Trial on the TV, with a debug build that answers Monet: does Monet list Loopivy, play a `content://` video and repeat
+      it? When does it ask again, which events does it send, and does it listen to `WALLPAPER_PROVIDER_UPDATED`? Does it
+      need Monet's Premium? Write the answers in `CLAUDE.md`, next to the ones for Projectivy
+- [ ] Answer Monet (`com.klevico.monet`) in the service: the check of the caller, the permission to read a clip, the message
+      after a change, and `<queries>`. Each launcher may read only the clip that it was given. Every other app is refused
+- [ ] Both launchers on one TV: a call from one never moves the playlist or the schedule of the other
+- [ ] First start: Projectivy or Monet is enough, with the steps for the one that is there. Texts that name Projectivy
+      also fit Monet
+- [ ] README and release notes: Monet 1.1.8 and Android 8.0 as its requirements, and the steps to choose Loopivy there
+- [ ] TV check: a clip, a playlist and a schedule in Monet, and then the same in Projectivy, which must work as before
+
+## 0.12 Hardening
 
 - [ ] Reports in [DEVICES.md](DEVICES.md) from an Android TV or Google TV, a Fire TV, and a projector or box
 - [ ] Memory and speed on a 1 GB device
@@ -405,6 +424,9 @@ Add new ones here first; they move up when they get a version.
 
 ## Decided
 
+- 2026-12-30: Monet Launcher becomes the second launcher (owner), as 0.11, and hardening becomes 0.12. This changes the rule
+  "not for other launchers" to "only Projectivy and Monet". Monet takes the same plugins as Projectivy, so this is a small
+  change, and it helps people without Projectivy Premium. Other launchers stay out.
 - 2026-12-29: streaming YouTube videos is pinned, because the owner wants no trouble with YouTube. 0.8 becomes wallpapers
   that are not copied: from a USB drive, a computer at home and the phone. Clean loops, backup and hardening become 0.9,
   0.10 and 0.11. The library may get format 6 for it, but only after 0.7.1 has put a safety net under it.

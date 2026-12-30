@@ -9,13 +9,17 @@ This file is the source of truth. If the claude.ai project instructions disagree
 - For everyone with Projectivy **Premium**, on any device Projectivy runs on: Android TV, Google TV, Fire OS 6+,
   Android projectors and boxes. If Projectivy runs on a device, Loopivy must install and work there.
 - minSdk 23, the same as Projectivy 4.74. Check Projectivy's current minimum before each release.
-- Not for other launchers, Projectivy without Premium, or Vega OS. The TV app has no phone or tablet layouts.
+- Monet Launcher 1.1.8 or newer is the second launcher (owner, 2026-12-30). It is built in 0.11. Until then Loopivy
+  answers only Projectivy, and the README and the release notes do not promise Monet.
+- Not for launchers other than these two, Projectivy without Premium, or Vega OS. The TV app has no phone or tablet
+  layouts.
 - Declare `android.software.leanback` and `android.hardware.touchscreen` as not required, so that boxes and projectors
   which do not report them can still install the app.
 - On first start, check that Projectivy is installed, say that Premium is needed, and show the steps to choose Loopivy
-  as the wallpaper source. If Premium cannot be detected, say so plainly instead of guessing.
-- State the requirements (Projectivy, Premium, minimum Android version) at the top of the README and in the release
-  notes, with install steps for Android TV and for Fire TV.
+  as the wallpaper source. If Premium cannot be detected, say so plainly instead of guessing. From 0.11 on, Monet is
+  enough too, with its own steps.
+- State the requirements (Projectivy, Premium, minimum Android version, and from 0.11 on Monet) at the top of the README
+  and in the release notes, with install steps for Android TV and for Fire TV.
 - State that the app is unofficial. Clips stay on the device.
 - Assume 1 GB of RAM, little storage, a 32-bit processor and H.264 only. Offer more only where the device reports it.
 - Do not depend on Google Play services, the Play Store, the system file picker or one brand's features.
@@ -173,7 +177,7 @@ developer verification. For anything else pick the sensible default, say which, 
   asks nothing until its home screen opens again: press Home first in a TV test. When it comes out of idle at that
   moment, it sends only the event and does not ask. So the first event after a start or a change always gets a clip.
 - Check the caller in every service method. Serve clips as `content://` with read permission for
-  `com.spocky.projengmenu` only.
+  `com.spocky.projengmenu` only. From 0.11 on, Monet (`com.klevico.monet`) is the one other caller that gets an answer.
 - After a library or selection change, send `WALLPAPER_PROVIDER_UPDATED` with our UUID.
 - Debug builds have their own id, name and UUID, so they can sit next to a release. They are shrunk and not
   debuggable, so the TV test runs what users get.
