@@ -1,7 +1,7 @@
 package io.github.valeng.loopivy.media
 
+import android.media.MediaDataSource
 import java.io.File
-import java.io.RandomAccessFile
 
 /** The box in the file that says how to add Dolby Vision to the video, for the profiles 8 and up. */
 private const val LABEL = "dvvC"
@@ -34,13 +34,10 @@ fun playWithoutDolbyVision(file: File, screenHdr: Set<Int>): String? =
     if (isRefusedDolbyVision(file, screenHdr)) hideLabel(file, screenHdr)?.title else null
 
 /** Null when the screen does not show what is under the Dolby Vision. The file is as it was then. */
-private fun hideLabel(file: File, screenHdr: Set<Int>): Hdr? = RandomAccessFile(file, "rw").use { mp4 ->
+private fun hideLabel(file: File, screenHdr: Set<Int>): Hdr? = OpenMp4(file).use { mp4 ->
     val label = mp4.dolbyVisionLabel()
     val base = label?.let(mp4::baseUnder)?.takeIf { it.onScreen in screenHdr }
-    if (base != null) {
-        mp4.rename(label, NOTHING)
-        mp4.fd.sync()
-    }
+    if (base != null) mp4.make(listOf(label.renamedTo(NOTHING)))
     base
 }
 
@@ -51,7 +48,7 @@ private fun isRefusedDolbyVision(file: File, screenHdr: Set<Int>): Boolean = try
     false
 }
 
-private fun RandomAccessFile.dolbyVisionLabel(): Box? {
+private fun MediaDataSource.dolbyVisionLabel(): Box? {
     val video = movie()?.let(::videoIn)
     val formats = listOf("minf", "stbl", "stsd").fold(video) { box, type -> box?.let { child(it, type) } }
         ?: return null
@@ -61,10 +58,8 @@ private fun RandomAccessFile.dolbyVisionLabel(): Box? {
 }
 
 /** After two bytes with a version come the profile, in seven bits, and two bytes later the number of the base. */
-private fun RandomAccessFile.baseUnder(label: Box): Hdr? {
-    seek(label.start + 2)
-    val profile = read() shr 1
-    skipBytes(1)
-    val base = read() shr HALF_BYTE
+private fun MediaDataSource.baseUnder(label: Box): Hdr? {
+    val profile = byteAt(label.start + 2) shr 1
+    val base = byteAt(label.start + 2 + 2) shr HALF_BYTE
     return BASES[base].takeIf { profile == PROFILE_WITH_BASE }
 }

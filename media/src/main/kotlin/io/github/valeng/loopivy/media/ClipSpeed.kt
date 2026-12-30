@@ -75,6 +75,12 @@ internal fun fitSpeed(file: File): Boolean {
     return slowedDown
 }
 
+private fun slowDown(file: File, factor: Double): Boolean = OpenMp4(file).use { mp4 ->
+    val changes = mp4.slowerClock(factor)
+    if (changes.isNotEmpty()) mp4.make(changes)
+    changes.isNotEmpty()
+}
+
 /**
  * The clip as Projectivy's player reads it, which is Media3 too. Null when it cannot read the file, or has no speed to
  * tell the decoder: only MP4 files give one.
