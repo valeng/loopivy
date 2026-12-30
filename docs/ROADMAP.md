@@ -353,8 +353,11 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
         1080p video from the drive with the hardware decoder, all 30 frames per second and no errors. After an eject, and
         after the drive was pulled out during the video, a clip on the TV played within seconds. The same drive back: its
         clip played again within seconds. Neither Loopivy nor Projectivy stopped, and all clips and the playlist stayed
-  - [ ] Phone videos that are just too fast, corrected on their way as from a computer (owner, 2026-12-30). On Android 8 and
-        newer. In the code since the same day; the TV check is pending
+  - [x] Phone videos that are just too fast, corrected on their way as from a computer (owner, 2026-12-30). On Android 8 and
+        newer. On the owner's TV on the same day (`577d5af`, debug app, over ADB) with a test video in 4K HEVC at 60.02
+        frames per second on a virtual drive: the hardware decoder played it at 59.99996, no errors, 3 to 5 of 480 frames
+        dropped in a round. After an eject during the video a clip on the TV played within seconds, and after the drive came
+        back so did its clip. Loopivy kept running all the time
   - [ ] A working copy on the drive (owner, 2026-12-30). A video that needs a real change, because it is too large or in a
         format that the TV does not play, can then get a version that plays on the drive itself, as a choice next to "Copy to
         this TV". Only on a press. The video itself stays as it is, and on a drive Loopivy never changes or deletes a file
