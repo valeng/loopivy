@@ -77,6 +77,20 @@ class LibraryScreenTest {
         compose.text(R.string.library_wallpaper).assertIsDisplayed()
     }
 
+    /** Android ends Loopivy in the background when it needs the memory, and an update ends it too. */
+    @Test
+    fun `opens on the wallpaper also after Android has ended Loopivy`() {
+        open((1..17).map { "Clip $it" })
+        clips.choose(clips.library.clips.last())
+        scenario.recreate()
+        show()
+
+        tile("Clip 17").assertIsFocused()
+        assertTrue("it is in sight as a whole", placeOf("Clip 17").bottom < placeOfButtons())
+        compose.press(Key.DirectionDown)
+        compose.text(R.string.library_add_clip).assertIsFocused()
+    }
+
     @Test
     fun `a clip on a drive says so, and a clip on the TV steps in while the drive is away`() {
         val stick = File(app.cacheDir, "1A2B-3C4D").apply { mkdirs() }
@@ -382,9 +396,15 @@ class LibraryScreenTest {
         for (name in names) clips.add(ClipSource(name, 1, byteArrayOf(1).inputStream())) {}
         clips.library.clips.find { it.name == wallpaper }?.let(clips::choose)
         scenario = ActivityScenario.launch(MainActivity::class.java)
+        show()
+    }
+
+    private fun show() {
         scenario.onActivity { it.setContent { LibraryScreen(clips, "1.2.3", libraryWays()) } }
         compose.waitForIdle()
     }
+
+    private fun placeOfButtons() = compose.text(R.string.library_add_clip).getUnclippedBoundsInRoot().top
 
     private fun atMost(size: Float) = MeasureSpec.makeMeasureSpec(size.toInt(), MeasureSpec.AT_MOST)
 

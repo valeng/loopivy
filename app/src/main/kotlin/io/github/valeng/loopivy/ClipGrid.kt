@@ -14,9 +14,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -71,7 +71,8 @@ fun ClipGrid(
 ) {
     val all = clips.library.clips
     val playingIds = clips.playing.wallpaperIds
-    val state = rememberLazyGridState(initialFirstVisibleItemIndex = all.indexOf(shown))
+    // Not saveable: after Android has ended Loopivy, the focus is on the wallpaper again. The old place could hide it.
+    val state = remember { LazyGridState(firstVisibleItemIndex = all.indexOf(shown)) }
     val density = LocalDensity.current
     var opening by remember { mutableStateOf(true) }
     CompositionLocalProvider(LocalBringIntoViewSpec provides remember(density) { WholeRows(density) }) {
