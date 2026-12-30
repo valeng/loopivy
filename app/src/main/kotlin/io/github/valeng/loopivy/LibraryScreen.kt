@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
+import io.github.valeng.loopivy.core.AppVersion
 import io.github.valeng.loopivy.core.Clip
 
 private val SideMargin = Modifier.padding(horizontal = 48.dp)
@@ -61,23 +62,33 @@ class LibraryWays(
 
 /** The clips, and the one that the remote was on last fills the screen behind them, as it would as the wallpaper. */
 @Composable
-fun LibraryScreen(clips: Clips, version: String, ways: LibraryWays) {
+fun LibraryScreen(clips: Clips, version: String, ways: LibraryWays, waiting: AppVersion? = null) {
     val library = clips.library
     var lastFocused by remember { mutableStateOf(clips.playing.wallpaperIds.firstOrNull()) }
     val shown = library.clips.find { it.id == lastFocused } ?: library.chosenClip ?: library.clips.firstOrNull()
+    val corner = versionText(version, waiting)
 
     if (shown == null) {
-        NoClips(version, ways)
+        NoClips(corner, ways)
     } else {
-        TvTheme { ClipsOnScreen(clips, shown, version, onFocus = { lastFocused = it.id }, ways) }
+        TvTheme { ClipsOnScreen(clips, shown, corner, onFocus = { lastFocused = it.id }, ways) }
     }
 }
 
+/** The version that is here, and the one that is [waiting] on GitHub. */
+@Composable
+private fun versionText(version: String, waiting: AppVersion?): String =
+    if (waiting == null) {
+        stringResource(R.string.library_version, version)
+    } else {
+        stringResource(R.string.library_version_waiting, version, waiting.toString())
+    }
+
 @Composable
 private fun NoClips(
-    version: String,
+    corner: String,
     ways: LibraryWays,
-) = TvScreen(stringResource(R.string.library_title), version = version) {
+) = TvScreen(stringResource(R.string.library_title), corner = corner) {
     BodyText(stringResource(R.string.library_empty))
     Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         TvButton(stringResource(R.string.library_add), Modifier.focusRequester(rememberFirstFocus()), ways.toPhone)
@@ -92,7 +103,7 @@ private fun NoClips(
 private fun ClipsOnScreen(
     clips: Clips,
     shown: Clip,
-    version: String,
+    corner: String,
     onFocus: (Clip) -> Unit,
     ways: LibraryWays,
 ) {
@@ -104,7 +115,7 @@ private fun ClipsOnScreen(
     Box(Modifier.fillMaxSize().background(Look.Night)) {
         Backdrop(pictures.largest(shown), Shades[clipRows(clips.library.clips.size) - 1])
         Column(Modifier.padding(OverscanMargin)) {
-            ScreenTitle(stringResource(R.string.library_title), version)
+            ScreenTitle(stringResource(R.string.library_title), corner)
             AlmostFull(clips, Modifier.align(Alignment.End))
         }
         Column(

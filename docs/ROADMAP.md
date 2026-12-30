@@ -352,6 +352,12 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
   - [ ] Read a loop once and repeat it from the temporary copy, so the phone's battery is spared
   - [ ] TV check: a 4K loop for an hour, then the phone leaves and comes back
 
+- [ ] **Tell about new versions** (owner, 2026-12-30), apart from the rest of 0.8
+  - [x] "Update" says in short what is new: the first sentence of three points of the release notes
+  - [x] Look on GitHub once a day, after one question to the user, with a switch under "Update"
+  - [x] A notification that opens "Update", once for each version. "Your clips" names the version too
+  - [ ] TV check: Android's question, how the TV and Projectivy show the notification, and pressing it
+
 ## 0.9 Clean loops
 
 - [ ] Suggest a loop point and preview the seam
@@ -429,6 +435,10 @@ Add new ones here first; they move up when they get a version.
 
 ## Decided
 
+- 2026-12-30: Loopivy tells about new versions with a notification (owner), and may use `POST_NOTIFICATIONS` for that and
+  for nothing else. Until now it asked GitHub only when the user pressed "Update", and said so. So it asks the user once
+  before it looks by itself. Android's own job plans the look, which needs no other permission: it is forgotten when the TV
+  restarts, and planned again when Projectivy starts Loopivy for its wallpaper. Installing stays with the user.
 - 2026-12-30: Monet Launcher becomes the second launcher (owner), as 0.11, and hardening becomes 0.12. This changes the rule
   "not for other launchers" to "only Projectivy and Monet". Monet takes the same plugins as Projectivy, so this is a small
   change, and it helps people without Projectivy Premium. Other launchers stay out.

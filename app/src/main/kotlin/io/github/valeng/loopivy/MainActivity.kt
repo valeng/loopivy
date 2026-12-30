@@ -1,6 +1,7 @@
 package io.github.valeng.loopivy
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -24,6 +25,8 @@ class MainActivity : ComponentActivity() {
         projectivyInstalled = versionOf(PROJECTIVY_PACKAGE) != null
         // Without Projectivy nothing works, so its setup step comes first again.
         setupSeen = memory.getBoolean(SETUP_SEEN, false) && projectivyInstalled
+        // When Android opens the screen again, it brings the same press along.
+        if (savedInstanceState == null) follow(intent)
         setContent {
             LoopivyScreens(
                 setupSteps = setupSteps(projectivyInstalled),
@@ -34,6 +37,16 @@ class MainActivity : ComponentActivity() {
                 updates = (application as LoopivyApp).updates,
             )
         }
+    }
+
+    /** What was running has ended when Loopivy went to the background, so nothing is lost by going to the update. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        follow(intent)
+    }
+
+    private fun follow(intent: Intent) {
+        if (intent.opensUpdate) (application as LoopivyApp).dailyLook.isPressed = true
     }
 
     /** Checked on every return, because the user may have just installed Projectivy. */

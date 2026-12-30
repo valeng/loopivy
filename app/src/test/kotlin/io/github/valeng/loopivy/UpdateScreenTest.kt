@@ -214,7 +214,7 @@ class UpdateScreenTest {
         scenario.onActivity { updates.cancel() }
         val fresh = Updates(app, gitHub::open)
         val asked = gitHub.requests.size
-        scenario.onActivity { it.setContent { UpdateScreen(fresh) {} } }
+        scenario.onActivity { it.setContent { UpdateScreen(fresh, {}, app.dailyLook) } }
 
         compose.text(R.string.update_idle).assertIsDisplayed()
         compose.text(R.string.update_check).assertIsFocused()

@@ -3,6 +3,7 @@ package io.github.valeng.loopivy
 import android.app.Application
 import android.util.Log
 import io.github.valeng.loopivy.companion.homeNetworkAddress
+import io.github.valeng.loopivy.companion.openWebsite
 import io.github.valeng.loopivy.core.Launcher
 import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.LibraryUnreadableException
@@ -12,6 +13,7 @@ import io.github.valeng.loopivy.provider.announceClipChange
 import io.github.valeng.loopivy.shares.ComputerFinder
 import io.github.valeng.loopivy.shares.FileServer
 import java.io.File
+import java.net.HttpURLConnection
 
 /** Holds the one open library, for the screens and for the service that Projectivy starts, and the running update. */
 class LoopivyApp : Application(), PlayingClipSource {
@@ -28,7 +30,17 @@ class LoopivyApp : Application(), PlayingClipSource {
         }
     }
 
-    val updates: Updates by lazy { Updates(this) }
+    /** Tests have a GitHub of their own. */
+    internal var openSite: (String) -> HttpURLConnection = ::openWebsite
+
+    val dailyLook: DailyLook by lazy { DailyLook(this, { openSite(it) }) }
+
+    val updates: Updates by lazy { Updates(this, { openSite(it) }, onLooked = dailyLook::userSaw) }
+
+    override fun onCreate() {
+        super.onCreate()
+        dailyLook.plan()
+    }
 
     override fun nextClip(): PlayingClip? = clipFrom { next() }
 

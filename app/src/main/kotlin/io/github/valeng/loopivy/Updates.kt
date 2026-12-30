@@ -9,6 +9,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.IntentCompat
 import io.github.valeng.loopivy.companion.openWebsite
+import io.github.valeng.loopivy.core.Release
 import java.io.File
 import java.net.HttpURLConnection
 import kotlinx.coroutines.CoroutineScope
@@ -54,6 +55,7 @@ class Updates(
     private val open: (String) -> HttpURLConnection = ::openWebsite,
     private val programs: () -> File? = context::youTubePrograms,
     private val freeBytes: () -> Long = context.filesDir::getUsableSpace,
+    private val onLooked: (Release?) -> Unit = {},
 ) {
     private val scope = MainScope()
     private val installer = ApkInstaller(context)
@@ -84,9 +86,9 @@ class Updates(
         offersPart = forPart
         start(UpdateState.Checking) { gitHub ->
             val found = withContext(Dispatchers.IO) {
-                val find = if (forPart) installs::partFor else installs::newerThan
-                find(installedVersion, gitHub)
+                if (forPart) installs.partFor(installedVersion, gitHub) else installs.newer(gitHub)
             }
+            if (!forPart) onLooked(found?.release)
             if (found == null) UpdateState.UpToDate else UpdateState.Found(found)
         }
     }

@@ -1,7 +1,6 @@
 package io.github.valeng.loopivy
 
 import android.app.Application
-import android.content.pm.PackageInfo
 import androidx.activity.compose.setContent
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsDisplayed
@@ -26,7 +25,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -52,7 +50,7 @@ class MainActivityTest {
     fun `notices Projectivy when the user comes back after installing it`() {
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.moveToState(Lifecycle.State.STARTED)
-            installProjectivy()
+            app.installProjectivy()
             scenario.moveToState(Lifecycle.State.RESUMED)
 
             compose.onNodeWithText(app.getString(R.string.setup_install_projectivy)).assertDoesNotExist()
@@ -62,7 +60,7 @@ class MainActivityTest {
 
     @Test
     fun `the first start leads from the setup to the clips, and the next start goes straight there`() {
-        installProjectivy()
+        app.installProjectivy()
         ActivityScenario.launch(MainActivity::class.java).use {
             compose.press(R.string.setup_done)
             compose.text(R.string.library_empty).assertIsDisplayed()
@@ -83,7 +81,7 @@ class MainActivityTest {
 
     @Test
     fun `Back closes the setup on the first start, and later leads to the clips`() {
-        installProjectivy()
+        app.installProjectivy()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
             scenario.onActivity { assertTrue(it.isFinishing) }
@@ -101,7 +99,7 @@ class MainActivityTest {
 
     @Test
     fun `the storage screen opens from the clips, and both ways lead back`() {
-        installProjectivy()
+        app.installProjectivy()
         val sea = ClipSource("Sea", 1, byteArrayOf(1).inputStream())
         LibraryStore.open(File(app.filesDir, "library")).import(sea, {}, {})
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
@@ -120,7 +118,7 @@ class MainActivityTest {
     /** The button that opened the screen goes away with its focus, and Android then gives that to anything it finds. */
     @Test
     fun `in the storage screen the remote goes from a chosen clip to the button that deletes it`() {
-        installProjectivy()
+        app.installProjectivy()
         val sea = ClipSource("Sea", 1, byteArrayOf(1).inputStream())
         LibraryStore.open(File(app.filesDir, "library")).import(sea, {}, {})
         ActivityScenario.launch(MainActivity::class.java).use {
@@ -156,7 +154,7 @@ class MainActivityTest {
             Triple(R.string.library_newer, """{"formatVersion":99}""", R.string.library_update),
             Triple(R.string.library_damaged, "nonsense", R.string.close),
         )) {
-            installProjectivy()
+            app.installProjectivy()
             val file = File(app.filesDir, "library/library.json").apply { parentFile!!.mkdirs() }
             file.writeText(content)
             ActivityScenario.launch(MainActivity::class.java).use {
@@ -175,7 +173,4 @@ class MainActivityTest {
         repeat(4) { compose.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionRight) } }
         compose.text(R.string.storage_title).assertIsFocused().performKeyInput { pressKey(Key.DirectionCenter) }
     }
-
-    private fun installProjectivy() = shadowOf(app.packageManager)
-        .installPackage(PackageInfo().apply { packageName = "com.spocky.projengmenu" })
 }

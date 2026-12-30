@@ -20,6 +20,7 @@
     <string name="library_setup">Setup steps</string>
     <string name="library_update">Update</string>
     <string name="library_version">Version %1$s</string>
+    <string name="library_version_waiting">Version %1$s · %2$s is ready</string>
     <string name="library_empty">No clips yet. Send a video from your phone, plug in a USB drive with videos, or open a shared folder on your home network.</string>
     <string name="library_hint">Press OK on a clip to make it your wallpaper.</string>
     <string name="library_wallpaper">Your wallpaper</string>
@@ -295,18 +296,32 @@
     <string name="network_blocked">Your phone can only send videos when Loopivy may use the home network. On the TV, open Settings → Apps → Loopivy → Permissions and allow it, then come back.</string>
     <string name="permission_open_settings">Open settings</string>
 
+    <!-- Looking for a new version once a day. -->
+    <string name="daily_title">New versions</string>
+    <string name="daily_question">Should Loopivy tell you when there is a new version?</string>
+    <string name="daily_question_detail">It then asks GitHub once a day, and shows a notification that says in short what is new. Nothing is installed until you choose it. You can change this later under “Update”.</string>
+    <string name="daily_yes">Yes, tell me</string>
+    <string name="daily_no">No</string>
+    <string name="daily_on">Daily check: on</string>
+    <string name="daily_off">Daily check: off</string>
+    <string name="daily_on_detail">Loopivy asks GitHub once a day, and shows a notification when there is a new version.</string>
+    <string name="daily_off_detail">Loopivy asks GitHub for a new version only when you press “Update”.</string>
+    <string name="daily_blocked">The TV blocks Loopivy’s notifications. Allow them in its settings: Apps → Loopivy → Notifications.</string>
+    <string name="notice_title">Loopivy %1$s is ready</string>
+    <string name="notice_no_news">Open it to see what is new and to install it.</string>
+
     <string name="update_title">Update</string>
-    <string name="update_idle">Loopivy looks for a new version on GitHub only when you press the button.</string>
+    <string name="update_idle">Press the button to look for a new version on GitHub.</string>
     <string name="update_check">Look for an update</string>
     <string name="update_checking">Looking for a new version on GitHub…</string>
     <string name="update_up_to_date">You have the newest version, %1$s.</string>
     <string name="update_found">Loopivy %1$s is ready.</string>
-    <string name="update_news_point">•  %1$s</string>
+    <string name="update_news_point">• %1$s</string>
     <plurals name="update_news_more">
         <item quantity="one">And %1$d more change.</item>
         <item quantity="other">And %1$d more changes.</item>
     </plurals>
-    <string name="update_found_detail">This TV has %1$s. The download is %2$s. Your clips stay as they are. Loopivy closes while it is updated, so open it again afterwards.</string>
+    <string name="update_found_detail">This TV has %1$s. The download is %2$s. Your clips stay as they are.</string>
     <string name="update_install">Download and install</string>
     <string name="update_not_now">Not now</string>
     <string name="update_downloading">Downloading Loopivy %1$s…</string>

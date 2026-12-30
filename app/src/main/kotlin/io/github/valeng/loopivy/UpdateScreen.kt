@@ -20,7 +20,7 @@ import androidx.tv.material3.Text
 private val TextWidth = 820.dp
 
 /** More would push the buttons off the screen when each takes two lines. */
-private const val MOST_POINTS = 3
+internal const val MOST_POINTS = 3
 
 /** What the same steps say about an update, and about the part for YouTube links. Some name the version. */
 private enum class Words(
@@ -44,9 +44,16 @@ private enum class Words(
 
 private val Updates.words get() = if (offersPart) Words.PART else Words.UPDATE
 
-/** Every step of the update, or of adding the part for YouTube links. Leaving ends what is running. */
+/**
+ * Every step of the update, with the switch for the [daily] look, or of adding the part for YouTube links. Leaving ends
+ * what is running.
+ */
 @Composable
-fun UpdateScreen(updates: Updates, onLeave: () -> Unit) = TvScreen(stringResource(updates.words.title)) {
+fun UpdateScreen(
+    updates: Updates,
+    onLeave: () -> Unit,
+    daily: DailyLook? = null,
+) = TvScreen(stringResource(updates.words.title)) {
     val state = updates.state
     val leave = rememberLeaving(state is UpdateState.Downloading, questionAbout(state, updates.words)) {
         updates.cancel()
@@ -60,7 +67,12 @@ fun UpdateScreen(updates: Updates, onLeave: () -> Unit) = TvScreen(stringResourc
     key(state::class) {
         if (state is UpdateState.Ready) ReadyStep(state, updates, leave) else OtherStep(state, updates, leave)
     }
+    if (daily != null && !state.isBusy) DailySwitch(daily)
 }
+
+/** The switch would only be in the way. */
+private val UpdateState.isBusy
+    get() = this is UpdateState.Checking || this is UpdateState.Ready && this !is UpdateState.Found
 
 /** There is a release to install. */
 @Composable

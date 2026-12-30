@@ -147,6 +147,8 @@ Copied into `.claude/skills`, so every session that opens this repo has them. Us
 - Never put "Projectivy", "YouTube" or "Google" in the app name or icon.
 - Never bypass YouTube's sign-in, age, region or access limits, and never ask for YouTube credentials.
   A download starts only on the user's press, after a one-time notice about rights.
+- Never use `POST_NOTIFICATIONS` for anything but a new version of Loopivy (owner, 2026-12-30), and never look for one by
+  itself before the user has said yes.
 - Never use `REQUEST_INSTALL_PACKAGES` for anything but Loopivy's own updates and, since 2026-12-27, its YouTube split.
 - Never say it "works on the TV" from JVM tests. Say "passes the tests, TV check pending".
 
@@ -238,6 +240,8 @@ developer verification. For anything else pick the sensible default, say which, 
 - The updater in every installed Loopivy reads the tag `vX.Y.Z`, `loopivy.apk` and `loopivy.apk.sha256` as `sha256sum`
   writes it, and the parts for YouTube links, `loopivy-youtube-<processor>.apk`, each with its own `.sha256`. Keep all of
   them as they are, and the version in the APK the same as in the tag, or old versions cannot update.
+  After 0.7.1 it also shows the first sentence of each point under `## What is new` in the release notes, which come from
+  `CHANGELOG.md`. Keep that heading, put what matters most first, and let each first sentence stand on its own.
 - SemVer: minor = a finished feature or a library-format change, patch = fixes only, 1.0.0 = the first
   stable release. Every release uses the same key, or TVs cannot update in place. A release has a signed APK, its
   SHA-256 and short notes, and ships only after the owner confirms the TV check.

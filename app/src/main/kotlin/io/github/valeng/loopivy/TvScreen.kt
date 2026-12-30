@@ -57,14 +57,14 @@ private const val MARK_HEIGHT = 37f
 fun TvScreen(
     title: String,
     modifier: Modifier = Modifier,
-    version: String? = null,
+    corner: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) = TvTheme {
     Column(
         modifier = modifier.fillMaxSize().background(Look.Night).padding(OverscanMargin),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
-        ScreenTitle(title, version)
+        ScreenTitle(title, corner)
         content()
     }
 }
@@ -76,20 +76,17 @@ fun TvTheme(content: @Composable () -> Unit) = MaterialTheme(
     content = content,
 )
 
-/**
- * The icon and the name of the app, and then which screen this is. The [version] is in the right corner, for who has to
- * tell it to someone.
- */
+/** The icon and the name of the app, and then which screen this is. The right [corner] has room for one more thing. */
 @Composable
-fun ScreenTitle(title: String, version: String? = null) {
+fun ScreenTitle(title: String, corner: String? = null) {
     Row(Modifier, Arrangement.spacedBy(14.dp), Alignment.CenterVertically) {
         LoopMark(Modifier.size(width = 74.dp, height = 36.dp))
         Text(stringResource(R.string.app_name), style = Look.Header, fontWeight = FontWeight.Bold)
         Box(Modifier.size(width = 2.dp, height = 26.dp).background(Look.Dim))
         Text(title, style = Look.Header)
-        if (version != null) {
+        if (corner != null) {
             Spacer(Modifier.weight(1f))
-            HintText(stringResource(R.string.library_version, version))
+            HintText(corner)
         }
     }
 }

@@ -65,6 +65,7 @@ fun LoopivyScreens(
     openClips: () -> Clips,
     onClose: () -> Unit,
     updates: Updates,
+    daily: DailyLook = (LocalContext.current.applicationContext as LoopivyApp).dailyLook,
     driveSource: DriveSource = LocalContext.current.let { remember(it) { DriveSource(it::findDrives) } },
     computers: Computers = (LocalContext.current.applicationContext as LoopivyApp).computers,
     findAddress: () -> InetAddress? = ::homeNetworkAddress,
@@ -78,16 +79,27 @@ fun LoopivyScreens(
     }
 
     LaunchedEffect(clips) { withContext(Dispatchers.IO) { clips?.repair() } }
+    FollowPress(daily) { if (!route.shows(updates)) toUpdate() }
     BackHandler(enabled = route.screen != Screen.LIBRARY && setupSeen) { route.goBack() }
     when {
         route.screen == Screen.SETUP -> SetupScreen(setupSteps) {
             onSetupSeen()
             route.screen = Screen.LIBRARY
         }
-        route.screen == Screen.UPDATE -> UpdateScreen(updates, route::goBack)
+        route.screen == Screen.UPDATE -> UpdateScreen(updates, route::goBack, daily)
         clips == null -> UnreadableScreen(opened.reason, toUpdate, onClose)
-        else -> ClipsScreens(clips, updates, route, toUpdate, driveSource, computers, findAddress)
+        else -> ClipsScreens(clips, updates, daily, route, toUpdate, driveSource, computers, findAddress)
     }
+}
+
+/** Then an update that is under way goes on. */
+private fun Route.shows(updates: Updates) = screen == Screen.UPDATE && updates.state is UpdateState.Ready
+
+/** Goes [toUpdate] after a press on the notification about a new version. */
+@Composable
+private fun FollowPress(daily: DailyLook, toUpdate: () -> Unit) = LaunchedEffect(daily.isPressed) {
+    if (daily.isPressed) toUpdate()
+    daily.isPressed = false
 }
 
 /** The screens that need the library. */
@@ -95,12 +107,14 @@ fun LoopivyScreens(
 private fun ClipsScreens(
     clips: Clips,
     updates: Updates,
+    daily: DailyLook,
     route: Route,
     toUpdate: () -> Unit,
     driveSource: DriveSource,
     computers: Computers,
     findAddress: () -> InetAddress?,
 ) {
+    if (daily.isOn == null) return DailyQuestion(daily)
     when (route.screen) {
         Screen.PHONE -> PhoneGate {
             PhoneScreen(clips, updates, computers, PhoneWays(route::goBack, route::openStorage, toUpdate), findAddress)
@@ -117,6 +131,7 @@ private fun ClipsScreens(
         else -> LibraryScreen(
             clips = clips,
             version = updates.installedVersion,
+            waiting = daily.waiting,
             ways = LibraryWays(
                 toPhone = { route.screen = Screen.PHONE },
                 toDrive = { route.screen = Screen.DRIVE },

@@ -2,9 +2,10 @@ package io.github.valeng.loopivy
 
 import android.content.Context
 import android.os.Build
+import io.github.valeng.loopivy.core.AppVersion
 import io.github.valeng.loopivy.core.Release
 import io.github.valeng.loopivy.core.ReleaseFile
-import io.github.valeng.loopivy.core.versionOf
+import io.github.valeng.loopivy.core.versionOf as appVersionOf
 import java.io.File
 
 private const val ALL = 100
@@ -30,19 +31,16 @@ internal class Installs(
     private val appFile = File(context.cacheDir, "update.apk")
     private val partFile = File(context.cacheDir, "youtube.apk")
 
-    /** Null when [installed] is the newest version. */
-    fun newerThan(installed: String, gitHub: ReleaseSite): Install? {
+    /** Null when the newest version is here. */
+    fun newer(gitHub: ReleaseSite): Install? {
         val release = gitHub.latest()
-        val version = versionOf(installed)
-        val isNews = version == null || release.version > version ||
-            context.resources.getBoolean(R.bool.update_offers_same_version)
         // Android removes the part when Loopivy comes without it.
         val part = if (programs() == null) null else release.part
-        return if (isNews) Install(release, listOfNotNull(release.app, part)) else null
+        return if (context.isNews(release.version)) Install(release, listOfNotNull(release.app, part)) else null
     }
 
     fun partFor(installed: String, gitHub: ReleaseSite): Install {
-        val release = versionOf(installed)?.let(gitHub::release)
+        val release = appVersionOf(installed)?.let(gitHub::release)
         val part = release?.part ?: throw UpdateException(UpdateProblem.NO_PART)
         if (freeBytes() < PART_NEEDS_BYTES) throw UpdateException(UpdateProblem.NO_ROOM_FOR_PART)
         return Install(release, listOf(part))
@@ -83,6 +81,12 @@ internal class Installs(
         }
         return explainedByAndroid { installer.prepare(apks) }
     }
+}
+
+/** Whether [version] is newer than the one that is here. */
+internal fun Context.isNews(version: AppVersion): Boolean {
+    val installed = appVersionOf(versionOf(packageName).orEmpty())
+    return installed == null || version > installed || resources.getBoolean(R.bool.update_offers_same_version)
 }
 
 /** The one for this TV's processor. */

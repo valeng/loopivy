@@ -3,6 +3,7 @@ package io.github.valeng.loopivy
 import android.app.Activity
 import android.app.Application
 import android.content.Intent
+import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -31,6 +32,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.media.PictureSize
+import io.github.valeng.loopivy.provider.PROJECTIVY_PACKAGE
 import org.junit.Assert.assertEquals
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.shadows.ShadowMediaMetadataRetriever
@@ -41,9 +43,12 @@ private const val EDGE_PIXELS = 4
 /**
  * For a TV with a remote. Without touch, Android itself finds a new place for the focus when the button that had it is
  * gone. Tests start as if someone had touched the screen, and then that does not happen.
+ *
+ * The user has [answered] the question about new versions, which would otherwise be in front of the clips.
  */
-internal fun createTvRule(): ComposeTestRule {
+internal fun createTvRule(answered: Boolean = true): ComposeTestRule {
     InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+    if (answered) ApplicationProvider.getApplicationContext<LoopivyApp>().dailyLook.turn(on = false)
     return createEmptyComposeRule()
 }
 
@@ -141,6 +146,9 @@ internal fun ComposeTestRule.waitForPart(text: String) = waitUntil(8_000) {
 internal fun ComposeTestRule.waitForFocusOn(name: String) = waitUntil(8_000) {
     onAllNodes(isFocused() and hasText(name)).fetchSemanticsNodes().isNotEmpty()
 }
+
+internal fun Application.installProjectivy() =
+    shadowOf(packageManager).installPackage(PackageInfo().apply { packageName = PROJECTIVY_PACKAGE })
 
 /** Says no when Android asks for [permission], which has to be the last thing that was asked. */
 internal fun ActivityScenario<MainActivity>.refuse(permission: String) {

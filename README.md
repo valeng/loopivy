@@ -63,9 +63,13 @@ USB drive, and open it with the file manager on the device.
 
 ### Update
 
-From version 0.2.0 on, choose **Update** under your clips. Loopivy looks on GitHub only when you press it, checks what it
-downloads, and then Android asks before anything is installed. The first time, Android also wants you to allow Loopivy to
-install apps, and the screen shows how.
+From version 0.2.0 on, choose **Update** under your clips. Loopivy looks on GitHub, says in short what is new, checks what
+it downloads, and then Android asks before anything is installed. The first time, Android also wants you to allow Loopivy
+to install apps, and the screen shows how.
+
+After 0.7.1, Loopivy asks once whether it should tell you about new versions. After a yes it looks on GitHub once a day and
+shows a notification with what is new. It never installs anything by itself. You can turn this on and off under
+**Update**.
 
 You can also install the new version over the old one in the same way as the first time. Either way your clips stay. Do not
 uninstall Loopivy first: that deletes them.
@@ -108,9 +112,10 @@ folders of the computer that you choose, on your home network only, and changes 
 phone page, the TV also sends your phone the names of the computers that it finds, and of the folders and videos that you
 open there. The TV
 remembers its address, and your user name and password, encrypted, until you choose “Forget this one”. When you paste a
-link, the TV gets the video straight from that website. It asks GitHub for the
-newest version only when you press “Update”, and for the part that reads YouTube links only when you paste such a link
-without having it. Once you have that part and have agreed to its notice, opening “Add from phone” also makes the TV ask
+link, the TV gets the video straight from that website. It asks GitHub for the newest version when you press “Update”, and
+once a day if you said yes to that. It asks for the part that reads YouTube links only when you paste such a link without
+having it. Like every website, GitHub then sees your internet address, and the model and Android version of the TV, which
+Android adds. It learns nothing about your clips. Once you have the part for YouTube links and have agreed to its notice, opening “Add from phone” also makes the TV ask
 YouTube for a free film, without downloading it, so that it is ready for your links. “Report a problem” on the phone page
 shows what it fills in, without the names or links of your clips. Your phone passes that to GitHub only when you press
 “Write it on GitHub”, and it becomes public only when you submit it there. The page
