@@ -81,7 +81,7 @@ class SafetyCopyTest {
 
     @Test
     fun `the first start after an update makes the copy, and leaves the list as it is`() {
-        for (format in 1..5) {
+        for (format in 1..6) {
             directory.deleteRecursively()
             val old = left(format)
 
@@ -95,7 +95,7 @@ class SafetyCopyTest {
 
     @Test
     fun `the first change in a new format keeps the list as the old version left it`() {
-        for (format in 1..4) {
+        for (format in 1..5) {
             directory.deleteRecursively()
             val old = left(format)
             val store = open()
@@ -110,7 +110,7 @@ class SafetyCopyTest {
 
     @Test
     fun `a change in the same format keeps nothing extra`() {
-        left(5)
+        left(6)
         open().run { choose(library.clips.first().id) }
 
         assertEquals(emptyList<String>(), keptLists())
@@ -183,10 +183,10 @@ class SafetyCopyTest {
 
     @Test
     fun `without room for the copy the library still opens`() {
-        val old = left(5)
+        val old = left(6)
         val store = open { _, _ -> throw IOException("No space left on device") }
 
-        assertEquals(2, store.library.clips.size)
+        assertEquals(3, store.library.clips.size)
         assertEquals(old, list.readText())
         assertFalse(copy.exists())
     }

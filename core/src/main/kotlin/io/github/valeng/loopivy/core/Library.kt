@@ -2,7 +2,7 @@ package io.github.valeng.loopivy.core
 
 import kotlinx.serialization.Serializable
 
-/** One video stored on the TV. [id] is also the name of its file. */
+/** One video, mostly stored on the TV. Then [id] is also the name of its file. */
 @Serializable
 public data class Clip(
     val id: String,
@@ -10,6 +10,8 @@ public data class Clip(
     val name: String,
     val sizeBytes: Long,
     val addedAtMillis: Long,
+    /** Null when it is stored on the TV. */
+    val place: Place? = null,
 )
 
 /** Every clip in the order it was added, the playlists, what plays, and what plays instead at certain times. */
@@ -23,6 +25,9 @@ public data class Library(
     /** The first one that fits decides. See [at]. */
     val schedules: List<Schedule> = emptyList(),
 ) {
+    /** Those that take up room on the TV. */
+    val storedClips: List<Clip> get() = clips.filter { it.place == null }
+
     val chosenClip: Clip? get() = clips.find { it.id == chosenClipId }
 
     /** Null when one clip is the wallpaper, also because the chosen playlist is empty. */
@@ -38,6 +43,9 @@ public data class Library(
 
 internal fun Library.existing(clipId: String): Clip =
     requireNotNull(clips.find { it.id == clipId }) { "No clip $clipId in the library" }
+
+/** It plays at once when nothing else is chosen. */
+internal fun Library.with(clip: Clip): Library = copy(clips = clips + clip, chosenClipId = chosenClipId ?: clip.id)
 
 internal fun Library.without(clipIds: Set<String>): Library = copy(
     clips = clips.filter { it.id !in clipIds },

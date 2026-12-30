@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Changed
+- The list of clips has a new format, 6. With the first change, Loopivy keeps the list as the old version left it.
+
 ## [0.7.2] - 2026-12-30
 
 ### Added

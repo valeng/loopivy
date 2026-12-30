@@ -391,8 +391,8 @@ class LibraryStoreTest {
     }
 
     @Test
-    fun `format 5 is read and written exactly as the sample`() {
-        val sample = sample("v5")
+    fun `format 6 is read and written exactly as the sample`() {
+        val sample = sample("v6")
         write(sample)
 
         val store = open()
@@ -401,6 +401,13 @@ class LibraryStoreTest {
                 clips = listOf(
                     Clip("5f0c7f0e-6b0e-4a53-9a43-0d9b8d9f3c11", "Revontulet yöllä.mp4", 5_242_880, 1_798_065_600_000),
                     Clip("0d5b6f8a-0f5b-4c0e-8f6f-2f3a1b7c9d22", "Sea \"loop\"", 7, 1_798_065_660_000),
+                    Clip(
+                        id = "91c7d2e4-6f3a-4b58-a0d9-3e5f7b1c2a46",
+                        name = "Järvi",
+                        sizeBytes = 734_003_200,
+                        addedAtMillis = 1_798_065_720_000,
+                        place = Place.OnDrive("1A2B-3C4D", "Videot/Järvi.mp4"),
+                    ),
                 ),
                 chosenClipId = "0d5b6f8a-0f5b-4c0e-8f6f-2f3a1b7c9d22",
                 playlists = listOf(
@@ -439,6 +446,14 @@ class LibraryStoreTest {
     }
 
     @Test
+    fun `format 5 has every video on the TV`() {
+        write(sample("v6"))
+        val withPlaces = open().library
+        write(sample("v5"))
+        assertEquals(withPlaces.copy(clips = withPlaces.clips.filter { it.place == null }), open().library)
+    }
+
+    @Test
     fun `format 4 has the same schedules, on any occasion`() {
         write(sample("v5"))
         val withOccasions = open().library
@@ -466,7 +481,7 @@ class LibraryStoreTest {
 
     @Test
     fun `a library from a newer Loopivy is refused and left alone`() =
-        refusedAndLeftAlone(NEWER_FORMAT, """{"formatVersion":6,"events":[]}""")
+        refusedAndLeftAlone(NEWER_FORMAT, """{"formatVersion":7,"events":[]}""")
 
     @Test
     fun `a damaged library is refused and left alone`() {

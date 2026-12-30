@@ -36,7 +36,7 @@ public class ClipDraft(public val sizeBytes: Long, public val writer: ClipWriter
 public class LibraryStore internal constructor(
     private val directory: File,
     private val freeBytes: () -> Long,
-    private val now: () -> Long,
+    internal val now: () -> Long,
     private val totalBytes: () -> Long,
     write: (File, ByteArray) -> Unit,
 ) {
@@ -61,6 +61,7 @@ public class LibraryStore internal constructor(
         spareRoom.keep()
     }
 
+    /** Only of a clip that is stored on the TV. */
     public fun fileOf(clip: Clip): File = File(clipsDirectory, clip.id)
 
     /**
@@ -91,7 +92,7 @@ public class LibraryStore internal constructor(
         }
     }
 
-    /** For what does not add or remove a clip: that takes [create] or [delete], because of the files. */
+    /** For what does not add or remove a file of the TV: that takes [create] or [delete]. */
     @Synchronized
     internal fun update(change: Library.() -> Library): Unit = save(library.change())
 
@@ -127,14 +128,14 @@ public class LibraryStore internal constructor(
     }
 
     /** Measured now, because other apps fill the TV too. */
-    public fun storage(): Storage = Storage(library.clips.sumOf(Clip::sizeBytes), freeBytes(), totalBytes())
+    public fun storage(): Storage = Storage(library.storedClips.sumOf(Clip::sizeBytes), freeBytes(), totalBytes())
 
     @Synchronized
     private fun add(clip: Clip, incoming: File) {
         val file = fileOf(clip)
         incoming.moveTo(file)
         try {
-            save(library.copy(clips = library.clips + clip, chosenClipId = library.chosenClipId ?: clip.id))
+            save(library.with(clip))
         } catch (e: IOException) {
             file.delete()
             throw e
@@ -147,7 +148,7 @@ public class LibraryStore internal constructor(
     }
 
     private fun read(): Library {
-        list.read(isLost = { !fileOf(it).exists() })?.let { return it }
+        list.read(isLost = { it.place == null && !fileOf(it).exists() })?.let { return it }
         if (clipsDirectory.list().isNullOrEmpty()) return Library()
         throw LibraryUnreadableException(LibraryUnreadableException.Reason.DAMAGED)
     }
