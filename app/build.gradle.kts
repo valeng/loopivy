@@ -68,6 +68,10 @@ android {
     packaging.resources.excludes += "org/bouncycastle/**.properties"
 
     buildFeatures.compose = true
+    // What the phone app has too.
+    sourceSets.getByName("main").kotlin.srcDir("src/both/kotlin")
+    sourceSets.getByName("main").res.srcDir("src/both/res")
+    sourceSets.getByName("test").kotlin.srcDir("src/testBoth/kotlin")
     testOptions.unitTests.isIncludeAndroidResources = true
     // Real video files.
     sourceSets.getByName("test").resources.srcDir("../media/src/test/resources")
