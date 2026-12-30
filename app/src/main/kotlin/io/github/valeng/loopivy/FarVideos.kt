@@ -5,13 +5,17 @@ import android.media.MediaDataSource
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.util.Log
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import io.github.valeng.loopivy.companion.ExplainedException
 import io.github.valeng.loopivy.core.Place
 import io.github.valeng.loopivy.media.PictureSize
 import io.github.valeng.loopivy.media.pictureOf
 import io.github.valeng.loopivy.shares.ShareException
 import io.github.valeng.loopivy.shares.ShareProblem
 import io.github.valeng.loopivy.shares.SharedFile
-import io.github.valeng.loopivy.shares.SteadyFile
+import io.github.valeng.loopivy.shares.TemporaryCopies
 import java.io.File
 import java.io.IOException
 
@@ -24,50 +28,85 @@ fun interface HandOver {
     fun give(video: SharedFile, onLost: (IOException) -> Unit): ParcelFileDescriptor
 }
 
-/** The videos that stay on a computer on the home network. Loopivy only reads them. */
+/** This TV can only play what is on it, and there is no room for a copy. */
+private class NoRoomException : ExplainedException(R.string.computer_too_large, "Too large for a copy", cause = null)
+
+/**
+ * The videos that stay on a computer on the home network. Loopivy only reads them. Without a way to [handOver] a video
+ * that is not on the TV, as on Android 6 and 7, one can play as soon as [copies] has it.
+ */
 class FarVideos(
-    private val computers: Computers,
-    private val verify: (MediaDataSource) -> Unit,
-    private val handOver: HandOver,
+    computers: Computers,
+    private val copies: TemporaryCopies,
+    verify: (MediaDataSource) -> Unit,
+    private val handOver: HandOver?,
     private val now: () -> Long = SystemClock::elapsedRealtime,
 ) {
-    private val opened = mutableMapOf<String, OpenedAs>()
+    private val source = FarSource(computers, verify)
+
+    /** The one that has to be copied before it can play. */
+    var fetched: Place.OnComputer? by mutableStateOf(null)
+        private set
 
     /** The videos that could be opened the last time. None until the first time. */
     @Volatile
     private var here: Set<Place.OnComputer> = emptySet()
 
-    /** The ones that are no longer on their computer. Looking for them again and again would keep its disk awake. */
+    /** Not on their computer any more, or too large. Asking again and again would only keep its disk awake. */
     @Volatile
     private var gone: Set<Place.OnComputer> = emptySet()
 
     @Volatile
     private var askedAt: Long? = null
 
-    /** From memory, so it is quick. */
-    fun isHere(video: Place.OnComputer): Boolean = video in here
+    @Volatile
+    private var isAsking = false
+
+    /** Asks no computer, so it is quick. */
+    fun isHere(video: Place.OnComputer): Boolean = copies.has(video.name) || (handOver != null && video in here)
 
     /** Whether one of [videos] is away, and it is time to [ask] again. */
     fun isDue(videos: List<Place.OnComputer>): Boolean {
-        val isOver = askedAt?.let { now() - it >= ASK_AGAIN_MILLIS } ?: true
-        return isOver && !(here + gone).containsAll(videos)
+        val last = askedAt ?: return videos.isNotEmpty()
+        return !isAsking && now() - last >= ASK_AGAIN_MILLIS && videos.any { it !in gone && !isHere(it) }
     }
 
-    /** Tries to open every video. Slow. */
+    /** Tries to open every video, and drops what is left of others. Slow. */
     @Synchronized
     fun ask(videos: List<Place.OnComputer>) {
+        isAsking = true
         askedAt = now()
-        gone = emptySet()
-        here = videos.groupBy { it.address }.values.flatMap(::answering).toSet()
-        askedAt = now()
+        try {
+            tidy(videos)
+            gone = emptySet()
+            here = videos.groupBy { it.address }.values.flatMap(::answering).toSet()
+            if (handOver == null) here.filterNot(::isHere).forEach(::fetch)
+        } finally {
+            askedAt = now()
+            isAsking = false
+        }
     }
+
+    private fun fetch(video: Place.OnComputer) {
+        fetched = video
+        try {
+            if (!copies.fetch(video.name) { source.open(video) }) gone += video
+        } catch (e: IOException) {
+            Log.w("Loopivy", e)
+        } finally {
+            fetched = null
+        }
+    }
+
+    /** Only [videos] can still have a copy on the TV. */
+    fun tidy(videos: List<Place.OnComputer>) = copies.keepOnly(videos.map { it.name }.toSet())
 
     /** The ones that can be opened, of [videos] on one computer. After no answer, it is not asked for the others. */
     private fun answering(videos: List<Place.OnComputer>): List<Place.OnComputer> {
         var isAway = false
         return videos.filter { video ->
             !isAway && try {
-                videoAt(video).close()
+                source.find(video).use { copies.dropUnless(video.name, it) }
                 true
             } catch (e: ShareException) {
                 Log.i("Loopivy", "A video on a computer is away: ${e.problem}")
@@ -77,11 +116,22 @@ class FarVideos(
         }
     }
 
-    /** Null when the computer does not give it. [onLost] when that happens later, while the video plays. Slow. */
+    /** The copy of it on this TV, or null. */
+    fun fileOf(video: Place.OnComputer): File? = copies.fileOf(video.name)
+
+    /**
+     * From the TV when it has a copy, and otherwise from the computer, with a copy for the next time. Null when the
+     * computer does not give it. [onLost] when that happens later, while the video plays. Slow.
+     */
     fun open(video: Place.OnComputer, onLost: () -> Unit): ParcelFileDescriptor? = try {
-        handOver.give(SteadyFile { videoAt(video) }) {
-            lose(video, it)
-            onLost()
+        val copy = fileOf(video)
+        if (copy != null) {
+            ParcelFileDescriptor.open(copy, ParcelFileDescriptor.MODE_READ_ONLY)
+        } else {
+            handOver?.give(copies.open(video.name) { source.open(video) }) {
+                lose(video, it)
+                onLost()
+            }
         }
     } catch (e: IOException) {
         lose(video, e)
@@ -100,37 +150,14 @@ class FarVideos(
     }
 
     /** @throws IOException when this TV cannot play it as it is, or the computer went away. Slow. */
-    fun check(video: Place.OnComputer) = SteadyFile { videoAt(video) }.use {
-        val far = FarVideo(it)
-        try {
-            verify(far)
-        } catch (e: IOException) {
-            throw far.trouble ?: e
-        }
+    fun check(video: Place.OnComputer) {
+        source.check(video) { if (handOver == null && !copies.fits(it)) throw NoRoomException() }
         here += video
     }
 
     /** Null for one that is away. Slow. */
-    fun pictureOf(video: Place.OnComputer, size: PictureSize): Bitmap? = try {
-        if (isHere(video)) SteadyFile { videoAt(video) }.use { pictureOf(FarVideo(it), size) } else null
-    } catch (e: IOException) {
-        Log.w("Loopivy", e)
-        null
-    }
-
-    private fun videoAt(place: Place.OnComputer): SharedFile =
-        (at(place.address) ?: throw ShareException(ShareProblem.SIGN_IN_NEEDED)).open(File(place.path))
-
-    /** Null for one that the user has forgotten. Each stays open, until the user signs in there again. */
-    private fun at(address: String): OpenComputer? = synchronized(opened) {
-        val signIn = computers.lockedSignInFor(address)
-        val before = opened[address]
-        when {
-            signIn == null -> null.also { opened.remove(address) }
-            before?.signIn == signIn -> before.computer
-            else -> OpenComputer(address, typed = null, computers).also { opened[address] = OpenedAs(signIn, it) }
-        }
-    }
+    fun pictureOf(video: Place.OnComputer, size: PictureSize): Bitmap? =
+        if (isHere(video)) source.pictureOf(video, size) else null
 }
 
-private class OpenedAs(val signIn: String, val computer: OpenComputer)
+private val Place.OnComputer.name get() = "$address/$path"

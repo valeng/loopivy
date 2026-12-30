@@ -23,6 +23,7 @@ import io.github.valeng.loopivy.core.Place
 import io.github.valeng.loopivy.shares.FoundComputer
 import io.github.valeng.loopivy.shares.ShareProblem
 import io.github.valeng.loopivy.shares.SignIn
+import io.github.valeng.loopivy.shares.TemporaryCopies
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
@@ -55,7 +56,8 @@ class NetworkScreenTest {
     private val store = LibraryStore.open(File(app.filesDir, "library"))
     private val network = FakeNetwork(disk)
     private val computers = network.computers
-    private val far = FarVideos(computers, {}, { _, _ -> error("Nobody plays it here") })
+    private val copies = TemporaryCopies(File(app.cacheDir, "copies"))
+    private val far = FarVideos(computers, copies, {}, { _, _ -> error("Nobody plays it here") })
     private val clips = Clips(
         app,
         store,

@@ -22,11 +22,13 @@ import io.github.valeng.loopivy.shares.ShareException
 import io.github.valeng.loopivy.shares.ShareProblem
 import io.github.valeng.loopivy.shares.SharedFile
 import io.github.valeng.loopivy.shares.SignIn
+import io.github.valeng.loopivy.shares.TemporaryCopies
 import java.io.File
 import java.io.IOException
 import java.util.concurrent.CountDownLatch
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
@@ -54,6 +56,13 @@ class FarVideosTest {
     @Volatile
     private var changes = 0
 
+    /** Without free storage there are no copies. */
+    private var free = 0L
+    private val copies by lazy { TemporaryCopies(File(app.cacheDir, "copies")) { free } }
+
+    /** Android 6 and 7 cannot. */
+    private var canStream = true
+
     /** What a new start of Loopivy knows. */
     private fun start() = Clips(
         app,
@@ -62,7 +71,7 @@ class FarVideosTest {
         withoutDolby = { null },
         elsewhere = Elsewhere(
             findDrives = { Drives(emptyList()) },
-            far = FarVideos(network.computers, ::check, ::give) { time },
+            far = FarVideos(network.computers, copies, ::check, HandOver(::give).takeIf { canStream }) { time },
         ) {},
         onChange = { changes++ },
     )
@@ -243,6 +252,75 @@ class FarVideosTest {
 
         assertArrayEquals(before, File(disk.root, "Films/Lake.mp4").readBytes())
         assertEquals(emptyList<Clip>(), clips.library.clips)
+    }
+
+    @Test
+    fun `the first round leaves a copy on the TV, and then the computer may go away`() {
+        free = 10_000_000
+        val lake = link("Films/Lake.mp4")
+        add("Sea")
+        assertNotNull(clips.open(lake.id))
+        waitUntil { clips.fileOf(lake) != null }
+        network.trouble = { _, _ -> ShareProblem.NO_ANSWER }
+
+        val video = File(disk.root, "Films/Lake.mp4").readBytes()
+        val again = ParcelFileDescriptor.AutoCloseInputStream(clips.open(lake.id)!!)
+        assertArrayEquals(video, again.use { it.readBytes() })
+        assertEquals("the first round only", 1, given.size)
+        clips.askComputers()
+        assertEquals(emptySet<String>(), clips.elsewhere.away)
+        assertEquals("also after a start", "Lake", start().next()?.name)
+        time += MINUTE
+        assertFalse("nothing to ask for", clips.elsewhere.far!!.isDue(clips.library.farVideos))
+        assertEquals("no clip of the TV", 3L, clips.storage.clipsBytes)
+
+        clips.delete(listOf(lake))
+        assertEquals(0L, copies.sizeBytes)
+    }
+
+    @Test
+    fun `a video that was changed on the computer is read again`() {
+        free = 10_000_000
+        val lake = link("Films/Lake.mp4")
+        clips.open(lake.id)
+        waitUntil { clips.fileOf(lake) != null }
+        clips.askComputers()
+        assertNotNull(clips.fileOf(lake))
+
+        File(disk.root, "Films/Lake.mp4").appendText("longer")
+        clips.askComputers()
+        assertNull(clips.fileOf(lake))
+        clips.open(lake.id)
+        assertEquals(File(disk.root, "Films/Lake.mp4").length(), given.last().onGetSize())
+    }
+
+    @Test
+    fun `Android 6 and 7 play it as soon as the whole copy is there`() {
+        canStream = false
+        free = 10_000_000
+        val lake = link("Films/Lake.mp4")
+        add("Sea")
+        val go = CountDownLatch(1)
+        network.beforePart = { go.await() }
+
+        assertEquals("Sea", clips.next()?.name)
+        waitUntil { clips.elsewhere.far!!.fetched == lake.place }
+        assertEquals("Sea", clips.next()?.name)
+        go.countDown()
+        waitUntil { clips.elsewhere.away.isEmpty() }
+        assertNull(clips.elsewhere.far!!.fetched)
+        assertEquals("Lake", clips.next()?.name)
+        assertNotNull(clips.open(lake.id))
+        assertEquals(0, given.size)
+    }
+
+    @Test
+    fun `Android 6 and 7 refuse a video that is too large for a copy`() {
+        canStream = false
+        val refusal = assertThrows(IOException::class.java) { link("Films/Lake.mp4") }
+
+        assertEquals(app.getString(R.string.computer_too_large), clips.explain(refusal))
+        assertTrue(clips.library.clips.isEmpty())
     }
 
     private fun link(path: String): Clip {

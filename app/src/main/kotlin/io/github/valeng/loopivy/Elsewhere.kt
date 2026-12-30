@@ -91,8 +91,11 @@ class Elsewhere(private val findDrives: () -> Drives, val far: FarVideos? = null
         return null
     }
 
-    /** Null while its drive is away, and for a video on a computer. */
-    fun fileOf(clip: Clip): File? = findDrives().find(clip)
+    /** Null while its drive is away, and for a video on a computer that has no copy on this TV. */
+    fun fileOf(clip: Clip): File? {
+        val place = clip.place
+        return if (place is Place.OnComputer) far?.fileOf(place) else findDrives().find(clip)
+    }
 
     /** Null when [file] is on no drive. */
     fun placeOf(file: File): Place? = findDrives().readable.find { file.startsWith(it.root) }
@@ -148,12 +151,8 @@ private fun Clips.link(video: DriveVideo, place: Place, @StringRes onlyCopy: Int
 
 /** To recognise the clip by. Null when there is none to get, or its video is away. Slow. */
 fun Clips.pictureOf(clip: Clip, size: PictureSize): Bitmap? {
-    val place = clip.place
-    return if (place is Place.OnComputer) {
-        elsewhere.far?.pictureOf(place, size)
-    } else {
-        fileOf(clip)?.let { pictureOf(it, size) }
-    }
+    val file = fileOf(clip) ?: return (clip.place as? Place.OnComputer)?.let { elsewhere.far?.pictureOf(it, size) }
+    return pictureOf(file, size)
 }
 
 /** After a drive came or went, and when Loopivy opens. Reads the drives, so not from the main thread. */

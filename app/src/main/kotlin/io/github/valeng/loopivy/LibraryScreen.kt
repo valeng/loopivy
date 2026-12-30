@@ -211,7 +211,8 @@ private fun SignOrHint(clip: Clip, clips: Clips) {
     val playlist = clips.library.playlists.find { it.id == playing.playingPlaylist?.id }
     when {
         clip.id in clips.elsewhere.away -> {
-            ColorSign(Look.Dim, awayTextOf(clip, isWaiting = clip.id in clips.library.wallpaperIds))
+            val isFetched = clip.place != null && clip.place == clips.elsewhere.far?.fetched
+            ColorSign(Look.Dim, awayTextOf(clip, isWaiting = clip.id in clips.library.wallpaperIds, isFetched))
         }
         isNow && playlist != null ->
             ColorSign(Look.Mint, stringResource(R.string.library_takes_turns, playlist.name), Look.Mint)

@@ -1,6 +1,7 @@
 package io.github.valeng.loopivy
 
 import android.app.Application
+import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.util.Log
 import io.github.valeng.loopivy.companion.homeNetworkAddress
@@ -15,6 +16,7 @@ import io.github.valeng.loopivy.provider.PlayingClipSource
 import io.github.valeng.loopivy.provider.announceClipChange
 import io.github.valeng.loopivy.shares.ComputerFinder
 import io.github.valeng.loopivy.shares.FileServer
+import io.github.valeng.loopivy.shares.TemporaryCopies
 import java.io.File
 import java.net.HttpURLConnection
 
@@ -22,8 +24,10 @@ import java.net.HttpURLConnection
 class LoopivyApp : Application(), PlayingClipSource {
     /** @throws LibraryUnreadableException each time, until the library can be read. */
     val clips: Clips by lazy {
-        val far = FarVideos(computers, { requirePlayableAsIs(it, hdrOfScreen(this)) }, ::asFile)
-        val store = LibraryStore.open(File(filesDir, "library"))
+        val copies = TemporaryCopies(File(cacheDir, "computers"))
+        val handOver = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) HandOver(::asFile) else null
+        val far = FarVideos(computers, copies, { requirePlayableAsIs(it, hdrOfScreen(this)) }, handOver)
+        val store = LibraryStore.open(File(filesDir, "library"), onLoan = copies)
         Clips(this, store, elsewhere = Elsewhere(this, far), onChange = ::announceClipChange)
     }
 

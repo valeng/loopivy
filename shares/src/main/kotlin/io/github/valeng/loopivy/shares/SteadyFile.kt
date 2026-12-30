@@ -1,7 +1,7 @@
 package io.github.valeng.loopivy.shares
 
 /** What a computer sends in one answer. A player asks for much less at once, and every question takes time. */
-private const val BLOCK_BYTES = 1_048_576
+internal const val BLOCK_BYTES: Int = 1_048_576
 
 /**
  * A video for a player, which gets every byte that it asks for, or a [ShareException]. When the connection was lost,
@@ -11,25 +11,18 @@ private const val BLOCK_BYTES = 1_048_576
 public class SteadyFile(private val open: () -> SharedFile) : SharedFile {
     private var file = open()
     override val sizeBytes: Long = file.sizeBytes
+    override val changedAtMillis: Long = file.changedAtMillis
     private val block = ByteArray(minOf(BLOCK_BYTES.toLong(), sizeBytes).toInt())
 
     /** Which part of the video is in [block]. */
     private var blockNumber = -1L
 
-    override fun read(position: Long, buffer: ByteArray, offset: Int, length: Int): Int {
-        if (position >= sizeBytes) return -1
-        val count = minOf(length.toLong(), sizeBytes - position).toInt()
-        var done = 0
-        while (done < count) {
-            val at = position + done
+    override fun read(position: Long, buffer: ByteArray, offset: Int, length: Int): Int =
+        readByBlock(position, length) { at, done, count ->
             if (at / BLOCK_BYTES != blockNumber) fetch(at / BLOCK_BYTES)
             val from = (at % BLOCK_BYTES).toInt()
-            val part = minOf(count - done, BLOCK_BYTES - from)
-            block.copyInto(buffer, offset + done, from, from + part)
-            done += part
+            block.copyInto(buffer, offset + done, from, from + count)
         }
-        return count
-    }
 
     private fun fetch(number: Long) {
         // Until it is complete, it is neither the old part nor the new one.
@@ -39,7 +32,9 @@ public class SteadyFile(private val open: () -> SharedFile) : SharedFile {
         } catch (e: ShareException) {
             if (e.problem != ShareProblem.NO_ANSWER) throw e
             file = open()
-            if (file.sizeBytes != sizeBytes) throw ShareException(ShareProblem.GONE, e)
+            if (file.sizeBytes != sizeBytes || file.changedAtMillis != changedAtMillis) {
+                throw ShareException(ShareProblem.GONE, e)
+            }
             fill(number * BLOCK_BYTES)
         }
         blockNumber = number
@@ -56,4 +51,21 @@ public class SteadyFile(private val open: () -> SharedFile) : SharedFile {
     }
 
     override fun close(): Unit = file.close()
+}
+
+/**
+ * Splits what a player asks for where a block ends. [readPart] gets the place in the video, how much is done already,
+ * and how much to read there. Returns what [SharedFile.read] does.
+ */
+internal inline fun SharedFile.readByBlock(position: Long, length: Int, readPart: (Long, Int, Int) -> Unit): Int {
+    if (position >= sizeBytes) return -1
+    val wanted = minOf(length.toLong(), sizeBytes - position).toInt()
+    var done = 0
+    while (done < wanted) {
+        val at = position + done
+        val count = minOf(wanted - done, BLOCK_BYTES - (at % BLOCK_BYTES).toInt())
+        readPart(at, done, count)
+        done += count
+    }
+    return wanted
 }

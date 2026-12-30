@@ -15,12 +15,19 @@ fun spotTextOf(clip: Clip): String? = when (val place = clip.place) {
     is Place.OnComputer -> stringResource(R.string.library_on_computer, place.address)
 }
 
-/** What helps. [isWaiting] when it is the wallpaper as soon as it is back. */
+/**
+ * What helps. [isWaiting] when it is the wallpaper as soon as it is back, and [isFetched] while the TV copies it
+ * because it cannot play it before that.
+ */
 @Composable
-fun awayTextOf(clip: Clip, isWaiting: Boolean): String {
+fun awayTextOf(clip: Clip, isWaiting: Boolean, isFetched: Boolean): String {
     val place = clip.place
     return if (place is Place.OnComputer) {
-        val text = if (isWaiting) R.string.library_computer_away_wallpaper else R.string.library_computer_away
+        val text = when {
+            isFetched -> R.string.library_computer_fetching
+            isWaiting -> R.string.library_computer_away_wallpaper
+            else -> R.string.library_computer_away
+        }
         stringResource(text, place.address)
     } else {
         stringResource(if (isWaiting) R.string.library_away_wallpaper else R.string.library_away)

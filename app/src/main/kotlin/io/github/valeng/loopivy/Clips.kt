@@ -215,7 +215,10 @@ fun Clips.clipAfter(event: Launcher.() -> Launcher): PlayingClip? = synchronized
 fun Clips.choose(clip: Clip) = change { choose(clip.id) }
 
 /** All of them or none. Ask the user first. This cannot be undone. */
-fun Clips.delete(doomed: List<Clip>) = change { delete(*doomed.map(Clip::id).toTypedArray()) }
+fun Clips.delete(doomed: List<Clip>) {
+    change { delete(*doomed.map(Clip::id).toTypedArray()) }
+    elsewhere.far?.tidy(library.farVideos)
+}
 
 /** Deletes [large], and [small] takes its place. Ask the user first. This cannot be undone. */
 fun Clips.replace(large: Clip, small: Clip) = change { replace(large.id, small.id) }

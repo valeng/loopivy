@@ -39,6 +39,7 @@ public class LibraryStore internal constructor(
     internal val now: () -> Long,
     private val totalBytes: () -> Long,
     write: (File, ByteArray) -> Unit,
+    private val onLoan: SpaceOnLoan = SpaceOnLoan.NONE,
 ) {
     private val clipsDirectory = File(directory, "clips")
     private val incomingDirectory = File(directory, "incoming")
@@ -47,7 +48,7 @@ public class LibraryStore internal constructor(
 
     public val waitingRoom: WaitingRoom = WaitingRoom(incomingDirectory)
 
-    public val room: FreeRoom = FreeRoom(waitingRoom, freeBytes)
+    public val room: FreeRoom = FreeRoom(waitingRoom, onLoan, freeBytes)
 
     @Volatile
     public var library: Library = read()
@@ -128,7 +129,8 @@ public class LibraryStore internal constructor(
     }
 
     /** Measured now, because other apps fill the TV too. */
-    public fun storage(): Storage = Storage(library.storedClips.sumOf(Clip::sizeBytes), freeBytes(), totalBytes())
+    public fun storage(): Storage =
+        Storage(library.storedClips.sumOf(Clip::sizeBytes), freeBytes() + onLoan.sizeBytes, totalBytes())
 
     @Synchronized
     private fun add(clip: Clip, incoming: File) {
@@ -160,7 +162,8 @@ public class LibraryStore internal constructor(
             freeBytes: () -> Long = directory::getUsableSpace,
             now: () -> Long = System::currentTimeMillis,
             totalBytes: () -> Long = directory::getTotalSpace,
-        ): LibraryStore = LibraryStore(directory, freeBytes, now, totalBytes, ::writeSynced)
+            onLoan: SpaceOnLoan = SpaceOnLoan.NONE,
+        ): LibraryStore = LibraryStore(directory, freeBytes, now, totalBytes, ::writeSynced, onLoan)
     }
 }
 

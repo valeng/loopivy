@@ -43,8 +43,8 @@ class FarReader(
  * Looks like a file for Projectivy, and Loopivy fetches what it reads. Each has a thread of its own, because a computer
  * can be slow.
  */
+@RequiresApi(Build.VERSION_CODES.O)
 fun Context.asFile(video: SharedFile, onLost: (IOException) -> Unit): ParcelFileDescriptor {
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) throw IOException("Needs Android 8")
     val thread = HandlerThread("far-video").apply { start() }
     val reader = FarReader(video, onLost, onEnd = thread::quitSafely)
     return try {

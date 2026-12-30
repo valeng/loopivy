@@ -11,7 +11,6 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -198,6 +197,27 @@ class LibraryStoreTest {
         assertThrows(NotEnoughSpaceException::class.java) {
             open(freeBytes = reserve + 2).create("Wave", ClipDraft(3) { error("must not start") }) {}
         }
+    }
+
+    @Test
+    fun `what is only on loan counts as free, and leaves when a clip needs its room`() {
+        val reserve = 100L * 1024 * 1024
+        val asked = mutableListOf<Long>()
+        val loan = object : SpaceOnLoan {
+            override val sizeBytes = 10L
+
+            override fun makeFree(bytes: Long) {
+                asked += bytes
+            }
+        }
+        val store = LibraryStore.open(directory, freeBytes = { reserve }, totalBytes = { 2 * reserve }, onLoan = loan)
+
+        assertEquals(10L, store.room.bytes)
+        assertEquals(reserve + 10, store.storage().freeBytes)
+        assertThrows(NotEnoughSpaceException::class.java) { store.import(source(ByteArray(11)), {}) {} }
+        assertEquals("nothing leaves in vain", emptyList<Long>(), asked)
+        store.import(source(ByteArray(10)), {}) {}
+        assertEquals(setOf(reserve + 10), asked.toSet())
     }
 
     @Test

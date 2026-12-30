@@ -79,6 +79,7 @@ internal class FakeNetwork(private val disk: TemporaryFolder) {
                 }
 
             override val sizeBytes = video.length()
+            override val changedAtMillis = File(disk.root, file.path).lastModified()
 
             override fun read(position: Long, buffer: ByteArray, offset: Int, length: Int): Int {
                 beforePart(file)

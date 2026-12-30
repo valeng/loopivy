@@ -113,25 +113,4 @@ class SteadyFileTest {
         }
         return all
     }
-
-    private class FarFile(
-        private val bytes: ByteArray,
-        private val atMost: Int = Int.MAX_VALUE,
-        override val sizeBytes: Long = bytes.size.toLong(),
-    ) : SharedFile {
-        val asked = mutableListOf<Long>()
-        var closed = 0
-
-        override fun read(position: Long, buffer: ByteArray, offset: Int, length: Int): Int {
-            asked += position
-            val count = minOf(length, atMost, bytes.size - position.toInt())
-            if (count <= 0) return -1
-            bytes.copyInto(buffer, offset, position.toInt(), position.toInt() + count)
-            return count
-        }
-
-        override fun close() {
-            closed++
-        }
-    }
 }
