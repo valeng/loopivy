@@ -408,7 +408,9 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
   - [x] The TV's half (2026-12-30, `f1b9db3`). What the user chooses on the phone becomes clips by itself, and what he
         takes back there leaves. The videos go into playlists like all others, play through Loopivy, and repeat from the
         temporary copy, so the phone's battery is spared. When the phone is away, a clip stored on the TV plays. The TV
-        looks for the phone by itself. Tested against a real phone server on the JVM, and not on a TV yet
+        looks for the phone by itself. Tested against a real phone server on the JVM. On the owner's TV (2026-12-30, debug
+        app, over ADB) all clips, pictures and the playlist are as before and nothing crashed. No phone could be linked yet,
+        and clips from a USB drive or a computer were not tried again there
   - [ ] Link them once, on the phone page: a card "Stream from this phone" gets the app, and hands it the key. "Forget
         this phone" on the TV and "Forget this TV" in the app undo it
   - [ ] Phone app: choose single videos and whole folders, see what became of each on the TV, share them in the background,

@@ -218,6 +218,8 @@ developer verification. For anything else pick the sensible default, say which, 
   Every write of the list goes through `LibraryFile`: it reads back what it wrote, keeps a second copy, and keeps the list
   of an older format before the first change in a new one. After a new format, `SafetyCopyTest` covers that one too.
 - Copy streams by default. Re-encode only when the user picks something that needs it.
+  One exception (owner, 2026-12-30): a video that he shares from the phone and that the TV cannot play gets a version that
+  plays without another press, if that is possible. The phone makes it and keeps it, and the original stays as it is.
 - The phone page runs only while its screen is open, on the local network, with a one-time code in
   the QR link. The code links the phone for good: the TV remembers one phone (as a hash) until another takes over, so it
   comes back without a code. Validate every upload's type and size.
@@ -227,6 +229,8 @@ developer verification. For anything else pick the sensible default, say which, 
 - Streaming from the phone is off until set up. The TV notices by itself when the paired phone joins or leaves the
   network. `getWallpapers()` never waits for the phone: it reads a stored "phone is here" state, and without the phone it
   returns a clip stored on the TV. Home network only, paired phone only, read-only, and only the loops the user chose.
+  The phone app may use, besides what the owner approved on 2026-12-24, `WAKE_LOCK`, `CHANGE_WIFI_MULTICAST_STATE` and
+  `RECEIVE_BOOT_COMPLETED` (owner, 2026-12-30).
   The temporary copy has a size limit and never pushes out a library clip.
 - A fix for one TV must not change playback on others: make it conditional on what the device reports. List tested
   devices, and who tested them, in `docs/DEVICES.md`. Before 1.0, get at least one report each from an Android TV or
