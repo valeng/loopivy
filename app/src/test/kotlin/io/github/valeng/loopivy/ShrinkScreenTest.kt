@@ -63,6 +63,8 @@ class ShrinkScreenTest {
         open()
         row("Beach").assertIsFocused().press(Key.DirectionCenter)
         compose.waitForText(R.string.shrink_open)
+        val lowest = compose.text(R.string.storage_leave).assertIsDisplayed().getBoundsInRoot()
+        assertTrue("four buttons: $lowest", lowest.bottom <= 513.dp)
         row("Beach").press(Key.DirectionRight)
         focusedAfter(Key.DirectionDown, R.string.shrink_open).press(Key.DirectionCenter)
 
@@ -130,7 +132,7 @@ class ShrinkScreenTest {
         compose.onNodeWithText(size(1)).assertIsDisplayed()
         assertEquals(listOf("Beach", "Rain", "Beach (small)"), names())
         back()
-        compose.waitForText(R.string.storage_title)
+        compose.waitForText(R.string.manage_title)
         assertEquals(3, clips.library.clips.size)
     }
 
@@ -143,7 +145,7 @@ class ShrinkScreenTest {
 
         compose.waitUntil(5_000) { names() == listOf("Beach", "Rain") }
         assertEquals(1L * MB, clips.library.chosenClip?.sizeBytes)
-        compose.waitForText(R.string.storage_title)
+        compose.waitForText(R.string.manage_title)
         row("Rain").assertIsDisplayed()
     }
 
@@ -173,7 +175,7 @@ class ShrinkScreenTest {
         back()
         compose.waitForText(R.string.shrink_stop_question)
         compose.press(R.string.shrink_stop_confirm)
-        compose.waitForText(R.string.storage_title)
+        compose.waitForText(R.string.manage_title)
         making.steps.release(STEPS)
         compose.waitUntil(5_000) { making.ended }
         assertEquals(listOf("Beach", "Rain"), names())
@@ -200,7 +202,7 @@ class ShrinkScreenTest {
         val reason = string(R.string.shrink_failed, "DECODER")
         compose.waitUntil(5_000) { compose.onNodeWithText(reason).isDisplayed() }
         compose.text(R.string.shrink_back).assertIsFocused().press(Key.DirectionCenter)
-        compose.waitForText(R.string.storage_title)
+        compose.waitForText(R.string.manage_title)
         assertEquals(listOf("Beach", "Rain"), names())
     }
 
@@ -217,7 +219,7 @@ class ShrinkScreenTest {
             clips.add(ClipSource(name, size.toLong() * MB, ByteArray(size * MB).inputStream())) {}
         }
         scenario = ActivityScenario.launch(MainActivity::class.java)
-        scenario.onActivity { it.setContent { StorageScreen(clips, roomFor, onLeave = {}) } }
+        scenario.onActivity { it.setContent { ManageScreen(clips, roomFor, onLeave = {}) } }
         compose.waitForIdle()
     }
 

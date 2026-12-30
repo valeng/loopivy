@@ -55,7 +55,8 @@ class LibraryWays(
     val toNetwork: () -> Unit,
     val toPlaylists: () -> Unit,
     val toSchedules: () -> Unit,
-    val toStorage: () -> Unit,
+    /** Opens on this clip. */
+    val toManage: (Clip) -> Unit,
     val toSetup: () -> Unit,
     val toUpdate: () -> Unit,
 )
@@ -110,7 +111,6 @@ private fun ClipsOnScreen(
     val changes = rememberLibraryChanges()
     val addButton = remember { FocusRequester() }
     val pictures = rememberClipPictures(clips, shown)
-    var asking by remember { mutableStateOf(false) }
 
     Box(Modifier.fillMaxSize().background(Look.Night)) {
         Backdrop(pictures.largest(shown), Shades[clipRows(clips.library.clips.size) - 1])
@@ -133,20 +133,9 @@ private fun ClipsOnScreen(
                 AddButton(ways, Modifier.focusRequester(addButton))
                 TvButton(stringResource(R.string.playlists_title), onClick = ways.toPlaylists)
                 TvButton(stringResource(R.string.schedules_title), onClick = ways.toSchedules)
-                TvButton(stringResource(R.string.library_delete)) { asking = true }
-                TvButton(stringResource(R.string.storage_title), onClick = ways.toStorage)
+                TvButton(stringResource(R.string.manage_title)) { ways.toManage(shown) }
                 TvButton(stringResource(R.string.library_setup), onClick = ways.toSetup)
                 TvButton(stringResource(R.string.library_update), onClick = ways.toUpdate)
-            }
-        }
-    }
-    if (asking) {
-        ConfirmDialog(questionAbout(listOf(shown), clips), pictures.small(shown)) { confirmed ->
-            asking = false
-            if (confirmed) {
-                // Another clip takes the place of this one, and the next OK should not be about that.
-                addButton.requestFocus()
-                changes.save { clips.delete(listOf(shown)) }
             }
         }
     }

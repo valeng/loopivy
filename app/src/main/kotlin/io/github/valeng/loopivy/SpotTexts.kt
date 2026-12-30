@@ -17,6 +17,15 @@ fun spotTextOf(clip: Clip): String? = when (val place = clip.place) {
     is Place.OnPhone -> stringResource(R.string.library_on_phone)
 }
 
+/** The same in a word or two, for a list with little room. */
+@Composable
+fun shortSpotOf(clip: Clip): String? = when (val place = clip.place) {
+    null -> null
+    is Place.OnDrive -> stringResource(R.string.manage_on_drive)
+    is Place.OnComputer -> place.address
+    is Place.OnPhone -> stringResource(R.string.manage_on_phone)
+}
+
 /**
  * What helps. [isWaiting] when it is the wallpaper as soon as it is back, and [isFetched] while the TV copies it
  * because it cannot play it before that.

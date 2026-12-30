@@ -138,17 +138,27 @@
         <item quantity="other">Delete %1$d clips?</item>
     </plurals>
     <string name="delete_several_detail">This frees %1$s. They are removed from this TV. This cannot be undone.</string>
-    <string name="delete_several_detail_playing">Your wallpaper is one of them, so another clip takes its place, if there is one. This frees %1$s. They are removed from this TV. This cannot be undone.</string>
+    <string name="delete_several_mixed">This frees %1$s. The videos on this TV are deleted, which cannot be undone. The others stay on the USB drive, the computer or the phone.</string>
+    <string name="delete_several_elsewhere">They leave your clips. Their videos stay on the USB drive, the computer or the phone.</string>
+    <string name="delete_several_own">Loopivy also deletes the versions that it made on the USB drive, which cannot be undone.</string>
+    <string name="delete_several_wallpaper">Your wallpaper is one of them, so another clip takes its place, if there is one.</string>
     <string name="delete_several_keep">Keep them</string>
 
-    <string name="storage_title">Storage</string>
+    <string name="manage_title">Manage</string>
     <string name="storage_almost_full">Storage is almost full: %1$s free</string>
     <string name="storage_clips">Your clips %1$s</string>
     <string name="storage_other">Everything else %1$s</string>
     <string name="storage_free">Free %1$s</string>
     <!-- One button. It says the order that it changes to. The biggest clip is first at the start. -->
-    <string name="storage_by_name">Order by name</string>
-    <string name="storage_by_size">Order by size</string>
+    <string name="manage_by_name">Order by name</string>
+    <string name="manage_by_place">Order by place</string>
+    <string name="manage_by_size">Order by size</string>
+    <!-- Next to the name of a clip whose video is not on the TV. -->
+    <string name="manage_on_drive">USB drive</string>
+    <string name="manage_on_phone">Your phone</string>
+    <string name="manage_choose_all">Choose all</string>
+    <string name="manage_choose_none">Choose none</string>
+    <string name="manage_frees_nothing">Their videos stay where they are. Press OK on a clip to choose it or leave it.</string>
     <string name="storage_choose">Choose what to delete</string>
     <string name="storage_choose_hint">Press OK on a clip to choose it or leave it. A big clip can often be made smaller instead. You are asked before anything is deleted.</string>
     <plurals name="storage_chosen">

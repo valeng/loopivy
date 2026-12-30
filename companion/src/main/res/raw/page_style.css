@@ -99,7 +99,7 @@ progress::-moz-progress-bar { background: none; }
 progress::-webkit-progress-bar { background: none; }
 progress::-webkit-progress-value { background: none; }
 
-/* How full the TV is, in the colours of its Storage screen. */
+/* How full the TV is, in the colours of its “Manage” screen. */
 #bar { display: flex; gap: 0.25rem; height: 0.875rem; }
 #bar div { flex-basis: 0; border-radius: 0.25rem; }
 #storage { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-bottom: 1.25rem; font-variant-numeric: tabular-nums; }

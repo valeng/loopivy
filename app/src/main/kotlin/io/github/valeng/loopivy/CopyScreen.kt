@@ -102,7 +102,7 @@ private fun CopyOnScreen(
     onRescue: (Rescue) -> Unit,
 ) = TvScreen(stringResource(title), Modifier.keepScreenOn()) {
     val leave = rememberLeaving(transfer is Transfer.Moving, stopQuestion(transfer), onLeave)
-    val roomFor = transfer.roomNeeded().takeIf { clips.library.clips.isNotEmpty() }
+    val roomFor = transfer.roomNeeded().takeIf { clips.library.storedClips.isNotEmpty() }
     val onDrive = copy.rescue
     TransferStatus(transfer)
     TransferButtons(

@@ -1,5 +1,6 @@
 package io.github.valeng.loopivy
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,20 +26,53 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import io.github.valeng.loopivy.core.Clip
+import io.github.valeng.loopivy.core.Place
 import io.github.valeng.loopivy.core.Storage
 
 /** For both texts, so that the bar next to it stays as it is. */
 private val OrderWidth = 176.dp
 
-/** What each clip takes, and what to delete or make smaller. */
+/** By what the clips are in order. Each button leads to the next one. */
+private enum class Order(@StringRes val button: Int) {
+    SIZE(R.string.manage_by_size),
+    NAME(R.string.manage_by_name),
+    PLACE(R.string.manage_by_place),
+}
+
+private val ByName = compareBy(String.CASE_INSENSITIVE_ORDER, Clip::name)
+
+/** What takes storage on the TV comes first, the biggest at the top. */
+private val BySize = compareBy<Clip>({ it.place != null }, { -it.sizeBytes })
+
+private val ByPlace = compareBy<Clip> {
+    when (it.place) {
+        null -> 0
+        is Place.OnDrive -> 1
+        is Place.OnComputer -> 2
+        is Place.OnPhone -> 3
+    }
+}.then(ByName)
+
+private fun List<Clip>.inOrder(order: Order) = sortedWith(
+    when (order) {
+        Order.SIZE -> BySize
+        Order.NAME -> ByName
+        Order.PLACE -> ByPlace
+    },
+)
+
+/**
+ * All clips, where they are and what each takes: to delete one or several, or to make one smaller. Opens on [start].
+ * When something did not fit, only with what makes room for it.
+ */
 @Composable
-fun StorageScreen(clips: Clips, roomFor: RoomFor?, onLeave: () -> Unit) {
+fun ManageScreen(clips: Clips, roomFor: RoomFor?, start: String? = null, onLeave: () -> Unit) {
     val changes = rememberLibraryChanges()
-    val byName = rememberSaveable { mutableStateOf(false) }
+    val order = rememberSaveable { mutableStateOf(Order.SIZE) }
     var shrinking by remember { mutableStateOf<Smaller?>(null) }
     val now = shrinking
     if (now == null) {
-        ClipsToDelete(clips, roomFor, changes, byName, onShrink = { shrinking = it }, onLeave)
+        ClipsToManage(clips, roomFor, start, changes, order, onShrink = { shrinking = it }, onLeave)
     } else {
         ShrinkScreen(clips, now.clip, now.shrink) { small ->
             shrinking = null
@@ -49,44 +83,36 @@ fun StorageScreen(clips: Clips, roomFor: RoomFor?, onLeave: () -> Unit) {
 
 /** Nothing is chosen for the user, and nothing goes without a question. */
 @Composable
-private fun ClipsToDelete(
+private fun ClipsToManage(
     clips: Clips,
     roomFor: RoomFor?,
+    start: String?,
     changes: LibraryChanges,
-    byName: MutableState<Boolean>,
+    order: MutableState<Order>,
     onShrink: (Smaller) -> Unit,
     onLeave: () -> Unit,
-) = TvScreen(stringResource(R.string.storage_title)) {
+) = TvScreen(stringResource(R.string.manage_title)) {
     val library = clips.library
     val pictures = rememberClipPictures(clips)
     val leaveButton = remember { FocusRequester() }
     var ticked by remember { mutableStateOf(emptySet<String>()) }
     var asking by remember { mutableStateOf(false) }
-    // A clip that stays on a drive takes nothing here. It goes with "Delete" under the clips.
-    val stored = library.storedClips
-    val doomed = stored.filter { it.id in ticked }
+    // Only a clip that is stored here makes room when it goes.
+    val listed = if (roomFor == null) library.clips else library.storedClips
+    val doomed = listed.filter { it.id in ticked }
     val storage = rememberStorage(clips)
 
-    StorageAndOrder(storage, byName, hasOrder = stored.size > 1)
+    StorageAndOrder(storage, order, listed)
     Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-        ClipsInOrder(clips, pictures, byName.value, ticked, Modifier.weight(1f)) { clip ->
+        ClipsInOrder(clips, listed, start, pictures, order.value, ticked, Modifier.weight(1f)) { clip ->
             ticked = if (clip.id in ticked) ticked - clip.id else ticked + clip.id
         }
-        Column(Modifier.width(PanelWidth), Arrangement.spacedBy(22.dp)) {
-            if (changes.failed) {
-                Advice(null, stringResource(R.string.library_save_failed))
-            } else {
-                AdviceOn(storage, roomFor, doomed, isEmpty = stored.isEmpty())
-            }
-            val missing = roomFor?.let { storage.missingFor(it.neededBytes) }
-            val smaller = rememberSmaller(clips, doomed.singleOrNull(), helps = (missing ?: 0) <= storage.clipsBytes)
-            val ways = PanelWays({ asking = true }, smaller?.let { { onShrink(it) } }, onLeave)
-            PanelButtons(doomed.size, leaveButton, leaveText(missing), ways)
-        }
+        val tickAll = { ticked = if (doomed.size == listed.size) emptySet() else listed.map(Clip::id).toSet() }
+        val ways = PanelWays({ asking = true }, onShrink, tickAll, onLeave)
+        ManagePanel(clips, changes.failed, roomFor, storage, listed, doomed, leaveButton, ways)
     }
     if (asking) {
-        val picture = doomed.singleOrNull()?.let(pictures::small)
-        ConfirmDialog(questionAbout(doomed, clips), picture) { confirmed ->
+        AskAbout(doomed, clips, pictures) { confirmed ->
             asking = false
             if (confirmed) {
                 // The button to delete goes away with the clips.
@@ -96,6 +122,10 @@ private fun ClipsToDelete(
         }
     }
 }
+
+@Composable
+private fun AskAbout(doomed: List<Clip>, clips: Clips, pictures: ClipPictures, onAnswer: (Boolean) -> Unit) =
+    ConfirmDialog(questionAbout(doomed, clips), doomed.singleOrNull()?.let(pictures::small), onAnswer)
 
 /** Measured again after every change, and when the user comes back from deleting other apps. */
 @Composable
@@ -109,12 +139,13 @@ fun rememberStorage(clips: Clips): Storage {
 }
 
 @Composable
-private fun StorageAndOrder(storage: Storage, byName: MutableState<Boolean>, hasOrder: Boolean) =
+private fun StorageAndOrder(storage: Storage, order: MutableState<Order>, listed: List<Clip>) =
     Row(horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.CenterVertically) {
         StorageBar(storage, Modifier.weight(1f))
-        if (hasOrder) {
-            val other = if (byName.value) R.string.storage_by_size else R.string.storage_by_name
-            WideTvButton(stringResource(other), Modifier.width(OrderWidth)) { byName.value = !byName.value }
+        if (listed.size > 1) {
+            val orders = Order.entries.filter { it != Order.PLACE || listed.any { clip -> clip.place != null } }
+            val next = orders[(orders.indexOf(order.value) + 1) % orders.size]
+            WideTvButton(stringResource(next.button), Modifier.width(OrderWidth)) { order.value = next }
         }
     }
 
@@ -137,27 +168,22 @@ private fun StorageBar(storage: Storage, modifier: Modifier) {
     }
 }
 
-/** By name, or the biggest first. */
 @Composable
 private fun ClipsInOrder(
     clips: Clips,
+    listed: List<Clip>,
+    start: String?,
     pictures: ClipPictures,
-    byName: Boolean,
+    order: Order,
     ticked: Set<String>,
     modifier: Modifier,
     onTick: (Clip) -> Unit,
 ) {
-    val library = clips.library
-    val inOrder = remember(library.clips, byName) {
-        if (byName) {
-            library.storedClips.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, Clip::name))
-        } else {
-            library.storedClips.sortedByDescending(Clip::sizeBytes)
-        }
-    }
-    TvList(inOrder, Clip::id, modifier, order = byName) { clip, place ->
+    val inOrder = remember(listed, order) { listed.inOrder(order) }
+    val first = inOrder.find { it.id == start } ?: inOrder.firstOrNull()
+    TvList(inOrder, Clip::id, modifier, first, order) { clip, place ->
         val mark = if (clip.id in ticked) ClipMark.Ticked else null
-        val sign = if (clip.id in library.wallpaperIds) stringResource(R.string.library_wallpaper) else null
-        ClipToMark(clip, pictures.small(clip), sign, mark, place) { onTick(clip) }
+        val sign = if (clip.id in clips.library.wallpaperIds) stringResource(R.string.library_wallpaper) else null
+        ClipToMark(clip, pictures.small(clip), sign, mark, place, shortSpotOf(clip)) { onTick(clip) }
     }
 }

@@ -101,7 +101,7 @@ private fun PageOnPhone(
                 CodeToScan(open, code, phone, clips.rescues.waiting, ways.toClips, onRescue)
             }
             else -> {
-                val makeRoom = ways.toStorage.takeIf { clips.library.clips.isNotEmpty() }
+                val makeRoom = ways.toStorage.takeIf { clips.library.storedClips.isNotEmpty() }
                 Connected(open, clips.rescues.waiting, ways, makeRoom, onRescue)
             }
         }

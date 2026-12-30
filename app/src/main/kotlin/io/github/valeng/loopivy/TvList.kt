@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
@@ -80,7 +81,7 @@ sealed interface ClipMark {
     data class Place(val number: Int) : ClipMark
 }
 
-/** [sign] says what the clip does now, if anything. */
+/** [sign] says what the clip does now, if anything, and [spot] where its video is when it is not on the TV. */
 @Composable
 fun ClipToMark(
     clip: Clip,
@@ -88,8 +89,20 @@ fun ClipToMark(
     sign: String?,
     mark: ClipMark?,
     modifier: Modifier,
+    spot: String? = null,
     onClick: () -> Unit,
-) = RowToMark(clip.name, picture, mark, modifier, sign, { Text(shortSize(clip.sizeBytes), style = Look.Item) }, onClick)
+) = RowToMark(
+    name = clip.name,
+    picture = picture,
+    mark = mark,
+    modifier = modifier,
+    signs = {
+        if (sign != null) ColorSign(Look.Mint, sign, Look.Mint)
+        if (spot != null) Text(spot, style = Look.Hint, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
+    },
+    end = { Text(shortSize(clip.sizeBytes), style = Look.Item) },
+    onClick = onClick,
+)
 
 @Composable
 fun RowToMark(
@@ -97,14 +110,14 @@ fun RowToMark(
     picture: ImageBitmap?,
     mark: ClipMark?,
     modifier: Modifier,
-    sign: String? = null,
+    signs: @Composable () -> Unit = {},
     end: @Composable () -> Unit = {},
     onClick: () -> Unit,
 ) = TvRow(modifier.semantics { toggleableState = ToggleableState(mark != null) }, onClick, startSpace = 8.dp) {
     ClipPicture(picture, Modifier.size(width = 96.dp, height = 54.dp))
     Column(Modifier.weight(1f)) {
         Text(name, style = Look.Item, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
-        if (sign != null) ColorSign(Look.Mint, sign, Look.Mint)
+        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) { signs() }
     }
     end()
     MarkBox(mark)

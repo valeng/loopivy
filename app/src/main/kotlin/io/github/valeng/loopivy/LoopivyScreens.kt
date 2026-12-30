@@ -17,6 +17,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import io.github.valeng.loopivy.companion.PhoneState
 import io.github.valeng.loopivy.companion.homeNetworkAddress
+import io.github.valeng.loopivy.core.Clip
 import io.github.valeng.loopivy.core.LibraryUnreadableException
 import io.github.valeng.loopivy.core.LibraryUnreadableException.Reason
 import io.github.valeng.loopivy.core.SetupStep
@@ -35,6 +36,7 @@ private class Route(
     screen: MutableState<Screen>,
     storageFrom: MutableState<Screen>,
     roomFor: MutableState<RoomFor?>,
+    managed: MutableState<String?>,
     val drivePlace: MutableState<DrivePlace>,
     val networkPlace: NetworkPlace,
 ) {
@@ -42,9 +44,18 @@ private class Route(
     private var storageFrom by storageFrom
     var roomFor by roomFor
         private set
+    var managed by managed
+        private set
 
-    fun openStorage(clip: RoomFor?) {
+    /** To make room for a clip that did not fit. */
+    fun openStorage(clip: RoomFor) = manage(clip, null)
+
+    /** Opens on [clip]. */
+    fun openManage(clip: Clip) = manage(null, clip.id)
+
+    private fun manage(clip: RoomFor?, start: String?) {
         roomFor = clip
+        managed = start
         storageFrom = screen
         screen = Screen.STORAGE
     }
@@ -59,10 +70,11 @@ private fun rememberRoute(start: Screen): Route {
     val screen = rememberSaveable { mutableStateOf(start) }
     val storageFrom = rememberSaveable { mutableStateOf(Screen.LIBRARY) }
     val roomFor = rememberSaveable { mutableStateOf<RoomFor?>(null) }
+    val managed = rememberSaveable { mutableStateOf<String?>(null) }
     val drivePlace = rememberSaveable { mutableStateOf(DrivePlace()) }
     val computer = rememberSaveable { mutableStateOf(ChosenComputer()) }
     val sharedPlace = rememberSaveable { mutableStateOf(DrivePlace()) }
-    return remember { Route(screen, storageFrom, roomFor, drivePlace, NetworkPlace(computer, sharedPlace)) }
+    return remember { Route(screen, storageFrom, roomFor, managed, drivePlace, NetworkPlace(computer, sharedPlace)) }
 }
 
 /** Which screen shows, and where Back leads. The library is home once the setup has been seen. */
@@ -143,7 +155,7 @@ private fun ClipsScreens(
         Screen.NETWORK -> ComputerGate {
             NetworkScreen(clips, computers, route.networkPlace, FolderWays(route::goBack, route::openStorage))
         }
-        Screen.STORAGE -> StorageScreen(clips, route.roomFor, route::goBack)
+        Screen.STORAGE -> ManageScreen(clips, route.roomFor, route.managed, route::goBack)
         Screen.PLAYLISTS -> PlaylistsScreen(clips, route::goBack)
         Screen.SCHEDULES -> SchedulesScreen(clips, route::goBack)
         else -> LibraryScreen(
@@ -156,7 +168,7 @@ private fun ClipsScreens(
                 toNetwork = { route.screen = Screen.NETWORK },
                 toPlaylists = { route.screen = Screen.PLAYLISTS },
                 toSchedules = { route.screen = Screen.SCHEDULES },
-                toStorage = { route.openStorage(null) },
+                toManage = route::openManage,
                 toSetup = { route.screen = Screen.SETUP },
                 toUpdate = toUpdate,
             ),

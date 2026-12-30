@@ -33,11 +33,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   phone” on the TV, and “Forget this TV” in the app, end the link. Your clips stay then, and wait.
 
 ### Changed
+- “Manage” takes the place of “Storage” and “Delete”. It shows all your clips, also those that play from a USB drive, a
+  computer or the phone, with where each one is and what it takes. Choose one, several or all to delete, or make a big one
+  smaller. It opens on the clip that you were on.
 - The pictures of your clips are there at once when you come back from another screen. Until now the TV made all of them
   again each time.
 - The list of clips has a new format, 6. With the first change, Loopivy keeps the list as the old version left it.
 
 ### Fixed
+- A clip in any row can be deleted. Until now the button could only be reached from the last row.
 - When you delete your wallpaper, another clip takes its place. Until now nothing was chosen then, and Projectivy could
   show black.
 - “Your clips” always opens with your wallpaper in sight. One further down, most of all in the last row, could be out of

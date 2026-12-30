@@ -31,6 +31,7 @@ import androidx.compose.ui.test.requestFocus
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.valeng.loopivy.core.Clip
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.media.PictureSize
 import io.github.valeng.loopivy.provider.PROJECTIVY_PACKAGE
@@ -116,8 +117,11 @@ internal fun Clips.addAll(vararg names: String) =
     names.forEach { add(ClipSource(it, 1, byteArrayOf(1).inputStream())) {} }
 
 /** Buttons that lead nowhere, unless the test wants to know about them. */
-internal fun libraryWays(toPlaylists: () -> Unit = {}, toSchedules: () -> Unit = {}) =
-    LibraryWays({}, {}, {}, toPlaylists, toSchedules, {}, {}, {})
+internal fun libraryWays(
+    toPlaylists: () -> Unit = {},
+    toSchedules: () -> Unit = {},
+    toManage: (Clip) -> Unit = {},
+) = LibraryWays({}, {}, {}, toPlaylists, toSchedules, toManage, {}, {})
 
 /** Opens the app with only this screen. */
 internal fun ComposeTestRule.show(screen: @Composable () -> Unit): ActivityScenario<MainActivity> =

@@ -44,7 +44,9 @@ private fun succeeds(change: () -> Unit): Boolean = try {
 @Composable
 fun questionAbout(doomed: List<Clip>, clips: Clips): Question {
     val withWallpaper = clips.library.losesWallpaperWithout(doomed.map(Clip::id).toSet())
-    val one = doomed.singleOrNull() ?: return questionAboutSeveral(doomed, withWallpaper)
+    val elsewhere = clips.elsewhere
+    val withOwn = doomed.any { it.place in elsewhere.own && it.id !in elsewhere.away }
+    val one = doomed.singleOrNull() ?: return questionAboutSeveral(doomed, withWallpaper, withOwn)
     return Question(
         text = stringResource(R.string.delete_question, one.name),
         detail = listOfNotNull(R.string.delete_wallpaper.takeIf { withWallpaper }, clips.detailAbout(one))
@@ -64,12 +66,24 @@ private fun Clips.detailAbout(clip: Clip) = when (clip.place) {
 }
 
 @Composable
-private fun questionAboutSeveral(doomed: List<Clip>, withWallpaper: Boolean) = Question(
+private fun questionAboutSeveral(doomed: List<Clip>, withWallpaper: Boolean, withOwn: Boolean) = Question(
     text = pluralStringResource(R.plurals.delete_several_question, doomed.size, doomed.size),
-    detail = stringResource(
-        if (withWallpaper) R.string.delete_several_detail_playing else R.string.delete_several_detail,
-        shortSize(doomed.sumOf(Clip::sizeBytes)),
-    ),
+    detail = listOfNotNull(
+        stringResource(R.string.delete_several_wallpaper).takeIf { withWallpaper },
+        textAbout(doomed),
+        stringResource(R.string.delete_several_own).takeIf { withOwn },
+    ).joinToString(" "),
     keep = stringResource(R.string.delete_several_keep),
     confirm = stringResource(R.string.library_delete),
 )
+
+/** What becomes of the videos themselves. */
+@Composable
+private fun textAbout(doomed: List<Clip>): String {
+    val freed = shortSize(doomed.freedBytes)
+    return when (doomed.count { it.place == null }) {
+        doomed.size -> stringResource(R.string.delete_several_detail, freed)
+        0 -> stringResource(R.string.delete_several_elsewhere)
+        else -> stringResource(R.string.delete_several_mixed, freed)
+    }
+}

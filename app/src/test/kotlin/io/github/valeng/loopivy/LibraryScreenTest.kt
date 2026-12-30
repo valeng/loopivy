@@ -4,15 +4,19 @@ import android.view.View.MeasureSpec
 import android.view.ViewGroup.LayoutParams
 import androidx.activity.ComponentDialog
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocused
-import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
@@ -120,7 +124,7 @@ class LibraryScreenTest {
         askToDelete("Lake")
         compose.text(R.string.delete_detail_drive).assertIsDisplayed()
 
-        ShadowDialog.getLatestDialog().run { (this as ComponentDialog).onBackPressedDispatcher.onBackPressed() }
+        leaveQuestion()
         clips.choose(clips.library.clips.first())
         askToDelete("Lake")
         compose.onNodeWithText(aboutWallpaper(R.string.delete_detail_drive)).assertIsDisplayed()
@@ -136,9 +140,10 @@ class LibraryScreenTest {
         askToDelete("Lake")
         compose.text(R.string.delete_detail_own).assertIsDisplayed()
 
-        ShadowDialog.getLatestDialog().run { (this as ComponentDialog).onBackPressedDispatcher.onBackPressed() }
+        leaveQuestion()
         drives = Drives(emptyList())
         clips.look()
+        tile("Lake").requestFocus()
         compose.waitForText(R.string.library_away)
         askToDelete("Lake")
         compose.text(R.string.delete_detail_own_away).assertIsDisplayed()
@@ -153,8 +158,9 @@ class LibraryScreenTest {
         askToDelete("Lake")
         compose.onNodeWithText(aboutWallpaper(R.string.delete_detail_computer)).assertIsDisplayed()
 
-        ShadowDialog.getLatestDialog().run { (this as ComponentDialog).onBackPressedDispatcher.onBackPressed() }
+        leaveQuestion()
         clips.choose(clips.library.clips.last())
+        tile("Lake").requestFocus()
         compose.waitForText(R.string.library_computer_away, NAS)
         askToDelete("Lake")
         compose.text(R.string.delete_detail_computer).assertIsDisplayed()
@@ -245,10 +251,10 @@ class LibraryScreenTest {
         compose.text(R.string.library_add_clip).assertIsFocused().performKeyInput { pressKey(Key.DirectionRight) }
         compose.text(R.string.playlists_title).assertIsFocused().performKeyInput { pressKey(Key.DirectionRight) }
         compose.text(R.string.schedules_title).assertIsFocused().performKeyInput { pressKey(Key.DirectionRight) }
-        compose.text(R.string.library_delete).assertIsFocused()
+        compose.text(R.string.manage_title).assertIsFocused()
         compose.onNodeWithText("City").assertIsDisplayed()
 
-        compose.text(R.string.library_delete).performKeyInput { pressKey(Key.DirectionUp) }
+        compose.text(R.string.manage_title).performKeyInput { pressKey(Key.DirectionUp) }
         tile("City").assertIsFocused()
     }
 
@@ -258,7 +264,7 @@ class LibraryScreenTest {
         askToDelete("Forest")
         compose.text(R.string.delete_question, "Forest").assertIsDisplayed()
         compose.text(R.string.delete_keep).assertIsFocused()
-        compose.press(R.string.delete_keep)
+        leaveQuestion()
         compose.text(R.string.delete_question, "Forest").assertDoesNotExist()
         assertEquals(2, clips.library.clips.size)
 
@@ -266,25 +272,24 @@ class LibraryScreenTest {
         sayYes()
 
         compose.waitUntil(5_000) { clips.library.clips.size == 1 }
+        compose.text(R.string.storage_leave).assertIsFocused().performKeyInput { pressKey(Key.DirectionCenter) }
         tile("Forest").assertDoesNotExist()
-        compose.onNodeWithText("Sea").assertIsDisplayed()
-        compose.text(R.string.library_add_clip).assertIsFocused()
+        tile("Sea").assertIsFocused()
     }
 
-    /** The wallpaper fills the screen then, but its place among the clips is out of sight. */
+    /** The button under the clips could only be reached from the last row (the owner, 2026-12-31). */
     @Test
-    fun `after a clip further down is deleted, up leads to a clip in sight`() {
-        open((1..30).map { "Clip $it" })
-        compose.press(Key.DirectionRight)
-        repeat(5) { compose.press(Key.DirectionDown) }
-        tile("Clip 27").assertIsFocused()
-        askToDelete("Clip 27")
+    fun `a clip in the middle rows can be deleted too`() {
+        open((1..20).map { "Clip $it" })
+        openManage("Clip 8")
+        repeat(10) { compose.press(Key.DirectionUp) }
+        compose.onNodeWithText("Clip 8").assertIsFocused()
+        deleteFocused()
+        compose.text(R.string.delete_question, "Clip 8").assertIsDisplayed()
         sayYes()
-        compose.waitUntil(5_000) { clips.library.clips.size == 29 }
 
-        compose.press(Key.DirectionUp)
-        val place = compose.onNode(isFocused()).assertIsDisplayed().getUnclippedBoundsInRoot()
-        assertTrue("$place", place.bottom < placeOfButtons() && place.top > 200.dp)
+        compose.waitUntil(5_000) { clips.library.clips.none { it.name == "Clip 8" } }
+        assertEquals(19, clips.library.clips.size)
     }
 
     @Test
@@ -334,8 +339,9 @@ class LibraryScreenTest {
         askToDelete("Sea")
         sayYes()
 
+        compose.waitForText(R.string.storage_empty)
+        compose.press(R.string.storage_leave)
         compose.waitForText(R.string.library_empty)
-        compose.text(R.string.library_delete).assertDoesNotExist()
         compose.text(R.string.library_add).assertIsFocused()
     }
 
@@ -384,8 +390,8 @@ class LibraryScreenTest {
     fun `every button is in one row, with all of its text, inside the overscan margin`() {
         open()
         val buttons = listOf(
-            R.string.library_add_clip, R.string.playlists_title, R.string.schedules_title, R.string.library_delete,
-            R.string.storage_title, R.string.library_setup, R.string.library_update,
+            R.string.library_add_clip, R.string.playlists_title, R.string.schedules_title,
+            R.string.manage_title, R.string.library_setup, R.string.library_update,
         ).map { compose.text(it).assertIsDisplayed() }
 
         val places = buttons.map { it.getUnclippedBoundsInRoot() }
@@ -398,7 +404,7 @@ class LibraryScreenTest {
     /** Android has a setting for it, and the font of some TVs is wider. */
     @Test
     fun `with larger text, the row of buttons moves along with the remote`() {
-        RuntimeEnvironment.setFontScale(1.3f)
+        RuntimeEnvironment.setFontScale(1.5f)
         open()
         tile("Sea").performKeyInput { pressKey(Key.DirectionDown) }
         val oneLine = compose.text(R.string.library_add_clip).assertIsFocused().getUnclippedBoundsInRoot().height
@@ -434,8 +440,20 @@ class LibraryScreenTest {
     }
 
     private fun show() {
-        scenario.onActivity { it.setContent { LibraryScreen(clips, "1.2.3", libraryWays()) } }
+        scenario.onActivity { it.setContent { LibraryAndManage() } }
         compose.waitForIdle()
+    }
+
+    /** The two screens together, as the user goes from one to the other. */
+    @Composable
+    private fun LibraryAndManage() {
+        var managed by remember { mutableStateOf<Clip?>(null) }
+        val clip = managed
+        if (clip == null) {
+            LibraryScreen(clips, "1.2.3", libraryWays(toManage = { managed = it }))
+        } else {
+            ManageScreen(clips, roomFor = null, start = clip.id) { managed = null }
+        }
     }
 
     private fun placeOfButtons() = compose.text(R.string.library_add_clip).getUnclippedBoundsInRoot().top
@@ -446,18 +464,38 @@ class LibraryScreenTest {
 
     private fun tile(name: String) = compose.onNodeWithContentDescription(name)
 
-    /** With the arrows, because a jump into the row of buttons lands on the first one. */
+    /** Only with the arrows and OK: what the remote was on is under it again in "Manage". */
     private fun askToDelete(name: String) {
-        tile(name).requestFocus()
-        tile(name).performKeyInput { pressKey(Key.DirectionDown) }
-        compose.text(R.string.library_add_clip).performKeyInput { pressKey(Key.DirectionRight) }
-        compose.press(R.string.library_delete)
+        openManage(name)
+        compose.onNodeWithText(name, substring = true).assertIsFocused()
+        deleteFocused()
     }
 
-    /** The button in the question. The one behind it has the same word. */
-    private fun sayYes() {
-        val yes = compose.onAllNodesWithText(string(R.string.library_delete)).onLast()
-        yes.requestFocus()
-        yes.performKeyInput { pressKey(Key.DirectionCenter) }
+    /** The way down goes over the clips below this one. */
+    private fun openManage(name: String) {
+        tile(name).requestFocus()
+        repeat(4) { if (compose.hasText(R.string.library_add_clip) && !isOnButtons()) compose.press(Key.DirectionDown) }
+        repeat(3) { compose.press(Key.DirectionRight) }
+        compose.text(R.string.manage_title).assertIsFocused()
+        compose.press(Key.DirectionCenter)
+        compose.waitForText(R.string.storage_choose)
+    }
+
+    private fun deleteFocused() {
+        compose.press(Key.DirectionCenter)
+        compose.press(Key.DirectionRight)
+        compose.press(Key.DirectionCenter)
+    }
+
+    private fun isOnButtons() = compose.onAllNodes(isFocused() and hasText(string(R.string.library_add_clip)))
+        .fetchSemanticsNodes().isNotEmpty()
+
+    private fun sayYes() = compose.press(R.string.library_delete)
+
+    /** From the question back to the clips. */
+    private fun leaveQuestion() {
+        compose.press(R.string.delete_keep)
+        compose.press(R.string.storage_leave)
+        compose.waitForText(R.string.library_add_clip)
     }
 }

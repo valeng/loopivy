@@ -19,6 +19,7 @@ import io.github.valeng.loopivy.companion.PhoneState
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.Place
+import io.github.valeng.loopivy.core.link
 import io.github.valeng.loopivy.phonelink.SealKey
 import io.github.valeng.loopivy.shares.TemporaryCopies
 import java.io.File
@@ -203,7 +204,8 @@ class PhoneScreenTest {
     }
 
     @Test
-    fun `with no clips there is nothing to make room with`() {
+    fun `with no clips on the TV itself there is nothing to make room with`() {
+        clips.change { link("Lake", 5, Place.OnDrive("1A2B-3C4D", "Lake.mp4")) }
         open()
         free = 0
         startUpload(connect()).use {

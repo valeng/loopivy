@@ -154,7 +154,7 @@ class MainActivityTest {
     @Test
     fun `comes back from another screen with the wallpaper in sight, also in the last row`() {
         openWithWallpaperInLastRow().use { scenario ->
-            for ((place, button) in mapOf(1 to R.string.playlists_title, 5 to R.string.library_setup)) {
+            for ((place, button) in mapOf(1 to R.string.playlists_title, 4 to R.string.library_setup)) {
                 openScreen(place, button)
                 compose.text(R.string.library_add_clip).assertDoesNotExist()
                 compose.goBack(scenario)
@@ -177,7 +177,7 @@ class MainActivityTest {
             compose.waitUntil(5_000) { scenario.colorOf(tile) == Color.GREEN }
 
             addPicture(video, Color.RED)
-            for ((place, button) in mapOf(1 to R.string.playlists_title, 5 to R.string.library_setup)) {
+            for ((place, button) in mapOf(1 to R.string.playlists_title, 4 to R.string.library_setup)) {
                 openScreen(place, button)
                 compose.goBack(scenario)
                 assertEquals(app.getString(button), Color.GREEN, scenario.colorOf(tile))
@@ -241,7 +241,7 @@ class MainActivityTest {
         }
     }
 
-    private fun openStorage() = openScreen(4, R.string.storage_title)
+    private fun openStorage() = openScreen(3, R.string.manage_title)
 
     /** With the arrows, because a jump into the row of buttons lands on the first one. */
     private fun openScreen(place: Int, @StringRes button: Int) {

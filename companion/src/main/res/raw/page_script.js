@@ -108,7 +108,7 @@ function showOnTv(clips) {
   loadPictures(clips);
 }
 
-/** The same three parts as in Storage on the TV. */
+/** The same three parts as in “Manage” on the TV. */
 function showStorage({ clips, other, free }) {
   const parts = [['clips', clips, texts.storageClips], ['other', other, texts.storageOther], ['free', free, texts.storageFree]];
   at('bar').replaceChildren(...parts.map(([name, bytes]) => {
