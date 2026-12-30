@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-30
+
 ### Added
 - A notification next to Projectivy’s clock when there is a new version of Loopivy, with what is new in short. Press it to
   open “Update”. Loopivy asks once whether you want this. After a yes it looks on GitHub once a day, and never installs
