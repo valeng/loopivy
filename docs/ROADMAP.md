@@ -366,7 +366,13 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
         Deleting the clip deletes its working copy as well, and the question says so. While the drive is away the copy stays
         there: the same folder can hold copies that another TV uses, so Loopivy never tidies up by itself.
         At most 4 GB, the limit of FAT32, on every drive: that is over 40 minutes in 1080p at 60 frames per second
-  - [ ] TV check of the working copy
+  - [x] TV check of the working copy on the owner's TV with a virtual drive (2026-12-30, debug app, over ADB). A test video
+        in 4K HEVC at 120 frames per second was refused, and Loopivy made a 4K version on the drive in 16 seconds. At first
+        Projectivy showed black: from Android 11 on, it cannot read a file in Loopivy's own folder. Now the version goes
+        through Loopivy, and the hardware decoder played it with no errors, at most 1 of 90 frames dropped in a round. After
+        an eject during the video a clip on the TV played within seconds, and after the drive came back so did the version.
+        A cancel left nothing on the drive, deleting the clip deleted the version, and all videos on the drive were the same
+        as before, byte for byte
   - [ ] Dolby Vision and other HDR that the screen does not show: “Play from the drive” still says to copy it
   - [ ] Not tried yet: a real drive, 4K, a restart of the TV, and Loopivy not running when a drive comes. The owner looks at
         the picture
