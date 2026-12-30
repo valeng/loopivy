@@ -377,6 +377,11 @@ for plugins. Monet's code is not public and nothing here is measured yet, so the
 - [ ] Both launchers on one TV: a call from one never moves the playlist or the schedule of the other
 - [ ] First start: Projectivy or Monet is enough, with the steps for the one that is there. Texts that name Projectivy
       also fit Monet
+- [ ] Say so when the launcher never asks for the wallpaper (owner, 2026-12-30, after a question on Reddit about wallpapers
+      that are chosen but never show). Today a clip is marked “Your wallpaper” even when Projectivy uses another source or
+      has no Premium. Remember when each launcher last asked. When Loopivy is opened again and nothing has asked since the
+      clip was chosen, show the setup steps. Silence right after “Make wallpaper” means nothing: on the owner's TV,
+      Projectivy asked after Home. Loopivy cannot tell a wrong source from missing Premium, so it names both
 - [ ] README and release notes: Monet 1.1.8 and Android 8.0 as its requirements, and the steps to choose Loopivy there
 - [ ] TV check: a clip, a playlist and a schedule in Monet, and then the same in Projectivy, which must work as before
 
@@ -418,11 +423,6 @@ Add new ones here first; they move up when they get a version.
 - "Make it play here" for HDR10 and HLG too, on a TV that does not show them (owner, 2026-12-30). It needs tone
   mapping, which turns HDR colours into normal ones. Today such a clip is refused, with the advice to try a version
   without HDR. First measure how long it takes on a weak TV. The owner judges the colours
-- Say so when Projectivy never asks for the wallpaper (owner, 2026-12-30, after a question on Reddit about wallpapers that
-  are chosen but never show). Today a clip is marked “Your wallpaper” even when Projectivy uses another source or has no
-  Premium. Remember when Projectivy last asked. When Loopivy is opened again and nothing has asked since the clip was
-  chosen, show the setup steps. Silence right after “Make wallpaper” means nothing: on the owner's TV, Projectivy asked
-  after Home. Loopivy cannot tell a wrong source from missing Premium, so it names both
 - Pause heavy clips on weak devices
 - Loopivy's own dimming or colour filter for text that is hard to read over a clip
 - More languages
