@@ -50,7 +50,8 @@ class ReleaseTest {
             |- Playlists: several clips take turns. Choose “Playlists” under
             |  the clips.
             |- “Your clips” shows two rows
-            |  of five, on 1.5 screens! “Storage” has them too.
+            |  of five,
+            |  on 1.5 screens! “Storage” has them too.
             |
             |### Fixed
             |- A point without an end
