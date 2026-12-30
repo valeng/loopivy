@@ -353,6 +353,17 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
         1080p video from the drive with the hardware decoder, all 30 frames per second and no errors. After an eject, and
         after the drive was pulled out during the video, a clip on the TV played within seconds. The same drive back: its
         clip played again within seconds. Neither Loopivy nor Projectivy stopped, and all clips and the playlist stayed
+  - [ ] Phone videos that are just too fast, corrected on their way as from a computer (owner, 2026-12-30). On Android 8 and
+        newer. In the code since the same day; the TV check is pending
+  - [ ] A working copy on the drive (owner, 2026-12-30). A video that needs a real change, because it is too large or in a
+        format that the TV does not play, can then get a version that plays on the drive itself, as a choice next to "Copy to
+        this TV". Only on a press. The video itself stays as it is, and on a drive Loopivy never changes or deletes a file
+        that it did not make. This is the one exception to only reading there.
+        First a trial on the TV: from Android 10 on, an app may add videos of its own to Android's media library without
+        another permission, and that library covers USB drives, but nobody has tried it here. Android 9 and older ask for
+        `WRITE_EXTERNAL_STORAGE`, which would be a new permission, so they keep "Copy to this TV".
+        To decide: whether deleting the clip also deletes its working copy, and the name and folder on the drive. To build:
+        room on the drive, the 4 GB limit of FAT32, and a drive that is pulled out while Loopivy writes
   - [ ] Not tried yet: a real drive, 4K, a restart of the TV, and Loopivy not running when a drive comes. The owner looks at
         the picture
 - [ ] **Stream from a computer or a network drive**, with the sign-in that the TV remembers
