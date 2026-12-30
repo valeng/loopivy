@@ -213,11 +213,15 @@ class ElsewhereTest {
 
         // What is left of a file when its drive is gone gives an error too.
         given.single().onRelease()
+        val video = File(stick, "Lake.mp4")
+        assertTrue(video.delete())
         assertThrows(ErrnoException::class.java) { given.single().onRead(0, 5, ByteArray(5)) }
         assertEquals("Projectivy hears about it", 1, changes)
         assertEquals("Sea", clips.next()?.name)
+
+        video.writeText("video")
         clips.look()
-        waitUntil { clips.next()?.name == "Lake" }
+        assertEquals("Lake", clips.next()?.name)
     }
 
     @Test
