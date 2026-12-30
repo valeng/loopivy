@@ -2,6 +2,8 @@
 
 Turns short videos into moving wallpapers for Projectivy Launcher on your TV.
 
+https://github.com/user-attachments/assets/29449e91-fc6b-4ead-8da2-84f952917276
+
 > **Early development.** You can add clips from a phone, a link or a shared folder, and choose one as the wallpaper, let
 > several take turns, or give them a schedule. This is confirmed on [one Google TV](docs/DEVICES.md) so far. See the
 > [roadmap](docs/ROADMAP.md).
