@@ -101,6 +101,18 @@ class ManageScreenTest {
         assertEquals(3, clips.library.clips.size)
     }
 
+    /** As in "Your clips": the chosen one waits for its drive, and another one plays (the owner's TV, 2026-12-31). */
+    @Test
+    fun `the clip that plays instead of one that is away is marked`() {
+        clips.change { link("Lake", 900L * MB, LAKE) }
+        open(listOf("Rain" to 1))
+        clips.choose(clips.library.clips.first { it.name == "Lake" })
+        clips.look()
+        compose.waitUntil(5_000) { clips.elsewhere.away.isNotEmpty() }
+        compose.waitForIdle()
+        row("Rain").assertTextContains(string(R.string.library_wallpaper))
+    }
+
     @Test
     fun `the order goes by place too, when there are several`() {
         clips.change { link("Alps", 1L * MB, Place.OnPhone("phone-1", "alps")) }

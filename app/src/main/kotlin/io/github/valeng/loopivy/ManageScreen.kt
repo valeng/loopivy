@@ -183,7 +183,7 @@ private fun ClipsInOrder(
     val first = inOrder.find { it.id == start } ?: inOrder.firstOrNull()
     TvList(inOrder, Clip::id, modifier, first, order) { clip, place ->
         val mark = if (clip.id in ticked) ClipMark.Ticked else null
-        val sign = if (clip.id in clips.library.wallpaperIds) stringResource(R.string.library_wallpaper) else null
+        val sign = if (clip.id in clips.available.wallpaperIds) stringResource(R.string.library_wallpaper) else null
         ClipToMark(clip, pictures.small(clip), sign, mark, place, shortSpotOf(clip)) { onTick(clip) }
     }
 }
