@@ -6,7 +6,9 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
@@ -17,6 +19,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.LibraryStore
+import io.github.valeng.loopivy.core.choose
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
 import org.junit.Assert.assertEquals
@@ -129,6 +132,55 @@ class MainActivityTest {
                 .performKeyInput { pressKey(Key.DirectionRight) }
             compose.onNodeWithText(app.resources.getQuantityString(R.plurals.storage_delete, 1, 1)).assertIsFocused()
         }
+    }
+
+    /** Android gives the focus away by itself at the start. When it went to a row above, the clips scrolled there. */
+    @Test
+    fun `starts with the wallpaper in sight, also in the last row, and down leads to the buttons`() {
+        openWithWallpaperInLastRow().use { scenario ->
+            assertLastRowIsReady()
+
+            // Android has ended Loopivy, with the remote on a clip further up before it went to the buttons.
+            repeat(2) { compose.press(Key.DirectionUp) }
+            compose.text(R.string.library_add_clip).requestFocus()
+            scenario.recreate()
+            assertLastRowIsReady()
+        }
+    }
+
+    @Test
+    fun `comes back from another screen with the wallpaper in sight, also in the last row`() {
+        openWithWallpaperInLastRow().use { scenario ->
+            for ((place, button) in mapOf(1 to R.string.playlists_title, 5 to R.string.library_setup)) {
+                compose.press(Key.DirectionDown)
+                repeat(place) { compose.press(Key.DirectionRight) }
+                compose.text(button).assertIsFocused()
+                compose.press(Key.DirectionCenter)
+                compose.text(R.string.library_add_clip).assertDoesNotExist()
+                compose.goBack(scenario)
+                assertLastRowIsReady()
+            }
+        }
+    }
+
+    private fun openWithWallpaperInLastRow(): ActivityScenario<MainActivity> {
+        app.installProjectivy()
+        val store = LibraryStore.open(File(app.filesDir, "library"))
+        val clips = (1..14).map { store.import(ClipSource("Clip $it", 1, byteArrayOf(1).inputStream()), {}, {}) }
+        store.choose(clips[11].id)
+        ActivityScenario.launch(MainActivity::class.java).use { compose.press(R.string.setup_done) }
+        return ActivityScenario.launch(MainActivity::class.java)
+    }
+
+    /** Also there and back again with the remote. */
+    private fun assertLastRowIsReady() {
+        val wallpaper = compose.onNodeWithContentDescription("Clip 12").assertIsFocused().getUnclippedBoundsInRoot()
+        val buttons = compose.text(R.string.library_add_clip).getUnclippedBoundsInRoot()
+        assertTrue("$wallpaper is above $buttons", wallpaper.bottom < buttons.top)
+        compose.press(Key.DirectionDown)
+        compose.text(R.string.library_add_clip).assertIsFocused()
+        compose.press(Key.DirectionUp)
+        compose.onNodeWithContentDescription("Clip 12").assertIsFocused()
     }
 
     @Test

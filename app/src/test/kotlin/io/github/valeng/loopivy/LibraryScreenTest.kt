@@ -253,6 +253,22 @@ class LibraryScreenTest {
         compose.text(R.string.library_add_clip).assertIsFocused()
     }
 
+    /** The wallpaper fills the screen then, but its place among the clips is out of sight. */
+    @Test
+    fun `after a clip further down is deleted, up leads to a clip in sight`() {
+        open((1..30).map { "Clip $it" })
+        compose.press(Key.DirectionRight)
+        repeat(5) { compose.press(Key.DirectionDown) }
+        tile("Clip 27").assertIsFocused()
+        askToDelete("Clip 27")
+        sayYes()
+        compose.waitUntil(5_000) { clips.library.clips.size == 29 }
+
+        compose.press(Key.DirectionUp)
+        val place = compose.onNode(isFocused()).assertIsDisplayed().getUnclippedBoundsInRoot()
+        assertTrue("$place", place.bottom < placeOfButtons() && place.top > 200.dp)
+    }
+
     @Test
     fun `adding a clip asks where it is, and Back leaves everything as it was`() {
         open()

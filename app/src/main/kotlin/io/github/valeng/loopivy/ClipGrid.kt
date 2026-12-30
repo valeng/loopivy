@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,7 +30,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -75,10 +75,14 @@ fun ClipGrid(
     val state = remember { LazyGridState(firstVisibleItemIndex = all.indexOf(shown)) }
     val density = LocalDensity.current
     var opening by remember { mutableStateOf(true) }
+    val last = remember { FocusRequester() }
+    // Never to another clip: when the screen opens, Android itself focuses one further up for a moment, and the grid
+    // then scrolls to that one.
+    val toTheLast = Modifier.focusProperties { onEnter = { last.requestFocus() } }
     CompositionLocalProvider(LocalBringIntoViewSpec provides remember(density) { WholeRows(density) }) {
         LazyVerticalGrid(
             columns = GridCells.Fixed(COLUMNS),
-            modifier = Modifier.asHighAsItsRows(clipRows(all.size)).focusRestorer(),
+            modifier = Modifier.asHighAsItsRows(clipRows(all.size)).then(toTheLast),
             state = state,
             contentPadding = PaddingValues(SideSpace, TopSpace, SideSpace, BottomSpace),
             horizontalArrangement = Arrangement.spacedBy(ColumnSpace),
@@ -86,7 +90,8 @@ fun ClipGrid(
         ) {
             itemsIndexed(all, key = { _, clip -> clip.id }, contentType = { _, _ -> "clip" }) { index, clip ->
                 val isShown = clip.id == shown.id
-                val place = if (isShown && opening) Modifier.focusRequester(rememberFirstFocus()) else Modifier
+                val place = if (isShown) Modifier.focusRequester(last) else Modifier
+                if (isShown && opening) LaunchedEffect(last) { last.requestFocus() }
                 ClipTile(
                     name = clip.name,
                     picture = pictures.small(clip),

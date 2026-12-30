@@ -25,8 +25,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The list of clips has a new format, 6. With the first change, Loopivy keeps the list as the old version left it.
 
 ### Fixed
-- “Your clips” always opens with your wallpaper in sight. After an update, or when the TV had ended Loopivy in the
-  background, a wallpaper further down could be out of sight, and the remote then did nothing at first.
+- “Your clips” always opens with your wallpaper in sight. One further down, most of all in the last row, could be out of
+  sight, and “down” on the remote then did nothing.
 
 ## [0.7.2] - 2026-12-30
 
