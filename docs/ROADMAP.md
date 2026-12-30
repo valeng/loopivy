@@ -367,13 +367,20 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
         Android 6 and 7 play a clip once its whole copy is there. On the owner's TV the copy of 53 MB was there after 13
         seconds, and played from then on. Projectivy's player opens such a video again every ten seconds, so all of them
         share one copy
-  - [ ] Phone videos. Many are slightly too fast for the decoder, such as 60.02 frames per second, and from a computer such
+  - [x] Phone videos. Many are slightly too fast for the decoder, such as 60.02 frames per second, and from a computer such
         a video was refused (one of the owner's, 2026-12-30). Now Loopivy corrects two numbers in the file on their way to
-        Projectivy, as it does in a clip on the TV. In the code since 2026-12-30; the TV check is pending
+        Projectivy, as it does in a clip on the TV. On the owner's TV on 2026-12-30 (`2bb2845`, debug app, over ADB) the same
+        video in 4K HEVC was accepted, and played with the hardware decoder at 59.9998 frames per second, no errors: 4 to 10
+        of about 290 frames dropped in a round of 6 seconds from the computer, and 3 to 6 from the copy. The owner has not
+        looked at the picture yet
   - [x] Choose it on the phone page too (owner, 2026-12-30). In the code since the same day, and tried in Chrome with a
         stand-in for the TV
   - [x] The owner tried it on his TV, also with the laptop asleep, and it works (2026-12-30, chosen on the TV)
   - [ ] TV check: a 4K loop for an hour, then the computer goes to sleep and comes back
+- [ ] Bug: right after an update, "Your clips" opens with a wallpaper in the third row half out of sight, and the first "down"
+      does nothing. `00405fb` was meant to fix this, but it happened again on the owner's TV with `2bb2845` (2026-12-30), with
+      the wallpaper as clip 12 of 12. After coming back from "Add from phone" it was in sight. Find out why before the
+      release: `CHANGELOG.md` already says that it is fixed
 - [ ] **Stream from the phone over Wi-Fi**, up to 4K, with a small optional phone app. Off until the user sets it up
   - [ ] Phone app: choose loops, share them in the background, show when sharing is on, stop with one press
   - [ ] Set up once: pair the phone and choose the loops to share. "Forget this phone" undoes it
