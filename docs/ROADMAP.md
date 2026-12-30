@@ -401,16 +401,24 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
 - [x] Bug: "Your clips" could open with the wallpaper in the last row half out of sight, and the first "down" did nothing.
       Android gives the focus to a row above first, and the list scrolled there. Fixed in `c42bb79`, and seen right on the
       owner's TV with 14 clips (2026-12-30)
-- [ ] **Stream from the phone over Wi-Fi**, up to 4K, with a small optional phone app. Off until the user sets it up
-  - [ ] Phone app: choose loops, share them in the background, show when sharing is on, stop with one press
-  - [ ] Set up once: pair the phone and choose the loops to share. "Forget this phone" undoes it
-  - [ ] Select several loops and play them in order or at random, with the rule built for the playlists in 0.7
-  - [ ] Fetch the next loop before it is needed, and carry on with the list when the phone comes back
-  - [ ] Notice by itself when the paired phone joins or leaves the TV's network, and switch without a press
-  - [ ] Phone away, asleep or too slow: play a clip stored on the TV. Never a frozen or empty wallpaper
+- [ ] **Stream from the phone over Wi-Fi**, up to 4K, with a small optional phone app. Off until the user sets it up.
+      How it works is under "Streaming from the phone" below
+  - [x] The line between the two: the module `phonelink`, encrypted, with a clear answer when one of the apps is too old
+        (2026-12-30, `7924881`)
+  - [x] The TV's half (2026-12-30, `f1b9db3`). What the user chooses on the phone becomes clips by itself, and what he
+        takes back there leaves. The videos go into playlists like all others, play through Loopivy, and repeat from the
+        temporary copy, so the phone's battery is spared. When the phone is away, a clip stored on the TV plays. The TV
+        looks for the phone by itself. Tested against a real phone server on the JVM, and not on a TV yet
+  - [ ] Link them once, on the phone page: a card "Stream from this phone" gets the app, and hands it the key. "Forget
+        this phone" on the TV and "Forget this TV" in the app undo it
+  - [ ] Phone app: choose single videos and whole folders, see what became of each on the TV, share them in the background,
+        show when sharing is on, stop with one press. Goes on by itself after a restart of the phone
+  - [ ] A video that the TV refuses gets a version that plays, made by the phone, if that is possible (owner, 2026-12-30).
+        The TV says already which one it would play, and `versionFor` in `media` makes it
   - [ ] Offer 4K only where the TV decodes it in hardware and the measured Wi-Fi speed is enough for the clip
-  - [ ] Read a loop once and repeat it from the temporary copy, so the phone's battery is spared
-  - [ ] TV check: a 4K loop for an hour, then the phone leaves and comes back
+  - [ ] `scripts/ci.sh`, `release.sh` and `release.yml` build, sign and check the phone's APK too
+  - [ ] TV check: a 4K loop for an hour, then the phone leaves and comes back. Also with the phone's screen off, because
+        phones like to put apps to sleep
 
 ## 0.9 Clean loops
 
@@ -512,6 +520,13 @@ Add new ones here first; they move up when they get a version.
 
 ## Decided
 
+- 2026-12-30: what the user chooses on the phone, single videos or whole folders, appears by itself in the list on the TV
+  and on the phone. No press on the TV is needed.
+- 2026-12-30: when the TV cannot play a video of the phone, a version that plays is made if that is possible. The phone
+  makes it, without a press for each, and the original stays as it is.
+- 2026-12-30: three more permissions for the phone app: `WAKE_LOCK` to stay awake while it sends,
+  `CHANGE_WIFI_MULTICAST_STATE`, one of those that Android demands for such a service, and `RECEIVE_BOOT_COMPLETED` to
+  share again after a restart when sharing was on.
 - 2026-12-30: Loopivy tells about new versions with a notification (owner), and may use `POST_NOTIFICATIONS` for that and
   for nothing else. Until now it asked GitHub only when the user pressed "Update", and said so. So it asks the user once
   before it looks by itself. Android's own job plans the look, which needs no other permission: it is forgotten when the TV
@@ -594,12 +609,27 @@ stored on the TV stay the normal way to use Loopivy.
 - It is a separate APK with its own version check against the TV app, so an old phone app gets a clear message.
 - Google's developer verification applies to phones first (see below). Settle it before the phone app is published.
 
-What is known and what is not:
+How it works, decided on 2026-12-30:
 
-- The Overflight plugin gives Projectivy web addresses of 4K HEVC videos, so playing from the network is possible.
-- To test on a TV: whether Projectivy may open an address on the home network under Android 17's local network rule, or
-  Loopivy has to fetch the clip and pass it on as `content://`.
-- Finding the phone falls under the same Android 17 rule. Ask for `ACCESS_LOCAL_NETWORK` during set-up, not before.
+- The phone listens (`PhoneServer`), and the TV asks (`PhoneLine`). The TV app has no service of its own that runs all the
+  time, so the phone cannot call it. The TV asks every 5 seconds while Loopivy is open. Otherwise it asks when Projectivy
+  asks: each minute while the phone is away, every 5 minutes while it is here, and every 20 seconds while the phone makes
+  a version that plays.
+- Each question tells the phone what became of its videos: in the clips, or refused, why, and what the TV would play
+  instead. The phone app shows that next to each video.
+- The key goes over the network only once, encrypted. The plan: the phone page makes it, encrypts it for the TV with the
+  key from the QR code, and hands it to the phone app in an `intent:` link that only this app can open. The app asks the
+  user before it links, because any website could send such a link.
+- The TV remembers where the phone was. When it is not there, the TV looks for `_loopivy._tcp` over mDNS, which the phone
+  app registers with Android under the id that its `Shelf` has.
+- A folder on the phone has an id, and a video in it that id, a slash and its own. The app only names what the user took
+  back (`removed`), so a card that is out or a folder that cannot be read for a moment costs no clip.
+- The phone app picks videos with Android's photo picker and folders with `ACTION_OPEN_DOCUMENT_TREE`. Neither needs a
+  permission. Android can hand an app a converted video instead of the real one, so the app has to say that it takes HEVC
+  and HDR (`media_capabilities`).
+- Its service is of the type `connectedDevice`. That has no time limit, and may start after a restart of the phone.
+  `dataSync` may not.
+- On Android 17 the phone needs `ACCESS_LOCAL_NETWORK` to be reached at all, also when the TV starts it.
 
 ## Android developer verification
 

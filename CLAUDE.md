@@ -93,7 +93,7 @@ Kotlin, Compose for TV, Media3. Ship 32-bit and 64-bit ARM and x86 whenever nati
 | `media` | What this TV can play (decoder checks), and cutting a clip: copied, or re-encoded with x264 for an exact start, a smaller file or a version that plays | nothing of ours |
 | `phonelink` | What the TV and the phone app say to each other: the encryption, the phone's side (`PhoneServer`) and the TV's side (`PhoneLine`), and the small server for the home network that the phone page uses too. Without Android classes, so its tests let both sides talk | `core` |
 | `companion` | The phone page: a small web server, its web page, the one-time code, the QR code, downloads from links, the YouTube cards, the folders of computers at home, the sign-ins that the phone encrypts, and the trim screen | `core`, `phonelink` |
-| `shares` | Shared folders on the home network (SMB), read with smbj, and finding who has some (mDNS and WS-Discovery). Also reading a video steadily for a player, and its temporary copies. Without Android classes, so its tests use a real Samba | `core` |
+| `shares` | Shared folders on the home network (SMB), read with smbj, and finding who has some (mDNS and WS-Discovery), and the phone. Also reading a video steadily for a player, from a computer or the phone, and its temporary copies. Without Android classes, so its tests use a real Samba | `core`, `phonelink` |
 | `provider` | The service Projectivy calls | `core`, `projectivy-api` |
 | `app` | TV screens and wiring | all of ours |
 | `source-youtube` | Programs only, no code: yt-dlp with Python and QuickJS, as an optional split APK of Loopivy, one per kind of processor. The app builds and is useful without it | nothing |
@@ -188,6 +188,10 @@ developer verification. For anything else pick the sensible default, say which, 
   update of Loopivy ends it. The first round leaves a temporary copy in the cache (`TemporaryCopies`), which plays from
   then on. `getWallpapers()` never asks a computer. A sign-in that was refused is not tried again by itself.
   A video that is just too fast gets other clock numbers here too, also in the copy.
+- A clip whose video stays on the phone works like one on a computer. The TV asks the phone for its list (`LoopPhone`), and
+  `takeFromPhone` keeps the clips in step with it: what the user chooses there comes by itself, what he takes back there
+  leaves, and what is only missing stays (owner, 2026-12-30). One that he deletes on the TV does not come back until he
+  chooses it again.
 - Event calls (idle, now playing, card focus) are not cached. Request only the update modes in use: card focus
   can fire about once a second.
 - An event gets a clip only when it changes which schedule is on. Measured on the owner's TV on 2026-12-29: an empty
