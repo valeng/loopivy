@@ -67,8 +67,8 @@ From version 0.2.0 on, choose **Update** under your clips. Loopivy looks on GitH
 it downloads, and then Android asks before anything is installed. The first time, Android also wants you to allow Loopivy
 to install apps, and the screen shows how.
 
-After 0.7.1, Loopivy asks once whether it should tell you about new versions. After a yes it looks on GitHub once a day and
-shows a notification with what is new. It never installs anything by itself. You can turn this on and off under
+From version 0.7.2 on, Loopivy asks once whether it should tell you about new versions. After a yes it looks on GitHub once
+a day and shows a notification with what is new. It never installs anything by itself. You can turn this on and off under
 **Update**.
 
 The notification is behind the icon next to Projectivy's clock. Projectivy can only show it when it may read notifications:

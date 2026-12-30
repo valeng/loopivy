@@ -240,7 +240,7 @@ developer verification. For anything else pick the sensible default, say which, 
 - The updater in every installed Loopivy reads the tag `vX.Y.Z`, `loopivy.apk` and `loopivy.apk.sha256` as `sha256sum`
   writes it, and the parts for YouTube links, `loopivy-youtube-<processor>.apk`, each with its own `.sha256`. Keep all of
   them as they are, and the version in the APK the same as in the tag, or old versions cannot update.
-  After 0.7.1 it also shows the first sentence of each point under `## What is new` in the release notes, which come from
+  From 0.7.2 on it also shows the first sentence of each point under `## What is new` in the release notes, which come from
   `CHANGELOG.md`. Keep that heading, put what matters most first, and let each first sentence stand on its own.
 - SemVer: minor = a finished feature or a library-format change, patch = fixes only, 1.0.0 = the first
   stable release. Every release uses the same key, or TVs cannot update in place. A release has a signed APK, its

@@ -323,6 +323,20 @@ Before 0.8 changes the library format (owner, 2026-12-29), so that nothing in 0.
 - [x] Released as 0.7.1 on 2026-12-29, after the owner confirmed the TV check. The clip that was gone from the released app
       the day before was deleted by the owner himself, so no update took it
 
+## 0.7.2 Tell about new versions
+
+A notification when there is a new version of Loopivy (owner, 2026-12-30). It is a feature, but the owner chose 0.7.2, so 0.8
+stays for the wallpapers that are not copied. No new library format.
+
+- [x] "Update" says in short what is new: the first sentence of three points of the release notes
+- [x] Look on GitHub once a day, after one question to the user, with a switch under "Update"
+- [x] A notification that opens "Update", once for each version. "Your clips" names the version too
+- [x] Say how to let Projectivy read notifications, when it may not. Without that nobody sees this one
+- [x] TV check on the owner's TV (2026-12-30, `1446343` and the build before it, debug app, over ADB): the question, the
+      look within seconds of the yes, the notification in Projectivy, pressing it, and the switch. All clips stayed
+- [ ] Not seen on a TV yet: the text with whole points only, a look a day later, and one after the TV restarts
+- [x] The owner gave the go-ahead for 0.7.2 after that TV check (2026-12-30)
+
 ## 0.8 Wallpapers that are not copied
 
 A clip of the library whose video stays where it is: on a USB drive, on a computer at home or on the phone (owner,
@@ -351,16 +365,6 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
   - [ ] Offer 4K only where the TV decodes it in hardware and the measured Wi-Fi speed is enough for the clip
   - [ ] Read a loop once and repeat it from the temporary copy, so the phone's battery is spared
   - [ ] TV check: a 4K loop for an hour, then the phone leaves and comes back
-
-- [ ] **Tell about new versions** (owner, 2026-12-30), apart from the rest of 0.8
-  - [x] "Update" says in short what is new: the first sentence of three points of the release notes
-  - [x] Look on GitHub once a day, after one question to the user, with a switch under "Update"
-  - [x] A notification that opens "Update", once for each version. "Your clips" names the version too
-  - [x] Say how to let Projectivy read notifications, when it may not. Without that nobody sees this one
-  - [x] TV check on the owner's TV (2026-12-30, `1446343` and the build before it, debug app, over ADB): the question, the
-        look within seconds of the yes, the notification in Projectivy, pressing it, and the switch. All clips stayed
-  - [ ] Not seen on a TV yet: the text with whole points only, a look a day later, and one after the TV restarts
-  - [ ] The owner's own look before the release
 
 ## 0.9 Clean loops
 

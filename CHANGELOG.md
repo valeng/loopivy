@@ -7,9 +7,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 - A notification next to Projectivy’s clock when there is a new version of Loopivy, with what is new in short. Press it to
-  open “Update”. When Projectivy may not read notifications yet, Loopivy says how to allow it.
-  Loopivy asks once whether you want this. After a yes it looks on GitHub once a day, and never installs anything by
-  itself. You can turn it on and off under “Update”.
+  open “Update”. Loopivy asks once whether you want this. After a yes it looks on GitHub once a day, and never installs
+  anything by itself. You can turn it on and off under “Update”. When Projectivy may not read notifications yet, Loopivy
+  says how to allow it.
 - “Your clips” says next to the version when a newer one is ready.
 - “Update” now says in short what is new in the version that it found.
 
