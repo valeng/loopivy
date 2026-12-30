@@ -125,6 +125,8 @@ class FarVideos(
      */
     fun open(video: Place.OnComputer, onLost: () -> Unit): ParcelFileDescriptor? = try {
         val copy = fileOf(video)
+        // For a report about a wallpaper that stops. Which video it is stays private.
+        Log.i("Loopivy", "Projectivy opens ${if (copy == null) "a video on a computer" else "the copy of one"}")
         if (copy != null) {
             ParcelFileDescriptor.open(copy, ParcelFileDescriptor.MODE_READ_ONLY)
         } else {

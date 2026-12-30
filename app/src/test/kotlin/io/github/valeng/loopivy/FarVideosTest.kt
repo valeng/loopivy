@@ -38,6 +38,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
+import org.robolectric.shadows.ShadowLog
 
 private const val MINUTE = 60_000L
 
@@ -267,6 +268,8 @@ class FarVideosTest {
         val again = ParcelFileDescriptor.AutoCloseInputStream(clips.open(lake.id)!!)
         assertArrayEquals(video, again.use { it.readBytes() })
         assertEquals("the first round only", 1, given.size)
+        val lines = ShadowLog.getLogsForTag("Loopivy").map { it.msg }.filter { it.startsWith("Projectivy opens") }
+        assertEquals(listOf("Projectivy opens a video on a computer", "Projectivy opens the copy of one"), lines)
         clips.askComputers()
         assertEquals(emptySet<String>(), clips.elsewhere.away)
         assertEquals("also after a start", "Lake", start().next()?.name)
