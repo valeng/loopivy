@@ -70,7 +70,7 @@ exception. That makes the part again as H.264 with x264, on the TV's processor. 
 
 - **Settings**: `superfast`, quality (CRF) 23, High, no B-frames, a keyframe every 2 seconds, at most 0.2 bit per pixel
   (12 Mbit/s at 1080p and 30 fps). The clip keeps its size, its speed and its colour tags. A 10-bit clip becomes 8-bit.
-- **Making a clip smaller** ("Make it smaller" in Storage) uses the same settings with half the limit, 0.1 bit per pixel
+- **Making a clip smaller** ("Make it smaller" in "Manage") uses the same settings with half the limit, 0.1 bit per pixel
   (6 Mbit/s at 1080p and 30 fps), and a picture of at most 1080p, or 720p where the TV plays no more. Each new pixel is the
   average of those it covers. Only offered when it saves at least a quarter, counted with the most it can take. That
   is one second more than the length, because the encoder may use up a second's worth at once at the start.

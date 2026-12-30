@@ -1,4 +1,4 @@
-Loopivy - the first try of the phone app (for 0.8)
+Loopivy - the second try of the phone app, and "Manage" (for 0.8)
 
 It needs both development apps: "Loopivy (debug)" on the TV, and the phone app. They only know each other.
 
@@ -7,7 +7,7 @@ P1. On the PC, run "Install on TV.bat". It installs the TV app over the one that
 P2. On the phone, open the "phone-app-....apk" in this folder's parent, "Loopivy", and install it. Android asks
     whether the app that opens it may install apps: allow it.
 
-Link
+Link (only if they are not linked yet)
 P3. On the TV: Loopivy (debug) > Add from phone. Scan the code with the phone.
 P4. On the page: "Play from this phone" > "Link the app". Skip the download, because you have the app already.
 P5. Does the app open and ask "Link this phone with your TV?" Press "Link". Android 17 then asks
@@ -16,12 +16,16 @@ P6. Does the app say "Your TV is connected" within some seconds?
 
 Try
 P7. Choose a video in the app. Does it appear in the clips on the TV by itself?
-P8. Make it the wallpaper, and go to Projectivy's home screen. Is it smooth?
+P8. Make it the wallpaper, and go to Projectivy's home screen. At first a clip that is stored on the TV plays, while
+    Loopivy copies the video from the phone. Does yours take over by itself, and is it smooth from the start?
 P9. Choose a folder with a few videos. Does each say what became of it?
 P10. Leave the phone alone for 10 minutes with its screen off. Does the wallpaper still play?
-P11. Take a video back in the app. Does it leave the TV?
+P11. Stay on the TV's home screen, and take the video that plays there back in the app. Does another clip take over
+     within seconds? Open Loopivy and go home again: is there still a wallpaper, and no black screen?
 P12. Delete one on the TV. Does the app offer "Share again", and does that bring it back?
 P13. Press "Stop sharing". Does a clip that is stored on the TV play instead?
+P14. On the TV: Your clips, go to a clip in a middle row, and then down to "Manage". Does it open on that clip?
+     Choose two or three clips that you do not need. Is the question before deleting clear?
 
 The steps below are for a first install, with the debug app.
 

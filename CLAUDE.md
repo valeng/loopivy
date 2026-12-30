@@ -191,13 +191,19 @@ developer verification. For anything else pick the sensible default, say which, 
   too, and an update of Loopivy ends it for a moment. Android 6 and 7 open it directly, which is not tried yet.
 - A clip whose video stays on a computer has the same kind of address. Projectivy reads it through Loopivy
   (`openProxyFileDescriptor`, Android 8 and newer), so an answer that is too short would be the end of the video, and an
-  update of Loopivy ends it. The first round leaves a temporary copy in the cache (`TemporaryCopies`), which plays from
-  then on. `getWallpapers()` never asks a computer. A sign-in that was refused is not tried again by itself.
+  update of Loopivy ends it. `getWallpapers()` never asks a computer. A sign-in that was refused is not tried again by
+  itself. The temporary copy (`TemporaryCopies`) comes first, and a clip stored on the TV plays until it is there
+  (`FarVideos.waitsForCopy`): a 4K60 video straight from the phone stopped up to 71 times in 10 seconds on the owner's TV,
+  and from the copy at most 4 times for a single picture (2026-12-31). Only a video that is too large for a copy, or with
+  nothing else to play, still comes as it is read.
   A video that is just too fast gets other clock numbers here too, also in the copy.
 - A clip whose video stays on the phone works like one on a computer. The TV asks the phone for its list (`LoopPhone`), and
   `takeFromPhone` keeps the clips in step with it: what the user chooses there comes by itself, what he takes back there
   leaves, and what is only missing stays (owner, 2026-12-30). One that he deletes on the TV does not come back until he
-  chooses it again.
+  chooses it again. While such a clip is the wallpaper, one question stays open at the phone (`PhoneLine.hasNews`), so
+  that a change there or "Stop sharing" counts at once.
+- When the wallpaper leaves the clips, another one takes over, rather one stored on the TV (`Library.without`). With none
+  chosen, Projectivy got an empty list and showed black after its screen opened again (the owner's TV, 2026-12-31).
 - Event calls (idle, now playing, card focus) are not cached. Request only the update modes in use: card focus
   can fire about once a second.
 - An event gets a clip only when it changes which schedule is on. Measured on the owner's TV on 2026-12-29: an empty

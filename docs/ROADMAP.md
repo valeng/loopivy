@@ -401,6 +401,9 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
 - [x] Bug: "Your clips" could open with the wallpaper in the last row half out of sight, and the first "down" did nothing.
       Android gives the focus to a row above first, and the list scrolled there. Fixed in `c42bb79`, and seen right on the
       owner's TV with 14 clips (2026-12-30)
+- [ ] “Manage” instead of “Storage” and “Delete” (owner, 2026-12-31): all clips in one list with their place and size, to
+      delete one, several or all, or to make a big one smaller. “Delete” could only be reached from the last row of clips.
+      In the code since the same day, TV check pending
 - [ ] **Stream from the phone over Wi-Fi**, up to 4K, with a small optional phone app. Off until the user sets it up.
       How it works is under "Streaming from the phone" below
   - [x] The line between the two: the module `phonelink`, encrypted, with a clear answer when one of the apps is too old
@@ -423,7 +426,14 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
         17 in software: the question, sharing after the yes, and going on after the app was killed in the background
   - [ ] Its notification "Sharing is on" needs `POST_NOTIFICATIONS` on Android 13 and newer. Asked the owner on 2026-12-30.
         Without it Android shows the app only in its list of active apps
-  - [ ] First try with the owner's phone and TV: link, choose, play, take back, screen off
+  - [x] First try with the owner's phone and TV: link, choose, play, take back, screen off (2026-12-31, `1695d1a` on the TV
+        and `a609ddd` on the phone). All worked, but for two things, both corrected the same day. TV check pending:
+    - A 4K video at 60 pictures per second stopped every second or two. Projectivy's own numbers: straight from the phone
+      it stopped 3 to 71 times in 10 seconds, for up to 2.3 seconds, and from the temporary copy 0.4 to 3.6 times for a
+      single picture. So the copy comes first now, and a clip on the TV plays until it is there. The same for a computer
+    - A wallpaper that he took back on the phone went on, and the next visit to Loopivy left a black screen. The TV asked
+      the phone only every 5 minutes, and then nothing was chosen. Now a question stays open at the phone, and another clip
+      takes over
   - [ ] A video that the TV refuses gets a version that plays, made by the phone, if that is possible (owner, 2026-12-30).
         The TV says already which one it would play, and `versionFor` in `media` makes it
   - [ ] Offer 4K only where the TV decodes it in hardware and the measured Wi-Fi speed is enough for the clip
@@ -531,6 +541,11 @@ Add new ones here first; they move up when they get a version.
 
 ## Decided
 
+- 2026-12-31: “Storage” and “Delete” become one button, “Manage”, a simple list of all clips (owner).
+- 2026-12-31: when the wallpaper leaves the clips, another clip takes its place. Until now nothing played until the user
+  chose again, and Projectivy could show black.
+- 2026-12-31: a video from a computer or the phone plays from its temporary copy, once that is there. Before that, a clip on
+  the TV plays.
 - 2026-12-30: what the user chooses on the phone, single videos or whole folders, appears by itself in the list on the TV
   and on the phone. No press on the TV is needed.
 - 2026-12-30: when the TV cannot play a video of the phone, a version that plays is made if that is possible. The phone
@@ -625,7 +640,8 @@ How it works, decided on 2026-12-30:
 - The phone listens (`PhoneServer`), and the TV asks (`PhoneLine`). The TV app has no service of its own that runs all the
   time, so the phone cannot call it. The TV asks every 5 seconds while Loopivy is open. Otherwise it asks when Projectivy
   asks: each minute while the phone is away, every 5 minutes while it is here, and every 20 seconds while the phone makes
-  a version that plays.
+  a version that plays. While a video of the phone is the wallpaper, one more question stays open there for up to 4
+  minutes. The phone answers it as soon as something changes, and the line breaks when it stops sharing (2026-12-31).
 - Each question tells the phone what became of its videos: in the clips, or refused, why, and what the TV would play
   instead. The phone app shows that next to each video.
 - The key goes over the network only once, encrypted. The phone page makes it, encrypts it for the TV with the key from
