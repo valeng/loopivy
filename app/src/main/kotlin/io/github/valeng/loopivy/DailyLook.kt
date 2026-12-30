@@ -45,7 +45,7 @@ class DailyLook(
     private val open: (String) -> HttpURLConnection = ::openWebsite,
     private val now: () -> Long = System::currentTimeMillis,
 ) {
-    private val memory = context.getSharedPreferences("daily_look", Context.MODE_PRIVATE)
+    private val memory = context.getSharedPreferences("new_versions", Context.MODE_PRIVATE)
     private val notice = UpdateNotice(context)
 
     /** Null until the user has answered. */
@@ -59,8 +59,7 @@ class DailyLook(
     /** The user pressed the notification, and the screens have not gone to the update yet. */
     var isPressed: Boolean by mutableStateOf(false)
 
-    /** Asked each time, because the user can change it in the settings of the TV. */
-    val mayTell: Boolean get() = notice.isAllowed
+    val reach: Reach get() = notice.reach
 
     private fun rememberedVersion() =
         memory.getString(WAITING, null)?.let { versionOf(it) }?.takeIf(context::isNews)

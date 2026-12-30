@@ -299,14 +299,15 @@
     <!-- Looking for a new version once a day. -->
     <string name="daily_title">New versions</string>
     <string name="daily_question">Should Loopivy tell you when there is a new version?</string>
-    <string name="daily_question_detail">It then asks GitHub once a day, and shows a notification that says in short what is new. Nothing is installed until you choose it. You can change this later under “Update”.</string>
+    <string name="daily_question_detail">It then asks GitHub once a day, and shows a notification next to Projectivy’s clock that says in short what is new. Nothing is installed until you choose it. You can change this later under “Update”.</string>
     <string name="daily_yes">Yes, tell me</string>
     <string name="daily_no">No</string>
     <string name="daily_on">Daily check: on</string>
     <string name="daily_off">Daily check: off</string>
-    <string name="daily_on_detail">Loopivy asks GitHub once a day, and shows a notification when there is a new version.</string>
+    <string name="daily_on_detail">Loopivy asks GitHub once a day. When there is a new version, a notification shows next to Projectivy’s clock.</string>
     <string name="daily_off_detail">Loopivy asks GitHub for a new version only when you press “Update”.</string>
     <string name="daily_blocked">The TV blocks Loopivy’s notifications. Allow them in its settings: Apps → Loopivy → Notifications.</string>
+    <string name="daily_unread">Projectivy cannot show Loopivy’s notifications yet. Allow it in the TV’s settings: Apps → Special app access → Notification access.</string>
     <string name="notice_title">Loopivy %1$s is ready</string>
     <string name="notice_no_news">Open it to see what is new and to install it.</string>
 

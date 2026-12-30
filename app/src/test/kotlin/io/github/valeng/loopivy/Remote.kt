@@ -8,6 +8,7 @@ import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.provider.Settings
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.annotation.StringRes
@@ -149,6 +150,12 @@ internal fun ComposeTestRule.waitForFocusOn(name: String) = waitUntil(8_000) {
 
 internal fun Application.installProjectivy() =
     shadowOf(packageManager).installPackage(PackageInfo().apply { packageName = PROJECTIVY_PACKAGE })
+
+/** As the user does in the settings of the TV. */
+internal fun Application.letReadNotifications(vararg packages: String) {
+    val listeners = packages.joinToString(":") { "$it/$it.Listener" }
+    Settings.Secure.putString(contentResolver, "enabled_notification_listeners", listeners)
+}
 
 /** Says no when Android asks for [permission], which has to be the last thing that was asked. */
 internal fun ActivityScenario<MainActivity>.refuse(permission: String) {

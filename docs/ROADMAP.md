@@ -356,7 +356,8 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
   - [x] "Update" says in short what is new: the first sentence of three points of the release notes
   - [x] Look on GitHub once a day, after one question to the user, with a switch under "Update"
   - [x] A notification that opens "Update", once for each version. "Your clips" names the version too
-  - [ ] TV check: Android's question, how the TV and Projectivy show the notification, and pressing it
+  - [x] Say how to let Projectivy read notifications, when it may not. Without that nobody sees this one
+  - [ ] TV check: the question, the notification in Projectivy, and pressing it
 
 ## 0.9 Clean loops
 
@@ -388,6 +389,7 @@ for plugins. Monet's code is not public and nothing here is measured yet, so the
       has no Premium. Remember when each launcher last asked. When Loopivy is opened again and nothing has asked since the
       clip was chosen, show the setup steps. Silence right after “Make wallpaper” means nothing: on the owner's TV,
       Projectivy asked after Home. Loopivy cannot tell a wrong source from missing Premium, so it names both
+- [ ] The notification about a new version of Loopivy: whether Monet shows it, and what it needs for that
 - [ ] README and release notes: Monet 1.1.8 and Android 8.0 as its requirements, and the steps to choose Loopivy there
 - [ ] TV check: a clip, a playlist and a schedule in Monet, and then the same in Projectivy, which must work as before
 
@@ -439,6 +441,9 @@ Add new ones here first; they move up when they get a version.
   for nothing else. Until now it asked GitHub only when the user pressed "Update", and said so. So it asks the user once
   before it looks by itself. Android's own job plans the look, which needs no other permission: it is forgotten when the TV
   restarts, and planned again when Projectivy starts Loopivy for its wallpaper. Installing stays with the user.
+- 2026-12-30: measured on the owner's TV, Google TV with Android 14: it allows Loopivy's notifications without asking, and
+  leaves them out of its own list, with and without Android's sign for a TV (`TvExtender`). Projectivy does show them, next
+  to its clock, when it has "Notification access". So the texts lead there.
 - 2026-12-30: Monet Launcher becomes the second launcher (owner), as 0.11, and hardening becomes 0.12. This changes the rule
   "not for other launchers" to "only Projectivy and Monet". Monet takes the same plugins as Projectivy, so this is a small
   change, and it helps people without Projectivy Premium. Other launchers stay out.

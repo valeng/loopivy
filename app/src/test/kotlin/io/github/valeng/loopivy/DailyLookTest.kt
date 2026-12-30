@@ -7,9 +7,11 @@ import android.app.job.JobParameters
 import android.app.job.JobScheduler
 import android.content.Intent
 import android.os.Looper
+import androidx.core.app.NotificationCompat
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.companion.FakeWebsite
+import io.github.valeng.loopivy.provider.PROJECTIVY_PACKAGE
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -91,9 +93,11 @@ class DailyLookTest {
         assertEquals("9.0.0", startAgain().waiting.toString())
         val extras = shown!!.extras
         assertEquals(string(R.string.notice_title, "9.0.0"), extras.getString(Notification.EXTRA_TITLE))
-        assertEquals("Clean loops. Backup.", extras.getCharSequence(Notification.EXTRA_TEXT).toString())
+        val text = extras.getCharSequence(Notification.EXTRA_TEXT).toString()
+        assertEquals("Clean loops. Backup. A fix. One more.", text)
         val points = listOf("Clean loops.", "Backup.", "A fix.").map { string(R.string.update_news_point, it) }
         assertEquals(points.joinToString("\n"), extras.getCharSequence(Notification.EXTRA_BIG_TEXT).toString())
+        assertTrue("made for a TV", NotificationCompat.TvExtender(shown!!).isAvailableOnTv)
 
         app.getSystemService(NotificationManager::class.java).cancelAll()
         now += 24 * HOUR
@@ -105,6 +109,34 @@ class DailyLookTest {
         look()
         assertEquals(string(R.string.notice_title, "9.1.0"), shown!!.extras.getString(Notification.EXTRA_TITLE))
         assertEquals(string(R.string.notice_no_news), shown!!.extras.getString(Notification.EXTRA_TEXT))
+    }
+
+    @Test
+    fun `the notification has only the points that fit as a whole in the four lines of Projectivy`() {
+        val short = "Your clips now survive a damaged list."
+        val long = "A new list is read back before it replaces the old one, ${"so that " .repeat(6)}nothing is lost."
+        assertEquals("$short A fix.", textAbout(short, "A fix.", long, "One more."))
+        assertEquals(long + long.dropLast(1) + "!", textAbout(long + long.dropLast(1) + "!", "A fix."))
+    }
+
+    private fun textAbout(vararg points: String): String {
+        gitHub.publish("9.0.${now / HOUR}", apk, notes = notesAbout(*points))
+        daily.turn(on = true)
+        now += 24 * HOUR
+        look()
+        return shown!!.extras.getCharSequence(Notification.EXTRA_TEXT).toString()
+    }
+
+    @Test
+    fun `it knows whether the user gets to see a notification`() {
+        notifications.setNotificationsEnabled(false)
+        assertEquals(Reach.BLOCKED, daily.reach)
+        notifications.setNotificationsEnabled(true)
+        assertEquals(Reach.UNREAD, daily.reach)
+        app.letReadNotifications("some.other.app")
+        assertEquals(Reach.UNREAD, daily.reach)
+        app.letReadNotifications("some.other.app", PROJECTIVY_PACKAGE)
+        assertEquals(Reach.SEEN, daily.reach)
     }
 
     @Test
@@ -169,7 +201,6 @@ class DailyLookTest {
         daily.turn(on = true)
         look()
         assertEquals("9.0.0", daily.waiting.toString())
-        assertFalse(daily.mayTell)
         assertNull(shown)
 
         notifications.setNotificationsEnabled(true)

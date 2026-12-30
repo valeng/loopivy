@@ -14,6 +14,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.github.valeng.loopivy.companion.FakeWebsite
 import io.github.valeng.loopivy.core.LibraryStore
+import io.github.valeng.loopivy.provider.PROJECTIVY_PACKAGE
 import java.io.File
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -46,6 +47,7 @@ class DailyLookScreenTest {
         gitHub.publish("9.0.0", byteArrayOf(1))
         app.openSite = gitHub::open
         app.installProjectivy()
+        app.letReadNotifications(PROJECTIVY_PACKAGE)
     }
 
     @After
@@ -61,6 +63,7 @@ class DailyLookScreenTest {
         compose.text(R.string.daily_question).assertIsDisplayed()
         compose.text(R.string.daily_question_detail).assertIsDisplayed()
         compose.text(R.string.daily_yes).assertIsFocused()
+        assertFalse(compose.hasText(R.string.daily_unread))
 
         compose.press(R.string.daily_no)
         compose.text(R.string.library_empty).assertIsDisplayed()
@@ -90,6 +93,23 @@ class DailyLookScreenTest {
 
         scenario.moveToState(Lifecycle.State.STARTED)
         notifications.setNotificationsEnabled(true)
+        scenario.moveToState(Lifecycle.State.RESUMED)
+        compose.text(R.string.daily_on_detail).assertIsDisplayed()
+    }
+
+    @Test
+    fun `when Projectivy may not read notifications, the question and the switch say how to allow it`() {
+        app.letReadNotifications()
+        openQuestion()
+        compose.text(R.string.daily_unread).assertIsDisplayed()
+        compose.text(R.string.daily_yes).assertIsDisplayed().assertIsFocused()
+        compose.press(R.string.daily_yes)
+        compose.press(R.string.library_update)
+        compose.waitForText(R.string.update_install)
+        compose.text(R.string.daily_unread).assertIsDisplayed()
+
+        scenario.moveToState(Lifecycle.State.STARTED)
+        app.letReadNotifications(PROJECTIVY_PACKAGE)
         scenario.moveToState(Lifecycle.State.RESUMED)
         compose.text(R.string.daily_on_detail).assertIsDisplayed()
     }

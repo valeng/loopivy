@@ -71,6 +71,10 @@ After 0.7.1, Loopivy asks once whether it should tell you about new versions. Af
 shows a notification with what is new. It never installs anything by itself. You can turn this on and off under
 **Update**.
 
+The notification is behind the icon next to Projectivy's clock. Projectivy can only show it when it may read notifications:
+in the settings of the TV, open Apps → Special app access → Notification access, and turn on Projectivy Launcher. Some TVs
+name this differently or leave it out. Google TV's own list does not show notifications of apps like Loopivy.
+
 You can also install the new version over the old one in the same way as the first time. Either way your clips stay. Do not
 uninstall Loopivy first: that deletes them.
 
