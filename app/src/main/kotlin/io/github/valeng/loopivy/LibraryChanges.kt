@@ -1,5 +1,6 @@
 package io.github.valeng.loopivy
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,11 +47,19 @@ fun questionAbout(doomed: List<Clip>, library: Library): Question {
     val one = doomed.singleOrNull() ?: return questionAboutSeveral(doomed, withWallpaper)
     return Question(
         text = stringResource(R.string.delete_question, one.name),
-        detail = stringResource(if (withWallpaper) R.string.delete_detail_playing else R.string.delete_detail),
+        detail = stringResource(if (one.place == null) storedDetail(withWallpaper) else elsewhereDetail(withWallpaper)),
         keep = stringResource(R.string.delete_keep),
         confirm = stringResource(R.string.library_delete),
     )
 }
+
+@StringRes
+private fun storedDetail(isWallpaper: Boolean) =
+    if (isWallpaper) R.string.delete_detail_playing else R.string.delete_detail
+
+@StringRes
+private fun elsewhereDetail(isWallpaper: Boolean) =
+    if (isWallpaper) R.string.delete_detail_elsewhere_playing else R.string.delete_detail_elsewhere
 
 @Composable
 private fun questionAboutSeveral(doomed: List<Clip>, withWallpaper: Boolean) = Question(

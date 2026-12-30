@@ -116,6 +116,8 @@
     <string name="delete_question">Delete “%1$s”?</string>
     <string name="delete_detail">It is removed from this TV. This cannot be undone.</string>
     <string name="delete_detail_playing">It is your wallpaper now, so choose another clip afterwards. It is removed from this TV. This cannot be undone.</string>
+    <string name="delete_detail_elsewhere">It leaves your clips. Its video stays on the USB drive.</string>
+    <string name="delete_detail_elsewhere_playing">It is your wallpaper, so choose another clip afterwards. It leaves your clips. Its video stays on the USB drive.</string>
     <string name="delete_keep">Keep it</string>
     <plurals name="delete_several_question">
         <item quantity="one">Delete %1$d clip?</item>

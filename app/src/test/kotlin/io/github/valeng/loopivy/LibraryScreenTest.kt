@@ -99,6 +99,19 @@ class LibraryScreenTest {
     }
 
     @Test
+    fun `before a clip on a drive is deleted, the question says that its video stays there`() {
+        clips.change { link("Lake", 5, Place.OnDrive("1A2B-3C4D", "Lake.mp4")) }
+        open(wallpaper = "Sea")
+        askToDelete("Lake")
+        compose.text(R.string.delete_detail_elsewhere).assertIsDisplayed()
+
+        ShadowDialog.getLatestDialog().run { (this as ComponentDialog).onBackPressedDispatcher.onBackPressed() }
+        clips.choose(clips.library.clips.first())
+        askToDelete("Lake")
+        compose.text(R.string.delete_detail_elsewhere_playing).assertIsDisplayed()
+    }
+
+    @Test
     fun `two rows of five clips are in sight, and the others come up with the remote`() {
         open((1..17).map { "Clip $it" })
         val top = placeOf("Clip 1").top

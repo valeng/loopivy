@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - Videos on a USB drive can play straight from it, without a copy on the TV. After you choose a video under “Add from USB”,
   Loopivy asks whether to copy it or to play it from the drive. Such a clip works like any other, also in playlists and
   schedules. When the drive is away, a clip on the TV plays, and nothing leaves your clips. Loopivy only reads the drive.
+  When you delete such a clip, its video stays there.
 
 ### Changed
 - The list of clips has a new format, 6. With the first change, Loopivy keeps the list as the old version left it.
