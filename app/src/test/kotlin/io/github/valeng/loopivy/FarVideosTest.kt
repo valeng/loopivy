@@ -11,7 +11,6 @@ import io.github.valeng.loopivy.companion.ClipSpot
 import io.github.valeng.loopivy.core.Clip
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.DriveVideo
-import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.Place
 import io.github.valeng.loopivy.core.Playlist
 import io.github.valeng.loopivy.core.edit
@@ -69,22 +68,10 @@ class FarVideosTest {
     private var changesFor: (MediaDataSource) -> List<Change> = { emptyList() }
 
     /** What a new start of Loopivy knows. */
-    private fun start() = Clips(
-        app,
-        LibraryStore.open(File(app.filesDir, "library")),
-        verify = {},
-        withoutDolby = { null },
-        elsewhere = Elsewhere(
-            findDrives = { Drives(emptyList()) },
-            own = OwnFolders(app),
-            far = FarVideos(
-                FarSource(network.computers, ::check, Corrections { changesFor(it) }),
-                copies,
-                HandOver(::give).takeIf { canStream },
-            ) { time },
-        ) {},
-        onChange = { changes++ },
-    )
+    private fun start(): Clips {
+        val source = FarSource(network.computers, ::check, Corrections { changesFor(it) })
+        return clipsWith(app, FarVideos(source, copies, HandOver(::give).takeIf { canStream }) { time }) { changes++ }
+    }
 
     private val clips by lazy(::start)
 
@@ -194,7 +181,7 @@ class FarVideosTest {
         time += MINUTE
         clips.next()
         assertEquals("its disk may sleep", false, clips.elsewhere.far!!.isDue(clips.library.farVideos))
-        clips.askComputers()
+        clips.askNetwork()
         assertEquals(emptySet<String>(), clips.elsewhere.away)
     }
 
@@ -209,14 +196,14 @@ class FarVideosTest {
         network.trouble = network.trouble.let { before -> { address, who -> before(address, who).also { tries++ } } }
         repeat(3) {
             time += MINUTE
-            again.askComputers()
+            again.askNetwork()
         }
         assertEquals(1, tries)
         assertNull(again.open(lake.id))
         assertEquals(1, tries)
 
         network.computers.remember(NAS, SignIn("anna", "new"))
-        again.askComputers()
+        again.askNetwork()
         assertEquals(emptySet<String>(), again.elsewhere.away)
     }
 
@@ -226,7 +213,7 @@ class FarVideosTest {
         network.computers.forget(NAS)
         val visits = network.visits.size
 
-        clips.askComputers()
+        clips.askNetwork()
         assertEquals(1, clips.elsewhere.away.size)
         assertEquals(visits, network.visits.size)
     }
@@ -278,8 +265,8 @@ class FarVideosTest {
         assertArrayEquals(video, again.use { it.readBytes() })
         assertEquals("the first round only", 1, given.size)
         val lines = ShadowLog.getLogsForTag("Loopivy").map { it.msg }.filter { it.startsWith("Projectivy opens") }
-        assertEquals(listOf("Projectivy opens a video on a computer", "Projectivy opens the copy of one"), lines)
-        clips.askComputers()
+        assertEquals(listOf("Projectivy opens a video on the network", "Projectivy opens the copy of one"), lines)
+        clips.askNetwork()
         assertEquals(emptySet<String>(), clips.elsewhere.away)
         assertEquals("also after a start", "Lake", start().next()?.name)
         time += MINUTE
@@ -296,11 +283,11 @@ class FarVideosTest {
         val lake = link("Films/Lake.mp4")
         clips.open(lake.id)
         waitUntil { clips.fileOf(lake) != null }
-        clips.askComputers()
+        clips.askNetwork()
         assertNotNull(clips.fileOf(lake))
 
         File(disk.root, "Films/Lake.mp4").appendText("longer")
-        clips.askComputers()
+        clips.askNetwork()
         assertNull(clips.fileOf(lake))
         clips.open(lake.id)
         assertEquals(File(disk.root, "Films/Lake.mp4").length(), given.last().onGetSize())
@@ -365,7 +352,7 @@ class FarVideosTest {
 
         val copy = clips.fileOf(lake)!!.readBytes()
         assertArrayEquals(byteArrayOf(0, 1, 2, 3, 4, 0), copy.sliceArray(99..104))
-        clips.askComputers()
+        clips.askNetwork()
         assertNotNull("still the copy of that video", clips.fileOf(lake))
     }
 
@@ -398,7 +385,7 @@ class FarVideosTest {
         assertEquals(setOf(lake.id), clips.elsewhere.away)
 
         network.beforePart = {}
-        clips.askComputers()
+        clips.askNetwork()
         clips.open(lake.id)
         val part = ByteArray(4)
         given.last().onRead(10, 4, part)

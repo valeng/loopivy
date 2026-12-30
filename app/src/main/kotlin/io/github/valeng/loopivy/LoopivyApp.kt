@@ -26,17 +26,24 @@ class LoopivyApp : Application(), PlayingClipSource {
     val clips: Clips by lazy {
         val copies = TemporaryCopies(File(cacheDir, "computers"))
         val handOver = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) HandOver(::asFile) else null
-        val far = FarVideos(FarSource(computers, { requirePlayableFromAfar(it, hdrOfScreen(this)) }), copies, handOver)
+        val source = FarSource(computers, { requirePlayableFromAfar(it, hdrOfScreen(this)) }, phone = loopPhone)
+        val far = FarVideos(source, copies, handOver)
         val store = LibraryStore.open(File(filesDir, "library"), onLoan = copies)
         Clips(this, store, elsewhere = Elsewhere(this, far, handOver), onChange = ::announceClipChange)
     }
 
+    private val finder by lazy { ComputerFinder(::homeNetworkAddress) { Log.w("Loopivy", it) } }
+
     /** Shared folders on the home network. */
     val computers: Computers by lazy {
-        val finder = ComputerFinder(::homeNetworkAddress) { Log.w("Loopivy", it) }
         Computers(getSharedPreferences("computers", MODE_PRIVATE), Vault(), finder::find) { address, signIn ->
             FileServer(address, signIn)
         }
+    }
+
+    /** The phone whose app shares videos with this TV. */
+    val loopPhone: LoopPhone by lazy {
+        LoopPhone(getSharedPreferences("loop-phone", MODE_PRIVATE), finder::findPhone)
     }
 
     /** Tests have a GitHub of their own. */

@@ -58,6 +58,7 @@ fun questionAbout(doomed: List<Clip>, clips: Clips): Question {
 private fun Clips.detailAbout(clip: Clip) = when (clip.place) {
     null -> R.string.delete_detail
     is Place.OnComputer -> R.string.delete_detail_computer
+    is Place.OnPhone -> R.string.delete_detail_phone
     !in elsewhere.own -> R.string.delete_detail_drive
     else -> if (clip.id in elsewhere.away) R.string.delete_detail_own_away else R.string.delete_detail_own
 }

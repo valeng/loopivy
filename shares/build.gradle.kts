@@ -20,6 +20,7 @@ kotlin {
 
 dependencies {
     implementation(project(":core"))
+    implementation(project(":phonelink"))
     implementation(libs.smbj)
 
     testImplementation(libs.junit)

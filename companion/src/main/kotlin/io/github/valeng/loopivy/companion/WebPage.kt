@@ -101,6 +101,8 @@ private val TEXTS = mapOf(
     "driveAway" to R.string.page_drive_away,
     "onComputer" to R.string.page_on_computer,
     "computerAway" to R.string.page_computer_away,
+    "onPhone" to R.string.page_on_phone,
+    "phoneAway" to R.string.page_phone_away,
     "playlists" to R.string.page_playlists,
     "playlists_hint" to R.string.page_playlists_hint,
     "playlist_new" to R.string.page_playlist_new,

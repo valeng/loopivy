@@ -5,7 +5,9 @@ import android.media.MediaDataSource
 import android.util.Log
 import io.github.valeng.loopivy.core.Place
 import io.github.valeng.loopivy.media.PictureSize
+import io.github.valeng.loopivy.media.Target
 import io.github.valeng.loopivy.media.pictureOf
+import io.github.valeng.loopivy.media.targetFor
 import io.github.valeng.loopivy.shares.ShareException
 import io.github.valeng.loopivy.shares.ShareProblem
 import io.github.valeng.loopivy.shares.SharedFile
@@ -13,39 +15,47 @@ import io.github.valeng.loopivy.shares.SteadyFile
 import java.io.File
 import java.io.IOException
 
-/** Reads videos on computers, with the sign-ins that the TV remembers. Everything here is slow. */
+/** Reads videos on computers, with the sign-ins that the TV remembers, and on the [phone]. Everything here is slow. */
 class FarSource(
     private val computers: Computers,
     private val verify: (MediaDataSource) -> Unit,
     private val corrections: Corrections = Corrections(),
+    val phone: LoopPhone? = null,
+    private val findInstead: (MediaDataSource) -> Target? = ::targetFor,
 ) {
     private val opened = mutableMapOf<String, OpenedAs>()
 
     /** For a player. When this TV would refuse the video as it is, it gets what has to change on its way. */
-    fun open(video: Place.OnComputer): SharedFile {
+    fun open(video: Place.OnNetwork): SharedFile {
         val file = asItIs(video)
         val needed = corrections.of(video, file)
         return if (needed.isEmpty()) file else ChangedFile(file, needed)
     }
 
-    private fun asItIs(video: Place.OnComputer) = SteadyFile { find(video) }
+    private fun asItIs(video: Place.OnNetwork) = SteadyFile { find(video) }
 
     /** Only to see whether it is there. */
-    fun find(video: Place.OnComputer): SharedFile =
-        (at(video.address) ?: throw ShareException(ShareProblem.SIGN_IN_NEEDED)).open(File(video.path))
+    fun find(video: Place.OnNetwork): SharedFile = when (video) {
+        is Place.OnComputer ->
+            (at(video.address) ?: throw ShareException(ShareProblem.SIGN_IN_NEEDED)).open(File(video.path))
+        is Place.OnPhone -> (phone ?: throw ShareException(ShareProblem.NO_ANSWER)).find(video)
+    }
 
     /**
      * [checkSize] comes first, and gets the size in bytes.
      *
      * @throws IOException when this TV cannot play it as it is, or the computer went away.
      */
-    fun check(video: Place.OnComputer, checkSize: (Long) -> Unit) = asItIs(video).use {
+    fun check(video: Place.OnNetwork, checkSize: (Long) -> Unit) = asItIs(video).use {
         checkSize(it.sizeBytes)
         it.watched(verify)
     }
 
+    /** What the phone could make of [video], for this TV to play. Null when nothing helps. */
+    fun insteadOf(video: Place.OnPhone): Target? = asItIs(video).use { it.watched(findInstead) }
+
     /** Null when there is none to get. */
-    fun pictureOf(video: Place.OnComputer, size: PictureSize): Bitmap? = try {
+    fun pictureOf(video: Place.OnNetwork, size: PictureSize): Bitmap? = try {
         asItIs(video).use { pictureOf(FarVideo(it), size) }
     } catch (e: IOException) {
         Log.w("Loopivy", e)

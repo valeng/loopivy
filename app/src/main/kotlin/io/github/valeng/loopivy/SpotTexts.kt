@@ -1,5 +1,6 @@
 package io.github.valeng.loopivy
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import io.github.valeng.loopivy.companion.ClipSpot
@@ -13,6 +14,7 @@ fun spotTextOf(clip: Clip): String? = when (val place = clip.place) {
     null -> null
     is Place.OnDrive -> stringResource(R.string.library_on_drive)
     is Place.OnComputer -> stringResource(R.string.library_on_computer, place.address)
+    is Place.OnPhone -> stringResource(R.string.library_on_phone)
 }
 
 /**
@@ -21,18 +23,35 @@ fun spotTextOf(clip: Clip): String? = when (val place = clip.place) {
  */
 @Composable
 fun awayTextOf(clip: Clip, isWaiting: Boolean, isFetched: Boolean): String {
-    val place = clip.place
-    return if (place is Place.OnComputer) {
-        val text = when {
-            isFetched -> R.string.library_computer_fetching
-            isWaiting -> R.string.library_computer_away_wallpaper
-            else -> R.string.library_computer_away
-        }
-        stringResource(text, place.address)
-    } else {
-        stringResource(if (isWaiting) R.string.library_away_wallpaper else R.string.library_away)
+    val words = when (clip.place) {
+        is Place.OnComputer -> COMPUTER_AWAY
+        is Place.OnPhone -> PHONE_AWAY
+        else -> DRIVE_AWAY
     }
+    val text = when {
+        isFetched -> words.fetched
+        isWaiting -> words.waiting
+        else -> words.away
+    }
+    return stringResource(text, (clip.place as? Place.OnComputer)?.address.orEmpty())
 }
+
+/** While the video of a clip is away, while the wallpaper waits for it, and while the TV copies it. */
+private class AwayWords(@StringRes val away: Int, @StringRes val waiting: Int, @StringRes val fetched: Int = away)
+
+private val DRIVE_AWAY = AwayWords(R.string.library_away, R.string.library_away_wallpaper)
+
+private val COMPUTER_AWAY = AwayWords(
+    R.string.library_computer_away,
+    R.string.library_computer_away_wallpaper,
+    R.string.library_computer_fetching,
+)
+
+private val PHONE_AWAY = AwayWords(
+    R.string.library_phone_away,
+    R.string.library_phone_away_wallpaper,
+    R.string.library_phone_fetching,
+)
 
 @Composable
 fun textOf(linked: Transfer.Linked): String {

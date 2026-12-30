@@ -2,6 +2,7 @@ package io.github.valeng.loopivy
 
 import androidx.test.core.app.ApplicationProvider
 import io.github.valeng.loopivy.core.FolderEntry
+import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.shares.FoundComputer
 import io.github.valeng.loopivy.shares.ShareException
 import io.github.valeng.loopivy.shares.ShareProblem
@@ -96,3 +97,13 @@ internal class FakeNetwork(private val disk: TemporaryFolder) {
         }
     }
 }
+
+/** What a new start of Loopivy knows, on a TV without USB drives whose other videos come from [far]. */
+internal fun clipsWith(app: LoopivyApp, far: FarVideos, onChange: () -> Unit = {}) = Clips(
+    app,
+    LibraryStore.open(File(app.filesDir, "library")),
+    verify = {},
+    withoutDolby = { null },
+    elsewhere = Elsewhere(findDrives = { Drives(emptyList()) }, own = OwnFolders(app), far = far) {},
+    onChange = onChange,
+)

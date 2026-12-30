@@ -35,6 +35,13 @@
     <string name="library_computer_away">%1$s does not give its video. Is it on and awake?</string>
     <string name="library_computer_fetching">Loopivy is getting it from %1$s. That can take some minutes</string>
     <string name="library_computer_away_wallpaper">Your wallpaper again when %1$s is back</string>
+    <string name="library_on_phone">Plays from your phone</string>
+    <string name="library_phone_away">Your phone does not give its video. Is it at home, with sharing on in the Loopivy app?</string>
+    <string name="library_phone_fetching">Loopivy is getting it from your phone. That can take some minutes</string>
+    <string name="library_phone_away_wallpaper">Your wallpaper again when your phone is back</string>
+    <!-- The phone app shows it next to the video. -->
+    <string name="phone_loop_deleted">You deleted it on the TV. To bring it back, remove it here and choose it again.</string>
+    <string name="phone_loop_unreadable">The phone could not open it. Is it still there?</string>
     <string name="library_takes_turns">Takes turns in “%1$s”</string>
     <string name="library_scheduled">Your wallpaper now, by schedule</string>
     <string name="library_unscheduled">Your wallpaper when no schedule is on</string>
@@ -124,6 +131,7 @@
     <string name="delete_detail_own">It leaves your clips, and Loopivy deletes the version that it made on the USB drive. This cannot be undone. The video that it was made from stays there.</string>
     <string name="delete_detail_own_away">It leaves your clips. The version that Loopivy made stays on the USB drive, because the drive is away. To delete that too, keep the clip and plug in the drive first.</string>
     <string name="delete_detail_computer">It leaves your clips. Its video stays on the computer.</string>
+    <string name="delete_detail_phone">It leaves your clips. Its video stays on the phone.</string>
     <string name="delete_keep">Keep it</string>
     <plurals name="delete_several_question">
         <item quantity="one">Delete %1$d clip?</item>

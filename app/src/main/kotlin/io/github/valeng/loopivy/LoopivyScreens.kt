@@ -12,13 +12,20 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import io.github.valeng.loopivy.companion.homeNetworkAddress
 import io.github.valeng.loopivy.core.LibraryUnreadableException
 import io.github.valeng.loopivy.core.LibraryUnreadableException.Reason
 import io.github.valeng.loopivy.core.SetupStep
 import java.net.InetAddress
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+
+/** Between two looks at the phone. */
+private const val FOLLOW_MILLIS = 5_000L
 
 private enum class Screen { SETUP, LIBRARY, PHONE, DRIVE, NETWORK, STORAGE, PLAYLISTS, SCHEDULES, UPDATE }
 
@@ -83,9 +90,10 @@ fun LoopivyScreens(
         withContext(Dispatchers.IO) {
             clips?.look()
             clips?.repair()
-            clips?.askComputers()
+            clips?.askNetwork()
         }
     }
+    FollowPhone(clips)
     FollowPress(daily) { if (!route.shows(updates)) toUpdate() }
     BackHandler(enabled = route.screen != Screen.LIBRARY && setupSeen) { route.goBack() }
     when {
@@ -176,3 +184,19 @@ private fun UnreadableScreen(reason: Reason?, onUpdate: () -> Unit, onClose: () 
             Message(R.string.library_damaged, R.string.close, onClose)
         }
     }
+
+/** While Loopivy is open, what the user chooses on the phone appears within seconds. */
+@Composable
+private fun FollowPhone(clips: Clips?) {
+    val phone = clips?.elsewhere?.far?.source?.phone ?: return
+    val owner = LocalLifecycleOwner.current
+    LaunchedEffect(clips, phone.state == PhoneState.NONE) {
+        if (phone.state == PhoneState.NONE) return@LaunchedEffect
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                withContext(Dispatchers.IO) { clips.askPhone() }
+                delay(FOLLOW_MILLIS)
+            }
+        }
+    }
+}

@@ -1,23 +1,30 @@
 package io.github.valeng.loopivy.phonelink
 
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
 /** The phone, with some videos that are only bytes. */
-internal class TestShelf(private val videos: Map<String, ByteArray>) : VideoShelf {
+internal class TestShelf(videos: Map<String, ByteArray> = emptyMap()) : VideoShelf {
+    val videos = ConcurrentHashMap(videos)
+    val removed = CopyOnWriteArrayList<String>()
     val reports = CopyOnWriteArrayList<Report>()
     val opened = CopyOnWriteArrayList<String>()
 
     @Volatile
     var closed = 0
 
-    /** Such as when the user deletes the video while it plays. */
+    /** Such as when the user deletes a video that is on the list. */
     @Volatile
     var isGone = false
 
+    /** When the videos were changed. */
+    @Volatile
+    var date = 42L
+
     override fun shelf(report: Report): Shelf {
         reports += report
-        val onShelf = videos.map { (id, bytes) -> ShelfVideo(id, "$id.mp4", bytes.size.toLong(), 42) }
-        return Shelf("phone-1", "OnePlus 13", onShelf)
+        val onShelf = videos.toSortedMap().map { (id, bytes) -> ShelfVideo(id, "Video $id", bytes.size.toLong(), date) }
+        return Shelf("phone-1", "OnePlus 13", onShelf, removed.toList())
     }
 
     override fun open(id: String): ShelfFile? {
@@ -25,7 +32,7 @@ internal class TestShelf(private val videos: Map<String, ByteArray>) : VideoShel
         opened += id
         return object : ShelfFile {
             override val sizeBytes = bytes.size.toLong()
-            override val changedAtMillis = 42L
+            override val changedAtMillis = date
 
             override fun read(position: Long, buffer: ByteArray, offset: Int, length: Int): Int {
                 if (isGone) return -1

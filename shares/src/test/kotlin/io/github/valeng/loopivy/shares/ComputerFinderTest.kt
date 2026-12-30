@@ -1,8 +1,6 @@
 package io.github.valeng.loopivy.shares
 
 import java.io.IOException
-import java.net.DatagramPacket
-import java.net.DatagramSocket
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
@@ -21,8 +19,8 @@ private const val NAS = "nas.local"
 
 /** With computers that answer on this machine. Real ones were asked by hand: Avahi 0.8 and wsdd 0.7.1. */
 class ComputerFinderTest {
-    private val here = InetAddress.getByName("127.0.0.1")
-    private val open = mutableListOf<AutoCloseable>()
+    private val neighbours = Neighbours()
+    private val open = mutableListOf<AutoCloseable>(neighbours)
     private val problems = CopyOnWriteArrayList<IOException>()
 
     /** What the TV can look up. */
@@ -80,7 +78,7 @@ class ComputerFinderTest {
 
     @Test
     fun `a Windows PC that keeps its name to itself goes by its number`() {
-        val closed = ServerSocket(0, 1, here).use { it.localPort }
+        val closed = ServerSocket(0, 1, HERE).use { it.localPort }
         val silent = nameServer { Thread.sleep(5_000).toString() }
 
         for (door in listOf(closed, silent)) {
@@ -122,7 +120,7 @@ class ComputerFinderTest {
         val windows = group { listOf(windowsMatch(door = null).toByteArray()) }
         val asked = Neighbourhood(drives, windows, listenMillis = 250, isHere = { false })
 
-        assertTrue(ComputerFinder({ here }, problems::add, asked).find().isEmpty())
+        assertTrue(ComputerFinder({ HERE }, problems::add, asked).find().isEmpty())
     }
 
     @Test
@@ -153,33 +151,15 @@ class ComputerFinderTest {
         drives: InetSocketAddress,
         windows: InetSocketAddress,
         lookUp: (String) -> Array<InetAddress>,
-    ) = ComputerFinder({ here }, problems::add, Neighbourhood(drives, windows, listenMillis = 250, lookUp))
+    ) = ComputerFinder({ HERE }, problems::add, Neighbourhood(drives, windows, listenMillis = 250, lookUp))
 
     private fun silence() = group { emptyList() }
 
-    /** Everyone who hears the question, as one computer. */
-    private fun group(answers: (question: String) -> List<ByteArray>): InetSocketAddress {
-        val socket = DatagramSocket(0, here).also(open::add)
-        thread(isDaemon = true) {
-            val packet = DatagramPacket(ByteArray(9_000), 9_000)
-            try {
-                while (true) {
-                    packet.length = 9_000
-                    socket.receive(packet)
-                    for (answer in answers(String(packet.data, 0, packet.length))) {
-                        socket.send(DatagramPacket(answer, answer.size, packet.socketAddress))
-                    }
-                }
-            } catch (_: SocketException) {
-                // The test is over.
-            }
-        }
-        return InetSocketAddress(here, socket.localPort)
-    }
+    private fun group(answers: (question: String) -> List<ByteArray>) = neighbours.group { answers(String(it)) }
 
     /** A web server for one page. */
     private fun nameServer(page: () -> String): Int {
-        val server = ServerSocket(0, 5, here).also(open::add)
+        val server = ServerSocket(0, 5, HERE).also(open::add)
         thread(isDaemon = true) {
             try {
                 while (true) server.accept().use { answer(it, page) }
@@ -200,22 +180,5 @@ class ComputerFinderTest {
         socket.getOutputStream().write("HTTP/1.1 200 OK\r\n\r\n${page()}".toByteArray())
     }
 
-    /** The answer of a drive, with its name spelled out each time. */
-    private fun driveAt(name: String, host: String): ByteArray {
-        val service = labels("_smb", "_tcp", "local")
-        val target = labels(host, "local")
-        val instance = labels(name, "_smb", "_tcp", "local")
-        return bytes(0, 0, 0x84, 0, 0, 0, 0, 3, 0, 0, 0, 0) +
-            record(service, type = 12, instance) +
-            record(instance, type = 33, bytes(0, 0, 0, 0, 1, 0xbd) + target) +
-            record(target, type = 1, here.address)
-    }
-
-    private fun record(name: ByteArray, type: Int, data: ByteArray) =
-        name + bytes(0, type, 0, 1, 0, 0, 0, 10, 0, data.size) + data
-
-    private fun labels(vararg names: String) =
-        names.fold(ByteArray(0)) { all, name -> all + name.length.toByte() + name.toByteArray() } + 0
-
-    private fun bytes(vararg values: Int) = ByteArray(values.size) { values[it].toByte() }
+    private fun driveAt(name: String, host: String) = announcement("_smb", name, host, port = 445)
 }

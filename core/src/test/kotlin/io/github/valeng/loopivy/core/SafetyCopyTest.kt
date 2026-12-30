@@ -186,7 +186,7 @@ class SafetyCopyTest {
         val old = left(6)
         val store = open { _, _ -> throw IOException("No space left on device") }
 
-        assertEquals(4, store.library.clips.size)
+        assertEquals(decodeLibrary(old), store.library)
         assertEquals(old, list.readText())
         assertFalse(copy.exists())
     }

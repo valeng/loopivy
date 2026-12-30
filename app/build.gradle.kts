@@ -73,6 +73,8 @@ android {
     sourceSets.getByName("test").resources.srcDir("../media/src/test/resources")
     // The fake website.
     sourceSets.getByName("test").kotlin.srcDir("../companion/src/testShared/kotlin")
+    // The fake phone.
+    sourceSets.getByName("test").kotlin.srcDir("../phonelink/src/testShared/kotlin")
     sourceSets.getByName("test").resources.srcDir("../media/src/test/resources")
 
     lint {
@@ -89,6 +91,7 @@ dependencies {
     implementation(project(":companion"))
     implementation(project(":core"))
     implementation(project(":media"))
+    implementation(project(":phonelink"))
     implementation(project(":provider"))
     implementation(project(":shares"))
     implementation(platform(libs.compose.bom))

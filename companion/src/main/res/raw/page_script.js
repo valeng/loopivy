@@ -82,8 +82,14 @@ function signOf(isNow, isChosen) {
 
 /** Where the video is when it is not on the TV, or how much it takes there. */
 function spotOf(clip) {
-  const { onDrive, driveAway, onComputer, computerAway } = texts;
-  const elsewhere = { drive: onDrive, drive_away: driveAway, computer: onComputer, computer_away: computerAway };
+  const elsewhere = {
+    drive: texts.onDrive,
+    drive_away: texts.driveAway,
+    computer: texts.onComputer,
+    computer_away: texts.computerAway,
+    phone: texts.onPhone,
+    phone_away: texts.phoneAway,
+  };
   return elsewhere[clip.spot] ?? `${(clip.bytes / 1e6).toFixed(1)} MB`;
 }
 

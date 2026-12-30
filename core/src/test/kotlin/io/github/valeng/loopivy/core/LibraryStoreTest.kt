@@ -410,6 +410,32 @@ class LibraryStoreTest {
         assertTrue(store.fileOf(clip).exists())
     }
 
+    private val clipsInSample = listOf(
+        Clip("5f0c7f0e-6b0e-4a53-9a43-0d9b8d9f3c11", "Revontulet yöllä.mp4", 5_242_880, 1_798_065_600_000),
+        Clip("0d5b6f8a-0f5b-4c0e-8f6f-2f3a1b7c9d22", "Sea \"loop\"", 7, 1_798_065_660_000),
+        Clip(
+            id = "91c7d2e4-6f3a-4b58-a0d9-3e5f7b1c2a46",
+            name = "Järvi",
+            sizeBytes = 734_003_200,
+            addedAtMillis = 1_798_065_720_000,
+            place = Place.OnDrive("1A2B-3C4D", "Videot/Järvi.mp4"),
+        ),
+        Clip(
+            id = "3e8a5b17-c2d4-4f69-b1a0-7d6c9e2f4b58",
+            name = "Metsä",
+            sizeBytes = 1_073_741_824,
+            addedAtMillis = 1_798_065_780_000,
+            place = Place.OnComputer("nas.local", "Videot/Metsä.mp4"),
+        ),
+        Clip(
+            id = "b7d2f9c4-8a1e-4d63-9c50-1e4f6a8b2d37",
+            name = "Nuotio",
+            sizeBytes = 268_435_456,
+            addedAtMillis = 1_798_065_840_000,
+            place = Place.OnPhone("6d1f3b2a-77c0-4b8e-a5d4-0c9e8f7a6b15", "f3/9c1e"),
+        ),
+    )
+
     @Test
     fun `format 6 is read and written exactly as the sample`() {
         val sample = sample("v6")
@@ -418,24 +444,7 @@ class LibraryStoreTest {
         val store = open()
         assertEquals(
             Library(
-                clips = listOf(
-                    Clip("5f0c7f0e-6b0e-4a53-9a43-0d9b8d9f3c11", "Revontulet yöllä.mp4", 5_242_880, 1_798_065_600_000),
-                    Clip("0d5b6f8a-0f5b-4c0e-8f6f-2f3a1b7c9d22", "Sea \"loop\"", 7, 1_798_065_660_000),
-                    Clip(
-                        id = "91c7d2e4-6f3a-4b58-a0d9-3e5f7b1c2a46",
-                        name = "Järvi",
-                        sizeBytes = 734_003_200,
-                        addedAtMillis = 1_798_065_720_000,
-                        place = Place.OnDrive("1A2B-3C4D", "Videot/Järvi.mp4"),
-                    ),
-                    Clip(
-                        id = "3e8a5b17-c2d4-4f69-b1a0-7d6c9e2f4b58",
-                        name = "Metsä",
-                        sizeBytes = 1_073_741_824,
-                        addedAtMillis = 1_798_065_780_000,
-                        place = Place.OnComputer("nas.local", "Videot/Metsä.mp4"),
-                    ),
-                ),
+                clips = clipsInSample,
                 chosenClipId = "0d5b6f8a-0f5b-4c0e-8f6f-2f3a1b7c9d22",
                 playlists = listOf(
                     Playlist(

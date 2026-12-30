@@ -31,7 +31,7 @@ interface Cut {
 fun exactCut(file: File, startMicros: Long, endMicros: Long): Cut {
     val copyFrom = cutPointsOf(file).startsMicros.find { abs(it - startMicros) < SAME_START_MICROS }
     return if (copyFrom == null) {
-        Remake(file, startMicros, endMicros) { Target(it.width, it.height, PIXELS_PER_BIT) }
+        Remake(placeOf(file), startMicros, endMicros) { Target(it.width, it.height, PIXELS_PER_BIT) }
     } else {
         ClipCut(file, copyFrom, endMicros)
     }

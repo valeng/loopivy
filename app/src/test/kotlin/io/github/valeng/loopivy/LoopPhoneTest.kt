@@ -1,0 +1,327 @@
+package io.github.valeng.loopivy
+
+import android.media.MediaDataSource
+import android.os.ParcelFileDescriptor
+import android.system.ErrnoException
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.valeng.loopivy.companion.ClipSpot
+import io.github.valeng.loopivy.core.Clip
+import io.github.valeng.loopivy.core.ClipSource
+import io.github.valeng.loopivy.core.Place
+import io.github.valeng.loopivy.media.ClipCannotPlayException
+import io.github.valeng.loopivy.media.ClipProblem
+import io.github.valeng.loopivy.media.Target
+import io.github.valeng.loopivy.phonelink.PhoneServer
+import io.github.valeng.loopivy.phonelink.Report
+import io.github.valeng.loopivy.phonelink.SealKey
+import io.github.valeng.loopivy.phonelink.TestShelf
+import io.github.valeng.loopivy.phonelink.Wish
+import io.github.valeng.loopivy.shares.SharedFile
+import io.github.valeng.loopivy.shares.TemporaryCopies
+import java.io.File
+import java.io.IOException
+import java.net.InetSocketAddress
+import org.junit.After
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+
+private const val MINUTE = 60_000L
+private const val HOME = "127.0.0.1"
+
+/** Clips whose videos stay on the phone, which is real here except for its videos. */
+@RunWith(AndroidJUnit4::class)
+class LoopPhoneTest {
+    @get:Rule
+    val disk = TemporaryFolder()
+
+    private val app = ApplicationProvider.getApplicationContext<LoopivyApp>()
+    private val key = SealKey.random()
+    private val shelf = TestShelf(mapOf("waves" to ByteArray(1_200_000) { it.toByte() }, "f1/fire" to ByteArray(9)))
+    private var server: PhoneServer? = null
+    private var time = 0L
+
+    /** What this TV cannot play, by its size. */
+    private val problems = mutableMapOf<Long, IOException>()
+    private var free = 0L
+    private val copies by lazy { TemporaryCopies(File(app.cacheDir, "copies")) { free } }
+    private val given = mutableListOf<FarReader>()
+
+    private val memory = app.getSharedPreferences("loop-phone", 0)
+    private fun newPhone() = LoopPhone(memory, { server?.run { InetSocketAddress(HOME, port) } }) { time }
+    private val phone = newPhone()
+
+    private fun start(phone: LoopPhone = this.phone): Clips {
+        val source = FarSource(FakeNetwork(disk).computers, ::check, Corrections { emptyList() }, phone) {
+            Target(1920, 1080, 10)
+        }
+        return clipsWith(app, FarVideos(source, copies, ::give) { time })
+    }
+
+    private fun give(video: SharedFile, onLost: (IOException) -> Unit): ParcelFileDescriptor {
+        given += FarReader(video, onLost)
+        return ParcelFileDescriptor.open(disk.newFile(), ParcelFileDescriptor.MODE_READ_ONLY)
+    }
+
+    private val clips by lazy(::start)
+
+    private fun check(video: MediaDataSource) {
+        video.readAt(0, ByteArray(9), 0, 9)
+        problems[video.size]?.let { throw it }
+    }
+
+    private fun share() {
+        server = PhoneServer(key, shelf) {}
+    }
+
+    private fun leave() {
+        server?.close()
+        server = null
+    }
+
+    private fun linked() {
+        share()
+        phone.link(key, HOME)
+        clips.askNetwork()
+    }
+
+    @After
+    fun close() = leave()
+
+    private fun names() = clips.library.clips.map(Clip::name)
+
+    @Test
+    fun `what the user chooses on the phone appears by itself`() {
+        assertEquals(PhoneState.NONE, phone.state)
+        linked()
+
+        assertEquals(PhoneState.HERE, phone.state)
+        assertEquals(listOf("Video f1/fire", "Video waves"), names())
+        assertEquals(Place.OnPhone("phone-1", "waves"), clips.library.clips.last().place)
+        assertEquals(0L, clips.storage.clipsBytes)
+        assertEquals(ClipSpot.PHONE, clips.clips.last().spot)
+        assertEquals("the phone hears it at once", setOf("f1/fire", "waves"), shelf.reports.last().taken)
+
+        shelf.videos["rain"] = ByteArray(9)
+        clips.askNetwork()
+        assertEquals(listOf("Video f1/fire", "Video waves", "Video rain"), names())
+    }
+
+    @Test
+    fun `a large folder arrives whole`() {
+        repeat(45) { shelf.videos["f2/$it"] = ByteArray(9) }
+        linked()
+        assertEquals(47, clips.library.clips.size)
+    }
+
+    @Test
+    fun `Projectivy reads the video from the phone`() {
+        linked()
+        assertNotNull(clips.open(clips.library.clips.last().id))
+        val part = ByteArray(1000)
+        assertEquals(1000, given.single().onRead(250_000, 1000, part))
+        assertArrayEquals(shelf.videos.getValue("waves").copyOfRange(250_000, 251_000), part)
+        given.single().onRelease()
+    }
+
+    @Test
+    fun `what the user takes back on the phone leaves, alone or with its folder`() {
+        linked()
+        shelf.videos -= "waves"
+        shelf.removed += "waves"
+        clips.askNetwork()
+        assertEquals(listOf("Video f1/fire"), names())
+
+        shelf.videos.clear()
+        shelf.removed += "f1"
+        clips.askNetwork()
+        assertEquals(emptyList<String>(), names())
+    }
+
+    @Test
+    fun `a video that is only missing stays in the clips, and is away`() {
+        linked()
+        add("Sea")
+        val waves = shelf.videos.remove("waves")!!
+        clips.askNetwork()
+        assertEquals(listOf("Video f1/fire", "Video waves", "Sea"), names())
+        assertEquals(ClipSpot.PHONE_AWAY, clips.clips[1].spot)
+
+        shelf.videos["waves"] = waves
+        clips.askNetwork()
+        assertEquals(ClipSpot.PHONE, clips.clips[1].spot)
+    }
+
+    @Test
+    fun `one that the user deletes on the TV stays away, until it is chosen again`() {
+        linked()
+        clips.delete(listOf(clips.library.clips.first()))
+        clips.askNetwork()
+        assertEquals(listOf("Video waves"), names())
+        val refusal = shelf.reports.last().refused.getValue("f1/fire")
+        assertEquals(app.getString(R.string.phone_loop_deleted), refusal.reason)
+
+        val fire = shelf.videos.remove("f1/fire")!!
+        shelf.removed += "f1/fire"
+        clips.askNetwork()
+        assertTrue("nothing to say any more", shelf.reports.last().refused.isEmpty())
+        shelf.removed.clear()
+        shelf.videos["f1/fire"] = fire
+        clips.askNetwork()
+        assertEquals(listOf("Video waves", "Video f1/fire"), names())
+    }
+
+    @Test
+    fun `the phone hears what this TV cannot play, and what it would play instead`() {
+        problems[9] = ClipCannotPlayException(ClipProblem.Size(7680, 4320))
+        linked()
+        assertEquals(listOf("Video waves"), names())
+        val refusal = shelf.reports.last().refused.getValue("f1/fire")
+        assertTrue(refusal.reason, "7680" in refusal.reason)
+        assertEquals(Wish(1920, 1080, pixelsPerBit = 10), refusal.instead)
+        val opened = shelf.opened.size
+        clips.askNetwork()
+        assertEquals("not looked at again", opened, shelf.opened.size)
+
+        time += 19_999
+        assertFalse(phone.isDue)
+        time += 1
+        assertTrue("the phone may be ready soon", phone.isDue)
+        shelf.videos["f1/fire"] = ByteArray(10)
+        clips.askNetwork()
+        assertEquals(listOf("Video waves", "Video f1/fire"), names())
+        assertTrue(shelf.reports.last().refused.isEmpty())
+    }
+
+    @Test
+    fun `one that the phone cannot open does not keep the others away`() {
+        shelf.isGone = true
+        linked()
+        assertEquals(emptyList<String>(), names())
+        assertEquals(setOf("waves", "f1/fire"), shelf.reports.last().refused.keys)
+        shelf.isGone = false
+        shelf.date++
+        clips.askNetwork()
+        assertEquals(2, names().size)
+    }
+
+    @Test
+    fun `without the phone a clip on the TV plays, and when it is back so do its videos`() {
+        linked()
+        add("Sea")
+        assertEquals("Video f1/fire", clips.next()?.name)
+        leave()
+        clips.askNetwork()
+        assertEquals(PhoneState.AWAY, phone.state)
+        assertEquals("Sea", clips.next()?.name)
+        assertEquals("nothing is lost", 3, names().size)
+
+        share()
+        time += MINUTE - 1
+        assertEquals("not asked again so soon", "Sea", clips.next()?.name)
+        time += 1
+        clips.next()
+        waitUntil { clips.elsewhere.away.isEmpty() }
+        assertEquals("Video f1/fire", clips.next()?.name)
+    }
+
+    @Test
+    fun `a phone that leaves while its video plays makes room for a clip on the TV`() {
+        linked()
+        add("Sea")
+        clips.choose(clips.library.clips[1])
+        clips.open(clips.library.clips[1].id)
+        given.single().onRead(0, 10, ByteArray(10))
+        leave()
+        assertThrows(ErrnoException::class.java) { given.single().onRead(1_150_000, 10, ByteArray(10)) }
+        assertEquals("Sea", clips.next()?.name)
+    }
+
+    @Test
+    fun `the first round leaves a copy, and then the phone may leave`() {
+        free = 10_000_000
+        linked()
+        val waves = clips.library.clips.last()
+        clips.open(waves.id)
+        waitUntil { copies.sizeBytes == 1_200_000L }
+        given.single().onRelease()
+        leave()
+        clips.askNetwork()
+        assertEquals(setOf(clips.library.clips.first().id), clips.elsewhere.away)
+        assertNotNull(clips.open(waves.id))
+    }
+
+    @Test
+    fun `a phone that is here is asked for news now and then`() {
+        assertFalse("none is linked", phone.isDue)
+        linked()
+        time += 5 * MINUTE - 1
+        assertFalse(phone.isDue)
+        time += 1
+        assertTrue(phone.isDue)
+    }
+
+    @Test
+    fun `while the user looks, only the phone is asked, and the computers stay as they were`() {
+        val network = FakeNetwork(disk).apply { video("Films/Lake.mp4") }
+        val source = FarSource(network.computers, {}, Corrections { emptyList() }, phone)
+        val far = FarVideos(source, copies, { _, _ -> error("Nothing plays") })
+        linked()
+        val lake = Place.OnComputer(NAS, "Films/Lake.mp4").also { network.computers.remember(NAS, null) }
+        val waves = Place.OnPhone("phone-1", "waves")
+        far.ask(listOf(lake, waves))
+        val visits = network.visits.size
+        leave()
+        phone.look(Report())
+        far.ask(listOf(lake, waves)) { it is Place.OnPhone }
+        assertEquals(listOf(true, false), listOf(lake, waves).map(far::isHere))
+        assertEquals(visits, network.visits.size)
+    }
+
+    @Test
+    fun `the TV knows the phone again after a start`() {
+        linked()
+        val later = start(newPhone())
+        later.askNetwork()
+        assertEquals(2, later.library.clips.size)
+        assertTrue(later.elsewhere.away.isEmpty())
+    }
+
+    @Test
+    fun `a phone with another key gets nothing and gives nothing`() {
+        share()
+        phone.link(SealKey.random(), HOME)
+        clips.askNetwork()
+        assertEquals(PhoneState.AWAY, phone.state)
+        assertTrue(names().isEmpty() && shelf.reports.isEmpty())
+    }
+
+    @Test
+    fun `a forgotten phone is not asked any more`() {
+        linked()
+        phone.forget()
+        val asked = shelf.reports.size
+        clips.askNetwork()
+        assertEquals(asked, shelf.reports.size)
+        assertEquals(PhoneState.NONE, phone.state)
+        assertNull(memory.all["key"])
+        assertEquals("its clips wait for the user", 2, clips.elsewhere.away.size)
+    }
+
+    private fun add(name: String) = clips.add(ClipSource(name, 3, byteArrayOf(1, 2, 3).inputStream())) {}
+
+    private fun waitUntil(isTrue: () -> Boolean) {
+        val end = System.nanoTime() + 5_000_000_000
+        while (!isTrue() && System.nanoTime() < end) Thread.sleep(10)
+        assertTrue(isTrue())
+    }
+}

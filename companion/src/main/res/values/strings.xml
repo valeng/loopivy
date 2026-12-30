@@ -63,6 +63,8 @@
     <string name="page_drive_away">USB drive away</string>
     <string name="page_on_computer">On a computer</string>
     <string name="page_computer_away">Computer away</string>
+    <string name="page_on_phone">On your phone</string>
+    <string name="page_phone_away">Phone away</string>
     <string name="page_unscheduled">Your wallpaper when no schedule is on</string>
     <string name="page_playlists">Playlists</string>
     <string name="page_playlists_hint">In a playlist, several clips take turns as your wallpaper.</string>

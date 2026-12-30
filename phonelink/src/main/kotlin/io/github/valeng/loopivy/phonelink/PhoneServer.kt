@@ -9,6 +9,9 @@ import java.net.Socket
 /** Where the TV tries first. */
 public const val PHONE_PORT: Int = 47_219
 
+/** How the phone app announces itself on the home network, for when it moves. Its name there is that of its [Shelf]. */
+public const val PHONE_SERVICE: String = "_loopivy._tcp"
+
 /** For someone who has not shown yet that he has the key. */
 private const val STRANGER_MILLIS = 5_000
 

@@ -1,5 +1,6 @@
 package io.github.valeng.loopivy.media
 
+import android.media.MediaDataSource
 import android.media.MediaFormat
 import androidx.annotation.OptIn
 import androidx.media3.common.Format
@@ -54,22 +55,46 @@ private fun evenSteps(speed: Float): List<Int> {
     return smooth.filter { speed / it <= SCREEN_SPEED * JUST_OVER }.ifEmpty { smooth.takeLast(1) }
 }
 
-/** The best one that this TV plays: rather a smaller picture than fewer of them. */
+/**
+ * What another device can make of a [video] there that this TV refuses: the largest H.264 version that the TV plays.
+ * Null for HDR, whose colours would come out wrong. Slow.
+ */
+@OptIn(UnstableApi::class)
+fun targetFor(video: MediaDataSource): Target? {
+    val place = placeOf(video)
+    val (format) = videoIn(place) ?: return null
+    return format.bestTarget(videoTrackOrNull(place) { setDataSource(video) }, FULL_PICTURE + PICTURES, ::evenSteps)
+}
+
+/**
+ * What a TV told with [targetFor], made here from its [video].
+ *
+ * @throws ClipCutException when this device cannot read the video either.
+ */
+@OptIn(UnstableApi::class)
+fun versionFor(video: MediaDataSource, target: Target): Cut {
+    val place = placeOf(video)
+    val (_, duration) = videoIn(place) ?: throw ClipCutException("No video in $place")
+    return Remake(place, 0, duration) { target }
+}
+
 @OptIn(UnstableApi::class)
 private fun versionOf(file: File, pictures: List<Pair<Int, Int>>, steps: (Float) -> List<Int>): Shrink? {
-    val (video, duration) = videoIn(file) ?: return null
-    val track = videoTrackOrNull(file)
-    val targets = steps(video.frameRate).flatMap { step ->
-        pictures.map { (long, short) -> video.within(long, short, step) }
-    }
-    val best = targets.find { track != null && playsAsH264(track, it) }
-    return best?.run { Shrink(width, height, Remake(file, 0, duration) { this }, keepsOneIn) }
+    val (video, duration) = videoIn(placeOf(file)) ?: return null
+    val best = video.bestTarget(videoTrackOrNull(file), pictures, steps)
+    return best?.run { Shrink(width, height, Remake(placeOf(file), 0, duration) { this }, keepsOneIn) }
 }
+
+/** The best one that this TV plays: rather a smaller picture than fewer of them. [track] is what Android says. */
+@OptIn(UnstableApi::class)
+private fun Format.bestTarget(track: MediaFormat?, pictures: List<Pair<Int, Int>>, steps: (Float) -> List<Int>) =
+    steps(frameRate).flatMap { step -> pictures.map { (long, short) -> within(long, short, step) } }
+        .find { track != null && playsAsH264(track, it) }
 
 /** The video and how long it lasts, or null when the file does not say. */
 @OptIn(UnstableApi::class)
-private fun videoIn(file: File): Pair<Format, Long>? = try {
-    readVideo(file) { extractor, format ->
+private fun videoIn(place: VideoPlace): Pair<Format, Long>? = try {
+    readVideo(place) { extractor, format ->
         if (format.containsKey(MediaFormat.KEY_DURATION)) {
             videoOf(extractor, format) to format.getLong(MediaFormat.KEY_DURATION)
         } else {

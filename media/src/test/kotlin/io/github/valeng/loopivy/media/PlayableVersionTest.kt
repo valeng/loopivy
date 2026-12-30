@@ -7,12 +7,14 @@ import java.io.File
 import java.io.FileOutputStream
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowMediaCodec
+import org.robolectric.shadows.ShadowMediaCodecList
 import org.robolectric.shadows.ShadowMediaExtractor
 import org.robolectric.shadows.util.DataSource
 
@@ -147,6 +149,33 @@ class PlayableVersionTest {
     private fun clip(name: String, format: MediaFormat): File = folder.newFile().also {
         resource(name).copyTo(it, overwrite = true)
         ShadowMediaExtractor.addTrack(DataSource.toDataSource(it.path), format, ByteArray(1))
+    }
+
+    @Test
+    fun `another device hears the largest version that this TV plays, and makes it`() {
+        addDecoder(H264, profile = CodecProfileLevel.AVCProfileHigh)
+        val large = FarVideo(resource(LARGE))
+        ShadowMediaExtractor.addTrack(DataSource.toDataSource(large), video(H264, 3840, 2160, 10), ByteArray(1))
+        val target = checkNotNull(targetFor(large))
+        assertEquals(listOf(1920, 1080, 1), target.run { listOf(width, height, keepsOneIn) })
+
+        // The phone, which reads what the TV does not.
+        ShadowMediaCodecList.reset()
+        addPictureDecoder()
+        ShadowPictureDecoder.frame = { frameOf { x, y -> Yuv(16 + x / 20, 128, 64 + y / 20) } }
+        val file = written(versionFor(FarVideo(resource(LARGE)), target))
+        assertEquals(1920 to 1080, formatsOf(file).single().run { width to height })
+        assertEquals(framesOf(resource(LARGE)).size, framesOf(file).size)
+    }
+
+    @Test
+    fun `another device hears nothing about HDR, because the colours would be wrong`() {
+        addPictureDecoder()
+        val hdr = video(H264, 3840, 2160, 10)
+        hdr.setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_ST2084)
+        val far = FarVideo(resource(LARGE))
+        ShadowMediaExtractor.addTrack(DataSource.toDataSource(far), hdr, ByteArray(1))
+        assertNull(targetFor(far))
     }
 
     private fun assertNone(versions: List<Shrink>) = assertEquals(emptyList<Shrink>(), versions)

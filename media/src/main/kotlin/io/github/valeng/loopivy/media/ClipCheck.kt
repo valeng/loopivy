@@ -36,9 +36,12 @@ internal fun playsAsH264(video: MediaFormat, target: Target): Boolean {
 
 /** What Android says about the video, and its measured speed when Android does not know that. Null without a video. */
 @OptIn(UnstableApi::class)
-internal fun videoTrackOrNull(file: File): MediaFormat? = try {
-    videoTrackOf(file).also { track ->
-        val speed = if (track.framesPerSecond == null) readVideo(file) { video, _ -> video.measuredSpeed() } else null
+internal fun videoTrackOrNull(file: File): MediaFormat? = videoTrackOrNull(placeOf(file)) { setDataSource(file.path) }
+
+@OptIn(UnstableApi::class)
+internal fun videoTrackOrNull(place: VideoPlace, open: MediaExtractor.() -> Unit): MediaFormat? = try {
+    videoTrackOf(open).also { track ->
+        val speed = if (track.framesPerSecond == null) readVideo(place) { video, _ -> video.measuredSpeed() } else null
         if (speed != null) track.setInteger(MediaFormat.KEY_FRAME_RATE, speed.roundToInt())
     }
 } catch (_: ClipCutException) {

@@ -12,10 +12,26 @@ public sealed interface Place {
     @SerialName("drive")
     public data class OnDrive(val drive: String, val path: String) : Place
 
-    /** On the computer at [address] on the home network. [path] starts with the name of the shared folder. */
+    /** On another device on the home network, which can be away. */
+    @Serializable
+    public sealed interface OnNetwork : Place {
+        /** Which device. */
+        public val host: String
+    }
+
+    /** On the computer at [address]. [path] starts with the name of the shared folder. */
     @Serializable
     @SerialName("computer")
-    public data class OnComputer(val address: String, val path: String) : Place
+    public data class OnComputer(val address: String, val path: String) : OnNetwork {
+        override val host: String get() = address
+    }
+
+    /** On the phone whose app calls itself [phone], and the video [video]. Both are only for the two apps. */
+    @Serializable
+    @SerialName("phone")
+    public data class OnPhone(val phone: String, val video: String) : OnNetwork {
+        override val host: String get() = phone
+    }
 }
 
 /**

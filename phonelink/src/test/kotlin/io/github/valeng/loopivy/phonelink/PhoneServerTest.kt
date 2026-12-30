@@ -46,8 +46,8 @@ class PhoneServerTest {
         )
         val seen = onLine { shelf(report) }
         assertEquals("OnePlus 13", seen.name)
-        assertEquals(listOf("waves.mp4", "fire.mp4"), seen.videos.map(ShelfVideo::name))
-        assertEquals(waves.size.toLong(), seen.videos.first().sizeBytes)
+        assertEquals(listOf("Video fire", "Video waves"), seen.videos.map(ShelfVideo::name))
+        assertEquals(waves.size.toLong(), seen.videos.last().sizeBytes)
         assertEquals(listOf(report), shelf.reports.toList())
     }
 

@@ -7,7 +7,6 @@ import androidx.media3.common.Format
 import androidx.media3.common.util.MediaFormatUtil
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.inspector.MediaExtractorCompat
-import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 
@@ -27,7 +26,7 @@ class RemakeException(val code: String, cause: Throwable? = null) : IOException(
  * What a clip becomes when it is made anew. More [pixelsPerBit] make a smaller file, and cost some quality. Of every
  * [keepsOneIn] pictures it keeps the first.
  */
-internal class Target(val width: Int, val height: Int, val pixelsPerBit: Int, val keepsOneIn: Int = 1)
+class Target(val width: Int, val height: Int, val pixelsPerBit: Int, val keepsOneIn: Int = 1)
 
 /**
  * Makes a part of a clip anew, as H.264. Use [exactCut], [shrinkOf] or [playableVersionsOf], which avoid it when it
@@ -35,22 +34,22 @@ internal class Target(val width: Int, val height: Int, val pixelsPerBit: Int, va
  */
 @OptIn(UnstableApi::class)
 internal class Remake(
-    private val file: File,
+    private val video: VideoPlace,
     private val startMicros: Long,
     private val endMicros: Long,
     target: (Format) -> Target,
 ) : Cut {
-    private val source = readVideo(file, ::videoOf)
+    private val source = readVideo(video, ::videoOf)
     private val aim = target(source)
-    private val video = source.buildUpon().setWidth(aim.width).setHeight(aim.height)
+    private val made = source.buildUpon().setWidth(aim.width).setHeight(aim.height)
         .setFrameRate(source.frameRate / aim.keepsOneIn).build()
-    private val maxBitsPerSecond = (aim.width.toLong() * aim.height * video.frameRate).toLong() / aim.pixelsPerBit
+    private val maxBitsPerSecond = (aim.width.toLong() * aim.height * made.frameRate).toLong() / aim.pixelsPerBit
 
     /** At most. The encoder may use up one second's worth more at the start. */
     override val sizeBytes: Long = maxBitsPerSecond * (endMicros - startMicros + MICROS_PER_SECOND) / MICROS_PER_BYTE
 
     override fun writeTo(output: FileOutputStream, onProgress: (Long) -> Unit) = try {
-        readVideo(file) { extractor, format -> make(extractor, format, output, onProgress) }
+        readVideo(video) { extractor, format -> make(extractor, format, output, onProgress) }
         onProgress(sizeBytes)
     } catch (e: IllegalStateException) {
         // What Android's decoders throw when they break down on the way.
@@ -70,7 +69,7 @@ internal class Remake(
         FrameReader(extractor, format).use { reader ->
             Mp4File(output).use { mp4 ->
                 var track = 0
-                H264Encoder(source, video, maxBitsPerSecond.toInt()) { bytes, info ->
+                H264Encoder(source, made, maxBitsPerSecond.toInt()) { bytes, info ->
                     mp4.writeSampleData(track, bytes, info)
                 }.use { encoder ->
                     track = mp4.addTrack(encoder.format())
@@ -82,7 +81,7 @@ internal class Remake(
                 }
             }
             val millis = (System.nanoTime() - began) / 1_000_000
-            Log.i(LOG_TAG, "Made ${Format.toLogString(video)} with ${reader.name}: $frames frames in $millis ms")
+            Log.i(LOG_TAG, "Made ${Format.toLogString(made)} with ${reader.name}: $frames frames in $millis ms")
         }
     }
 }

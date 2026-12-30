@@ -1,6 +1,7 @@
 package io.github.valeng.loopivy
 
 import android.content.Context
+import android.content.res.Resources
 import android.graphics.Bitmap
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,6 +66,8 @@ class Clips(
 ) : ClipTarget {
     var library: Library by mutableStateOf(store.library)
         private set
+
+    internal val resources: Resources get() = context.resources
 
     /** Only in memory. When Android has stopped Loopivy, the launcher tells it again with the next event. */
     @Volatile

@@ -26,11 +26,11 @@ import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.RandomAccessFile
-import kotlin.concurrent.thread
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * The videos that stay on a USB drive or, in [far], on a computer: where they are, and which of them are not here now.
- * Only reads there. What Loopivy makes on a drive goes into the folders of its [own].
+ * The videos that stay on a USB drive or, in [far], on a computer or the phone: where they are, and which of them are
+ * not here now. Only reads there. What Loopivy makes on a drive goes into the folders of its [own].
  */
 class Elsewhere(
     private val findDrives: () -> Drives,
@@ -73,7 +73,7 @@ class Elsewhere(
     }
 
     private fun isHere(clip: Clip, drives: Drives) = when (val place = clip.place) {
-        is Place.OnComputer -> far?.isHere(place) == true
+        is Place.OnNetwork -> far?.isHere(place) == true
         else -> clip.id !in unreadable && drives.find(clip) != null
     }
 
@@ -84,9 +84,12 @@ class Elsewhere(
         return look(library)
     }
 
-    /** The same for every video on a computer, and slower. */
-    fun ask(library: Library): Boolean {
-        far?.ask(library.farVideos)
+    /** Only one thread at a time asks the network. */
+    internal val isAsking = AtomicBoolean()
+
+    /** The same for every video on a computer or the phone that [isAsked], and slower. */
+    fun ask(library: Library, isAsked: (Place.OnNetwork) -> Boolean = { true }): Boolean {
+        far?.ask(library.farVideos, isAsked)
         return look(library)
     }
 
@@ -96,7 +99,7 @@ class Elsewhere(
      */
     fun open(clip: Clip, onLost: () -> Unit): ParcelFileDescriptor? {
         val place = clip.place
-        return if (place is Place.OnComputer) far?.open(place, onLost) else openOnDrive(clip, onLost)
+        return if (place is Place.OnNetwork) far?.open(place, onLost) else openOnDrive(clip, onLost)
     }
 
     private fun openOnDrive(clip: Clip, onLost: () -> Unit): ParcelFileDescriptor? = try {
@@ -126,10 +129,10 @@ class Elsewhere(
         }
     }
 
-    /** Null while its drive is away, and for a video on a computer that has no copy on this TV. */
+    /** Null while its drive is away, and for a video on the network that has no copy on this TV. */
     fun fileOf(clip: Clip): File? {
         val place = clip.place
-        return if (place is Place.OnComputer) far?.fileOf(place) else findDrives().find(clip)
+        return if (place is Place.OnNetwork) far?.fileOf(place) else findDrives().find(clip)
     }
 
     fun placeOf(file: File): Place =
@@ -142,12 +145,13 @@ class Elsewhere(
         ?: throw FileNotFoundException("The drive of the video is gone")
 }
 
-val Library.farVideos: List<Place.OnComputer> get() = clips.mapNotNull { it.place as? Place.OnComputer }
+val Library.farVideos: List<Place.OnNetwork> get() = clips.mapNotNull { it.place as? Place.OnNetwork }
 
 fun Elsewhere.spotOf(clip: Clip): ClipSpot = when (clip.place) {
     null -> ClipSpot.TV
     is Place.OnDrive -> if (clip.id in away) ClipSpot.DRIVE_AWAY else ClipSpot.DRIVE
     is Place.OnComputer -> if (clip.id in away) ClipSpot.COMPUTER_AWAY else ClipSpot.COMPUTER
+    is Place.OnPhone -> if (clip.id in away) ClipSpot.PHONE_AWAY else ClipSpot.PHONE
 }
 
 private class FileOnDrive(file: File) : SharedFile {
@@ -207,7 +211,7 @@ private fun Clips.link(video: DriveVideo, place: Place, @StringRes onlyCopy: Int
 
 /** To recognise the clip by. Null when there is none to get, or its video is away. Slow. */
 fun Clips.pictureOf(clip: Clip, size: PictureSize): Bitmap? {
-    val file = fileOf(clip) ?: return (clip.place as? Place.OnComputer)?.let { elsewhere.far?.pictureOf(it, size) }
+    val file = fileOf(clip) ?: return (clip.place as? Place.OnNetwork)?.let { elsewhere.far?.pictureOf(it, size) }
     return pictureOf(file, size)
 }
 
@@ -218,22 +222,8 @@ fun Clips.look() {
     if (elsewhere.read(library)) change {}
 }
 
-/** When Loopivy opens. Can wait long for a computer, so only from a thread of its own. */
-fun Clips.askComputers() {
-    if (elsewhere.ask(library)) change {}
-}
-
 /** Projectivy opens the video of a clip that is not stored on the TV. When that fails, it soon gets another clip. */
 fun Clips.open(clipId: String): ParcelFileDescriptor? {
     val clip = library.clips.find { it.id == clipId && it.place != null } ?: return null
     return elsewhere.open(clip, onLost = { change {} }) ?: null.also { change {} }
-}
-
-/**
- * Right after a drive is plugged in, Android first has to find its videos. And nobody tells when a computer wakes up.
- * So Loopivy tries again now and then.
- */
-internal fun Clips.lookForUnreadable() {
-    if (elsewhere.unreadable.isNotEmpty()) thread(name = "elsewhere") { if (elsewhere.read(library)) change {} }
-    if (elsewhere.far?.isDue(library.farVideos) == true) thread(name = "far-videos") { askComputers() }
 }

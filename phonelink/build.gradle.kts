@@ -19,6 +19,9 @@ kotlin {
     }
 }
 
+// The tests of the TV app talk to the same phone.
+sourceSets.test { kotlin.srcDir("src/testShared/kotlin") }
+
 dependencies {
     implementation(project(":core"))
     implementation(libs.kotlinx.serialization.json)
