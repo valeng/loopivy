@@ -356,10 +356,19 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
   - [ ] Not tried yet: a real drive, 4K, a restart of the TV, and Loopivy not running when a drive comes. The owner looks at
         the picture
 - [ ] **Stream from a computer or a network drive**, with the sign-in that the TV remembers
-  - [ ] Trial on the TV: whether Projectivy plays a `content://` address that Loopivy fills from the network while it plays
-        (`openProxyFileDescriptor`, Android 8 and newer). Older ones need the temporary copy
-  - [ ] Notice when the computer is there or away. `getWallpapers()` never waits for it
-  - [ ] Read a loop once, and repeat it from a temporary copy with a size limit. It never pushes out a clip of the library
+  - [x] Trial on the TV: whether Projectivy plays a `content://` address that Loopivy fills from the network while it plays
+        (`openProxyFileDescriptor`, Android 8 and newer). It does. On the owner's TV on 2026-12-30, a 1080p video of 65
+        seconds with 60 frames per second came twice from a Windows laptop, without a copy: hardware decoder, 3,941 and
+        3,945 of 3,956 frames shown, no errors
+  - [x] Choose on the TV under "Add from network": copy it, as before, or play it from the computer
+  - [x] Notice when the computer is there or away. `getWallpapers()` never waits for it. Nobody tells when a computer wakes
+        up, so Loopivy asks again when Projectivy asks, at most once a minute, and only while a video is away
+  - [x] Read a loop once, and repeat it from a temporary copy with a size limit. It never pushes out a clip of the library.
+        Android 6 and 7 play a clip once its whole copy is there
+  - [ ] Phone videos. Many are slightly too fast for the decoder, such as 60.02 frames per second, and Loopivy corrects that
+        in a clip on the TV. From a computer such a video is refused, seen with one of the owner's on 2026-12-30. It could be
+        corrected on its way to Projectivy, because only a few numbers in the file change
+  - [ ] Choose it on the phone page too. "Add from network" there only copies
   - [ ] TV check: a 4K loop for an hour, then the computer goes to sleep and comes back
 - [ ] **Stream from the phone over Wi-Fi**, up to 4K, with a small optional phone app. Off until the user sets it up
   - [ ] Phone app: choose loops, share them in the background, show when sharing is on, stop with one press

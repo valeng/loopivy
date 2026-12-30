@@ -92,7 +92,7 @@ Kotlin, Compose for TV, Media3. Ship 32-bit and 64-bit ARM and x86 whenever nati
 | `core` | Pure Kotlin rules: library, playlists, schedules, link parsing, releases on GitHub | nothing |
 | `media` | What this TV can play (decoder checks), and cutting a clip: copied, or re-encoded with x264 for an exact start, a smaller file or a version that plays | nothing of ours |
 | `companion` | The phone page: a small web server, its web page, the one-time code, the QR code, downloads from links, the YouTube cards, the folders of computers at home, the sign-ins that the phone encrypts, and the trim screen | `core` |
-| `shares` | Shared folders on the home network (SMB), read with smbj, and finding who has some (mDNS and WS-Discovery). Without Android classes, so its tests use a real Samba | `core` |
+| `shares` | Shared folders on the home network (SMB), read with smbj, and finding who has some (mDNS and WS-Discovery). Also reading a video steadily for a player, and its temporary copies. Without Android classes, so its tests use a real Samba | `core` |
 | `provider` | The service Projectivy calls | `core`, `projectivy-api` |
 | `app` | TV screens and wiring | all of ours |
 | `source-youtube` | Programs only, no code: yt-dlp with Python and QuickJS, as an optional split APK of Loopivy, one per kind of processor. The app builds and is useful without it | nothing |
@@ -174,6 +174,10 @@ developer verification. For anything else pick the sensible default, say which, 
 - A clip whose video stays on a USB drive has its own address, `<applicationId>.elsewhere/<clip id>`, for reading only.
   Android tells Loopivy when a drive comes or goes (`DriveNews`), and `getWallpapers()` never reads a drive. Loopivy never
   changes such a video: no repair, no delete.
+- A clip whose video stays on a computer has the same kind of address. Projectivy reads it through Loopivy
+  (`openProxyFileDescriptor`, Android 8 and newer), so an answer that is too short would be the end of the video, and an
+  update of Loopivy ends it. The first round leaves a temporary copy in the cache (`TemporaryCopies`), which plays from
+  then on. `getWallpapers()` never asks a computer. A sign-in that was refused is not tried again by itself.
 - Event calls (idle, now playing, card focus) are not cached. Request only the update modes in use: card focus
   can fire about once a second.
 - An event gets a clip only when it changes which schedule is on. Measured on the owner's TV on 2026-12-29: an empty
