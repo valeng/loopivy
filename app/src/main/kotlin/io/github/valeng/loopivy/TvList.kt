@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -22,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
@@ -50,17 +52,21 @@ fun <T : Any> TvList(
     row: @Composable (T, Modifier) -> Unit,
 ) {
     var opening by remember { mutableStateOf(true) }
+    val start = remember { FocusRequester() }
     key(order) {
         LazyColumn(
-            modifier = modifier.fillMaxHeight().focusRestorer(),
+            // In a new window, Android itself focuses a row further up for a moment, and the list then scrolls there.
+            modifier = modifier.fillMaxHeight().focusRestorer(start),
             state = rememberLazyListState(things.indexOf(first).coerceAtLeast(0)),
             // Room for the white line around the first and the last row.
             contentPadding = PaddingValues(vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             items(things, key = idOf, contentType = { "row" }) { thing ->
-                val start = if (opening && thing == first) Modifier.focusRequester(rememberFirstFocus()) else Modifier
-                row(thing, start.onFocusChanged { if (it.isFocused) opening = false })
+                val isStart = opening && thing == first
+                if (isStart) LaunchedEffect(start) { start.requestFocus() }
+                val place = if (isStart) Modifier.focusRequester(start) else Modifier
+                row(thing, place.onFocusChanged { if (it.isFocused) opening = false })
             }
         }
     }

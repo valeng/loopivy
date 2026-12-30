@@ -218,6 +218,19 @@ class SchedulesScreenTest {
         waitFor { startMinute == 18 * 60 + 30 }
     }
 
+    /** Android gives the focus away by itself in a new window. When it went to a row above, the list scrolled there. */
+    @Test
+    fun `the list of times opens with all of the chosen row in sight, also late in the day`() {
+        ShadowSettings.set24HourTimeFormat(true)
+        open("Sea", made = { edit(evening().copy(startMinute = 23 * 60 + 30)) { this } })
+        compose.press(Key.DirectionCenter)
+        compose.press(Key.DirectionDown)
+        compose.press(Key.DirectionCenter)
+
+        val row = compose.inDialog().assertTextEquals("23:30").fetchSemanticsNode()
+        assertEquals("in sight", row.size.height.toFloat(), row.boundsInRoot.height, 1f)
+    }
+
     @Test
     fun `the list says what is on now, and any schedule can be put first`() {
         open("Sea", "Forest", made = {

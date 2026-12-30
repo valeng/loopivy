@@ -27,6 +27,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Fixed
 - “Your clips” always opens with your wallpaper in sight. One further down, most of all in the last row, could be out of
   sight, and “down” on the remote then did nothing.
+- The list of times in a schedule opens with the chosen time in sight, also late in the day.
 
 ## [0.7.2] - 2026-12-30
 
