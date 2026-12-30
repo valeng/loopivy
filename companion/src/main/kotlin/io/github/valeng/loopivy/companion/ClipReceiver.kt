@@ -29,8 +29,8 @@ private const val TOO_LARGE = 413
 internal const val BAD_REQUEST = 400
 private const val MAX_TEXT_BYTES = 4_096
 
-/** Where the video of a clip is. [AWAY] on a drive that is not here. */
-enum class ClipSpot { TV, DRIVE, AWAY }
+/** Where the video of a clip is, and whether that is away now. */
+enum class ClipSpot { TV, DRIVE, DRIVE_AWAY, COMPUTER, COMPUTER_AWAY }
 
 /** A clip as the phone shows it. */
 data class TvClip(

@@ -38,8 +38,7 @@ class DriveCopy(
         running.show(Transfer.Receiving(video.name, ALL))
         thread(name = "drive-link", isDaemon = true) {
             running.end {
-                clips.link(video)
-                Transfer.Linked(video.name)
+                Transfer.Linked(video.name, clips.elsewhere.spotOf(source.link(clips, video)))
             }
         }
     }

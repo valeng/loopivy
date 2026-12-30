@@ -2,6 +2,7 @@ package io.github.valeng.loopivy.provider
 
 import android.content.Context
 import android.content.Intent
+import android.os.ParcelFileDescriptor
 import androidx.core.content.FileProvider
 import io.github.valeng.loopivy.core.Launcher
 import java.io.File
@@ -29,8 +30,11 @@ interface PlayingClipSource {
      */
     fun clipAfter(event: Launcher.() -> Launcher): PlayingClip?
 
-    /** Projectivy opens the video of a clip that is not stored on the TV. Null when it is away. May read its drive. */
-    fun videoElsewhere(clipId: String): File?
+    /**
+     * Projectivy opens the video of a clip that is not stored on the TV, only to read it. Null when it is away. May
+     * wait for its drive or its computer.
+     */
+    fun videoElsewhere(clipId: String): ParcelFileDescriptor?
 }
 
 /** Call it after every change to the clips or the choice. Projectivy then asks again instead of using its cache. */

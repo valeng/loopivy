@@ -44,7 +44,7 @@ class ClipPictures(private val clips: Clips) {
     }
 
     private suspend fun load(clip: Clip, size: PictureSize): ImageBitmap? = oneAtATime.withLock {
-        withContext(Dispatchers.IO) { clips.fileOf(clip)?.let { pictureOf(it, size) } }?.asImageBitmap()
+        withContext(Dispatchers.IO) { clips.pictureOf(clip, size) }?.asImageBitmap()
     }
 }
 
@@ -53,7 +53,8 @@ class ClipPictures(private val clips: Clips) {
 fun rememberClipPictures(clips: Clips, shown: Clip? = null): ClipPictures {
     val pictures = remember(clips) { ClipPictures(clips) }
     val all = clips.library.clips
-    LaunchedEffect(pictures, all) { pictures.loadSmall(all) }
+    // One that was away can have none yet.
+    LaunchedEffect(pictures, all, clips.elsewhere.away) { pictures.loadSmall(all) }
     LaunchedEffect(pictures, shown?.id) { if (shown != null) pictures.loadLarge(shown) }
     return pictures
 }

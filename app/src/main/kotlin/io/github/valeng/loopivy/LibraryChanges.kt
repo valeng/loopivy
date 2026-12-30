@@ -11,6 +11,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.valeng.loopivy.core.Clip
 import io.github.valeng.loopivy.core.Library
+import io.github.valeng.loopivy.core.Place
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -47,19 +48,18 @@ fun questionAbout(doomed: List<Clip>, library: Library): Question {
     val one = doomed.singleOrNull() ?: return questionAboutSeveral(doomed, withWallpaper)
     return Question(
         text = stringResource(R.string.delete_question, one.name),
-        detail = stringResource(if (one.place == null) storedDetail(withWallpaper) else elsewhereDetail(withWallpaper)),
+        detail = stringResource(detailAbout(one.place, withWallpaper)),
         keep = stringResource(R.string.delete_keep),
         confirm = stringResource(R.string.library_delete),
     )
 }
 
 @StringRes
-private fun storedDetail(isWallpaper: Boolean) =
-    if (isWallpaper) R.string.delete_detail_playing else R.string.delete_detail
-
-@StringRes
-private fun elsewhereDetail(isWallpaper: Boolean) =
-    if (isWallpaper) R.string.delete_detail_elsewhere_playing else R.string.delete_detail_elsewhere
+private fun detailAbout(place: Place?, isWallpaper: Boolean) = when (place) {
+    null -> if (isWallpaper) R.string.delete_detail_playing else R.string.delete_detail
+    is Place.OnDrive -> if (isWallpaper) R.string.delete_detail_drive_playing else R.string.delete_detail_drive
+    is Place.OnComputer -> if (isWallpaper) R.string.delete_detail_computer_playing else R.string.delete_detail_computer
+}
 
 @Composable
 private fun questionAboutSeveral(doomed: List<Clip>, withWallpaper: Boolean) = Question(

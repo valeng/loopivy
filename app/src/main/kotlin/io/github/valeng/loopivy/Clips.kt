@@ -141,7 +141,8 @@ class Clips(
     override fun fileOf(clipId: String): File? = library.clips.find { it.id == clipId }?.let(::fileOf)
 
     override fun pictureOf(clipId: String): ByteArray? {
-        val picture = fileOf(clipId)?.let { pictureOf(it, PictureSize.SMALL) } ?: return null
+        val clip = library.clips.find { it.id == clipId }
+        val picture = clip?.let { pictureOf(it, PictureSize.SMALL) } ?: return null
         val jpeg = ByteArrayOutputStream()
         picture.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, jpeg)
         return jpeg.toByteArray()

@@ -11,6 +11,11 @@ public sealed interface Place {
     @Serializable
     @SerialName("drive")
     public data class OnDrive(val drive: String, val path: String) : Place
+
+    /** On the computer at [address] on the home network. [path] starts with the name of the shared folder. */
+    @Serializable
+    @SerialName("computer")
+    public data class OnComputer(val address: String, val path: String) : Place
 }
 
 /**

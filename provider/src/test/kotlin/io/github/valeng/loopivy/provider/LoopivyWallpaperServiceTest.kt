@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.content.pm.ProviderInfo
 import android.content.pm.ServiceInfo
 import android.net.Uri
+import android.os.ParcelFileDescriptor
 import androidx.core.content.FileProvider
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -294,7 +295,8 @@ class LoopivyWallpaperServiceTest {
             return clipOfEvent
         }
 
-        override fun videoElsewhere(clipId: String): File? = elsewhere[clipId]
+        override fun videoElsewhere(clipId: String): ParcelFileDescriptor? =
+            elsewhere[clipId]?.let { ParcelFileDescriptor.open(it, ParcelFileDescriptor.MODE_READ_ONLY) }
     }
 
     private companion object {

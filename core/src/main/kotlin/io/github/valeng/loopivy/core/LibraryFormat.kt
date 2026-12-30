@@ -19,7 +19,8 @@ import kotlinx.serialization.json.jsonPrimitive
  * 1: the clips and the chosen one. 2: also the playlists. 3: also the schedules. What an older format does not have is
  * empty, because that is what [Library] is by default, and the file gets the newest format with the next change.
  * 4: a schedule has a list of what it plays, instead of one clip or playlist. 5: a schedule also has an occasion, and
- * before that it was on at any. 6: a clip also says where its video is, and before that all of them were on the TV.
+ * before that it was on at any. 6: a clip also says where its video is, a USB drive or a computer, and before that all
+ * of them were on the TV.
  */
 internal const val FORMAT_VERSION = 6
 

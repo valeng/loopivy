@@ -408,6 +408,13 @@ class LibraryStoreTest {
                         addedAtMillis = 1_798_065_720_000,
                         place = Place.OnDrive("1A2B-3C4D", "Videot/Järvi.mp4"),
                     ),
+                    Clip(
+                        id = "3e8a5b17-c2d4-4f69-b1a0-7d6c9e2f4b58",
+                        name = "Metsä",
+                        sizeBytes = 1_073_741_824,
+                        addedAtMillis = 1_798_065_780_000,
+                        place = Place.OnComputer("nas.local", "Videot/Metsä.mp4"),
+                    ),
                 ),
                 chosenClipId = "0d5b6f8a-0f5b-4c0e-8f6f-2f3a1b7c9d22",
                 playlists = listOf(

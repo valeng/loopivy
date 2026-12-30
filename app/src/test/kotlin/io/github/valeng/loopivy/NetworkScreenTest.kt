@@ -19,6 +19,7 @@ import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.core.LibraryStore
+import io.github.valeng.loopivy.core.Place
 import io.github.valeng.loopivy.shares.FoundComputer
 import io.github.valeng.loopivy.shares.ShareProblem
 import io.github.valeng.loopivy.shares.SignIn
@@ -52,10 +53,18 @@ class NetworkScreenTest {
 
     private val app = ApplicationProvider.getApplicationContext<LoopivyApp>()
     private val store = LibraryStore.open(File(app.filesDir, "library"))
-    private val clips = Clips(app, store, {}, { null }, findPlayable = { emptyList() }, onChange = {})
-
     private val network = FakeNetwork(disk)
     private val computers = network.computers
+    private val far = FarVideos(computers, {}, { _, _ -> error("Nobody plays it here") })
+    private val clips = Clips(
+        app,
+        store,
+        verify = {},
+        withoutDolby = { null },
+        findPlayable = { emptyList() },
+        elsewhere = Elsewhere(app, far),
+        onChange = {},
+    )
     private val visits = network.visits
     private lateinit var scenario: ActivityScenario<MainActivity>
 
@@ -90,6 +99,9 @@ class NetworkScreenTest {
         compose.waitForFocusOn("Alps")
         compose.onNodeWithText("$NAS › Films › Trips").assertIsDisplayed()
         ok()
+        compose.waitForText(R.string.computer_copy_or_play)
+        compose.text(R.string.drive_copy).assertIsFocused()
+        compose.press(R.string.drive_copy)
 
         compose.waitForText(R.string.phone_added, "Alps")
         assertEquals(listOf("Alps"), clips.library.clips.map { it.name })
@@ -102,6 +114,20 @@ class NetworkScreenTest {
         }
         back()
         compose.waitForText(R.string.library_title)
+    }
+
+    @Test
+    fun `a video can play from the computer, without a copy`() {
+        openTrips()
+        ok()
+        compose.press(R.string.computer_play)
+
+        compose.waitForText(R.string.computer_linked, "Alps")
+        assertEquals(Place.OnComputer(NAS, "Films/Trips/Alps.mp4"), clips.library.clips.single().place)
+        assertEquals(0L, clips.storage.clipsBytes)
+        ok()
+        compose.waitForFocusOn("Alps")
+        compose.text(R.string.computer_plays).assertIsDisplayed()
     }
 
     @Test
@@ -327,6 +353,7 @@ class NetworkScreenTest {
         compose.waitForFocusOn("Trips")
         compose.press(Key.DirectionDown)
         ok()
+        compose.press(R.string.drive_copy)
         compose.waitForText(R.string.phone_cancel)
 
         compose.press(R.string.phone_cancel)

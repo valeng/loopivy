@@ -82,8 +82,9 @@ function signOf(isNow, isChosen) {
 
 /** Where the video is when it is not on the TV, or how much it takes there. */
 function spotOf(clip) {
-  if (clip.spot === 'drive') return texts.onDrive;
-  return clip.spot === 'away' ? texts.driveAway : `${(clip.bytes / 1e6).toFixed(1)} MB`;
+  const { onDrive, driveAway, onComputer, computerAway } = texts;
+  const elsewhere = { drive: onDrive, drive_away: driveAway, computer: onComputer, computer_away: computerAway };
+  return elsewhere[clip.spot] ?? `${(clip.bytes / 1e6).toFixed(1)} MB`;
 }
 
 function showOnTv(clips) {

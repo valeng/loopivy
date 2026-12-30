@@ -26,6 +26,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.valeng.loopivy.core.Clip
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.Place
@@ -103,12 +104,28 @@ class LibraryScreenTest {
         clips.change { link("Lake", 5, Place.OnDrive("1A2B-3C4D", "Lake.mp4")) }
         open(wallpaper = "Sea")
         askToDelete("Lake")
-        compose.text(R.string.delete_detail_elsewhere).assertIsDisplayed()
+        compose.text(R.string.delete_detail_drive).assertIsDisplayed()
 
         ShadowDialog.getLatestDialog().run { (this as ComponentDialog).onBackPressedDispatcher.onBackPressed() }
         clips.choose(clips.library.clips.first())
         askToDelete("Lake")
-        compose.text(R.string.delete_detail_elsewhere_playing).assertIsDisplayed()
+        compose.text(R.string.delete_detail_drive_playing).assertIsDisplayed()
+    }
+
+    @Test
+    fun `a clip on a computer says which one, and that its video stays there`() {
+        clips.change { link("Lake", 5, Place.OnComputer(NAS, "Films/Lake.mp4")) }
+        open(wallpaper = "Lake")
+        clips.look()
+        compose.waitForText(R.string.library_computer_away_wallpaper, NAS)
+        askToDelete("Lake")
+        compose.text(R.string.delete_detail_computer_playing).assertIsDisplayed()
+
+        ShadowDialog.getLatestDialog().run { (this as ComponentDialog).onBackPressedDispatcher.onBackPressed() }
+        clips.choose(clips.library.clips.last())
+        compose.waitForText(R.string.library_computer_away, NAS)
+        askToDelete("Lake")
+        compose.text(R.string.delete_detail_computer).assertIsDisplayed()
     }
 
     @Test

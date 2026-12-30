@@ -10,6 +10,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   Loopivy asks whether to copy it or to play it from the drive. Such a clip works like any other, also in playlists and
   schedules. When the drive is away, a clip on the TV plays, and nothing leaves your clips. Loopivy only reads the drive.
   When you delete such a clip, its video stays there.
+- Videos in a shared folder can play straight from the computer or network drive, without a copy in your clips. After you
+  choose a video under “Add from network”, Loopivy asks whether to copy it or to play it from the computer. While the
+  computer is off or asleep, a clip on the TV plays, and nothing leaves your clips. Loopivy only reads there.
 
 ### Changed
 - The list of clips has a new format, 6. With the first change, Loopivy keeps the list as the old version left it.

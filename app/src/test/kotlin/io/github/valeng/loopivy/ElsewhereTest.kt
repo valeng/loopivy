@@ -6,6 +6,7 @@ import android.content.IntentFilter
 import android.net.Uri
 import android.os.Environment
 import android.os.Looper
+import android.os.ParcelFileDescriptor
 import android.os.Process
 import android.os.storage.StorageManager
 import androidx.test.core.app.ApplicationProvider
@@ -78,7 +79,7 @@ class ElsewhereTest {
         assertEquals(lake.id, playing.id)
         assertEquals("Lake", playing.name)
         assertNull(playing.file)
-        assertEquals(File(stick, "Lake.mp4"), clips.open(lake.id))
+        assertEquals("video", read(clips.open(lake.id)))
         assertNull(clips.open("unknown"))
         assertNull("that one has another address", clips.open(add("Sea").id))
     }
@@ -215,8 +216,11 @@ class ElsewhereTest {
             assertEquals(1, app.packageManager.queryBroadcastReceivers(Intent(action, drive), 0).size)
         }
         assertEquals("Lake", app.nextClip()?.name)
-        assertEquals(File(stick, "Lake.mp4"), app.videoElsewhere(app.clips.library.clips.single().id))
+        assertEquals("video", read(app.videoElsewhere(app.clips.library.clips.single().id)))
     }
+
+    private fun read(video: ParcelFileDescriptor?) =
+        ParcelFileDescriptor.AutoCloseInputStream(video!!).use { it.readBytes().decodeToString() }
 
     private fun waitUntil(isTrue: () -> Boolean) {
         repeat(100) { if (isTrue()) return else Thread.sleep(50) }

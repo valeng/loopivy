@@ -18,8 +18,7 @@ class ElsewhereProvider : ContentProvider() {
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
         if (mode != "r") onlyRead()
         val source = context?.applicationContext as PlayingClipSource
-        val video = uri.lastPathSegment?.let(source::videoElsewhere) ?: throw FileNotFoundException("$uri is not here")
-        return ParcelFileDescriptor.open(video, ParcelFileDescriptor.MODE_READ_ONLY)
+        return uri.lastPathSegment?.let(source::videoElsewhere) ?: throw FileNotFoundException("$uri is not here")
     }
 
     /** What FileProvider says about a clip on the TV. */

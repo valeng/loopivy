@@ -1,12 +1,15 @@
 package io.github.valeng.loopivy
 
 import android.app.Application
+import android.os.ParcelFileDescriptor
 import android.util.Log
 import io.github.valeng.loopivy.companion.homeNetworkAddress
 import io.github.valeng.loopivy.companion.openWebsite
 import io.github.valeng.loopivy.core.Launcher
 import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.LibraryUnreadableException
+import io.github.valeng.loopivy.media.hdrOfScreen
+import io.github.valeng.loopivy.media.requirePlayableAsIs
 import io.github.valeng.loopivy.provider.PlayingClip
 import io.github.valeng.loopivy.provider.PlayingClipSource
 import io.github.valeng.loopivy.provider.announceClipChange
@@ -19,7 +22,9 @@ import java.net.HttpURLConnection
 class LoopivyApp : Application(), PlayingClipSource {
     /** @throws LibraryUnreadableException each time, until the library can be read. */
     val clips: Clips by lazy {
-        Clips(this, LibraryStore.open(File(filesDir, "library")), onChange = ::announceClipChange)
+        val far = FarVideos(computers, { requirePlayableAsIs(it, hdrOfScreen(this)) }, ::asFile)
+        val store = LibraryStore.open(File(filesDir, "library"))
+        Clips(this, store, elsewhere = Elsewhere(this, far), onChange = ::announceClipChange)
     }
 
     /** Shared folders on the home network. */
@@ -46,7 +51,7 @@ class LoopivyApp : Application(), PlayingClipSource {
 
     override fun clipAfter(event: Launcher.() -> Launcher): PlayingClip? = fromClips { clipAfter(event) }
 
-    override fun videoElsewhere(clipId: String): File? = fromClips { open(clipId) }
+    override fun videoElsewhere(clipId: String): ParcelFileDescriptor? = fromClips { open(clipId) }
 
     /** Not from the main thread. */
     fun lookForDrives() {

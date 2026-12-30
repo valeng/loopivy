@@ -36,7 +36,7 @@ sealed interface Transfer {
     data class Added(override val name: String, val change: String? = null) : Transfer
 
     /** In the library, but its video stays where it is. */
-    data class Linked(override val name: String) : Transfer
+    data class Linked(override val name: String, val spot: ClipSpot) : Transfer
 
     /** Stopped on the TV. Nothing was added, and the phone does not go on with its next clip. */
     data class Cancelled(override val name: String) : Transfer

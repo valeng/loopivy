@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import io.github.valeng.loopivy.core.DriveFolder
 import io.github.valeng.loopivy.core.DriveVideo
+import io.github.valeng.loopivy.core.Place
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -95,6 +96,7 @@ private fun Clips.signOf(video: DriveVideo): Int? {
     return when {
         same.isEmpty() -> null
         same.any { it.place == null } -> R.string.drive_already
+        same.any { it.place is Place.OnComputer } -> R.string.computer_plays
         else -> R.string.drive_plays
     }
 }

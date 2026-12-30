@@ -52,7 +52,7 @@ private fun ComputerOnScreen(
     var typed by remember { mutableStateOf<SignIn?>(null) }
     val computer = remember(typed) { open(typed) }
     LifecycleStartEffect(computer) { onStopOrDispose { computer.stop() } }
-    CopyScreen(clips, computer.source, ways) { copy ->
-        ComputerBrowser(clips, computer, folder, copy::start, onSignIn = { typed = it }, onLeave)
+    CopyScreen(clips, computer.source, ways) { onVideo ->
+        ComputerBrowser(clips, computer, folder, onVideo, onSignIn = { typed = it }, onLeave)
     }
 }

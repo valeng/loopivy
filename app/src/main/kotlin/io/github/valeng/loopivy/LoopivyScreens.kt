@@ -82,6 +82,7 @@ fun LoopivyScreens(
         withContext(Dispatchers.IO) {
             clips?.look()
             clips?.repair()
+            clips?.askComputers()
         }
     }
     FollowPress(daily) { if (!route.shows(updates)) toUpdate() }

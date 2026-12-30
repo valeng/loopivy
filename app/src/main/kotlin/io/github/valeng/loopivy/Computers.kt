@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
 import io.github.valeng.loopivy.core.DriveVideo
@@ -14,6 +15,7 @@ import io.github.valeng.loopivy.media.pictureOf
 import io.github.valeng.loopivy.shares.FoundComputer
 import io.github.valeng.loopivy.shares.ShareException
 import io.github.valeng.loopivy.shares.ShareProblem
+import io.github.valeng.loopivy.shares.SharedFile
 import io.github.valeng.loopivy.shares.SharedFolders
 import io.github.valeng.loopivy.shares.SignIn
 import java.io.File
@@ -55,6 +57,9 @@ class Computers(
     fun signInFor(address: String): SignIn? = memory.getString(address, null)?.let(vault::unlock)
         ?.let { SignIn(it.substringBefore(BETWEEN), it.substringAfter(BETWEEN)) }
 
+    /** Null when nothing is remembered. Another one after each sign-in, also with the same words. */
+    fun lockedSignInFor(address: String): String? = memory.getString(address, null)
+
     /** Without a key for it, only the address stays. Slow. */
     fun remember(address: String, signIn: SignIn?) {
         val locked = signIn?.let { vault.lock(it.user + BETWEEN + it.password) }
@@ -83,6 +88,7 @@ private val COMPUTER_WORDS = FolderWords(
     R.string.computer_empty,
     R.string.computer_video_hint,
     R.string.computer_cut_off,
+    CopyOrPlayWords(R.string.computer_copy_or_play, R.string.computer_play),
 )
 
 /** The computer at [address], opened with the sign-in that the user [typed], or else with the remembered one. */
@@ -95,7 +101,13 @@ class OpenComputer(val address: String, private val typed: SignIn?, private val 
     @Volatile
     private var refusal: ShareException? = null
 
-    val source = FolderSource(COMPUTER_WORDS, ::pictureFor, { onComputer { open(it) } }, ::stop)
+    val source = FolderSource(
+        words = COMPUTER_WORDS,
+        picture = ::pictureFor,
+        open = { onComputer { open(it) } },
+        link = { clips, video -> clips.link(video, address) },
+        stop = ::stop,
+    )
 
     /** The same as [enter], or what is in the way. */
     fun look(wanted: File?): ComputerView = try {
@@ -127,12 +139,15 @@ class OpenComputer(val address: String, private val typed: SignIn?, private val 
     /** Not worth a message: without an answer, the next [look] says so. */
     private fun pictureFor(video: DriveVideo, isWanted: () -> Boolean): Bitmap? = try {
         onComputer { openAnywhere(video.file) }.use {
-            pictureOf(FarVideo(it, video.sizeBytes, isWanted), PictureSize.SMALL)
+            pictureOf(FarVideo(it, isWanted), PictureSize.SMALL)
         }
     } catch (e: ShareException) {
         Log.w("Loopivy", e)
         null
     }
+
+    /** For a player. Slow. */
+    fun open(video: File): SharedFile = onComputer { openAnywhere(video) }
 
     /** Some computers lock the user out after a few wrong tries, so a sign-in that was refused is not tried again. */
     private fun <T> onComputer(action: SharedFolders.() -> T): T {

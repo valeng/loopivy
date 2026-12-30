@@ -31,6 +31,9 @@
     <string name="library_on_drive">Plays from a USB drive</string>
     <string name="library_away">Loopivy cannot find its video. Plug in its USB drive</string>
     <string name="library_away_wallpaper">Your wallpaper again when its USB drive is back</string>
+    <string name="library_on_computer">Plays from %1$s</string>
+    <string name="library_computer_away">%1$s does not give its video. Is it on and awake?</string>
+    <string name="library_computer_away_wallpaper">Your wallpaper again when %1$s is back</string>
     <string name="library_takes_turns">Takes turns in “%1$s”</string>
     <string name="library_scheduled">Your wallpaper now, by schedule</string>
     <string name="library_unscheduled">Your wallpaper when no schedule is on</string>
@@ -116,8 +119,10 @@
     <string name="delete_question">Delete “%1$s”?</string>
     <string name="delete_detail">It is removed from this TV. This cannot be undone.</string>
     <string name="delete_detail_playing">It is your wallpaper now, so choose another clip afterwards. It is removed from this TV. This cannot be undone.</string>
-    <string name="delete_detail_elsewhere">It leaves your clips. Its video stays on the USB drive.</string>
-    <string name="delete_detail_elsewhere_playing">It is your wallpaper, so choose another clip afterwards. It leaves your clips. Its video stays on the USB drive.</string>
+    <string name="delete_detail_drive">It leaves your clips. Its video stays on the USB drive.</string>
+    <string name="delete_detail_drive_playing">It is your wallpaper, so choose another clip afterwards. It leaves your clips. Its video stays on the USB drive.</string>
+    <string name="delete_detail_computer">It leaves your clips. Its video stays on the computer.</string>
+    <string name="delete_detail_computer_playing">It is your wallpaper, so choose another clip afterwards. It leaves your clips. Its video stays on the computer.</string>
     <string name="delete_keep">Keep it</string>
     <plurals name="delete_several_question">
         <item quantity="one">Delete %1$d clip?</item>
@@ -277,7 +282,7 @@
     <string name="computer_other_hint">For a computer or network drive that is not in this list.</string>
     <string name="computer_forget">Forget this one</string>
     <string name="computer_forget_question">Forget %1$s?</string>
-    <string name="computer_forget_detail">Loopivy then no longer knows its address, your user name and your password. Your clips stay, and nothing changes on the computer.</string>
+    <string name="computer_forget_detail">Loopivy then no longer knows its address, your user name and your password. Your clips stay, but the ones that play from it wait until you open it again. Nothing changes on the computer.</string>
     <string name="computer_forget_keep">Keep it</string>
     <string name="computer_forget_confirm">Forget it</string>
     <string name="computer_opening">Opening %1$s…</string>
@@ -295,7 +300,12 @@
     <string name="computer_hide_password">Hide password</string>
     <string name="computer_sign_in_hint">For a Windows PC, take the user name and the password of that PC. With a Microsoft account, that is its e-mail address and its password, not the PIN. This TV remembers them, encrypted, until you choose “Forget this one”.</string>
     <string name="computer_empty">Loopivy finds no videos here. It takes MP4, MOV, MKV, WebM and TS.</string>
-    <string name="computer_video_hint">Press OK to copy the video to this TV. It also stays on the computer.</string>
+    <string name="computer_video_hint">Press OK to add the video: as a copy on this TV, or played from the computer.</string>
+    <string name="computer_plays">In your clips, plays from the computer</string>
+    <string name="computer_copy_or_play">A copy always plays. Without one, the video plays only while the computer is on and awake. Until it is back, a clip on the TV plays.</string>
+    <string name="computer_play">Play from the computer</string>
+    <string name="computer_linked">“%1$s” is in your clips and plays from the computer. Keep the computer on and awake.</string>
+    <string name="computer_only_copy">This TV cannot play it as it is, and Loopivy changes nothing on your computer. Choose it again and copy it to this TV. Then Loopivy says what is wrong, and can often fix the copy.</string>
     <string name="computer_cut_off">The copy stopped before it was finished. Check that the computer is still on and awake, then try again.</string>
     <string name="computer_why">Loopivy needs your permission to open shared folders on your home network.</string>
     <string name="computer_refused">Without the permission Loopivy cannot open shared folders. On your home network it talks only to your phone and, for “Add from network”, to the computers that share folders.</string>
