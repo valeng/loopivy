@@ -9,6 +9,7 @@ import android.os.Looper
 import android.os.ParcelFileDescriptor
 import android.os.Process
 import android.os.storage.StorageManager
+import android.system.ErrnoException
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.core.Clip
@@ -20,12 +21,16 @@ import io.github.valeng.loopivy.core.Playlist
 import io.github.valeng.loopivy.core.edit
 import io.github.valeng.loopivy.core.link as addLink
 import io.github.valeng.loopivy.core.play
+import io.github.valeng.loopivy.media.Change
 import io.github.valeng.loopivy.media.ClipCannotPlayException
 import io.github.valeng.loopivy.media.ClipProblem
+import io.github.valeng.loopivy.shares.SharedFile
 import java.io.File
 import java.io.IOException
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -48,6 +53,10 @@ class ElsewhereTest {
     private var problem: IOException? = null
     private var changes = 0
     private val repaired = mutableListOf<File>()
+
+    /** What has to change in a video before this TV plays it. */
+    private var needed = emptyList<Change>()
+    private val given = mutableListOf<FarReader>()
     private val clips by lazy {
         Clips(
             app,
@@ -55,7 +64,9 @@ class ElsewhereTest {
             verify = {},
             withoutDolby = { null },
             repair = { repaired.add(it) },
-            elsewhere = Elsewhere({ drives }) { problem?.let { throw it } },
+            elsewhere = Elsewhere({ drives }, handOver = ::give, corrections = Corrections { needed }) {
+                problem?.let { throw it }
+            },
             onChange = { changes++ },
         )
     }
@@ -173,6 +184,43 @@ class ElsewhereTest {
     }
 
     @Test
+    fun `Projectivy gets a video that this TV would refuse with the few changes that it needs`() {
+        needed = listOf(Change(1, byteArrayOf(1, 2)))
+        val lake = link("Lake.mp4")
+        assertNotNull(clips.open(lake.id))
+
+        val part = ByteArray(5)
+        assertEquals(5, given.single().onRead(0, 5, part))
+        assertArrayEquals(byteArrayOf('v'.code.toByte(), 1, 2, 'e'.code.toByte(), 'o'.code.toByte()), part)
+        assertEquals("video", File(stick, "Lake.mp4").readText())
+    }
+
+    @Test
+    fun `a video that needs nothing does not go through Loopivy`() {
+        val lake = link("Lake.mp4")
+
+        assertEquals("video", read(clips.open(lake.id)))
+        assertEquals(0, given.size)
+    }
+
+    @Test
+    fun `a drive that goes while such a video plays makes room for a clip on the TV`() {
+        needed = listOf(Change(1, byteArrayOf(1, 2)))
+        val lake = link("Lake.mp4")
+        add("Sea")
+        clips.open(lake.id)
+        changes = 0
+
+        // What is left of a file when its drive is gone gives an error too.
+        given.single().onRelease()
+        assertThrows(ErrnoException::class.java) { given.single().onRead(0, 5, ByteArray(5)) }
+        assertEquals("Projectivy hears about it", 1, changes)
+        assertEquals("Sea", clips.next()?.name)
+        clips.look()
+        waitUntil { clips.next()?.name == "Lake" }
+    }
+
+    @Test
     fun `a drive that is gone gives no clip`() {
         val video = video("Lake.mp4")
         drives = Drives(emptyList())
@@ -217,6 +265,11 @@ class ElsewhereTest {
         }
         assertEquals("Lake", app.nextClip()?.name)
         assertEquals("video", read(app.videoElsewhere(app.clips.library.clips.single().id)))
+    }
+
+    private fun give(video: SharedFile, onLost: (IOException) -> Unit): ParcelFileDescriptor {
+        given += FarReader(video, onLost)
+        return ParcelFileDescriptor.open(disk.newFile(), ParcelFileDescriptor.MODE_READ_ONLY)
     }
 
     private fun read(video: ParcelFileDescriptor?) =

@@ -27,26 +27,29 @@ fun makePlayable(file: File, screenHdr: Set<Int>) {
     fitSpeed(file)
 }
 
-/** The same for a video that Loopivy only reads. So one that [makePlayable] would change is refused too. */
-fun requirePlayableAsIs(file: File, screenHdr: Set<Int>) {
-    requirePlayable(file, screenHdr)
-    val playback = refusedPlaybackOf(placeOf(file)) ?: return
-    if (playback.slower != null) throw ClipCannotPlayException(playback.tooFast)
-    playback.requireNotTooFast()
-}
-
 /**
- * The same for a video that is not on this TV. One that is only just too fast may pass, because [changesForSpeed] slows
- * it down on its way. Reads only the parts that this needs.
+ * The same for a video that stays where it is, because Loopivy only reads it. So one that [makePlayable] would change
+ * is refused too, unless it [isCorrected]: whoever hands it to the player makes the [changesForSpeed].
  */
-fun requirePlayableFromAfar(video: MediaDataSource, screenHdr: Set<Int>) {
-    requirePlayable(videoTrackOf { setDataSource(video) }, screenHdr)
-    val playback = refusedPlaybackOf(placeOf(video)) ?: return
-    if (playback.slower == null) playback.requireNotTooFast()
+fun requirePlayableInPlace(file: File, screenHdr: Set<Int>, isCorrected: Boolean) =
+    requirePlayableInPlace(videoTrackOf(file), placeOf(file), screenHdr, isCorrected)
+
+/** The same for a video that is not on this TV, and always corrected. Reads only the parts that this needs. */
+fun requirePlayableFromAfar(video: MediaDataSource, screenHdr: Set<Int>) =
+    requirePlayableInPlace(videoTrackOf { setDataSource(video) }, placeOf(video), screenHdr, isCorrected = true)
+
+private fun requirePlayableInPlace(video: MediaFormat, place: VideoPlace, screenHdr: Set<Int>, isCorrected: Boolean) {
+    requirePlayable(video, screenHdr)
+    val playback = refusedPlaybackOf(place) ?: return
+    if (playback.slower == null) {
+        playback.requireNotTooFast()
+    } else if (!isCorrected) {
+        throw ClipCannotPlayException(playback.tooFast)
+    }
 }
 
 /**
- * What [fitSpeed] would change in a [video] that is not on this TV. Nobody changes it there: whoever hands it to the
+ * What [fitSpeed] would change in a [video] that stays where it is. Nobody changes it there: whoever hands it to the
  * player puts these bytes in the place of the ones that arrive.
  *
  * Projectivy may be using the decoder at this moment, and one that is busy says nothing about the video. It is slowed

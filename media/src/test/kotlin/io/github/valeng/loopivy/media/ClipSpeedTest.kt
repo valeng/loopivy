@@ -71,20 +71,31 @@ class ClipSpeedTest {
     }
 
     @Test
-    fun `a video on a drive is refused when it would have to be slowed down`() {
+    fun `a video on a drive that nobody corrects is refused when it would have to be slowed down`() {
         ShadowMediaExtractor.addTrack(DataSource.toDataSource(clip.path), video(H264, 64, 36, 10), ByteArray(1))
         for (limit in listOf<(Float) -> Boolean>({ it <= 10f }, { it == 24f })) {
             decoder(limit)
-            val refusal = assertThrows(ClipCannotPlayException::class.java) { requirePlayableAsIs(clip, emptySet()) }
+            val refusal = assertThrows(ClipCannotPlayException::class.java) { requirePlayableInPlace(clip, false) }
             assertEquals(ClipProblem.FrameRate(64, 36, 11), refusal.problem)
         }
         for (limit in listOf<(Float) -> Boolean>({ true }, { false })) {
             decoder(limit)
-            requirePlayableAsIs(clip, emptySet())
+            requirePlayableInPlace(clip, false)
         }
         assertUnchanged()
         val text = folder.newFile().apply { writeText("not a video") }
-        assertThrows(ClipCannotPlayException::class.java) { requirePlayableAsIs(text, emptySet()) }
+        assertThrows(ClipCannotPlayException::class.java) { requirePlayableInPlace(text, false) }
+    }
+
+    @Test
+    fun `a video on a drive that is corrected on its way may be just too fast, but not far too fast`() {
+        ShadowMediaExtractor.addTrack(DataSource.toDataSource(clip.path), video(H264, 64, 36, 10), ByteArray(1))
+        decoder { it <= 10f }
+        requirePlayableInPlace(clip, true)
+        assertUnchanged()
+
+        decoder { it == 24f }
+        assertThrows(ClipCannotPlayException::class.java) { requirePlayableInPlace(clip, true) }
     }
 
     @Test
@@ -176,6 +187,9 @@ class ClipSpeedTest {
         makePlayable(clip, emptySet())
         assertTrue(speedOf(clip) <= 10f)
     }
+
+    private fun requirePlayableInPlace(file: File, isCorrected: Boolean) =
+        requirePlayableInPlace(file, emptySet(), isCorrected)
 
     private fun assertUnchanged() = assertArrayEquals(original.readBytes(), clip.readBytes())
 

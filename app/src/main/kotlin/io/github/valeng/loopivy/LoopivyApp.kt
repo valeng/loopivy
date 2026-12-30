@@ -28,7 +28,7 @@ class LoopivyApp : Application(), PlayingClipSource {
         val handOver = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) HandOver(::asFile) else null
         val far = FarVideos(FarSource(computers, { requirePlayableFromAfar(it, hdrOfScreen(this)) }), copies, handOver)
         val store = LibraryStore.open(File(filesDir, "library"), onLoan = copies)
-        Clips(this, store, elsewhere = Elsewhere(this, far), onChange = ::announceClipChange)
+        Clips(this, store, elsewhere = Elsewhere(this, far, handOver), onChange = ::announceClipChange)
     }
 
     /** Shared folders on the home network. */

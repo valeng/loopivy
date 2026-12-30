@@ -4,9 +4,7 @@ import android.graphics.Bitmap
 import android.media.MediaDataSource
 import android.util.Log
 import io.github.valeng.loopivy.core.Place
-import io.github.valeng.loopivy.media.Change
 import io.github.valeng.loopivy.media.PictureSize
-import io.github.valeng.loopivy.media.changesForSpeed
 import io.github.valeng.loopivy.media.pictureOf
 import io.github.valeng.loopivy.shares.ShareException
 import io.github.valeng.loopivy.shares.ShareProblem
@@ -14,30 +12,20 @@ import io.github.valeng.loopivy.shares.SharedFile
 import io.github.valeng.loopivy.shares.SteadyFile
 import java.io.File
 import java.io.IOException
-import java.util.concurrent.ConcurrentHashMap
 
 /** Reads videos on computers, with the sign-ins that the TV remembers. Everything here is slow. */
 class FarSource(
     private val computers: Computers,
     private val verify: (MediaDataSource) -> Unit,
-    private val changesFor: (MediaDataSource) -> List<Change> = ::changesForSpeed,
+    private val corrections: Corrections = Corrections(),
 ) {
     private val opened = mutableMapOf<String, OpenedAs>()
-
-    /** By the video, its size and its date there. A player can open the same one every few seconds. */
-    private val changes = ConcurrentHashMap<Triple<Place.OnComputer, Long, Long>, List<Change>>()
 
     /** For a player. When this TV would refuse the video as it is, it gets what has to change on its way. */
     fun open(video: Place.OnComputer): SharedFile {
         val file = asItIs(video)
-        return try {
-            val seen = Triple(video, file.sizeBytes, file.changedAtMillis)
-            val needed = changes.getOrPut(seen) { file.watched(changesFor) }
-            if (needed.isEmpty()) file else ChangedFile(file, needed)
-        } catch (e: IOException) {
-            file.close()
-            throw e
-        }
+        val needed = corrections.of(video, file)
+        return if (needed.isEmpty()) file else ChangedFile(file, needed)
     }
 
     private fun asItIs(video: Place.OnComputer) = SteadyFile { find(video) }
@@ -77,7 +65,7 @@ class FarSource(
 }
 
 /** A computer that went away meanwhile says nothing about the video, whatever [look] says then. */
-private fun <T> SharedFile.watched(look: (MediaDataSource) -> T): T {
+internal fun <T> SharedFile.watched(look: (MediaDataSource) -> T): T {
     val video = FarVideo(this)
     val result = runCatching { look(video) }
     video.trouble?.let { throw it }

@@ -37,7 +37,8 @@ The rates are starting targets, to be tuned on real TVs. Loops are sized as rate
 - **24 or 30 fps.** 60 fps costs more and adds little to slow scenes. Never change a clip's frame rate: that
   causes judder. One exception (owner, 2026-12-25): a clip up to 1% above a whole speed that the TV's decoder refuses,
   such as 60.02 from a phone, plays that much slower. It keeps every frame and is not re-encoded, so there is no judder.
-  Only two numbers in the file change. When the video stays on a computer, they change on their way to the player.
+  Only two numbers in the file change. When the video stays on a computer or a USB drive, they change on
+  their way to the player.
   A second one: "Make it play here" keeps every second or fourth frame of a clip that is too fast for the TV. The steps
   stay even, so there is no judder either. Only for a clip that the TV refuses, and the screen says so before it starts.
 - **10-bit** matters for skies, fog and water, even from an 8-bit source. See the test below.

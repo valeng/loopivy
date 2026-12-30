@@ -19,19 +19,31 @@ import io.github.valeng.loopivy.media.ClipProblem
 import io.github.valeng.loopivy.media.PictureSize
 import io.github.valeng.loopivy.media.hdrOfScreen
 import io.github.valeng.loopivy.media.pictureOf
-import io.github.valeng.loopivy.media.requirePlayableAsIs
+import io.github.valeng.loopivy.media.requirePlayableInPlace
+import io.github.valeng.loopivy.shares.SharedFile
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.io.RandomAccessFile
 import kotlin.concurrent.thread
 
 /**
  * The videos that stay on a USB drive or, in [far], on a computer: where they are, and which of them are not here now.
  * Only reads there.
  */
-class Elsewhere(private val findDrives: () -> Drives, val far: FarVideos? = null, val verify: (File) -> Unit) {
-    constructor(context: Context, far: FarVideos? = null) :
-        this(context::findDrives, far, { requirePlayableAsIs(it, hdrOfScreen(context)) })
+class Elsewhere(
+    private val findDrives: () -> Drives,
+    val far: FarVideos? = null,
+    private val handOver: HandOver? = null,
+    private val corrections: Corrections = Corrections(),
+    val verify: (File) -> Unit,
+) {
+    constructor(context: Context, far: FarVideos? = null, handOver: HandOver? = null) : this(
+        context::findDrives,
+        far,
+        handOver,
+        verify = { requirePlayableInPlace(it, hdrOfScreen(context), isCorrected = handOver != null) },
+    )
 
     /** The clips that cannot play, as of the last look. */
     var away: Set<String> by mutableStateOf(emptySet())
@@ -81,14 +93,30 @@ class Elsewhere(private val findDrives: () -> Drives, val far: FarVideos? = null
      */
     fun open(clip: Clip, onLost: () -> Unit): ParcelFileDescriptor? {
         val place = clip.place
-        return if (place is Place.OnComputer) far?.open(place, onLost) else openOnDrive(clip)
+        return if (place is Place.OnComputer) far?.open(place, onLost) else openOnDrive(clip, onLost)
     }
 
-    private fun openOnDrive(clip: Clip): ParcelFileDescriptor? {
-        val video = fileOf(clip)
-        if (video?.opens() == true) return ParcelFileDescriptor.open(video, ParcelFileDescriptor.MODE_READ_ONLY)
+    private fun openOnDrive(clip: Clip, onLost: () -> Unit): ParcelFileDescriptor? = try {
+        val video = fileOf(clip) ?: throw FileNotFoundException("The drive or its video is gone")
+        correctedOnDrive(clip, video, onLost) ?: ParcelFileDescriptor.open(video, ParcelFileDescriptor.MODE_READ_ONLY)
+    } catch (_: IOException) {
         unreadable += clip.id
-        return null
+        null
+    }
+
+    /** Through Loopivy, when something in the video has to change on its way. Null when it plays as it is. */
+    private fun correctedOnDrive(clip: Clip, video: File, onLost: () -> Unit): ParcelFileDescriptor? {
+        val giver = handOver ?: return null
+        val file = FileOnDrive(video)
+        val needed = corrections.of(checkNotNull(clip.place), file)
+        return if (needed.isEmpty()) {
+            null.also { file.close() }
+        } else {
+            giver.give(ChangedFile(file, needed)) {
+                unreadable += clip.id
+                onLost()
+            }
+        }
     }
 
     /** Null while its drive is away, and for a video on a computer that has no copy on this TV. */
@@ -108,6 +136,19 @@ fun Elsewhere.spotOf(clip: Clip): ClipSpot = when (clip.place) {
     null -> ClipSpot.TV
     is Place.OnDrive -> if (clip.id in away) ClipSpot.DRIVE_AWAY else ClipSpot.DRIVE
     is Place.OnComputer -> if (clip.id in away) ClipSpot.COMPUTER_AWAY else ClipSpot.COMPUTER
+}
+
+private class FileOnDrive(file: File) : SharedFile {
+    private val video = RandomAccessFile(file, "r")
+    override val sizeBytes = video.length()
+    override val changedAtMillis = file.lastModified()
+
+    override fun read(position: Long, buffer: ByteArray, offset: Int, length: Int): Int {
+        video.seek(position)
+        return video.read(buffer, offset, length)
+    }
+
+    override fun close() = video.close()
 }
 
 /** Android names the root of a drive after the number that the drive got when it was formatted. */

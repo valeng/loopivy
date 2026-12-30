@@ -173,12 +173,13 @@ developer verification. For anything else pick the sensible default, say which, 
   at the end of every video, also before that.
 - A clip whose video stays on a USB drive has its own address, `<applicationId>.elsewhere/<clip id>`, for reading only.
   Android tells Loopivy when a drive comes or goes (`DriveNews`), and `getWallpapers()` never reads a drive. Loopivy never
-  changes such a video: no repair, no delete.
+  changes such a video: no repair, no delete. Projectivy reads it without Loopivy, unless it is just too fast for the
+  decoder: then it goes through Loopivy and gets other clock numbers on its way (`ChangedFile`), on Android 8 and newer.
 - A clip whose video stays on a computer has the same kind of address. Projectivy reads it through Loopivy
   (`openProxyFileDescriptor`, Android 8 and newer), so an answer that is too short would be the end of the video, and an
   update of Loopivy ends it. The first round leaves a temporary copy in the cache (`TemporaryCopies`), which plays from
   then on. `getWallpapers()` never asks a computer. A sign-in that was refused is not tried again by itself.
-  A video that is just too fast for the decoder gets other clock numbers on its way (`ChangedFile`), also in the copy.
+  A video that is just too fast gets other clock numbers here too, also in the copy.
 - Event calls (idle, now playing, card focus) are not cached. Request only the update modes in use: card focus
   can fire about once a second.
 - An event gets a clip only when it changes which schedule is on. Measured on the owner's TV on 2026-12-29: an empty

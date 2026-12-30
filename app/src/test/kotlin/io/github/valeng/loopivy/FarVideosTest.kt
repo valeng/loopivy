@@ -77,7 +77,7 @@ class FarVideosTest {
         elsewhere = Elsewhere(
             findDrives = { Drives(emptyList()) },
             far = FarVideos(
-                FarSource(network.computers, ::check) { changesFor(it) },
+                FarSource(network.computers, ::check, Corrections { changesFor(it) }),
                 copies,
                 HandOver(::give).takeIf { canStream },
             ) { time },

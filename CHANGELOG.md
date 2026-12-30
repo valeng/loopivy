@@ -18,7 +18,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   loop goes on without the network. All of them together take at most a quarter of the free storage, and never more than
   2 GB. They leave by themselves when a clip needs the room. On Android 6 and 7, the video plays once its copy is there.
 - Videos from some phones, at 60.02 frames per second, are just too fast for some TVs. They can play straight from a
-  computer too, because Loopivy slows them down by that tiny bit on their way. The video on the computer stays as it is.
+  computer or a USB drive too, because Loopivy slows them down by that tiny bit on their way. The video itself stays as it
+  is. From a USB drive, this needs Android 8 or newer.
 
 ### Changed
 - The list of clips has a new format, 6. With the first change, Loopivy keeps the list as the old version left it.
