@@ -81,7 +81,7 @@ class ClipsTest {
 
         clips.delete(clips.library.clips.takeLast(1))
         assertEquals(listOf("Sea"), clips.library.clips.map { it.name })
-        assertNull(clips.next())
+        assertEquals("another clip takes over", "Sea", clips.next()!!.name)
         assertEquals(4, changes)
     }
 
