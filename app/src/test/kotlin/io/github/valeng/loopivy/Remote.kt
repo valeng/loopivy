@@ -69,6 +69,12 @@ internal fun ActivityScenario<MainActivity>.shows(button: SemanticsNodeInteracti
     return screen().getPixel(bounds.left.toInt() + EDGE_PIXELS, bounds.center.y.toInt()) == Color.WHITE
 }
 
+/** In the middle of the clip, where its picture is. */
+internal fun ActivityScenario<MainActivity>.colorOf(tile: SemanticsNodeInteraction): Int {
+    val middle = tile.fetchSemanticsNode().boundsInWindow.center
+    return screen().getPixel(middle.x.toInt(), middle.y.toInt())
+}
+
 /** Gives Android a picture of this [color] for the video in [source]. */
 internal fun addPicture(source: DataSource, color: Int) = PictureSize.SMALL.run {
     val picture = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)

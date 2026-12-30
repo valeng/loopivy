@@ -1,7 +1,9 @@
 package io.github.valeng.loopivy
 
 import android.app.Application
+import android.graphics.Color
 import androidx.activity.compose.setContent
+import androidx.annotation.StringRes
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
@@ -30,6 +32,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.util.DataSource
 
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -152,13 +155,32 @@ class MainActivityTest {
     fun `comes back from another screen with the wallpaper in sight, also in the last row`() {
         openWithWallpaperInLastRow().use { scenario ->
             for ((place, button) in mapOf(1 to R.string.playlists_title, 5 to R.string.library_setup)) {
-                compose.press(Key.DirectionDown)
-                repeat(place) { compose.press(Key.DirectionRight) }
-                compose.text(button).assertIsFocused()
-                compose.press(Key.DirectionCenter)
+                openScreen(place, button)
                 compose.text(R.string.library_add_clip).assertDoesNotExist()
                 compose.goBack(scenario)
                 assertLastRowIsReady()
+            }
+        }
+    }
+
+    /** Making them takes a TV a while. A picture that is made again has another colour here. */
+    @Test
+    fun `the pictures of the clips are still there after another screen`() {
+        app.installProjectivy()
+        val store = LibraryStore.open(File(app.filesDir, "library"))
+        val sea = store.import(ClipSource("Sea", 1, byteArrayOf(1).inputStream()), {}, {})
+        val video = DataSource.toDataSource(store.fileOf(sea).path)
+        addPicture(video, Color.GREEN)
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            compose.press(R.string.setup_done)
+            val tile = compose.onNodeWithContentDescription("Sea")
+            compose.waitUntil(5_000) { scenario.colorOf(tile) == Color.GREEN }
+
+            addPicture(video, Color.RED)
+            for ((place, button) in mapOf(1 to R.string.playlists_title, 5 to R.string.library_setup)) {
+                openScreen(place, button)
+                compose.goBack(scenario)
+                assertEquals(app.getString(button), Color.GREEN, scenario.colorOf(tile))
             }
         }
     }
@@ -219,10 +241,13 @@ class MainActivityTest {
         }
     }
 
+    private fun openStorage() = openScreen(4, R.string.storage_title)
+
     /** With the arrows, because a jump into the row of buttons lands on the first one. */
-    private fun openStorage() {
+    private fun openScreen(place: Int, @StringRes button: Int) {
         compose.text(R.string.library_add_clip).requestFocus()
-        repeat(4) { compose.onNode(isFocused()).performKeyInput { pressKey(Key.DirectionRight) } }
-        compose.text(R.string.storage_title).assertIsFocused().performKeyInput { pressKey(Key.DirectionCenter) }
+        repeat(place) { compose.press(Key.DirectionRight) }
+        compose.text(button).assertIsFocused()
+        compose.press(Key.DirectionCenter)
     }
 }

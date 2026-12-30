@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import io.github.valeng.loopivy.core.Clip
@@ -34,7 +35,9 @@ class ClipPictures(private val clips: Clips) {
     /** The small one stands in until the large one is there. */
     fun largest(clip: Clip): ImageBitmap? = large?.takeIf { (id, _) -> id == clip.id }?.second ?: small(clip)
 
+    /** Those that are there stay, and those of clips that are gone leave. */
     suspend fun loadSmall(all: List<Clip>) {
+        small.keys.retainAll(all.map { it.id }.toSet())
         for (clip in all.filterNot { it.id in small }) load(clip, PictureSize.SMALL)?.let { small[clip.id] = it }
     }
 
@@ -48,10 +51,16 @@ class ClipPictures(private val clips: Clips) {
     }
 }
 
+/**
+ * For all screens, for as long as Loopivy is open. A TV needs seconds to make the pictures, so no screen should make
+ * them again. Without it, a screen has its own.
+ */
+val LocalClipPictures = staticCompositionLocalOf<ClipPictures?> { null }
+
 /** The large picture is of [shown]. Without it there are only small ones. */
 @Composable
 fun rememberClipPictures(clips: Clips, shown: Clip? = null): ClipPictures {
-    val pictures = remember(clips) { ClipPictures(clips) }
+    val pictures = LocalClipPictures.current ?: remember(clips) { ClipPictures(clips) }
     val all = clips.library.clips
     // One that was away can have none yet.
     LaunchedEffect(pictures, all, clips.elsewhere.away) { pictures.loadSmall(all) }

@@ -2,6 +2,7 @@ package io.github.valeng.loopivy
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
@@ -94,7 +95,9 @@ fun LoopivyScreens(
         }
         route.screen == Screen.UPDATE -> UpdateScreen(updates, route::goBack, daily)
         clips == null -> UnreadableScreen(opened.reason, toUpdate, onClose)
-        else -> ClipsScreens(clips, updates, daily, route, toUpdate, driveSource, computers, findAddress)
+        else -> CompositionLocalProvider(LocalClipPictures provides opened.pictures) {
+            ClipsScreens(clips, updates, daily, route, toUpdate, driveSource, computers, findAddress)
+        }
     }
 }
 
@@ -152,7 +155,9 @@ private fun ClipsScreens(
     }
 }
 
-private class Opened(val clips: Clips?, val reason: Reason?)
+private class Opened(val clips: Clips?, val reason: Reason?) {
+    val pictures = clips?.let(::ClipPictures)
+}
 
 private fun openOrReason(openClips: () -> Clips): Opened = try {
     Opened(openClips(), null)
