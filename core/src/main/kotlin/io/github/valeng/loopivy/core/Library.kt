@@ -36,9 +36,9 @@ public data class Library(
     /** The clips that are the wallpaper: the chosen one, or all that take turns. */
     val wallpaperIds: Set<String> get() = playingPlaylist?.clipIds?.toSet() ?: setOfNotNull(chosenClipId)
 
-    /** Whether nothing is left to be the wallpaper after these clips. */
+    /** Whether the wallpaper goes with these clips, so that another clip has to take its place. */
     public fun losesWallpaperWithout(clipIds: Set<String>): Boolean =
-        wallpaperIds.isNotEmpty() && without(clipIds).wallpaperIds.isEmpty()
+        wallpaperIds.isNotEmpty() && leaving(clipIds).wallpaperIds.isEmpty()
 }
 
 internal fun Library.existing(clipId: String): Clip =
@@ -47,7 +47,15 @@ internal fun Library.existing(clipId: String): Clip =
 /** It plays at once when nothing else is chosen. */
 internal fun Library.with(clip: Clip): Library = copy(clips = clips + clip, chosenClipId = chosenClipId ?: clip.id)
 
-internal fun Library.without(clipIds: Set<String>): Library = copy(
+/** When no wallpaper is left, another clip is it from then on, and rather one that is stored on the TV. */
+internal fun Library.without(clipIds: Set<String>): Library {
+    val left = leaving(clipIds)
+    if (left.wallpaperIds.isNotEmpty()) return left
+    val instead = left.clips.find { it.place == null } ?: left.clips.firstOrNull()
+    return left.copy(chosenClipId = instead?.id)
+}
+
+private fun Library.leaving(clipIds: Set<String>): Library = copy(
     clips = clips.filter { it.id !in clipIds },
     chosenClipId = chosenClipId.takeIf { it !in clipIds },
     playlists = playlists.map { it.copy(clipIds = it.clipIds - clipIds) },

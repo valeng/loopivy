@@ -119,16 +119,21 @@ class PlaceTest {
     }
 
     @Test
-    fun `nothing plays instead when nothing is chosen or away`() {
+    fun `nothing plays instead while the wallpaper is here`() {
         val sea = add("Sea")
         val lake = store.link("Lake", 700, LAKE)
         assertEquals(sea, store.library.whileAway(setOf(lake.id)).chosenClip)
         assertEquals(store.library, store.library.whileAway(emptySet()))
+    }
 
-        val rain = add("Rain")
-        store.delete(sea.id)
-        assertEquals(listOf(rain), store.library.whileAway(setOf(lake.id)).clips)
-        assertNull("the user deleted the wallpaper", store.library.whileAway(setOf(lake.id)).chosenClip)
+    /** Until 0.8, nothing was chosen any more after the wallpaper was deleted. */
+    @Test
+    fun `a clip plays also when an older version has left none chosen`() {
+        val sea = add("Sea")
+        val old = store.library.copy(chosenClipId = null)
+
+        assertEquals(sea, old.whileAway(emptySet()).chosenClip)
+        assertEquals(Library(), Library().whileAway(emptySet()))
     }
 
     private fun add(name: String) = store.import(ClipSource(name, 3, ByteArrayInputStream(ByteArray(3))), {}) {}
@@ -138,5 +143,21 @@ class PlaceTest {
     private companion object {
         val LAKE = Place.OnDrive("1A2B-3C4D", "Videos/Lake.mp4")
         val FOREST = Place.OnDrive("1A2B-3C4D", "Videos/Forest.mp4")
+    }
+
+    /** Projectivy keeps the address of the old one otherwise, and shows black (the owner's TV, 2026-12-31). */
+    @Test
+    fun `when the wallpaper is deleted another clip takes its place, rather one that is on the TV`() {
+        val lake = store.link("Lake", 700, LAKE)
+        val forest = store.link("Forest", 800, FOREST)
+        val sea = add("Sea")
+        assertEquals(lake, store.library.chosenClip)
+
+        store.delete(lake.id)
+        assertEquals(sea, open().library.chosenClip)
+        store.delete(sea.id)
+        assertEquals(forest, store.library.chosenClip)
+        store.delete(forest.id)
+        assertNull("nothing is left", store.library.chosenClip)
     }
 }

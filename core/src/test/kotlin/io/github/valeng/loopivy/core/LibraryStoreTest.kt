@@ -288,12 +288,12 @@ class LibraryStoreTest {
         val (first, second, third) = List(3) { store.import(source(byteArrayOf(1)), {}) {} }
 
         store.delete(first.id, "gone", third.id)
-        assertEquals(Library(listOf(second)), store.library)
+        assertEquals(Library(listOf(second), second.id), store.library)
         assertEquals(store.library, open().library)
         assertNoLeftovers(clips = 1)
 
         store.delete()
-        assertEquals(Library(listOf(second)), store.library)
+        assertEquals(Library(listOf(second), second.id), store.library)
     }
 
     @Test

@@ -46,11 +46,6 @@ public fun LibraryStore.link(name: String, sizeBytes: Long, place: Place): Clip 
 
 /**
  * What is left to play while the videos of these clips are away. They leave the playlists and the schedules, but only
- * here: do not save it. When the wallpaper itself is away, another clip is, and rather one that is stored on the TV.
+ * here: do not save it.
  */
-public fun Library.whileAway(clipIds: Set<String>): Library {
-    val here = without(clipIds)
-    if (!losesWallpaperWithout(clipIds)) return here
-    val instead = here.clips.find { it.place == null } ?: here.clips.firstOrNull()
-    return here.copy(chosenClipId = instead?.id)
-}
+public fun Library.whileAway(clipIds: Set<String>): Library = without(clipIds)
