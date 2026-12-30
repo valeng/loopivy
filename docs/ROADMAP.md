@@ -357,7 +357,10 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
   - [x] Look on GitHub once a day, after one question to the user, with a switch under "Update"
   - [x] A notification that opens "Update", once for each version. "Your clips" names the version too
   - [x] Say how to let Projectivy read notifications, when it may not. Without that nobody sees this one
-  - [ ] TV check: the question, the notification in Projectivy, and pressing it
+  - [x] TV check on the owner's TV (2026-12-30, `1446343` and the build before it, debug app, over ADB): the question, the
+        look within seconds of the yes, the notification in Projectivy, pressing it, and the switch. All clips stayed
+  - [ ] Not seen on a TV yet: the text with whole points only, a look a day later, and one after the TV restarts
+  - [ ] The owner's own look before the release
 
 ## 0.9 Clean loops
 
