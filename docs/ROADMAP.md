@@ -487,8 +487,9 @@ Add new ones here first; they move up when they get a version.
   trial has passed and the owner has decided:
   - [ ] Trial on the owner's TV first: a debug build with a bare home screen that plays one clip. Does the Home button
         open it every time, also after sleep and after a restart? Does the clip stop when an app opens, and how much memory
-        does it take? If Home is not reliable, the idea ends here. An accessibility service for the Home button needs the
-        owner's yes before the trial
+        does it take? If Home is not reliable, the idea ends here. Loopivy may use an accessibility service for the Home
+        button (owner, 2026-12-30), and for nothing else. It asks Android for as little as that takes, and only works
+        after the user has turned it on
   - [ ] The player, because today only the launcher plays the wallpaper, and the home screen: rows of apps, favourites,
         order, hidden apps, clock and settings
   - [ ] Loopivy's own signs for idle, "something plays" and the app that the remote is on, which now come from Projectivy
