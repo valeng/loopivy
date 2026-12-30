@@ -16,6 +16,7 @@ import io.github.valeng.loopivy.core.Place
 import io.github.valeng.loopivy.core.Playlist
 import io.github.valeng.loopivy.core.edit
 import io.github.valeng.loopivy.core.play
+import io.github.valeng.loopivy.media.Change
 import io.github.valeng.loopivy.media.ClipCannotPlayException
 import io.github.valeng.loopivy.media.ClipProblem
 import io.github.valeng.loopivy.shares.ShareException
@@ -64,6 +65,9 @@ class FarVideosTest {
     /** Android 6 and 7 cannot. */
     private var canStream = true
 
+    /** What has to change in a video before this TV plays it. */
+    private var changesFor: (MediaDataSource) -> List<Change> = { emptyList() }
+
     /** What a new start of Loopivy knows. */
     private fun start() = Clips(
         app,
@@ -72,7 +76,11 @@ class FarVideosTest {
         withoutDolby = { null },
         elsewhere = Elsewhere(
             findDrives = { Drives(emptyList()) },
-            far = FarVideos(network.computers, copies, ::check, HandOver(::give).takeIf { canStream }) { time },
+            far = FarVideos(
+                FarSource(network.computers, ::check) { changesFor(it) },
+                copies,
+                HandOver(::give).takeIf { canStream },
+            ) { time },
         ) {},
         onChange = { changes++ },
     )
@@ -324,6 +332,76 @@ class FarVideosTest {
 
         assertEquals(app.getString(R.string.computer_too_large), clips.explain(refusal))
         assertTrue(clips.library.clips.isEmpty())
+    }
+
+    @Test
+    fun `Projectivy gets a video that this TV would refuse with the few changes that it needs`() {
+        val lake = link("Films/Lake.mp4")
+        val changes = listOf(Change(10, byteArrayOf(1, 2, 3, 4)), Change(100_000, byteArrayOf(5, 6, 7, 8)))
+        changesFor = { changes }
+        clips.open(lake.id)
+        val before = File(disk.root, "Films/Lake.mp4").readBytes()
+        val after = before.copyOf()
+        changes.forEach { it.bytes.copyInto(after, it.position.toInt()) }
+
+        for (part in listOf(0..19, 11..12, 12..40, 0..11, 14..30, 0..9, 99_000..100_001, 100_003..199_999)) {
+            // The buffer of the player can be larger than what it asks for, and stays as it is there.
+            val buffer = ByteArray(part.count() + 1) { 99 }
+            assertEquals(part.count(), given.last().onRead(part.first.toLong(), part.count(), buffer))
+            assertArrayEquals("$part", after.sliceArray(part) + 99, buffer)
+        }
+        assertEquals("the end", 0, given.last().onRead(before.size.toLong(), 10, ByteArray(10)))
+        assertArrayEquals("on the computer", before, File(disk.root, "Films/Lake.mp4").readBytes())
+    }
+
+    @Test
+    fun `the copy on the TV has the changes too`() {
+        free = 10_000_000
+        changesFor = { listOf(Change(100, byteArrayOf(1, 2, 3, 4))) }
+        val lake = link("Films/Lake.mp4")
+        clips.open(lake.id)
+        waitUntil { clips.fileOf(lake) != null }
+
+        val copy = clips.fileOf(lake)!!.readBytes()
+        assertArrayEquals(byteArrayOf(0, 1, 2, 3, 4, 0), copy.sliceArray(99..104))
+        clips.askComputers()
+        assertNotNull("still the copy of that video", clips.fileOf(lake))
+    }
+
+    @Test
+    fun `a video is looked at once, until it is another one on the computer`() {
+        val lookedAt = mutableListOf<Long>()
+        changesFor = { video -> emptyList<Change>().also { lookedAt += video.size } }
+        val lake = link("Films/Lake.mp4")
+        repeat(3) { clips.open(lake.id) }
+        val video = File(disk.root, "Films/Lake.mp4")
+        val sizes = listOf(video.length())
+        assertEquals(sizes, lookedAt)
+
+        video.appendText("longer")
+        video.setLastModified(video.lastModified() + MINUTE)
+        repeat(3) { clips.open(lake.id) }
+        assertEquals(sizes + video.length(), lookedAt)
+    }
+
+    @Test
+    fun `a computer that goes away during that look says nothing about the video`() {
+        changesFor = { video ->
+            check(video)
+            listOf(Change(10, byteArrayOf(1, 2, 3, 4)))
+        }
+        val lake = link("Films/Lake.mp4")
+        network.beforePart = { throw ShareException(ShareProblem.NO_ANSWER) }
+        assertNull(clips.open(lake.id))
+        assertNull(clips.next())
+        assertEquals(setOf(lake.id), clips.elsewhere.away)
+
+        network.beforePart = {}
+        clips.askComputers()
+        clips.open(lake.id)
+        val part = ByteArray(4)
+        given.last().onRead(10, 4, part)
+        assertArrayEquals(byteArrayOf(1, 2, 3, 4), part)
     }
 
     private fun link(path: String): Clip {

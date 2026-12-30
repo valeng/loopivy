@@ -178,6 +178,7 @@ developer verification. For anything else pick the sensible default, say which, 
   (`openProxyFileDescriptor`, Android 8 and newer), so an answer that is too short would be the end of the video, and an
   update of Loopivy ends it. The first round leaves a temporary copy in the cache (`TemporaryCopies`), which plays from
   then on. `getWallpapers()` never asks a computer. A sign-in that was refused is not tried again by itself.
+  A video that is just too fast for the decoder gets other clock numbers on its way (`ChangedFile`), also in the copy.
 - Event calls (idle, now playing, card focus) are not cached. Request only the update modes in use: card focus
   can fire about once a second.
 - An event gets a clip only when it changes which schedule is on. Measured on the owner's TV on 2026-12-29: an empty

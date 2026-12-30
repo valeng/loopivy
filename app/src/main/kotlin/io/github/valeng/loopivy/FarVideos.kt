@@ -1,7 +1,6 @@
 package io.github.valeng.loopivy
 
 import android.graphics.Bitmap
-import android.media.MediaDataSource
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.util.Log
@@ -36,14 +35,11 @@ private class NoRoomException : ExplainedException(R.string.computer_too_large, 
  * that is not on the TV, as on Android 6 and 7, one can play as soon as [copies] has it.
  */
 class FarVideos(
-    computers: Computers,
+    private val source: FarSource,
     private val copies: TemporaryCopies,
-    verify: (MediaDataSource) -> Unit,
     private val handOver: HandOver?,
     private val now: () -> Long = SystemClock::elapsedRealtime,
 ) {
-    private val source = FarSource(computers, verify)
-
     /** The one that has to be copied before it can play. */
     var fetched: Place.OnComputer? by mutableStateOf(null)
         private set

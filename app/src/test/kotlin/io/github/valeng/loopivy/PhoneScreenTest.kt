@@ -61,7 +61,7 @@ class PhoneScreenTest {
     private val network = FakeNetwork(disk)
     private val far by lazy {
         val copies = TemporaryCopies(File(app.cacheDir, "copies"))
-        FarVideos(network.computers, copies, {}, { _, _ -> error("Nobody plays it here") })
+        FarVideos(FarSource(network.computers, {}), copies, { _, _ -> error("Nobody plays it here") })
     }
     private val clips by lazy {
         Clips(app, store, verify = {}, withoutDolby = { hdr }, elsewhere = Elsewhere(app, far), onChange = {})

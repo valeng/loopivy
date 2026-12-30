@@ -17,7 +17,7 @@ internal class Box(val type: String, val start: Long, val end: Long) {
 }
 
 /** [bytes] to write over the ones at [position] in a video. It stays as long as it was. */
-internal class Change(val position: Long, val bytes: ByteArray)
+class Change(val position: Long, val bytes: ByteArray)
 
 /** An MP4 file on this TV, to read and to change. */
 internal class OpenMp4(file: File) : MediaDataSource() {

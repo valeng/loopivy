@@ -367,9 +367,9 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
         Android 6 and 7 play a clip once its whole copy is there. On the owner's TV the copy of 53 MB was there after 13
         seconds, and played from then on. Projectivy's player opens such a video again every ten seconds, so all of them
         share one copy
-  - [ ] Phone videos. Many are slightly too fast for the decoder, such as 60.02 frames per second, and Loopivy corrects that
-        in a clip on the TV. From a computer such a video is refused, seen with one of the owner's on 2026-12-30. It could be
-        corrected on its way to Projectivy, because only a few numbers in the file change
+  - [ ] Phone videos. Many are slightly too fast for the decoder, such as 60.02 frames per second, and from a computer such
+        a video was refused (one of the owner's, 2026-12-30). Now Loopivy corrects two numbers in the file on their way to
+        Projectivy, as it does in a clip on the TV. In the code since 2026-12-30; the TV check is pending
   - [x] Choose it on the phone page too (owner, 2026-12-30). In the code since the same day, and tried in Chrome with a
         stand-in for the TV
   - [x] The owner tried it on his TV, also with the laptop asleep, and it works (2026-12-30, chosen on the TV)

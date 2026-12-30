@@ -57,7 +57,7 @@ class NetworkScreenTest {
     private val network = FakeNetwork(disk)
     private val computers = network.computers
     private val copies = TemporaryCopies(File(app.cacheDir, "copies"))
-    private val far = FarVideos(computers, copies, {}, { _, _ -> error("Nobody plays it here") })
+    private val far = FarVideos(FarSource(computers, {}), copies, { _, _ -> error("Nobody plays it here") })
     private val clips = Clips(
         app,
         store,

@@ -71,28 +71,66 @@ class ClipSpeedTest {
     }
 
     @Test
-    fun `a video that is only read is refused when it would have to be slowed down`() {
+    fun `a video on a drive is refused when it would have to be slowed down`() {
         ShadowMediaExtractor.addTrack(DataSource.toDataSource(clip.path), video(H264, 64, 36, 10), ByteArray(1))
-        val far = FarVideo(clip)
-        ShadowMediaExtractor.addTrack(DataSource.toDataSource(far), video(H264, 64, 36, 10), ByteArray(1))
-        val limits = listOf<(Float) -> Boolean>({ it <= 10f }, { it == 24f })
-        for (limit in limits) {
-            ShadowMediaCodec.clearCodecs()
+        for (limit in listOf<(Float) -> Boolean>({ it <= 10f }, { it == 24f })) {
             decoder(limit)
             val refusal = assertThrows(ClipCannotPlayException::class.java) { requirePlayableAsIs(clip, emptySet()) }
             assertEquals(ClipProblem.FrameRate(64, 36, 11), refusal.problem)
-            val farRefusal = assertThrows(ClipCannotPlayException::class.java) { requirePlayableAsIs(far, emptySet()) }
-            assertEquals(refusal.problem, farRefusal.problem)
         }
         for (limit in listOf<(Float) -> Boolean>({ true }, { false })) {
-            ShadowMediaCodec.clearCodecs()
             decoder(limit)
             requirePlayableAsIs(clip, emptySet())
-            requirePlayableAsIs(far, emptySet())
         }
         assertUnchanged()
         val text = folder.newFile().apply { writeText("not a video") }
         assertThrows(ClipCannotPlayException::class.java) { requirePlayableAsIs(text, emptySet()) }
+    }
+
+    @Test
+    fun `a video on a computer may be just too fast, but not far too fast`() {
+        val far = FarVideo(clip)
+        ShadowMediaExtractor.addTrack(DataSource.toDataSource(far), video(H264, 64, 36, 10), ByteArray(1))
+        for (limit in listOf<(Float) -> Boolean>({ it <= 10f }, { true }, { false })) {
+            decoder(limit)
+            requirePlayableFromAfar(far, emptySet())
+        }
+        decoder { it == 24f }
+        val refusal = assertThrows(ClipCannotPlayException::class.java) { requirePlayableFromAfar(far, emptySet()) }
+        assertEquals(ClipProblem.FrameRate(64, 36, 11), refusal.problem)
+    }
+
+    @Test
+    fun `a video on a computer is slowed down on its way, exactly like a clip on the TV`() {
+        decoder { it <= 10f }
+        val changes = changesForSpeed(FarVideo(clip))
+        assertUnchanged()
+        assertEquals("the clock of the file and the one of the video", 2, changes.size)
+
+        val arrived = original.readBytes()
+        for (change in changes) change.bytes.copyInto(arrived, change.position.toInt())
+        fitSpeed(clip)
+        assertArrayEquals(clip.readBytes(), arrived)
+    }
+
+    /** Then the decoder that is busy can be the one of Projectivy. A black screen is worse than 0.4% slower. */
+    @Test
+    fun `a video on a computer is slowed down too when the decoder is busy`() {
+        decoder { throw IllegalStateException("busy") }
+
+        assertEquals(2, changesForSpeed(FarVideo(clip)).size)
+    }
+
+    @Test
+    fun `a video on a computer that needs nothing arrives as it is`() {
+        decoder { true }
+        assertEquals(0, changesForSpeed(FarVideo(clip)).size)
+
+        decoder { throw AssertionError("nothing to ask") }
+        assertEquals("a whole speed", 0, changesForSpeed(FarVideo(resource("h264-120-fps.mp4"))).size)
+        assertEquals("no exact speed", 0, changesForSpeed(FarVideo(resource(HEVC_OPEN))).size)
+        val text = folder.newFile().apply { writeText("not a video") }
+        assertEquals("no video", 0, changesForSpeed(FarVideo(text)).size)
     }
 
     @Test
@@ -111,7 +149,6 @@ class ClipSpeedTest {
         decoder { false }
         assertFalse(fitSpeed(clip))
 
-        ShadowMediaCodec.clearCodecs()
         decoder { throw IllegalStateException("busy") }
         assertFalse(fitSpeed(clip))
         assertUnchanged()
@@ -147,6 +184,7 @@ class ClipSpeedTest {
 
     /** Refuses a speed the way the Chromecast with Google TV does. */
     private fun decoder(takes: (Float) -> Boolean) {
+        ShadowMediaCodec.clearCodecs()
         addDecoder(H264)
         val codec = object : ShadowMediaCodec.CodecConfig.Codec {
             override fun process(input: ByteBuffer, output: ByteBuffer) = Unit

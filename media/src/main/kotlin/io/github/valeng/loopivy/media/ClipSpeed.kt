@@ -28,19 +28,35 @@ fun makePlayable(file: File, screenHdr: Set<Int>) {
 }
 
 /** The same for a video that Loopivy only reads. So one that [makePlayable] would change is refused too. */
-fun requirePlayableAsIs(file: File, screenHdr: Set<Int>) =
-    requirePlayableAsIs(videoTrackOf(file), placeOf(file), screenHdr)
+fun requirePlayableAsIs(file: File, screenHdr: Set<Int>) {
+    requirePlayable(file, screenHdr)
+    val playback = refusedPlaybackOf(placeOf(file)) ?: return
+    if (playback.slower != null) throw ClipCannotPlayException(playback.tooFast)
+    playback.requireNotTooFast()
+}
 
-/** The same for a video that is not on this TV. Reads only the parts that this needs. */
-fun requirePlayableAsIs(video: MediaDataSource, screenHdr: Set<Int>) =
-    requirePlayableAsIs(videoTrackOf { setDataSource(video) }, placeOf(video), screenHdr)
+/**
+ * The same for a video that is not on this TV. One that is only just too fast may pass, because [changesForSpeed] slows
+ * it down on its way. Reads only the parts that this needs.
+ */
+fun requirePlayableFromAfar(video: MediaDataSource, screenHdr: Set<Int>) {
+    requirePlayable(videoTrackOf { setDataSource(video) }, screenHdr)
+    val playback = refusedPlaybackOf(placeOf(video)) ?: return
+    if (playback.slower == null) playback.requireNotTooFast()
+}
 
-private fun requirePlayableAsIs(video: MediaFormat, place: VideoPlace, screenHdr: Set<Int>) {
-    requirePlayable(video, screenHdr)
-    val playback = playbackOf(place) ?: return
-    if (playback.startsAt(playback.speed)) return
-    val slower = listOf(floor(playback.speed), FILM_SPEED)
-    if (slower.any(playback::startsAt)) throw ClipCannotPlayException(playback.tooFast)
+/**
+ * What [fitSpeed] would change in a [video] that is not on this TV. Nobody changes it there: whoever hands it to the
+ * player puts these bytes in the place of the ones that arrive.
+ *
+ * Projectivy may be using the decoder at this moment, and one that is busy says nothing about the video. It is slowed
+ * down then too, because nobody sees that, and a refusal would leave the screen black.
+ */
+fun changesForSpeed(video: MediaDataSource): List<Change> {
+    val playback = playbackOf(placeOf(video))
+    val slower = playback?.justBelow ?: return emptyList()
+    val isFine = playback.answerTo(playback.speed) == Answer.YES
+    return if (isFine) emptyList() else video.slowerClock(slower.toDouble() / playback.speed)
 }
 
 /**
@@ -66,13 +82,10 @@ fun repairSpeed(file: File): Boolean = try {
  * @throws ClipCannotPlayException when it is far too fast.
  */
 internal fun fitSpeed(file: File): Boolean {
-    val playback = playbackOf(placeOf(file))
-    if (playback == null || playback.startsAt(playback.speed)) return false
-    val slower = floor(playback.speed)
-    val justOver = playback.speed <= slower * JUST_OVER && playback.startsAt(slower)
-    val slowedDown = justOver && slowDown(file, slower.toDouble() / playback.speed)
-    if (!slowedDown && playback.startsAt(FILM_SPEED)) throw ClipCannotPlayException(playback.tooFast)
-    return slowedDown
+    val playback = refusedPlaybackOf(placeOf(file)) ?: return false
+    val isSlower = playback.slower?.let { slowDown(file, it.toDouble() / playback.speed) } == true
+    if (!isSlower) playback.requireNotTooFast()
+    return isSlower
 }
 
 private fun slowDown(file: File, factor: Double): Boolean = OpenMp4(file).use { mp4 ->
@@ -80,6 +93,10 @@ private fun slowDown(file: File, factor: Double): Boolean = OpenMp4(file).use { 
     if (changes.isNotEmpty()) mp4.make(changes)
     changes.isNotEmpty()
 }
+
+/** Null when the decoder does not refuse its speed. */
+private fun refusedPlaybackOf(place: VideoPlace): Playback? =
+    playbackOf(place)?.takeIf { it.answerTo(it.speed) == Answer.NO }
 
 /**
  * The clip as Projectivy's player reads it, which is Media3 too. Null when it cannot read the file, or has no speed to
@@ -95,25 +112,38 @@ private fun playbackOf(place: VideoPlace): Playback? {
     return video?.let { hardwareDecodersFor(it.mimeType).firstOrNull()?.let { decoder -> Playback(it, decoder.name) } }
 }
 
+/** A decoder that is [BUSY] says nothing about the clip. */
+private enum class Answer { YES, NO, BUSY }
+
 private class Playback(private val video: MediaFormat, private val decoderName: String) {
     val speed: Float = video.getFloat(MediaFormat.KEY_FRAME_RATE)
 
     val tooFast: ClipProblem get() = ClipProblem.FrameRate(video.width, video.height, ceil(speed).toInt())
 
-    /** Only a clear no counts. A decoder that is busy says nothing about the clip. */
-    fun startsAt(framesPerSecond: Float): Boolean {
+    /** The whole speed that this one is a tiny bit above, or null. */
+    val justBelow: Float? = floor(speed).takeIf { it < speed && speed <= it * JUST_OVER }
+
+    /** The same, when the decoder does not refuse that too. */
+    val slower: Float? get() = justBelow?.takeIf { answerTo(it) != Answer.NO }
+
+    /** For a speed that the decoder refuses. One that refuses every speed does so for another reason. */
+    fun requireNotTooFast() {
+        if (answerTo(FILM_SPEED) != Answer.NO) throw ClipCannotPlayException(tooFast)
+    }
+
+    fun answerTo(framesPerSecond: Float): Answer {
         video.setFloat(MediaFormat.KEY_FRAME_RATE, framesPerSecond)
         var decoder: MediaCodec? = null
         return try {
             decoder = MediaCodec.createByCodecName(decoderName)
             decoder.configure(video, null, null, 0)
-            true
+            Answer.YES
         } catch (_: IllegalArgumentException) {
-            false
+            Answer.NO
         } catch (_: IllegalStateException) {
-            true
+            Answer.BUSY
         } catch (_: IOException) {
-            true
+            Answer.BUSY
         } finally {
             decoder?.release()
         }

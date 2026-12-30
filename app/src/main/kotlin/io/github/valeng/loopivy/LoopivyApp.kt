@@ -10,7 +10,7 @@ import io.github.valeng.loopivy.core.Launcher
 import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.LibraryUnreadableException
 import io.github.valeng.loopivy.media.hdrOfScreen
-import io.github.valeng.loopivy.media.requirePlayableAsIs
+import io.github.valeng.loopivy.media.requirePlayableFromAfar
 import io.github.valeng.loopivy.provider.PlayingClip
 import io.github.valeng.loopivy.provider.PlayingClipSource
 import io.github.valeng.loopivy.provider.announceClipChange
@@ -26,7 +26,7 @@ class LoopivyApp : Application(), PlayingClipSource {
     val clips: Clips by lazy {
         val copies = TemporaryCopies(File(cacheDir, "computers"))
         val handOver = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) HandOver(::asFile) else null
-        val far = FarVideos(computers, copies, { requirePlayableAsIs(it, hdrOfScreen(this)) }, handOver)
+        val far = FarVideos(FarSource(computers, { requirePlayableFromAfar(it, hdrOfScreen(this)) }), copies, handOver)
         val store = LibraryStore.open(File(filesDir, "library"), onLoan = copies)
         Clips(this, store, elsewhere = Elsewhere(this, far), onChange = ::announceClipChange)
     }
