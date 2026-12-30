@@ -29,15 +29,16 @@ class PhonePage(
     memory: PhoneMemory,
     private val youTube: YouTube,
     computers: HomeComputers,
+    app: StreamingPhone,
     openLink: (String) -> HttpURLConnection = ::openWebsite,
     private val onChange: (PhonePageState) -> Unit,
 ) : Closeable {
-    private val page = WebPage(resources, target)
+    private val page = WebPage(resources, target, app.id)
     private val pairing = Pairing(memory)
     private val receiver = ClipReceiver(resources, target, youTube, computers, openLink) { announce() }
     private val trimDesk = TrimDesk(target)
     private val listDesk = ListDesk(target)
-    private val signInDesk = SignInDesk(pairing::key, computers)
+    private val secretDesk = SecretDesk(pairing::key, computers, app)
     private val server = LocalServer(address, ::answer)
 
     /** For typing. Without the code, the page asks for it. */
@@ -81,23 +82,21 @@ class PhonePage(
         else -> HttpResponse(change(request, socket))
     }
 
-    private fun show(request: HttpRequest): HttpResponse =
-        target.stateFor(request.route) ?: listDesk.show(request.route) ?: when (request.route) {
-            "GET /transfer" -> receiver.transfer.toResponse(target.roomBytes)
-            "GET /trim" -> trimDesk.open(request.clip)
-            "GET /sign-in" -> signInDesk.newTicket()
-            "GET /picture" -> target.pictureOf(request.clip)?.let(::pictureResponse) ?: HttpResponse(NOT_FOUND)
-            else -> receiver.show(request)
-        }
+    private fun show(request: HttpRequest): HttpResponse = when (request.route) {
+        "GET /transfer" -> receiver.transfer.toResponse(target.roomBytes)
+        "GET /trim" -> trimDesk.open(request.clip)
+        "GET /picture" -> target.pictureOf(request.clip)?.let(::pictureResponse) ?: HttpResponse(NOT_FOUND)
+        else -> target.stateFor(request.route) ?: listDesk.show(request.route) ?: secretDesk.show(request.route)
+            ?: receiver.show(request)
+    }
 
     private val HttpRequest.clip get() = headers["x-loopivy-clip"].orEmpty()
 
     private fun change(request: HttpRequest, socket: Socket): Int = when (request.route) {
         "POST /clips" -> receiver.receive(request, socket)
-        "POST /sign-in" -> withText(request, signInDesk::take)
         "POST /youtube" -> OK.also { youTube.agree() }
         "DELETE /transfer" -> OK.also { cancelTransfer() }
-        else -> listDesk.order(request) ?: receiver.order(request)
+        else -> listDesk.order(request) ?: secretDesk.order(request, socket) ?: receiver.order(request)
     }
 
     private fun admits(session: String): Boolean {

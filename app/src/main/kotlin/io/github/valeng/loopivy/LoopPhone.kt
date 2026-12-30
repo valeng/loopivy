@@ -7,6 +7,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.edit
+import io.github.valeng.loopivy.companion.PhoneState
+import io.github.valeng.loopivy.companion.StreamingPhone
 import io.github.valeng.loopivy.core.Place
 import io.github.valeng.loopivy.phonelink.PHONE_PORT
 import io.github.valeng.loopivy.phonelink.PhoneLine
@@ -36,20 +38,18 @@ private const val PORT = "port"
 private const val PHONE = "phone"
 private const val OFFERED = "offered"
 
-/** Whether the linked phone answers. */
-enum class PhoneState { NONE, HERE, AWAY, PHONE_TOO_OLD, TV_TOO_OLD }
-
 /**
  * The phone whose app shares videos with this TV. [find] looks for it on the home network when it is not where it was,
  * or for any such phone as long as this one has not said who it is.
  * What the TV remembers of it lies next to its clips, where no other app can read it.
  */
 class LoopPhone(
+    override val id: String,
     private val memory: SharedPreferences,
     private val find: (phone: String?) -> InetSocketAddress?,
     private val now: () -> Long = SystemClock::elapsedRealtime,
-) {
-    var state: PhoneState by mutableStateOf(if (memory.contains(KEY)) PhoneState.AWAY else PhoneState.NONE)
+) : StreamingPhone {
+    override var state: PhoneState by mutableStateOf(if (memory.contains(KEY)) PhoneState.AWAY else PhoneState.NONE)
         private set
 
     /** What it shared the last time that it answered. Null while it is away. */
@@ -80,15 +80,15 @@ class LoopPhone(
             return state != PhoneState.NONE && now() - last >= pause
         }
 
-    /** The user linked the phone at [host] with this TV. Another one that was linked is forgotten. */
-    fun link(key: SealKey, host: String) {
-        forget()
+    override fun link(key: SealKey, host: String) {
+        // A second press must not bring back the videos that the user has deleted here.
+        if (memory.getString(KEY, null) != key.letters) forget()
         memory.edit(commit = true) {
             putString(KEY, key.letters)
             putString(HOST, host)
             putInt(PORT, PHONE_PORT)
         }
-        state = PhoneState.AWAY
+        if (state == PhoneState.NONE) state = PhoneState.AWAY
     }
 
     fun forget() {
@@ -103,16 +103,22 @@ class LoopPhone(
     fun look(report: Report): Shelf? {
         if (state == PhoneState.NONE) return null
         askedAt = now()
-        shelf = try {
-            call().use { it.shelf(report) }.also { memory.edit { putString(PHONE, it.phone) } }
+        val asked = memory.getString(KEY, null)
+        val (answer, found) = try {
+            call().use { it.shelf(report) } to PhoneState.HERE
         } catch (e: IOException) {
             Log.i("Loopivy", "The phone is away: $e")
-            state = if (e is VersionException) e.state else PhoneState.AWAY
-            null
+            null to if (e is VersionException) e.state else PhoneState.AWAY
         }
-        if (shelf != null) state = PhoneState.HERE
-        askedAt = now()
-        return shelf
+        // The user may have linked another phone in the meantime, or forgotten this one.
+        val counts = asked == memory.getString(KEY, null)
+        if (counts) {
+            if (answer != null) memory.edit { putString(PHONE, answer.phone) }
+            shelf = answer
+            state = found
+            askedAt = now()
+        }
+        return answer.takeIf { counts }
     }
 
     private val VersionException.state get() = if (isPhoneOlder) PhoneState.PHONE_TOO_OLD else PhoneState.TV_TOO_OLD

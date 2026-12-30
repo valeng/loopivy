@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -31,6 +32,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.tv.material3.Text
+import io.github.valeng.loopivy.companion.PhoneState
 import io.github.valeng.loopivy.companion.QrCode
 import io.github.valeng.loopivy.companion.Transfer
 import io.github.valeng.loopivy.companion.YouTubeProblem
@@ -68,6 +70,7 @@ private fun PageOnPhone(
     findAddress: () -> InetAddress?,
 ) {
     val context = LocalContext.current
+    val phone = (context.applicationContext as LoopivyApp).loopPhone
     var attempt by remember { mutableIntStateOf(0) }
     var session by remember { mutableStateOf<PhoneSession?>(null) }
     LifecycleStartEffect(attempt) {
@@ -93,7 +96,10 @@ private fun PageOnPhone(
         val code = open?.state?.code
         when {
             open == null -> Message(R.string.phone_no_network, R.string.phone_try_again) { attempt++ }
-            code != null -> CodeToScan(open, code, clips.rescues.waiting, ways.toClips, onRescue)
+            // Starts anew when the phone app is forgotten, because the focus was on that button.
+            code != null -> key(phone.state == PhoneState.NONE) {
+                CodeToScan(open, code, phone, clips.rescues.waiting, ways.toClips, onRescue)
+            }
             else -> {
                 val makeRoom = ways.toStorage.takeIf { clips.library.clips.isNotEmpty() }
                 Connected(open, clips.rescues.waiting, ways, makeRoom, onRescue)
@@ -113,6 +119,7 @@ fun Message(text: Int, button: Int, onClick: () -> Unit) {
 private fun CodeToScan(
     session: PhoneSession,
     code: String,
+    phone: LoopPhone,
     rescues: List<Rescue>,
     onLeave: () -> Unit,
     onRescue: (Rescue) -> Unit,
@@ -132,6 +139,7 @@ private fun CodeToScan(
                     onClick = onLeave,
                 )
                 rescues.firstOrNull()?.let { TvButton(stringResource(R.string.rescue_open)) { onRescue(it) } }
+                if (rescues.isEmpty()) ForgetPhoneApp(phone)
             }
         }
     }

@@ -40,7 +40,7 @@
     <string name="library_phone_fetching">Loopivy is getting it from your phone. That can take some minutes</string>
     <string name="library_phone_away_wallpaper">Your wallpaper again when your phone is back</string>
     <!-- The phone app shows it next to the video. -->
-    <string name="phone_loop_deleted">You deleted it on the TV. To bring it back, remove it here and choose it again.</string>
+    <string name="phone_loop_deleted">You deleted it on the TV. “Share again” brings it back.</string>
     <string name="phone_loop_unreadable">The phone could not open it. Is it still there?</string>
     <string name="library_takes_turns">Takes turns in “%1$s”</string>
     <string name="library_scheduled">Your wallpaper now, by schedule</string>
@@ -243,6 +243,9 @@
     <string name="phone_cancel">Cancel</string>
     <string name="phone_make_room">Make room</string>
     <string name="phone_another">Connect another phone</string>
+    <string name="phone_app_forget">Forget the phone app</string>
+    <string name="phone_app_forget_question">Stop playing videos from your phone?</string>
+    <string name="phone_app_forget_detail">Loopivy then no longer asks the app on your phone. Your clips stay, but the ones that play from the phone wait until you link the app again. Nothing changes on the phone.</string>
     <string name="phone_stop_question">Stop before it is done?</string>
     <string name="phone_stop_detail">“%1$s” is not ready yet. If you leave now, it is not added.</string>
     <string name="phone_stop_keep">Keep going</string>

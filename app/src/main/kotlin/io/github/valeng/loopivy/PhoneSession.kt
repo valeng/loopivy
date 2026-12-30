@@ -29,6 +29,7 @@ class PhoneSession(
         memory = LinkedPhone(context),
         youTube = youTube,
         computers = computers,
+        app = (context.applicationContext as LoopivyApp).loopPhone,
         onChange = { latest = it },
     )
 

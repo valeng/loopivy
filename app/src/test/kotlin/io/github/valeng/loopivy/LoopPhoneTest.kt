@@ -6,6 +6,7 @@ import android.system.ErrnoException
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.companion.ClipSpot
+import io.github.valeng.loopivy.companion.PhoneState
 import io.github.valeng.loopivy.core.Clip
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.Place
@@ -57,7 +58,8 @@ class LoopPhoneTest {
     private val given = mutableListOf<FarReader>()
 
     private val memory = app.getSharedPreferences("loop-phone", 0)
-    private fun newPhone() = LoopPhone(memory, { server?.run { InetSocketAddress(HOME, port) } }) { time }
+    private fun newPhone() =
+        LoopPhone("the.phone.app", memory, { server?.run { InetSocketAddress(HOME, port) } }) { time }
     private val phone = newPhone()
 
     private fun start(phone: LoopPhone = this.phone): Clips {
@@ -303,6 +305,30 @@ class LoopPhoneTest {
         clips.askNetwork()
         assertEquals(PhoneState.AWAY, phone.state)
         assertTrue(names().isEmpty() && shelf.reports.isEmpty())
+    }
+
+    @Test
+    fun `linking the same app a second time does not bring back what was deleted here`() {
+        linked()
+        clips.delete(clips.library.clips.filter { it.name == "Video waves" })
+
+        phone.link(key, HOME)
+        clips.askNetwork()
+
+        assertEquals(PhoneState.HERE, phone.state)
+        assertEquals(listOf("Video f1/fire"), names())
+    }
+
+    @Test
+    fun `an answer of the phone that was linked before does not count any more`() {
+        share()
+        phone.link(key, HOME)
+        shelf.onShelf = { phone.link(SealKey.random(), HOME) }
+
+        assertNull(phone.look(Report()))
+
+        assertEquals(PhoneState.AWAY, phone.state)
+        assertFalse(memory.contains("phone"))
     }
 
     @Test

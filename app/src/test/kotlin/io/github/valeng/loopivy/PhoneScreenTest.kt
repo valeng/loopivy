@@ -15,9 +15,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.valeng.loopivy.companion.PhoneState
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.Place
+import io.github.valeng.loopivy.phonelink.SealKey
 import io.github.valeng.loopivy.shares.TemporaryCopies
 import java.io.File
 import java.io.IOException
@@ -293,6 +295,23 @@ class PhoneScreenTest {
         phone.setRequestProperty("X-Loopivy-Session", session)
         assertEquals("[]", phone.inputStream.use { String(it.readBytes()) })
         compose.waitForText(R.string.phone_connected)
+    }
+
+    @Test
+    fun `the user can end the link with the phone app, and the focus stays`() {
+        open()
+        assertFalse(compose.hasText(R.string.phone_app_forget))
+        app.loopPhone.link(SealKey.random(), "127.0.0.1")
+        compose.waitForText(R.string.phone_app_forget)
+
+        compose.press(R.string.phone_app_forget)
+        compose.waitForText(R.string.phone_app_forget_question)
+        compose.press(R.string.computer_forget_confirm)
+
+        compose.waitUntil(5_000) { app.loopPhone.state == PhoneState.NONE }
+        compose.waitUntil(5_000) { !compose.hasText(R.string.phone_app_forget) }
+        compose.waitForIdle()
+        compose.text(R.string.phone_show_clips).assertIsFocused()
     }
 
     @Test

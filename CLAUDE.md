@@ -96,12 +96,14 @@ Kotlin, Compose for TV, Media3. Ship 32-bit and 64-bit ARM and x86 whenever nati
 | `shares` | Shared folders on the home network (SMB), read with smbj, and finding who has some (mDNS and WS-Discovery), and the phone. Also reading a video steadily for a player, from a computer or the phone, and its temporary copies. Without Android classes, so its tests use a real Samba | `core`, `phonelink` |
 | `provider` | The service Projectivy calls | `core`, `projectivy-api` |
 | `app` | TV screens and wiring | all of ours |
+| `phone` | The optional app for Android phones, a separate APK: what the user shares (`Choices`), reading it for the TV (`LoopShelf`), sharing in the background (`SharingService`) and its one screen. The TV app builds and is useful without it | `core`, `phonelink`, and what both apps share in `app/src/both` |
 | `source-youtube` | Programs only, no code: yt-dlp with Python and QuickJS, as an optional split APK of Loopivy, one per kind of processor. The app builds and is useful without it | nothing |
 | `vendor/projectivy-api` | Third-party API, commit `60ec7b4306ab16dac83ea10ed9b81f5670b51ee3` | — |
 | `vendor/x264` | H.264 encoder in C, commit `31e19f92f00c7003fa115047ce50978bc98c3a0d`. `scripts/build_x264.sh` builds it with the bridge in `media/src/main/cpp` | — |
 
-Create this when its first code lands, not before: `phone` (the optional Android phone app, a separate APK; the TV app
-must build and be useful without it).
+`app/src/both` holds what the TV app and the phone app both build in: `Look.kt`, the icon and the window's theme. The
+development builds of the two apps go together, and so do the released ones: the phone page opens the phone app with the
+id of the TV app, `loopivy` in it replaced by `loopivy.phone`.
 
 `app` and `source-youtube` share `loopivy.versionCode` in `gradle.properties`: Android only joins them with the same
 version code and key.
@@ -241,9 +243,9 @@ developer verification. For anything else pick the sensible default, say which, 
 - Everything works with arrows, OK and Back. Focus is always visible and never lost. Back never discards work unasked.
 - Readable from 3 metres, inside the overscan margin. Progress and Cancel for anything over a second.
 - Errors say what happened and what to do next. All text in string resources, English first.
-- One look for both: colours, text sizes and shapes come from `Look.kt` on the TV and from the variables at the top of
-  `page_style.css` on the phone. White is only for what the remote is on; mint only for "your wallpaper", "done" and
-  the main button on the phone.
+- One look for all: colours, text sizes and shapes come from `Look.kt` on the TV and in the phone app, and from the
+  variables at the top of `page_style.css` on the phone page. White is only for what the remote is on; mint only for "your
+  wallpaper", "done" and the main button on the phone.
 
 ## Dependencies
 

@@ -15,7 +15,7 @@ private const val UNREADABLE = 422
 
 /** The phone sends the user name and the password for a computer, encrypted by the page itself. */
 @RunWith(AndroidJUnit4::class)
-internal class SignInDeskTest : PhonePageFixture() {
+internal class SignInTest : PhonePageFixture() {
     private val key = URL(page.urlWith("")).ref.substringAfter('.')
     private val session = connect()
 

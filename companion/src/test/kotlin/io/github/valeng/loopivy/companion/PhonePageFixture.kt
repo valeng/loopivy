@@ -9,6 +9,7 @@ import io.github.valeng.loopivy.core.DriveVideo
 import io.github.valeng.loopivy.core.Playlist
 import io.github.valeng.loopivy.core.Schedule
 import io.github.valeng.loopivy.core.Storage
+import io.github.valeng.loopivy.phonelink.SealKey
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -32,11 +33,12 @@ internal abstract class PhonePageFixture {
     protected val memory = FakeMemory()
     protected val youTube = FakeYouTube()
     protected val computers = FakeComputers()
+    protected val app = FakeApp()
     protected val page = pageFor(states::add)
 
     protected fun pageFor(onChange: (PhonePageState) -> Unit): PhonePage {
         val here = InetAddress.getLoopbackAddress()
-        return PhonePage(resources, here, library, memory, youTube, computers, website::open, onChange)
+        return PhonePage(resources, here, library, memory, youTube, computers, app, website::open, onChange)
     }
 
     @After
@@ -228,6 +230,18 @@ internal abstract class PhonePageFixture {
 
         override fun delete(scheduleId: String) {
             all = all.filter { it.id != scheduleId }
+        }
+    }
+
+    class FakeApp : StreamingPhone {
+        override val id = "io.github.valeng.loopivy.phone"
+        override var state = PhoneState.NONE
+
+        /** The key and the address of each phone. */
+        val links = CopyOnWriteArrayList<Pair<String, String>>()
+
+        override fun link(key: SealKey, host: String) {
+            links += key.letters to host
         }
     }
 

@@ -19,16 +19,19 @@ command -v node >/dev/null || { echo "Missing: Node.js. See https://nodejs.org/e
 scripts/quality_gates.sh
 
 # Packaging over an old APK leaves its unused space in the file, so always package from scratch.
-rm -rf app/build/outputs/apk source-youtube/build/outputs/apk
+rm -rf app/build/outputs/apk phone/build/outputs/apk source-youtube/build/outputs/apk
 
 echo "== unit and screen tests, Android lint, debug APKs"
 ./gradlew --quiet :core:test :phonelink:test :shares:test :media:testDebugUnitTest :companion:testDebugUnitTest :provider:testDebugUnitTest \
   :app:testDebugUnitTest :media:lintDebug :companion:lintDebug :provider:lintDebug :app:lintDebug :source-youtube:lintDebug \
   :app:assembleDebug :source-youtube:assembleDebug
+# On its own, because the screen tests of both apps together do not fit into 8 GB.
+./gradlew --quiet :phone:testDebugUnitTest :phone:lintDebug :phone:assembleDebug
 
 if [ "$full" = 1 ]; then
   echo "== mutation tests on core, release build"
   ./gradlew --quiet :core:pitest :app:lintRelease :app:assembleRelease :source-youtube:assembleRelease
+  ./gradlew --quiet :phone:lintRelease :phone:assembleRelease
 
   echo "== signing and release notes, with throwaway keys"
   scripts/test_release.sh

@@ -21,8 +21,13 @@ internal class TestShelf(videos: Map<String, ByteArray> = emptyMap()) : VideoShe
     @Volatile
     var date = 42L
 
+    /** Runs before each answer. */
+    @Volatile
+    var onShelf: () -> Unit = {}
+
     override fun shelf(report: Report): Shelf {
         reports += report
+        onShelf()
         val onShelf = videos.toSortedMap().map { (id, bytes) -> ShelfVideo(id, "Video $id", bytes.size.toLong(), date) }
         return Shelf("phone-1", "OnePlus 13", onShelf, removed.toList())
     }

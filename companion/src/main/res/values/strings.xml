@@ -158,6 +158,21 @@
     <string name="page_network_plays">In your clips, plays from the computer</string>
     <string name="page_again">Try again</string>
     <!-- For “Add from network” on the TV and here. The TV names the title, in `computer_no_answer_hint`. -->
+    <!-- The app that shares videos from this phone -->
+    <string name="page_app">Play from this phone</string>
+    <string name="page_app_hint">With a small extra app, your videos play from this phone in full quality, without a copy in your clips on the TV.</string>
+    <string name="page_app_get">Get the Loopivy app for the phone, and install it.</string>
+    <string name="page_app_get_link">Download it from GitHub</string>
+    <string name="page_app_press">Press “Link the app”, and say yes in the app.</string>
+    <string name="page_app_choose">Choose your videos in the app. They appear on the TV by themselves.</string>
+    <string name="page_app_link">Link the app</string>
+    <string name="page_app_scan">To link the app, this phone has to scan the code on the TV once more, because that gives it the key for doing it safely. Choose “Connect another phone” on the TV, and scan the new code with this phone.</string>
+    <string name="page_app_android">The app is for Android phones. From other phones you can add videos above, which copies them to the TV.</string>
+    <string name="page_app_here">Linked. Your TV reaches the app.</string>
+    <string name="page_app_away">Linked, but your TV does not reach the app now. Open the Loopivy app on the phone, and see whether sharing is on there.</string>
+    <string name="page_app_phone_too_old">The app on the phone is too old for the Loopivy on your TV. Download it again.</string>
+    <string name="page_app_tv_too_old">The Loopivy on your TV is too old for the app on the phone. Update it on the TV, with “Update” under your clips.</string>
+
     <string name="page_folders_title">Help with shared folders</string>
     <string name="page_folders_text">“Add from network” gets videos from a shared folder of a computer, or plays them from there. If the computer does not answer, something on it usually keeps the TV out. On a Windows PC, check these:</string>
     <string name="page_folders_share">Share the folder: right-click it → Properties → Sharing → Share, and choose your own user.</string>

@@ -43,7 +43,9 @@ class LoopivyApp : Application(), PlayingClipSource {
 
     /** The phone whose app shares videos with this TV. */
     val loopPhone: LoopPhone by lazy {
-        LoopPhone(getSharedPreferences("loop-phone", MODE_PRIVATE), finder::findPhone)
+        // The development builds of both apps go together too.
+        val id = packageName.replaceFirst("loopivy", "loopivy.phone")
+        LoopPhone(id, getSharedPreferences("loop-phone", MODE_PRIVATE), finder::findPhone)
     }
 
     /** Tests have a GitHub of their own. */

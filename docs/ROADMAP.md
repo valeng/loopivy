@@ -411,10 +411,15 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
         looks for the phone by itself. Tested against a real phone server on the JVM. On the owner's TV (2026-12-30, debug
         app, over ADB) all clips, pictures and the playlist are as before and nothing crashed. No phone could be linked yet,
         and clips from a USB drive or a computer were not tried again there
-  - [ ] Link them once, on the phone page: a card "Stream from this phone" gets the app, and hands it the key. "Forget
-        this phone" on the TV and "Forget this TV" in the app undo it
-  - [ ] Phone app: choose single videos and whole folders, see what became of each on the TV, share them in the background,
-        show when sharing is on, stop with one press. Goes on by itself after a restart of the phone
+  - [x] Link them once, on the phone page: a card "Play from this phone" gets the app, and hands it the key. "Forget the
+        phone app" on the TV and "Forget this TV" in the app undo it. The clips stay then, and wait. Tried in Chromium with
+        the real page and a stand-in for the TV's phone, but not yet with Firefox on a phone
+  - [x] Phone app: choose single videos and whole folders, see what became of each on the TV, share them in the background,
+        stop with one press. Goes on by itself after a restart of the phone. A video that was deleted on the TV comes back
+        with "Share again"
+  - [ ] Its notification "Sharing is on" needs `POST_NOTIFICATIONS` on Android 13 and newer. Asked the owner on 2026-12-30.
+        Without it Android shows the app only in its list of active apps
+  - [ ] First try with the owner's phone and TV: link, choose, play, take back, screen off
   - [ ] A video that the TV refuses gets a version that plays, made by the phone, if that is possible (owner, 2026-12-30).
         The TV says already which one it would play, and `versionFor` in `media` makes it
   - [ ] Offer 4K only where the TV decodes it in hardware and the measured Wi-Fi speed is enough for the clip
@@ -619,15 +624,16 @@ How it works, decided on 2026-12-30:
   a version that plays.
 - Each question tells the phone what became of its videos: in the clips, or refused, why, and what the TV would play
   instead. The phone app shows that next to each video.
-- The key goes over the network only once, encrypted. The plan: the phone page makes it, encrypts it for the TV with the
-  key from the QR code, and hands it to the phone app in an `intent:` link that only this app can open. The app asks the
-  user before it links, because any website could send such a link.
+- The key goes over the network only once, encrypted. The phone page makes it, encrypts it for the TV with the key from
+  the QR code, and hands it to the phone app in an `intent:` link that only this app can open. The app asks the user before
+  it links, because any website could send such a link. One press does both, so that the browser sees a press of the user.
 - The TV remembers where the phone was. When it is not there, the TV looks for `_loopivy._tcp` over mDNS, which the phone
   app registers with Android under the id that its `Shelf` has.
 - A folder on the phone has an id, and a video in it that id, a slash and its own. The app only names what the user took
   back (`removed`), so a card that is out or a folder that cannot be read for a moment costs no clip.
-- The phone app picks videos with Android's photo picker and folders with `ACTION_OPEN_DOCUMENT_TREE`. Neither needs a
-  permission. Android can hand an app a converted video instead of the real one, so the app has to say that it takes HEVC
+- The phone app picks videos with `ACTION_OPEN_DOCUMENT` and folders with `ACTION_OPEN_DOCUMENT_TREE`. Neither needs a
+  permission. Android's photo picker looks nicer, but it tells an app a number instead of the name of a video, and that
+  would be the name of the clip on the TV. Android can hand an app a converted video instead of the real one, so the app has to say that it takes HEVC
   and HDR (`media_capabilities`).
 - Its service is of the type `connectedDevice`. That has no time limit, and may start after a restart of the phone.
   `dataSync` may not.

@@ -15,6 +15,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import io.github.valeng.loopivy.companion.PhoneState
 import io.github.valeng.loopivy.companion.homeNetworkAddress
 import io.github.valeng.loopivy.core.LibraryUnreadableException
 import io.github.valeng.loopivy.core.LibraryUnreadableException.Reason

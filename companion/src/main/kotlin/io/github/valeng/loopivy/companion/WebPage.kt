@@ -15,6 +15,7 @@ private val PARTS = mapOf(
     "trim.js" to (SCRIPT to R.raw.trim_script),
     "excerpt.js" to (SCRIPT to R.raw.excerpt_script),
     "cipher.js" to (SCRIPT to R.raw.cipher_script),
+    "app.js" to (SCRIPT to R.raw.app_script),
     "network.js" to (SCRIPT to R.raw.network_script),
     "lists.js" to (SCRIPT to R.raw.lists_script),
     "playlists.js" to (SCRIPT to R.raw.playlists_script),
@@ -24,10 +25,10 @@ private val PARTS = mapOf(
 )
 
 /** The page that the phone sees. All of it comes from the TV, in the TV's language. */
-internal class WebPage(resources: Resources, target: ClipTarget) {
+internal class WebPage(resources: Resources, target: ClipTarget, app: String) {
     /** Made for the first phone that asks, which is never on the main thread. */
     private val files by lazy {
-        val html = withTexts(resources, target)
+        val html = withTexts(resources, target, app)
         val parts = PARTS.mapValues { (_, part) -> resources.readRaw(part.second) }
         // Changes with every part. An open page compares it with its own, and loads again after an update of the TV.
         val version = hashOf(parts.values.fold(html.toByteArray(), ByteArray::plus))
@@ -188,6 +189,19 @@ private val TEXTS = mapOf(
     "network_play" to R.string.page_network_play,
     "network_plays" to R.string.page_network_plays,
     "again" to R.string.page_again,
+    "app" to R.string.page_app,
+    "app_hint" to R.string.page_app_hint,
+    "app_get" to R.string.page_app_get,
+    "app_get_link" to R.string.page_app_get_link,
+    "app_press" to R.string.page_app_press,
+    "app_choose" to R.string.page_app_choose,
+    "app_link" to R.string.page_app_link,
+    "app_scan" to R.string.page_app_scan,
+    "app_android" to R.string.page_app_android,
+    "app_here" to R.string.page_app_here,
+    "app_away" to R.string.page_app_away,
+    "app_phone_too_old" to R.string.page_app_phone_too_old,
+    "app_tv_too_old" to R.string.page_app_tv_too_old,
     "folders_title" to R.string.page_folders_title,
     "folders_text" to R.string.page_folders_text,
     "folders_share" to R.string.page_folders_share,
@@ -203,10 +217,10 @@ private val TEXTS = mapOf(
     "report_story" to R.string.page_report_story,
 )
 
-private fun withTexts(resources: Resources, target: ClipTarget): String {
+private fun withTexts(resources: Resources, target: ClipTarget, app: String): String {
     val bestVideo = target.bestVideo
     val best = if (bestVideo.isEmpty()) "" else resources.getString(R.string.page_best, bestVideo)
-    val aboutTv = mapOf("best" to best, "facts" to target.facts)
+    val aboutTv = mapOf("best" to best, "facts" to target.facts, "app_id" to app)
     val texts = TEXTS.mapValues { (_, text) -> resources.getString(text) } + aboutTv
     return texts.entries.fold(String(resources.readRaw(R.raw.page))) { html, (name, text) ->
         html.replace("{{$name}}", TextUtils.htmlEncode(text))

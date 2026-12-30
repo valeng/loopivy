@@ -46,6 +46,11 @@
   data-network-opening="{{network_opening}}"
   data-network-empty="{{network_empty}}"
   data-network-plays="{{network_plays}}"
+  data-app="{{app_id}}"
+  data-app-here="{{app_here}}"
+  data-app-away="{{app_away}}"
+  data-app-phone-too-old="{{app_phone_too_old}}"
+  data-app-tv-too-old="{{app_tv_too_old}}"
   data-trim="{{trim}}"
   data-trim-named="{{trim_named}}"
   data-trim-length="{{trim_length}}"
@@ -133,6 +138,25 @@
         <button id="how-play" type="button">{{network_play}}</button>
       </div>
       <ul id="entries"></ul>
+      <button class="close" type="button">{{close}}</button>
+    </div>
+    <div id="from-app">
+      <button id="app-open" type="button">{{app}}</button>
+      <p class="hint">{{app_hint}}</p>
+    </div>
+    <div id="app" class="card" role="region" tabindex="-1" aria-label="{{app}}" hidden>
+      <h2>{{app}}</h2>
+      <p id="app-state" role="status"></p>
+      <p id="app-android" hidden>{{app_android}}</p>
+      <p id="app-scan" hidden>{{app_scan}}</p>
+      <div id="app-steps">
+        <ol>
+          <li>{{app_get}} <a href="https://github.com/valeng/loopivy/releases/latest/download/loopivy-phone.apk" rel="noopener noreferrer">{{app_get_link}}</a></li>
+          <li>{{app_press}}</li>
+          <li>{{app_choose}}</li>
+        </ol>
+        <a id="app-link" class="button main">{{app_link}}</a>
+      </div>
       <button class="close" type="button">{{close}}</button>
     </div>
     <div id="notice" class="card" role="region" tabindex="-1" aria-label="{{notice_title}}" hidden>
@@ -315,6 +339,7 @@
 <script src="trim.js"></script>
 <script src="excerpt.js"></script>
 <script src="cipher.js"></script>
+<script src="app.js"></script>
 <script src="network.js"></script>
 <script src="lists.js"></script>
 <script src="playlists.js"></script>
