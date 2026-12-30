@@ -86,7 +86,8 @@ internal fun rememberNetworkAccess(onAllowed: () -> Unit): NetworkAccess {
     }
 }
 
-private fun Context.mayUseNetwork() =
+/** Before Android 17 every app may. */
+internal fun Context.mayUseNetwork() = Build.VERSION.SDK_INT < ASKS_FOR_LOCAL_NETWORK ||
     checkSelfPermission(HOME_NETWORK) == PackageManager.PERMISSION_GRANTED
 
 internal fun Context.openAppSettings() = try {

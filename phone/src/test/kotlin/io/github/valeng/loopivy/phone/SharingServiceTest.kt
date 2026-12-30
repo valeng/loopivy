@@ -1,5 +1,6 @@
 package io.github.valeng.loopivy.phone
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Intent
@@ -24,6 +25,7 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -38,6 +40,11 @@ class SharingServiceTest {
     private val app = ApplicationProvider.getApplicationContext<PhoneApp>()
     private val key = SealKey.random()
     private var running: ServiceController<SharingService>? = null
+
+    @Before
+    fun allow() {
+        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_LOCAL_NETWORK)
+    }
 
     @After
     fun stop() {
@@ -63,6 +70,21 @@ class SharingServiceTest {
 
         assertNotNull(app.askedAt)
         assertTrue(app.choices.memory.isOn)
+    }
+
+    /** Android 17 throws at who announces himself without it. The app then crashed at every start (2026-12-31). */
+    @Test
+    fun `before the user has allowed the home network nothing starts, and then it does`() {
+        shadowOf(app).denyPermissions(Manifest.permission.ACCESS_LOCAL_NETWORK)
+        app.choices.link(key)
+        val service = start()
+        assertNull(service.port)
+        assertTrue(shadowOf(service).isStoppedBySelf)
+        assertTrue("the wish stays", app.choices.memory.isOn)
+
+        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_LOCAL_NETWORK)
+
+        start().ask(key)
     }
 
     @Test

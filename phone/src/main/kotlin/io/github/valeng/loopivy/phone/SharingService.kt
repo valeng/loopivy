@@ -58,7 +58,8 @@ class SharingService : Service() {
         ServiceCompat.startForeground(this, NOTICE_ID, sharingNotice(), KIND)
 
         val memory = app.choices.memory
-        val wanted = memory.key?.takeIf { memory.isOn }?.let(SealKey::of)
+        // Android throws at who announces himself without the permission. The screen asks for it, and then comes back here.
+        val wanted = memory.key?.takeIf { memory.isOn && mayUseNetwork() }?.let(SealKey::of)
         if (wanted?.letters != key) {
             close()
             wanted?.let(::open)

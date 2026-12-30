@@ -4,13 +4,14 @@ It needs both development apps: "Loopivy (debug)" on the TV, and the phone app. 
 
 Install
 P1. On the PC, run "Install on TV.bat". It installs the TV app over the one that is there. Your clips stay.
-P2. On the phone, open "phone-app-1695d1a.apk" in this folder's parent, "Loopivy", and install it. Android asks
+P2. On the phone, open the "phone-app-....apk" in this folder's parent, "Loopivy", and install it. Android asks
     whether the app that opens it may install apps: allow it.
 
 Link
 P3. On the TV: Loopivy (debug) > Add from phone. Scan the code with the phone.
 P4. On the page: "Play from this phone" > "Link the app". Skip the download, because you have the app already.
-P5. Does the app open and ask "Link this phone with your TV?" Press "Link", and allow the home network if it asks.
+P5. Does the app open and ask "Link this phone with your TV?" Press "Link". Android 17 then asks
+    whether Loopivy may find and connect to nearby devices: allow it. That is your TV.
 P6. Does the app say "Your TV is connected" within some seconds?
 
 Try

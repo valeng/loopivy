@@ -82,7 +82,10 @@ allowed `maven-central.storage-download.googleapis.com` on 2026-12-23).
   `dl.google.com/android/repository/sys-img/android/` (SHA-1 `f6c3e3dd7bd951454795aa75c3a145fd05ac25bb`), and start the
   emulator with `ANDROID_I_WANT_MY_TCG=yes` and `-accel off -no-window -qemu -cpu android32,+sse4.1,+sse4.2,+popcnt`:
   without those instructions Android's own H.264 decoder crashes. It has no hardware decoder, so Loopivy refuses clips.
-  The phone app works there. `adb forward tcp:47219 tcp:47219` and a `PhoneLine` to 127.0.0.1 then play the TV's part.
+  Android 17 runs in software too: `system-images;android-37.2;aosp_atd;x86_64`, with `-memory 3072 -cores 2 -qemu -cpu max`
+  in place of the options after `-no-window`. It boots in about 6 minutes, and does not fit into memory next to a build of
+  an app. Try the phone app there as well: on 2026-12-31 it crashed only on Android 17, where the home network needs a yes.
+  The phone app works on both. `adb forward tcp:47219 tcp:47219` and a `PhoneLine` to 127.0.0.1 then play the TV's part.
 
 ## Modules
 
