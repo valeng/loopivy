@@ -292,6 +292,8 @@ developer verification. For anything else pick the sensible default, say which, 
 - Put files in that folder with the Drive connector, not through the laptop (owner, 2026-12-28), also the APK and
   the steps for the TV test: the connector can only delete what it uploaded itself. Only a file that is too large for it,
   such as the part for YouTube links, goes through the laptop.
+  The phone app's APK goes into the folder above `platform-tools`, as `phone-app-<commit>.apk`: the TV test installs every
+  `loopivy-*debug.apk` that lies next to it on the TV.
 
 ## Working here
 
