@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.tv.material3.Text
 import io.github.valeng.loopivy.core.Clip
+import io.github.valeng.loopivy.core.DriveFullException
 import io.github.valeng.loopivy.core.NotEnoughSpaceException
 import io.github.valeng.loopivy.media.ClipCannotPlayException
 import io.github.valeng.loopivy.media.RemakeException
@@ -33,6 +34,8 @@ class MakingWords(
     @StringRes val stopDetail: Int,
     /** With room for a technical code. */
     @StringRes val failed: Int,
+    /** When the new version could not be written. */
+    @StringRes val notSaved: Int,
     @StringRes val no: Int,
     @StringRes val back: Int,
 )
@@ -162,8 +165,8 @@ private fun atMost(versions: List<Shrink>): String {
 @Composable
 private fun reasonOf(problem: IOException, clips: Clips, words: MakingWords): String = when (problem) {
     is RemakeException -> stringResource(words.failed, problem.code)
-    is NotEnoughSpaceException, is ClipCannotPlayException -> clips.explain(problem)
-    else -> stringResource(R.string.library_save_failed)
+    is NotEnoughSpaceException, is DriveFullException, is ClipCannotPlayException -> clips.explain(problem)
+    else -> stringResource(words.notSaved)
 }
 
 @Composable

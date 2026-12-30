@@ -7,6 +7,7 @@ import io.github.valeng.loopivy.companion.NotAVideoException
 import io.github.valeng.loopivy.companion.RunningTransfer
 import io.github.valeng.loopivy.companion.Transfer
 import io.github.valeng.loopivy.companion.checkedVideo
+import io.github.valeng.loopivy.core.Clip
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.DriveVideo
 import java.io.IOException
@@ -28,6 +29,10 @@ class DriveCopy(
     var transfer: Transfer? by mutableStateOf(null)
         private set
 
+    /** Set when the last video cannot play from its drive, but a version of it can. */
+    var rescue: Rescue.OnDrive? by mutableStateOf(null)
+        private set
+
     /** While Loopivy still checks the video before this one, that one shows instead. */
     fun start(video: DriveVideo) = begin { copy(video) }
 
@@ -38,13 +43,21 @@ class DriveCopy(
         running.show(Transfer.Receiving(video.name, ALL))
         thread(name = "drive-link", isDaemon = true) {
             running.end {
-                Transfer.Linked(video.name, clips.elsewhere.spotOf(source.link(clips, video)))
+                Transfer.Linked(video.name, clips.elsewhere.spotOf(link(clips, video)))
             }
         }
     }
 
+    private fun link(clips: Clips, video: DriveVideo): Clip = try {
+        source.link(clips, video)
+    } catch (e: DriveRescueException) {
+        rescue = e.rescue
+        throw e
+    }
+
     private fun begin(action: () -> Unit) {
         left = false
+        rescue = null
         if (running.reserve()) action() else show()
     }
 

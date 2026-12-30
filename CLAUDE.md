@@ -176,7 +176,9 @@ developer verification. For anything else pick the sensible default, say which, 
   changes such a video: no repair, no delete. Projectivy reads it without Loopivy, unless it is just too fast for the
   decoder: then it goes through Loopivy and gets other clock numbers on its way (`ChangedFile`), on Android 8 and newer.
   The only file that Loopivy may ever write to a drive is a working copy that the user asks for with a press (owner,
-  2026-12-30; not built yet). It never changes or deletes a file there that it did not make.
+  2026-12-30). It never changes or deletes a file there that it did not make. It goes into the folder that Android gives
+  Loopivy on every drive (`getExternalFilesDirs`), which takes no permission. Another TV with Loopivy uses the same folder
+  on that drive, so never tidy up finished videos there that this library does not know.
 - A clip whose video stays on a computer has the same kind of address. Projectivy reads it through Loopivy
   (`openProxyFileDescriptor`, Android 8 and newer), so an answer that is too short would be the end of the video, and an
   update of Loopivy ends it. The first round leaves a temporary copy in the cache (`TemporaryCopies`), which plays from

@@ -141,7 +141,7 @@ private fun ClipsOnScreen(
         }
     }
     if (asking) {
-        ConfirmDialog(questionAbout(listOf(shown), clips.library), pictures.small(shown)) { confirmed ->
+        ConfirmDialog(questionAbout(listOf(shown), clips), pictures.small(shown)) { confirmed ->
             asking = false
             if (confirmed) {
                 // Another clip takes the place of this one, and the next OK should not be about that.

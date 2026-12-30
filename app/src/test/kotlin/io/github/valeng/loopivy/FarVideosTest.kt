@@ -76,6 +76,7 @@ class FarVideosTest {
         withoutDolby = { null },
         elsewhere = Elsewhere(
             findDrives = { Drives(emptyList()) },
+            own = OwnFolders(app),
             far = FarVideos(
                 FarSource(network.computers, ::check, Corrections { changesFor(it) }),
                 copies,

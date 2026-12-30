@@ -1,5 +1,6 @@
 package io.github.valeng.loopivy
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -10,11 +11,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.LifecycleStartEffect
 import io.github.valeng.loopivy.media.Shrink
 
-private val WORDS = MakingWords(
-    title = R.string.rescue_open,
+private val WORDS = wordsFor(title = R.string.rescue_open, notSaved = R.string.library_save_failed)
+private val DRIVE_WORDS = wordsFor(title = R.string.drive_make, notSaved = R.string.drive_not_saved)
+
+private fun wordsFor(@StringRes title: Int, @StringRes notSaved: Int) = MakingWords(
+    title = title,
     running = R.string.rescue_running,
     stopDetail = R.string.rescue_stop_detail,
     failed = R.string.rescue_failed,
+    notSaved = notSaved,
     no = R.string.rescue_no,
     back = R.string.go_back,
 )
@@ -47,7 +52,7 @@ fun WithRescues(
             onBack()
         }
         val drop = {
-            clips.rescues.dropLater(listOf(rescue))
+            if (rescue is Rescue.OnTv) clips.rescues.dropLater(listOf(rescue))
             back()
         }
         RescueScreen(clips, rescue, onBack = back, onDrop = drop, onShowClips = onShowClips)
@@ -63,20 +68,24 @@ private fun RescueScreen(
     onDrop: () -> Unit,
     onShowClips: () -> Unit,
 ) {
-    val video = rescue.video
+    val isOnDrive = rescue is Rescue.OnDrive
     val making = remember {
-        Making(video.name, video.file.length(), rescue.versions) { version, onProgress ->
+        Making(rescue.name, rescue.sizeBytes, rescue.versions) { version, onProgress ->
             clips.rescue(rescue, version, onProgress)
         }
     }
     MakingScreen(
         clips = clips,
         making = making,
-        words = WORDS,
+        words = if (isOnDrive) DRIVE_WORDS else WORDS,
         ways = MakingWays(onLeave = onBack, onNo = onDrop),
-        offer = { Offer(rescue.versions) },
+        offer = {
+            Offer(rescue.versions)
+            if (isOnDrive) HintText(stringResource(R.string.drive_make_detail), ReadingWidth)
+        },
         result = { clip ->
-            BodyText(stringResource(R.string.phone_added, clip.name), ReadingWidth)
+            val added = if (isOnDrive) R.string.drive_linked else R.string.phone_added
+            BodyText(stringResource(added, clip.name), ReadingWidth)
             Choices(R.string.phone_show_clips to onShowClips, R.string.go_back to onBack)
         },
     )
@@ -108,5 +117,5 @@ private fun fewerPictures(usual: Int, full: Int): String? = when {
 @Composable
 fun Waiting(rescues: List<Rescue>) {
     val first = rescues.firstOrNull() ?: return
-    HintText(pluralStringResource(R.plurals.rescue_waiting, rescues.size, rescues.size, first.video.name), ReadingWidth)
+    HintText(pluralStringResource(R.plurals.rescue_waiting, rescues.size, rescues.size, first.name), ReadingWidth)
 }

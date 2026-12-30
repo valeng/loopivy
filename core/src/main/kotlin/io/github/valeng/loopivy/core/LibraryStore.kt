@@ -83,17 +83,13 @@ public class LibraryStore internal constructor(
         room.check(draft.sizeBytes)
 
         val id = UUID.randomUUID().toString()
-        val incoming = File(incomingDirectory, id)
-        try {
-            incoming.writeSynced(draft.writer::write)
-            verify(incoming)
-            return Clip(id, name, incoming.length(), now()).also { add(it, incoming) }
-        } finally {
-            incoming.delete()
+        val video = File(clipsDirectory, id)
+        return draft.finish(File(incomingDirectory, id), video, verify) {
+            Clip(id, name, video.length(), now()).also { update { with(it) } }
         }
     }
 
-    /** For what does not add or remove a file of the TV: that takes [create] or [delete]. */
+    /** For what does not remove a file of the TV: that takes [delete]. */
     @Synchronized
     internal fun update(change: Library.() -> Library): Unit = save(library.change())
 
@@ -132,18 +128,6 @@ public class LibraryStore internal constructor(
     public fun storage(): Storage =
         Storage(library.storedClips.sumOf(Clip::sizeBytes), freeBytes() + onLoan.sizeBytes, totalBytes())
 
-    @Synchronized
-    private fun add(clip: Clip, incoming: File) {
-        val file = fileOf(clip)
-        incoming.moveTo(file)
-        try {
-            save(library.with(clip))
-        } catch (e: IOException) {
-            file.delete()
-            throw e
-        }
-    }
-
     private fun save(changed: Library) {
         list.save(changed)
         library = changed
@@ -180,8 +164,28 @@ private fun copy(source: ClipSource, output: OutputStream, onProgress: (Long) ->
     if (received != source.sizeBytes) throw WrongSizeException(source.sizeBytes, received)
 }
 
+/**
+ * Writes and verifies [part], and only then it becomes [video], which [add] tells the library. Whatever goes wrong,
+ * neither is left.
+ */
+internal inline fun ClipDraft.finish(part: File, video: File, verify: (File) -> Unit, add: () -> Clip): Clip {
+    try {
+        part.writeSynced(writer::write)
+        verify(part)
+        part.moveTo(video)
+    } finally {
+        part.delete()
+    }
+    return try {
+        add()
+    } catch (e: IOException) {
+        video.delete()
+        throw e
+    }
+}
+
 /** On the disk before it returns, so losing power cannot leave a half-written file under its final name. */
-private inline fun File.writeSynced(write: (FileOutputStream) -> Unit) = FileOutputStream(this).use {
+internal inline fun File.writeSynced(write: (FileOutputStream) -> Unit) = FileOutputStream(this).use {
     write(it)
     it.fd.sync()
 }

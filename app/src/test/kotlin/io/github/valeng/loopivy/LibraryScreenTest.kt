@@ -59,7 +59,7 @@ class LibraryScreenTest {
         app,
         LibraryStore.open(folder, freeBytes = { free }),
         verify = {},
-        elsewhere = Elsewhere({ drives }) {},
+        elsewhere = Elsewhere({ drives }, OwnFolders(app)) {},
         onChange = {},
     )
     private lateinit var scenario: ActivityScenario<MainActivity>
@@ -123,7 +123,25 @@ class LibraryScreenTest {
         ShadowDialog.getLatestDialog().run { (this as ComponentDialog).onBackPressedDispatcher.onBackPressed() }
         clips.choose(clips.library.clips.first())
         askToDelete("Lake")
-        compose.text(R.string.delete_detail_drive_playing).assertIsDisplayed()
+        compose.onNodeWithText(aboutWallpaper(R.string.delete_detail_drive)).assertIsDisplayed()
+    }
+
+    @Test
+    fun `a version that Loopivy made on a drive goes with its clip, and the question says so`() {
+        val stick = File(app.cacheDir, "1A2B-3C4D").apply { mkdirs() }
+        drives = Drives(listOf(Drive("KINGSTON", stick)))
+        val own = "Android/data/${app.packageName}/files/1.mp4"
+        clips.change { link("Lake", 5, Place.OnDrive(stick.name, own)) }
+        open(wallpaper = "Sea")
+        askToDelete("Lake")
+        compose.text(R.string.delete_detail_own).assertIsDisplayed()
+
+        ShadowDialog.getLatestDialog().run { (this as ComponentDialog).onBackPressedDispatcher.onBackPressed() }
+        drives = Drives(emptyList())
+        clips.look()
+        compose.waitForText(R.string.library_away)
+        askToDelete("Lake")
+        compose.text(R.string.delete_detail_own_away).assertIsDisplayed()
     }
 
     @Test
@@ -133,7 +151,7 @@ class LibraryScreenTest {
         clips.look()
         compose.waitForText(R.string.library_computer_away_wallpaper, NAS)
         askToDelete("Lake")
-        compose.text(R.string.delete_detail_computer_playing).assertIsDisplayed()
+        compose.onNodeWithText(aboutWallpaper(R.string.delete_detail_computer)).assertIsDisplayed()
 
         ShadowDialog.getLatestDialog().run { (this as ComponentDialog).onBackPressedDispatcher.onBackPressed() }
         clips.choose(clips.library.clips.last())
@@ -288,7 +306,7 @@ class LibraryScreenTest {
     fun `deleting the wallpaper says so first`() {
         open()
         askToDelete("Sea")
-        compose.text(R.string.delete_detail_playing).assertIsDisplayed()
+        compose.onNodeWithText(aboutWallpaper(R.string.delete_detail)).assertIsDisplayed()
     }
 
     /** Android gives a window that wraps its content 440 dp on a TV. The tests leave that out, so it is done here. */
@@ -305,7 +323,7 @@ class LibraryScreenTest {
         window.decorView.measure(atMost(width * dp), atMost(540 * dp))
         window.decorView.layout(0, 0, window.decorView.measuredWidth, window.decorView.measuredHeight)
 
-        val detail = compose.text(R.string.delete_detail_playing).fetchSemanticsNode().size
+        val detail = compose.onNodeWithText(aboutWallpaper(R.string.delete_detail)).fetchSemanticsNode().size
         assertTrue("the text is ${detail.width / dp} dp wide", detail.width > 400 * dp)
         assertTrue("the text is ${detail.height / dp} dp high", detail.height < 80 * dp)
     }

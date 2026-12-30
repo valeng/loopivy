@@ -111,7 +111,8 @@ The APK ends up in `app/build/outputs/apk/debug/`.
 No analytics, no accounts, no developer server. Clips stay on the TV. A schedule can be for some of the apps on your
 TV. For that, Loopivy reads their names. It sends them to your phone when you choose apps or change such a schedule on the
 phone page. For “Add from USB”, Android asks whether Loopivy may read videos. Loopivy uses that only for the drive you
-open and the videos that you play from it, and changes nothing on it. “Add from network” asks your home network who shares folders. It reads only the shared
+open and the videos that you play from it, and never changes them. Only when you ask for a version that plays does it
+write to the drive, into a folder of its own, `Android/data/io.github.valeng.loopivy`. “Add from network” asks your home network who shares folders. It reads only the shared
 folders of the computer that you choose, on your home network only, and changes nothing there. When you use it on the
 phone page, the TV also sends your phone the names of the computers that it finds, and of the folders and videos that you
 open there. The TV

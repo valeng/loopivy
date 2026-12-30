@@ -3,11 +3,14 @@ package io.github.valeng.loopivy
 import android.Manifest
 import android.graphics.Color
 import androidx.activity.compose.setContent
+import androidx.annotation.StringRes
 import androidx.activity.ComponentDialog
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
@@ -26,6 +29,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -55,7 +59,9 @@ class DriveScreenTest {
     private val store = LibraryStore.open(File(app.filesDir, "library"), freeBytes = { free })
     private var asIs: (File) -> Unit = {}
     private var drives = Drives(emptyList())
-    private val elsewhere = Elsewhere({ drives }) { asIs(it) }
+    private val ownFolder by lazy { File(stick.root, "Android/data/loopivy/files") }
+    private val ownFolders = OwnFolders("Android/data/loopivy/files") { listOf(ownFolder.apply { mkdirs() }) }
+    private val elsewhere = Elsewhere({ drives }, ownFolders) { asIs(it) }
     private val clips =
         Clips(app, store, { verify(it) }, { null }, findPlayable = { versions }, elsewhere = elsewhere, onChange = {})
     private lateinit var scenario: ActivityScenario<MainActivity>
@@ -168,6 +174,70 @@ class DriveScreenTest {
 
         waitForPart(string(R.string.drive_only_copy))
         assertEquals(0, clips.library.clips.size)
+    }
+
+    @Test
+    fun `a video that cannot play as it is gets a version on the drive, and then the drive shows again`() {
+        val making = FakeCut()
+        offerVersions(making)
+        compose.text(R.string.drive_another).assertIsFocused()
+        press(Key.DirectionRight)
+        compose.text(R.string.drive_make).assertIsFocused()
+        ok()
+
+        compose.text(R.string.drive_make_detail).assertIsDisplayed()
+        compose.text(R.string.shrink_start).assertIsFocused()
+        ok()
+        making.steps.release(STEPS)
+        compose.waitForText(R.string.drive_linked, "Alps")
+        assertEquals(ownFolder, clips.fileOf(clips.library.clips.single())?.parentFile)
+        assertEquals("nothing on the TV", 0L, clips.storage.clipsBytes)
+        compose.press(R.string.go_back)
+        waitForFocusOn("Alps")
+    }
+
+    @Test
+    fun `a no to that version leads back to the drive, and nothing was written there`() {
+        offerVersions()
+        compose.press(R.string.drive_make)
+        compose.press(R.string.rescue_no)
+
+        waitForFocusOn("Alps")
+        assertFalse(ownFolder.exists())
+        play()
+        compose.waitForText(R.string.drive_make)
+    }
+
+    @Test
+    fun `such a video can still be copied to the TV`() {
+        offerVersions()
+        compose.press(R.string.drive_copy)
+
+        compose.waitForText(R.string.phone_added, "Alps")
+        compose.text(R.string.drive_make).assertDoesNotExist()
+        assertEquals(listOf(null), clips.library.clips.map { it.place })
+    }
+
+    @Test
+    fun `a drive that is pulled out while the version is made is explained in words about the drive`() {
+        offerVersions()
+        compose.press(R.string.drive_make)
+        drives = Drives(emptyList())
+        compose.press(R.string.shrink_start)
+
+        compose.waitForText(R.string.drive_not_saved)
+        assertEquals(0, clips.library.clips.size)
+    }
+
+    @Test
+    fun `the offer and its buttons stay inside the overscan margin`() {
+        versions = listOf(Shrink(1920, 1080, FakeCut(), 2), Shrink(3840, 2160, FakeCut(), 4))
+        offerVersions()
+        for (id in listOf(R.string.drive_make, R.string.drive_copy)) assertInside(id)
+
+        compose.press(R.string.drive_make)
+        compose.text(R.string.rescue_fewer_each, 2, 4).assertIsDisplayed()
+        assertInside(R.string.rescue_no)
     }
 
     @Test
@@ -389,6 +459,22 @@ class DriveScreenTest {
         compose.waitForText(R.string.drive_copy)
         compose.pressInDialog(Key.DirectionRight)
         compose.pressInDialog(Key.DirectionCenter)
+    }
+
+    /** This TV cannot play the video as it is, but it can make a version that plays. */
+    private fun offerVersions(making: FakeCut = FakeCut()) {
+        if (versions.isEmpty()) versions = listOf(Shrink(1920, 1080, making))
+        asIs = { throw ClipCannotPlayException(ClipProblem.FrameRate(3840, 2160, 120)) }
+        plugIn()
+        open()
+        openTrips()
+        play()
+        compose.waitForText(R.string.drive_make)
+    }
+
+    private fun assertInside(@StringRes id: Int) {
+        val bounds = compose.text(id).assertIsDisplayed().getBoundsInRoot()
+        assertTrue("$bounds", bounds.bottom <= 513.dp && bounds.right <= 912.dp)
     }
 
     private fun ok() = compose.press(Key.DirectionCenter)

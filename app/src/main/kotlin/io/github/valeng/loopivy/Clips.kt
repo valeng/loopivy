@@ -16,9 +16,11 @@ import io.github.valeng.loopivy.core.Launcher
 import io.github.valeng.loopivy.core.Library
 import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.Moment
+import io.github.valeng.loopivy.core.OwnFolder
 import io.github.valeng.loopivy.core.Storage
 import io.github.valeng.loopivy.core.at
 import io.github.valeng.loopivy.core.choose
+import io.github.valeng.loopivy.core.createOnDrive
 import io.github.valeng.loopivy.core.scheduleAt
 import io.github.valeng.loopivy.core.smallNameOf
 import io.github.valeng.loopivy.core.whileAway
@@ -56,7 +58,7 @@ class Clips(
     private val withoutDolby: (File) -> String? = { playWithoutDolbyVision(it, hdrOfScreen(context)) },
     private val repair: (File) -> Boolean = ::repairSpeed,
     val findShrink: (File) -> Shrink? = ::shrinkOf,
-    findPlayable: (File) -> List<Shrink> = ::playableVersionsOf,
+    val findPlayable: (File) -> List<Shrink> = ::playableVersionsOf,
     private val now: () -> Calendar = Calendar::getInstance,
     val elsewhere: Elsewhere = Elsewhere(context),
     private val onChange: () -> Unit,
@@ -161,12 +163,12 @@ class Clips(
         make(trim.name, cut, onProgress)
     }
 
-    /** Adds a clip that the TV makes itself. */
-    fun make(name: String, cut: Cut, onProgress: (Int) -> Unit): Clip {
+    /** Adds a clip that the TV makes itself. Its video is on the TV, or in [own] on a USB drive. */
+    fun make(name: String, cut: Cut, onProgress: (Int) -> Unit, own: OwnFolder? = null): Clip {
         val draft = ClipDraft(cut.sizeBytes) { file ->
             cut.writeTo(file) { onProgress((it * PERCENT / cut.sizeBytes).toInt()) }
         }
-        return change { create(name, draft, verify) }
+        return change { if (own == null) create(name, draft, verify) else createOnDrive(own, name, draft, verify) }
     }
 
     /** For clips that an earlier version let in. Opens every clip on the TV, so not from the main thread. */
@@ -217,6 +219,7 @@ fun Clips.choose(clip: Clip) = change { choose(clip.id) }
 /** All of them or none. Ask the user first. This cannot be undone. */
 fun Clips.delete(doomed: List<Clip>) {
     change { delete(*doomed.map(Clip::id).toTypedArray()) }
+    deleteVersions(doomed)
     elsewhere.far?.tidy(library.farVideos)
 }
 

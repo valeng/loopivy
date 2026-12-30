@@ -57,6 +57,9 @@ internal fun createTvRule(answered: Boolean = true): ComposeTestRule {
 internal fun string(@StringRes id: Int, vararg arguments: Any): String =
     ApplicationProvider.getApplicationContext<Application>().getString(id, *arguments)
 
+/** What the question says before the wallpaper is deleted. */
+internal fun aboutWallpaper(@StringRes detail: Int): String = string(R.string.delete_wallpaper) + " " + string(detail)
+
 internal fun ComposeTestRule.text(@StringRes id: Int, vararg arguments: Any): SemanticsNodeInteraction =
     onNodeWithText(string(id, *arguments))
 

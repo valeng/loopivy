@@ -10,7 +10,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import io.github.valeng.loopivy.core.Clip
-import io.github.valeng.loopivy.core.Library
 import io.github.valeng.loopivy.core.Place
 import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
@@ -43,22 +42,24 @@ private fun succeeds(change: () -> Unit): Boolean = try {
 
 /** What to ask before [doomed] go. */
 @Composable
-fun questionAbout(doomed: List<Clip>, library: Library): Question {
-    val withWallpaper = library.losesWallpaperWithout(doomed.map(Clip::id).toSet())
+fun questionAbout(doomed: List<Clip>, clips: Clips): Question {
+    val withWallpaper = clips.library.losesWallpaperWithout(doomed.map(Clip::id).toSet())
     val one = doomed.singleOrNull() ?: return questionAboutSeveral(doomed, withWallpaper)
     return Question(
         text = stringResource(R.string.delete_question, one.name),
-        detail = stringResource(detailAbout(one.place, withWallpaper)),
+        detail = listOfNotNull(R.string.delete_wallpaper.takeIf { withWallpaper }, clips.detailAbout(one))
+            .map { stringResource(it) }.joinToString(" "),
         keep = stringResource(R.string.delete_keep),
         confirm = stringResource(R.string.library_delete),
     )
 }
 
 @StringRes
-private fun detailAbout(place: Place?, isWallpaper: Boolean) = when (place) {
-    null -> if (isWallpaper) R.string.delete_detail_playing else R.string.delete_detail
-    is Place.OnDrive -> if (isWallpaper) R.string.delete_detail_drive_playing else R.string.delete_detail_drive
-    is Place.OnComputer -> if (isWallpaper) R.string.delete_detail_computer_playing else R.string.delete_detail_computer
+private fun Clips.detailAbout(clip: Clip) = when (clip.place) {
+    null -> R.string.delete_detail
+    is Place.OnComputer -> R.string.delete_detail_computer
+    !in elsewhere.own -> R.string.delete_detail_drive
+    else -> if (clip.id in elsewhere.away) R.string.delete_detail_own_away else R.string.delete_detail_own
 }
 
 @Composable

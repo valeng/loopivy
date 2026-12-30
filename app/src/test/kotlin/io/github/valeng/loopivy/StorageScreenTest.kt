@@ -154,7 +154,7 @@ class StorageScreenTest {
         row("Sea").press(Key.DirectionCenter)
         askToDelete(1)
         compose.text(R.string.delete_question, "Sea").assertIsDisplayed()
-        compose.text(R.string.delete_detail_playing).assertIsDisplayed()
+        compose.onNodeWithText(aboutWallpaper(R.string.delete_detail)).assertIsDisplayed()
 
         compose.press(R.string.library_delete)
         compose.waitForText(R.string.storage_empty)

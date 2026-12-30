@@ -8,8 +8,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ### Added
 - Videos on a USB drive can play straight from it, without a copy on the TV. After you choose a video under “Add from USB”,
   Loopivy asks whether to copy it or to play it from the drive. Such a clip works like any other, also in playlists and
-  schedules. When the drive is away, a clip on the TV plays, and nothing leaves your clips. Loopivy only reads the drive.
-  When you delete such a clip, its video stays there.
+  schedules. When the drive is away, a clip on the TV plays, and nothing leaves your clips. Loopivy never changes your
+  videos on the drive. When you delete such a clip, its video stays there.
+- A video on a USB drive that your TV cannot play as it is can get a version that plays, on the drive itself. It takes no
+  storage on the TV, and your video stays as it is. Loopivy makes it only when you ask for it, in a folder of its own on
+  the drive. It goes when you delete its clip, or when you remove Loopivy from the TV while the drive is plugged in.
 - Videos in a shared folder can play straight from the computer or network drive, without a copy in your clips. After you
   choose a video under “Add from network”, on the TV or on your phone, Loopivy asks whether to copy it or to play it from
   the computer. While the computer is off or asleep, a clip on the TV plays, and nothing leaves your clips. Loopivy only

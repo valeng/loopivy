@@ -86,7 +86,7 @@ fun CopyScreen(
                 CopyOrPlay(it, source.words.copyOrPlay, { copy.start(it) }, { copy.link(it) }) { chosen = null }
             }
         } else {
-            CopyOnScreen(clips, source.words.title, transfer, copy::cancel, toList, ways, onRescue)
+            CopyOnScreen(clips, source.words.title, transfer, copy, toList, ways, onRescue)
         }
     }
 }
@@ -96,20 +96,23 @@ private fun CopyOnScreen(
     clips: Clips,
     @StringRes title: Int,
     transfer: Transfer,
-    onCancel: () -> Unit,
+    copy: DriveCopy,
     onLeave: () -> Unit,
     ways: FolderWays,
     onRescue: (Rescue) -> Unit,
 ) = TvScreen(stringResource(title), Modifier.keepScreenOn()) {
     val leave = rememberLeaving(transfer is Transfer.Moving, stopQuestion(transfer), onLeave)
     val roomFor = transfer.roomNeeded().takeIf { clips.library.clips.isNotEmpty() }
+    val onDrive = copy.rescue
     TransferStatus(transfer)
     TransferButtons(
         transfer = transfer,
         first = R.string.drive_another to leave,
-        onCancel = onCancel,
+        onCancel = copy::cancel,
         others = listOfNotNull(
             roomFor?.let { R.string.phone_make_room to { ways.toStorage(it) } },
+            onDrive?.let { R.string.drive_make to { onRescue(it) } },
+            onDrive?.let { R.string.drive_copy to { copy.start(it.video) } },
             clips.rescues.waiting.firstOrNull()?.let { R.string.rescue_open to { onRescue(it) } },
             R.string.phone_show_clips to ways.toClips,
         ),

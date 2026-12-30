@@ -86,7 +86,7 @@ private fun ClipsToDelete(
     }
     if (asking) {
         val picture = doomed.singleOrNull()?.let(pictures::small)
-        ConfirmDialog(questionAbout(doomed, library), picture) { confirmed ->
+        ConfirmDialog(questionAbout(doomed, clips), picture) { confirmed ->
             asking = false
             if (confirmed) {
                 // The button to delete goes away with the clips.

@@ -4,7 +4,7 @@ import java.util.UUID
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
-/** Where the video of a clip stays when it is not copied to the TV. Loopivy only reads there. */
+/** Where the video of a clip is when it is not on the TV. Loopivy only reads there, except in its [OwnFolder]. */
 @Serializable
 public sealed interface Place {
     /** On the USB drive that Android calls [drive], at [path] below its root. */

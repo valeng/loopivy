@@ -118,12 +118,12 @@
     </string-array>
 
     <string name="delete_question">Delete “%1$s”?</string>
+    <string name="delete_wallpaper">It is your wallpaper, so choose another clip afterwards.</string>
     <string name="delete_detail">It is removed from this TV. This cannot be undone.</string>
-    <string name="delete_detail_playing">It is your wallpaper now, so choose another clip afterwards. It is removed from this TV. This cannot be undone.</string>
     <string name="delete_detail_drive">It leaves your clips. Its video stays on the USB drive.</string>
-    <string name="delete_detail_drive_playing">It is your wallpaper, so choose another clip afterwards. It leaves your clips. Its video stays on the USB drive.</string>
+    <string name="delete_detail_own">It leaves your clips, and Loopivy deletes the version that it made on the USB drive. This cannot be undone. The video that it was made from stays there.</string>
+    <string name="delete_detail_own_away">It leaves your clips. The version that Loopivy made stays on the USB drive, because the drive is away. To delete that too, keep the clip and plug in the drive first.</string>
     <string name="delete_detail_computer">It leaves your clips. Its video stays on the computer.</string>
-    <string name="delete_detail_computer_playing">It is your wallpaper, so choose another clip afterwards. It leaves your clips. Its video stays on the computer.</string>
     <string name="delete_keep">Keep it</string>
     <plurals name="delete_several_question">
         <item quantity="one">Delete %1$d clip?</item>
@@ -257,11 +257,16 @@
     <string name="drive_copy">Copy to this TV</string>
     <string name="drive_play">Play from the drive</string>
     <string name="drive_linked">“%1$s” is in your clips and plays from the drive. Keep the drive plugged in.</string>
-    <string name="drive_only_copy">This TV cannot play it as it is, and Loopivy changes nothing on your drive. Choose it again and copy it to this TV. Then Loopivy says what is wrong, and can often fix the copy.</string>
+    <string name="drive_only_copy">This TV cannot play it as it is, and Loopivy never changes your videos on the drive. Choose it again and copy it to this TV. Then Loopivy says what is wrong, and can often fix the copy.</string>
+    <string name="drive_rescue_reason">%1$s Loopivy can make a version that plays, and keep it on the drive. Your video stays as it is. Or copy the video to this TV.</string>
+    <string name="drive_make">Make a version on the drive</string>
+    <string name="drive_make_detail">It goes into Loopivy’s own folder on the USB drive, and plays from there. Your video stays as it is.</string>
+    <string name="drive_no_space">It needs %1$s and the drive has %2$s free. Delete something on the drive, or copy the video to this TV.</string>
+    <string name="drive_not_saved">Loopivy could not write to the drive, so nothing was added. Check that the drive is still plugged in and not protected against writing, then try again. Or copy the video to this TV.</string>
     <string name="drive_another">Choose another</string>
     <string name="drive_cut_off">Loopivy could not read the whole video. Check that the drive is still plugged in, then try again.</string>
     <string name="drive_why">Loopivy needs your permission to read the videos on a USB drive.</string>
-    <string name="drive_refused">Without the permission Loopivy cannot see the videos on your USB drive. It only reads them, and changes nothing on the drive.</string>
+    <string name="drive_refused">Without the permission Loopivy cannot see the videos on your USB drive. It never changes them.</string>
     <string name="drive_some">You allowed only some videos, and with that Loopivy cannot list a drive. On the TV, open Settings → Apps → Loopivy → Permissions and allow all videos, then come back.</string>
     <string name="drive_blocked">Without the permission Loopivy cannot see the videos on your USB drive. On the TV, open Settings → Apps → Loopivy → Permissions and allow it, then come back.</string>
 

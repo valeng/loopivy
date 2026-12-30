@@ -14,6 +14,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.core.Clip
 import io.github.valeng.loopivy.core.ClipSource
+import io.github.valeng.loopivy.core.DriveFullException
 import io.github.valeng.loopivy.core.DriveVideo
 import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.Place
@@ -24,8 +25,11 @@ import io.github.valeng.loopivy.core.play
 import io.github.valeng.loopivy.media.Change
 import io.github.valeng.loopivy.media.ClipCannotPlayException
 import io.github.valeng.loopivy.media.ClipProblem
+import io.github.valeng.loopivy.media.Cut
+import io.github.valeng.loopivy.media.Shrink
 import io.github.valeng.loopivy.shares.SharedFile
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -57,14 +61,23 @@ class ElsewhereTest {
     /** What has to change in a video before this TV plays it. */
     private var needed = emptyList<Change>()
     private val given = mutableListOf<FarReader>()
+    private var versions = emptyList<Shrink>()
+    private val checked = mutableListOf<String>()
+
+    /** Android makes Loopivy's folder on every drive that it may write on. */
+    private var writable = true
+    private val ownFolders = OwnFolders(OWN) {
+        drives.readable.filter { writable }.map { File(it.root, OWN).apply { mkdirs() } }
+    }
     private val clips by lazy {
         Clips(
             app,
             LibraryStore.open(File(app.filesDir, "library")),
-            verify = {},
+            verify = { checked += it.name },
             withoutDolby = { null },
             repair = { repaired.add(it) },
-            elsewhere = Elsewhere({ drives }, handOver = ::give, corrections = Corrections { needed }) {
+            findPlayable = { versions },
+            elsewhere = Elsewhere({ drives }, ownFolders, handOver = ::give, corrections = Corrections { needed }) {
                 problem?.let { throw it }
             },
             onChange = { changes++ },
@@ -184,6 +197,82 @@ class ElsewhereTest {
     }
 
     @Test
+    fun `a video that this TV cannot play gets a version that plays from the drive`() {
+        val refusal = refuse("Lake.mp4")
+        assertFalse("nothing is written before the user asks for it", File(stick, "Android").exists())
+        assertEquals(versions, refusal.rescue.versions)
+
+        val lake = clips.rescue(refusal.rescue, versions.single()) {}
+        val place = lake.place as Place.OnDrive
+        assertEquals("Lake", lake.name)
+        assertTrue(place.path, place.path.startsWith("$OWN/"))
+        assertEquals("made", File(stick, place.path).readText())
+        assertEquals("checked like a clip on the TV", 1, checked.size)
+        assertEquals("video", File(stick, "Lake.mp4").readText())
+        assertEquals("made", read(clips.open(lake.id)))
+    }
+
+    @Test
+    fun `a version that no FAT32 drive can hold is not offered`() {
+        versions = listOf(version(sizeBytes = 4L shl 30))
+        problem = ClipCannotPlayException(ClipProblem.Codec("AV1"))
+        val refusal = assertThrows(IOException::class.java) { link("Lake.mp4") }
+        assertEquals(app.getString(R.string.drive_only_copy), clips.explain(refusal))
+
+        versions = listOf(version(sizeBytes = (4L shl 30) - 1))
+        assertThrows(DriveRescueException::class.java) { link("Lake.mp4") }
+    }
+
+    @Test
+    fun `a drive that Loopivy may not write on, or that is gone, adds nothing`() {
+        val refusal = refuse("Lake.mp4")
+        writable = false
+        assertThrows(IOException::class.java) { clips.rescue(refusal.rescue, versions.single()) {} }
+        drives = Drives(emptyList())
+        assertThrows(IOException::class.java) { clips.rescue(refusal.rescue, versions.single()) {} }
+
+        assertEquals(emptyList<Clip>(), clips.library.clips)
+        assertEquals(listOf("Lake.mp4"), stick.list()!!.toList())
+    }
+
+    @Test
+    fun `a drive without enough room says so in words about the drive`() {
+        val problem = clips.explain(DriveFullException(2_000_000, 1_000_000))
+
+        assertEquals(app.getString(R.string.drive_no_space, "2.0 MB", "1.0 MB"), problem)
+    }
+
+    @Test
+    fun `a version that Loopivy made goes with its clip, and the video that it was made from stays`() {
+        val lake = clips.rescue(refuse("Lake.mp4").rescue, versions.single()) {}
+        val made = clips.fileOf(lake)!!
+        assertTrue(made.exists())
+
+        clips.delete(listOf(lake))
+        assertFalse(made.exists())
+        assertTrue(File(stick, "Lake.mp4").exists())
+    }
+
+    @Test
+    fun `without its drive only the clip goes`() {
+        val lake = clips.rescue(refuse("Lake.mp4").rescue, versions.single()) {}
+        val made = clips.fileOf(lake)!!
+        drives = Drives(emptyList())
+
+        clips.delete(listOf(lake))
+        assertEquals(emptyList<Clip>(), clips.library.clips)
+        assertTrue(made.exists())
+    }
+
+    @Test
+    fun `Android knows Loopivy's own folder on a drive`() {
+        val root = app.getExternalFilesDir(null)!!.path.substringBefore("/Android/")
+
+        assertEquals(app.getExternalFilesDir(null), OwnFolders(app).on(File(root)).folder)
+        assertThrows(IOException::class.java) { OwnFolders(app).on(stick) }
+    }
+
+    @Test
     fun `Projectivy gets a video that this TV would refuse with the few changes that it needs`() {
         needed = listOf(Change(1, byteArrayOf(1, 2)))
         val lake = link("Lake.mp4")
@@ -284,6 +373,19 @@ class ElsewhereTest {
         throw AssertionError("It did not happen")
     }
 
+    private fun version(sizeBytes: Long = 4) = Shrink(1920, 1080, object : Cut {
+        override val sizeBytes = sizeBytes
+
+        override fun writeTo(output: FileOutputStream, onProgress: (Long) -> Unit) = output.write("made".toByteArray())
+    })
+
+    /** This TV cannot play the video as it is, but there is a version that plays. */
+    private fun refuse(path: String): DriveRescueException {
+        versions = listOf(version())
+        problem = ClipCannotPlayException(ClipProblem.Codec("AV1"))
+        return assertThrows(DriveRescueException::class.java) { link(path) }
+    }
+
     private fun link(path: String): Clip {
         plugIn()
         return clips.link(video(path))
@@ -308,5 +410,9 @@ class ElsewhereTest {
         val volume = StorageVolumeBuilder("a", stick, "A", Process.myUserHandle(), Environment.MEDIA_MOUNTED)
             .setIsRemovable(true).setFsUuid(stick.name).build()
         shadowOf(app.getSystemService(StorageManager::class.java)).addStorageVolume(volume)
+    }
+
+    private companion object {
+        const val OWN = "Android/data/loopivy/files"
     }
 }

@@ -12,6 +12,7 @@ import io.github.valeng.loopivy.companion.ExplainedException
 import io.github.valeng.loopivy.core.Clip
 import io.github.valeng.loopivy.core.DriveVideo
 import io.github.valeng.loopivy.core.Library
+import io.github.valeng.loopivy.core.OwnFolder
 import io.github.valeng.loopivy.core.Place
 import io.github.valeng.loopivy.core.link
 import io.github.valeng.loopivy.media.ClipCannotPlayException
@@ -29,10 +30,11 @@ import kotlin.concurrent.thread
 
 /**
  * The videos that stay on a USB drive or, in [far], on a computer: where they are, and which of them are not here now.
- * Only reads there.
+ * Only reads there. What Loopivy makes on a drive goes into the folders of its [own].
  */
 class Elsewhere(
     private val findDrives: () -> Drives,
+    val own: OwnFolders,
     val far: FarVideos? = null,
     private val handOver: HandOver? = null,
     private val corrections: Corrections = Corrections(),
@@ -40,6 +42,7 @@ class Elsewhere(
 ) {
     constructor(context: Context, far: FarVideos? = null, handOver: HandOver? = null) : this(
         context::findDrives,
+        OwnFolders(context),
         far,
         handOver,
         verify = { requirePlayableInPlace(it, hdrOfScreen(context), isCorrected = handOver != null) },
@@ -125,9 +128,14 @@ class Elsewhere(
         return if (place is Place.OnComputer) far?.fileOf(place) else findDrives().find(clip)
     }
 
-    /** Null when [file] is on no drive. */
-    fun placeOf(file: File): Place? = findDrives().readable.find { file.startsWith(it.root) }
-        ?.let { Place.OnDrive(it.root.name, file.relativeTo(it.root).invariantSeparatorsPath) }
+    fun placeOf(file: File): Place =
+        rootOf(file).let { Place.OnDrive(it.name, file.relativeTo(it).invariantSeparatorsPath) }
+
+    /** Where Loopivy may write on the drive of [video]. Only after a press. */
+    fun ownFolderFor(video: File): OwnFolder = own.on(rootOf(video))
+
+    private fun rootOf(file: File): File = findDrives().readable.find { file.startsWith(it.root) }?.root
+        ?: throw FileNotFoundException("The drive of the video is gone")
 }
 
 val Library.farVideos: List<Place.OnComputer> get() = clips.mapNotNull { it.place as? Place.OnComputer }
@@ -165,13 +173,16 @@ private fun File.opens() = try {
     false
 }
 
-private class OnlyCopyException(@StringRes text: Int, cause: IOException) :
-    ExplainedException(text, "The video would have to be changed", cause)
+class OnlyCopyException(@StringRes text: Int, cause: ClipCannotPlayException) :
+    ExplainedException(text, "The video would have to be changed", cause) {
+    val problem = cause.problem
+}
 
 /** Adds a clip whose video stays on its drive. Reads the drive, so not from the main thread. */
-fun Clips.link(video: DriveVideo): Clip {
-    val place = elsewhere.placeOf(video.file) ?: throw FileNotFoundException("The drive of the video is gone")
-    return link(video, place, R.string.drive_only_copy) { elsewhere.verify(video.file) }
+fun Clips.link(video: DriveVideo): Clip = try {
+    link(video, elsewhere.placeOf(video.file), R.string.drive_only_copy) { elsewhere.verify(video.file) }
+} catch (e: OnlyCopyException) {
+    throw offerFor(video, e)
 }
 
 /** The same for a video that stays on the computer at [address]. */

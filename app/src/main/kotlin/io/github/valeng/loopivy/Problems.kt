@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.annotation.StringRes
 import io.github.valeng.loopivy.companion.ExplainedException
 import io.github.valeng.loopivy.companion.NotAVideoException
+import io.github.valeng.loopivy.core.DriveFullException
 import io.github.valeng.loopivy.core.NotEnoughSpaceException
 import io.github.valeng.loopivy.media.ClipCannotPlayException
 import io.github.valeng.loopivy.media.ClipCutException
@@ -26,17 +27,23 @@ fun Context.explain(problem: IOException, @StringRes cutOff: Int): String {
     return textFor(problem, cutOff)
 }
 
-private fun Context.textFor(problem: IOException, @StringRes cutOff: Int): String = when (problem) {
+/** Null when this TV did not refuse the video. */
+private fun Context.refusal(problem: IOException): String? = when (problem) {
     is ClipCannotPlayException -> problem.problem.describe(resources)
     is RescueException -> getString(R.string.rescue_reason, problem.problem.what(resources))
+    is DriveRescueException -> getString(R.string.drive_rescue_reason, problem.problem.what(resources))
     is NotAVideoException -> ClipProblem.NoVideo.describe(resources)
+    else -> null
+}
+
+private fun Context.textFor(problem: IOException, @StringRes cutOff: Int): String = refusal(problem) ?: when (problem) {
     is ClipCutException -> getString(MediaText.string.clip_cannot_cut)
     is RemakeException -> getString(MediaText.string.clip_cannot_cut_exactly, problem.code)
     is ExplainedException -> getString(problem.text)
-    is NotEnoughSpaceException -> getString(
-        R.string.transfer_no_space,
-        Formatter.formatShortFileSize(this, problem.neededBytes),
-        Formatter.formatShortFileSize(this, problem.freeBytes),
-    )
+    is NotEnoughSpaceException -> noSpace(R.string.transfer_no_space, problem.neededBytes, problem.freeBytes)
+    is DriveFullException -> noSpace(R.string.drive_no_space, problem.neededBytes, problem.freeBytes)
     else -> getString(cutOff)
 }
+
+private fun Context.noSpace(@StringRes text: Int, neededBytes: Long, freeBytes: Long) =
+    getString(text, Formatter.formatShortFileSize(this, neededBytes), Formatter.formatShortFileSize(this, freeBytes))

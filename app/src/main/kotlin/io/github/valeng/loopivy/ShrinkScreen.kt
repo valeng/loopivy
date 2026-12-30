@@ -11,6 +11,7 @@ private val WORDS = MakingWords(
     running = R.string.shrink_running,
     stopDetail = R.string.shrink_stop_detail,
     failed = R.string.shrink_failed,
+    notSaved = R.string.library_save_failed,
     no = R.string.shrink_not_now,
     back = R.string.shrink_back,
 )
