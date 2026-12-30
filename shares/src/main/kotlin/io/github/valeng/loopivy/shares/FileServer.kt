@@ -4,6 +4,7 @@ import com.hierynomus.msdtyp.AccessMask
 import com.hierynomus.mserref.NtStatus
 import com.hierynomus.msfscc.FileAttributes
 import com.hierynomus.msfscc.fileinformation.FileIdBothDirectoryInformation
+import com.hierynomus.msfscc.fileinformation.FileStandardInformation
 import com.hierynomus.mssmb2.SMB2CreateDisposition
 import com.hierynomus.mssmb2.SMB2ShareAccess
 import com.hierynomus.mssmb2.SMBApiException
@@ -52,6 +53,9 @@ public interface SharedFolders : Closeable {
 
 /** A file that can be read from any place in it. Every call is slow, and throws a [ShareException]. */
 public interface SharedFile : Closeable {
+    /** As it was when the file was opened. */
+    public val sizeBytes: Long
+
     /** Returns how many bytes arrived, which can be fewer than [length], or -1 at the end of the file. */
     public fun read(position: Long, buffer: ByteArray, offset: Int, length: Int): Int
 }
@@ -162,6 +166,8 @@ public class FileServer(private val address: String, signIn: SignIn?, private va
     }
 
     private inner class RemoteFile(private val remote: OpenFile) : SharedFile {
+        override val sizeBytes = remote.getFileInformation(FileStandardInformation::class.java).endOfFile
+
         override fun read(position: Long, buffer: ByteArray, offset: Int, length: Int): Int =
             explained { remote.read(buffer, position, offset, length) }
 

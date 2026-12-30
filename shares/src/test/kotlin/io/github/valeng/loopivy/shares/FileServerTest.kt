@@ -54,6 +54,7 @@ class FileServerTest {
 
         samba.server().use { server ->
             server.openAnywhere(File("Films/Wave.mp4")).use { file ->
+                assertEquals(bytes.size.toLong(), file.sizeBytes)
                 for ((position, length) in listOf(2_999_990L to 100, 1_234_567L to 65_536, 0L to 8)) {
                     val buffer = ByteArray(length + 5)
                     val count = file.read(position, buffer, 5, length)

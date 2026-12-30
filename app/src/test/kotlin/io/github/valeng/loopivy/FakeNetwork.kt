@@ -9,6 +9,7 @@ import io.github.valeng.loopivy.shares.SharedFile
 import io.github.valeng.loopivy.shares.SharedFolders
 import io.github.valeng.loopivy.shares.SignIn
 import java.io.File
+import java.io.FileNotFoundException
 import java.io.InputStream
 import java.io.RandomAccessFile
 import java.util.concurrent.CopyOnWriteArrayList
@@ -71,7 +72,13 @@ internal class FakeNetwork(private val disk: TemporaryFolder) {
 
         override fun openAnywhere(file: File): SharedFile = object : SharedFile {
             private val video = trouble(address, signIn)?.let { throw ShareException(it) }
-                ?: RandomAccessFile(File(disk.root, file.path), "r")
+                ?: try {
+                    RandomAccessFile(File(disk.root, file.path), "r")
+                } catch (e: FileNotFoundException) {
+                    throw ShareException(ShareProblem.GONE, e)
+                }
+
+            override val sizeBytes = video.length()
 
             override fun read(position: Long, buffer: ByteArray, offset: Int, length: Int): Int {
                 beforePart(file)
