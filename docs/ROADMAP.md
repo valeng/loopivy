@@ -334,8 +334,9 @@ stays for the wallpapers that are not copied. No new library format.
 - [x] Say how to let Projectivy read notifications, when it may not. Without that nobody sees this one
 - [x] TV check on the owner's TV (2026-12-30, `1446343` and the build before it, debug app, over ADB): the question, the
       look within seconds of the yes, the notification in Projectivy, pressing it, and the switch. All clips stayed
-- [ ] Not seen on a TV yet: the text with whole points only, a look a day later, and one after the TV restarts
-- [x] The owner gave the go-ahead for 0.7.2 after that TV check (2026-12-30)
+- [x] Released as 0.7.2 on 2026-12-30, after the owner's go-ahead. The published APK has the right version, checksum and key
+- [ ] Not seen on a TV yet: the text with whole points only, a look a day later, and one after the TV restarts. The debug
+      app on the owner's TV is still 0.7.1 (`1446343`), so its next daily look should tell about 0.7.2
 
 ## 0.8 Wallpapers that are not copied
 
