@@ -82,6 +82,7 @@ allowed `maven-central.storage-download.googleapis.com` on 2026-12-23).
   `dl.google.com/android/repository/sys-img/android/` (SHA-1 `f6c3e3dd7bd951454795aa75c3a145fd05ac25bb`), and start the
   emulator with `ANDROID_I_WANT_MY_TCG=yes` and `-accel off -no-window -qemu -cpu android32,+sse4.1,+sse4.2,+popcnt`:
   without those instructions Android's own H.264 decoder crashes. It has no hardware decoder, so Loopivy refuses clips.
+  The phone app works there. `adb forward tcp:47219 tcp:47219` and a `PhoneLine` to 127.0.0.1 then play the TV's part.
 
 ## Modules
 

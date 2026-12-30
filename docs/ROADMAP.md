@@ -416,7 +416,9 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
         the real page and a stand-in for the TV's phone, but not yet with Firefox on a phone
   - [x] Phone app: choose single videos and whole folders, see what became of each on the TV, share them in the background,
         stop with one press. Goes on by itself after a restart of the phone. A video that was deleted on the TV comes back
-        with "Share again"
+        with "Share again". The finished APK ran on Android 6 in software (2026-12-31): the link with its question, a folder
+        and a single video, both read from outside byte for byte with the TV's own code, sharing on after a restart and after
+        an update of the app, and "Stop sharing"
   - [ ] Its notification "Sharing is on" needs `POST_NOTIFICATIONS` on Android 13 and newer. Asked the owner on 2026-12-30.
         Without it Android shows the app only in its list of active apps
   - [ ] First try with the owner's phone and TV: link, choose, play, take back, screen off

@@ -18,6 +18,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.core.net.toUri
+import androidx.core.view.WindowCompat
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -106,6 +107,17 @@ class SharingScreenTest {
         see(text(R.string.link_step_press))
         see(text(R.string.shared_none))
         assertNull(shadowOf(app).nextStartedService)
+    }
+
+    @Test
+    fun `the clock of the phone is light on the dark screen, also in a light theme`() {
+        open()
+
+        scenario!!.onActivity {
+            val bars = WindowCompat.getInsetsController(it.window, it.window.decorView)
+            assertFalse(bars.isAppearanceLightStatusBars)
+            assertFalse(bars.isAppearanceLightNavigationBars)
+        }
     }
 
     @Test
