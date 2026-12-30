@@ -1,6 +1,7 @@
 package io.github.valeng.loopivy.provider
 
 import android.app.Application
+import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.pm.ProviderInfo
@@ -11,14 +12,18 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.core.Launcher
 import java.io.File
+import java.io.FileNotFoundException
 import java.util.UUID
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
@@ -36,6 +41,9 @@ import tv.projectivy.plugin.wallpaperprovider.api.WallpaperUpdateEventType.Compa
 @RunWith(AndroidJUnit4::class)
 @Config(application = LoopivyWallpaperServiceTest.TestApp::class)
 class LoopivyWallpaperServiceTest {
+    @get:Rule
+    val drive = TemporaryFolder()
+
     private val app = ApplicationProvider.getApplicationContext<TestApp>()
 
     /** FileProvider remembers its folders per process, and each test has a new one. */
@@ -83,6 +91,46 @@ class LoopivyWallpaperServiceTest {
         assertEquals("content", uri.scheme)
         assertArrayEquals(clip.readBytes(), app.contentResolver.openInputStream(uri)!!.use { it.readBytes() })
         assertEquals(listOf(Grant(PROJECTIVY_PACKAGE, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)), app.grants)
+    }
+
+    @Test
+    fun `a clip from a drive plays without a copy, and its address does not tell where it is`() {
+        val video = driveClip()
+        callFrom(PROJECTIVY_PACKAGE)
+
+        val wallpaper = bind().getWallpapers(Event.TimeElapsed).single()
+
+        assertEquals("Lake", wallpaper.title)
+        val uri = Uri.parse(wallpaper.uri)
+        assertEquals("content://${app.packageName}.elsewhere/lake-id", uri.toString())
+        assertArrayEquals(video.readBytes(), app.contentResolver.openInputStream(uri)!!.use { it.readBytes() })
+        assertEquals(listOf(Grant(PROJECTIVY_PACKAGE, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)), app.grants)
+        assertEquals("the same as for a clip on the TV", "application/octet-stream", app.contentResolver.getType(uri))
+    }
+
+    @Test
+    fun `nothing can change a video on a drive`() {
+        val video = driveClip()
+        val uri = Uri.parse("content://${app.packageName}.elsewhere/lake-id")
+        val resolver = app.contentResolver
+
+        for (mode in listOf("w", "rw", "wt", "wa")) {
+            assertThrows(mode, SecurityException::class.java) { resolver.openFileDescriptor(uri, mode) }
+        }
+        assertThrows(SecurityException::class.java) { resolver.delete(uri, null, null) }
+        assertThrows(SecurityException::class.java) { resolver.update(uri, ContentValues(), null, null) }
+        assertThrows(SecurityException::class.java) { resolver.insert(uri, ContentValues()) }
+        assertNull(resolver.query(uri, null, null, null, null))
+        assertArrayEquals(byteArrayOf(4, 5, 6, 7), video.readBytes())
+    }
+
+    @Test
+    fun `a video that is away or unknown is not found`() {
+        driveClip().delete()
+        for (id in listOf("lake-id", "other")) {
+            val uri = Uri.parse("content://${app.packageName}.elsewhere/$id")
+            assertThrows(id, FileNotFoundException::class.java) { app.contentResolver.openInputStream(uri) }
+        }
     }
 
     @Test
@@ -138,7 +186,7 @@ class LoopivyWallpaperServiceTest {
         val service = bind()
 
         assertEquals("nothing changes", emptyList<Any>(), service.getWallpapers(Event.CardFocused()))
-        app.clipOfEvent = PlayingClip("Forest", app.clip!!.file)
+        app.clipOfEvent = PlayingClip("forest-id", "Forest", app.clip!!.file)
         assertEquals("Forest", service.getWallpapers(Event.LauncherIdleModeChanged()).single().title)
         assertEquals("Sea", service.getWallpapers(Event.TimeElapsed).single().title)
     }
@@ -156,8 +204,10 @@ class LoopivyWallpaperServiceTest {
 
     @Test
     fun `clips are closed to every app without a grant`() {
-        assertFalse(clipProvider().exported)
-        assertTrue(clipProvider().grantUriPermissions)
+        for (provider in listOf(clipProvider(), clipProvider("elsewhere"))) {
+            assertFalse(provider.exported)
+            assertTrue(provider.grantUriPermissions)
+        }
     }
 
     @Test
@@ -198,12 +248,20 @@ class LoopivyWallpaperServiceTest {
         val file = File(app.filesDir, "$CLIPS_PATH/some-id")
         file.parentFile!!.mkdirs()
         file.writeBytes(byteArrayOf(1, 2, 3))
-        app.clip = PlayingClip("Sea", file)
+        app.clip = PlayingClip("some-id", "Sea", file)
         return file
     }
 
-    private fun clipProvider(): ProviderInfo =
-        app.packageManager.resolveContentProvider("${app.packageName}.clips", PackageManager.GET_META_DATA)!!
+    /** The one that plays now. */
+    private fun driveClip(): File {
+        val video = drive.newFile("Lake.mp4").apply { writeBytes(byteArrayOf(4, 5, 6, 7)) }
+        app.clip = PlayingClip("lake-id", "Lake", file = null)
+        app.elsewhere = mapOf("lake-id" to video)
+        return video
+    }
+
+    private fun clipProvider(name: String = "clips"): ProviderInfo =
+        app.packageManager.resolveContentProvider("${app.packageName}.$name", PackageManager.GET_META_DATA)!!
 
     private fun bind(): IWallpaperProviderService {
         val service = Robolectric.setupService(LoopivyWallpaperService::class.java)
@@ -222,6 +280,7 @@ class LoopivyWallpaperServiceTest {
         var clip: PlayingClip? = null
         var clipOfEvent: PlayingClip? = null
         var launcher = Launcher()
+        var elsewhere = emptyMap<String, File>()
         val grants = mutableListOf<Grant>()
 
         override fun grantUriPermission(toPackage: String, uri: Uri, modeFlags: Int) {
@@ -234,6 +293,8 @@ class LoopivyWallpaperServiceTest {
             launcher = launcher.event()
             return clipOfEvent
         }
+
+        override fun videoElsewhere(clipId: String): File? = elsewhere[clipId]
     }
 
     private companion object {

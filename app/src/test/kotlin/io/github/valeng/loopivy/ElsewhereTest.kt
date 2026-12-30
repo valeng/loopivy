@@ -1,0 +1,251 @@
+package io.github.valeng.loopivy
+
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.net.Uri
+import android.os.Environment
+import android.os.Looper
+import android.os.Process
+import android.os.storage.StorageManager
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.valeng.loopivy.core.Clip
+import io.github.valeng.loopivy.core.ClipSource
+import io.github.valeng.loopivy.core.DriveVideo
+import io.github.valeng.loopivy.core.LibraryStore
+import io.github.valeng.loopivy.core.Place
+import io.github.valeng.loopivy.core.Playlist
+import io.github.valeng.loopivy.core.edit
+import io.github.valeng.loopivy.core.link as addLink
+import io.github.valeng.loopivy.core.play
+import io.github.valeng.loopivy.media.ClipCannotPlayException
+import io.github.valeng.loopivy.media.ClipProblem
+import java.io.File
+import java.io.IOException
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.shadows.StorageVolumeBuilder
+
+/** Clips whose videos stay on a USB drive. */
+@RunWith(AndroidJUnit4::class)
+class ElsewhereTest {
+    @get:Rule
+    val disk = TemporaryFolder()
+
+    private val app = ApplicationProvider.getApplicationContext<LoopivyApp>()
+    private val stick by lazy { disk.newFolder("1234-ABCD") }
+    private var drives = Drives(emptyList())
+    private var problem: IOException? = null
+    private var changes = 0
+    private val repaired = mutableListOf<File>()
+    private val clips by lazy {
+        Clips(
+            app,
+            LibraryStore.open(File(app.filesDir, "library")),
+            verify = {},
+            withoutDolby = { null },
+            repair = { repaired.add(it) },
+            elsewhere = Elsewhere({ drives }) { problem?.let { throw it } },
+            onChange = { changes++ },
+        )
+    }
+
+    @Test
+    fun `a video on a drive becomes a clip and stays where it is`() {
+        val lake = link("Trips/Lake.mp4")
+
+        assertEquals(Place.OnDrive("1234-ABCD", "Trips/Lake.mp4"), lake.place)
+        assertEquals("Lake", lake.name)
+        assertEquals(File(stick, "Trips/Lake.mp4"), clips.fileOf(lake))
+        assertEquals(0L, clips.storage.clipsBytes)
+        assertEquals(1, changes)
+    }
+
+    @Test
+    fun `Projectivy gets it without a file of the TV, and may open it`() {
+        val lake = link("Lake.mp4")
+        val playing = clips.next()!!
+
+        assertEquals(lake.id, playing.id)
+        assertEquals("Lake", playing.name)
+        assertNull(playing.file)
+        assertEquals(File(stick, "Lake.mp4"), clips.open(lake.id))
+        assertNull(clips.open("unknown"))
+        assertNull("that one has another address", clips.open(add("Sea").id))
+    }
+
+    @Test
+    fun `a drive that goes is noticed, a clip on the TV steps in, and the drive takes over again`() {
+        val lake = link("Lake.mp4")
+        add("Sea")
+        clips.look()
+        changes = 0
+
+        drives = Drives(emptyList())
+        clips.look()
+        assertEquals("Projectivy hears about it", 1, changes)
+        assertEquals(setOf(lake.id), clips.elsewhere.away)
+        assertEquals("Sea", clips.next()?.name)
+        assertEquals("the choice stays", lake, clips.library.chosenClip)
+        assertNull(clips.fileOf(lake))
+        clips.look()
+        assertEquals("once is enough", 1, changes)
+
+        plugIn()
+        clips.look()
+        assertEquals(2, changes)
+        assertEquals("Lake", clips.next()?.name)
+    }
+
+    @Test
+    fun `without a look before, the answer to Projectivy is right too`() {
+        link("Lake.mp4")
+        add("Sea")
+        drives = Drives(emptyList())
+
+        assertEquals("Sea", clips.next()?.name)
+    }
+
+    @Test
+    fun `another drive does not count, and drives without clips are no news`() {
+        add("Sea")
+        plugIn()
+        changes = 0
+        clips.look()
+        assertEquals(0, changes)
+
+        link("Lake.mp4")
+        drives = Drives(listOf(Drive("KINGSTON", disk.newFolder("5678-EF01"))))
+        assertEquals("Sea", clips.also { it.look() }.next()?.name)
+    }
+
+    @Test
+    fun `a video that is gone from its drive is left out until it is back`() {
+        val lake = link("Lake.mp4")
+        add("Sea")
+        assertEquals("Lake", clips.next()?.name)
+        changes = 0
+
+        val video = File(stick, "Lake.mp4")
+        video.delete()
+        assertNull(clips.open(lake.id))
+        assertEquals("Projectivy has to ask again", 1, changes)
+        assertEquals("Sea", clips.next()?.name)
+
+        video.writeText("back")
+        clips.look()
+        assertEquals("Lake", clips.next()?.name)
+    }
+
+    @Test
+    fun `a playlist goes on without the clips that are away`() {
+        val lake = link("Lake.mp4")
+        val sea = add("Sea")
+        clips.change {
+            edit(Playlist("evening", "Evening", emptyList())) { copy(clipIds = listOf(lake.id, sea.id)) }
+            play("evening")
+        }
+        assertEquals(listOf("Lake", "Sea", "Lake"), List(3) { clips.next()?.name })
+
+        drives = Drives(emptyList())
+        assertEquals(listOf("Sea", "Sea"), List(2) { clips.next()?.name })
+    }
+
+    @Test
+    fun `a video that this TV cannot play as it is has to be copied`() {
+        problem = ClipCannotPlayException(ClipProblem.Codec("AV1"))
+        val refusal = assertThrows(IOException::class.java) { link("Lake.mp4") }
+
+        assertEquals(app.getString(R.string.drive_only_copy), clips.explain(refusal))
+        assertEquals(emptyList<Clip>(), clips.library.clips)
+        problem = ClipCannotPlayException(ClipProblem.NoVideo)
+        assertEquals(problem, assertThrows(IOException::class.java) { link("Song.mp4") })
+    }
+
+    @Test
+    fun `a drive that is gone gives no clip`() {
+        val video = video("Lake.mp4")
+        drives = Drives(emptyList())
+
+        assertThrows(IOException::class.java) { clips.link(video) }
+        assertEquals(emptyList<Clip>(), clips.library.clips)
+    }
+
+    @Test
+    fun `Loopivy never repairs or deletes a video on a drive`() {
+        val lake = link("Lake.mp4")
+        val sea = add("Sea")
+        clips.repair()
+        assertEquals(listOf(clips.fileOf(sea)), repaired)
+
+        clips.delete(listOf(lake))
+        assertTrue(File(stick, "Lake.mp4").exists())
+        assertEquals(listOf(sea), clips.library.clips)
+    }
+
+    @Test
+    fun `Android tells Loopivy about drives, also when no screen is open`() {
+        plugInForAndroid()
+        app.clips.change { addLink("Lake", 3, Place.OnDrive(stick.name, "Lake.mp4")) }
+        video("Lake.mp4")
+        val before = shadowOf(app).broadcastIntents.size
+
+        val drive = Uri.fromFile(stick)
+        // Robolectric reads the manifest without the kind of address, so what the manifest says is checked below.
+        val filter = IntentFilter(Intent.ACTION_MEDIA_MOUNTED).apply { addDataScheme("file") }
+        app.registerReceiver(DriveNews(), filter, Context.RECEIVER_NOT_EXPORTED)
+        app.sendBroadcast(Intent(Intent.ACTION_MEDIA_MOUNTED, drive))
+        shadowOf(Looper.getMainLooper()).idle()
+        waitUntil { shadowOf(app).broadcastIntents.size == before + 2 }
+        DriveNews().onReceive(app, Intent("something.else", drive))
+        assertEquals("only news about drives", before + 2, shadowOf(app).broadcastIntents.size)
+        val receivers = app.packageManager.queryBroadcastReceivers(Intent(Intent.ACTION_MEDIA_EJECT, drive), 0)
+        val receiver = receivers.single().activityInfo
+        assertFalse("only Android may send it", receiver.exported)
+        for (action in listOf(Intent.ACTION_MEDIA_UNMOUNTED, Intent.ACTION_MEDIA_BAD_REMOVAL)) {
+            assertEquals(1, app.packageManager.queryBroadcastReceivers(Intent(action, drive), 0).size)
+        }
+        assertEquals("Lake", app.nextClip()?.name)
+        assertEquals(File(stick, "Lake.mp4"), app.videoElsewhere(app.clips.library.clips.single().id))
+    }
+
+    private fun waitUntil(isTrue: () -> Boolean) {
+        repeat(100) { if (isTrue()) return else Thread.sleep(50) }
+        throw AssertionError("It did not happen")
+    }
+
+    private fun link(path: String): Clip {
+        plugIn()
+        return clips.link(video(path))
+    }
+
+    private fun video(path: String): DriveVideo {
+        val file = File(stick, path).apply { parentFile!!.mkdirs() }
+        file.writeText("video")
+        return DriveVideo(file, file.length())
+    }
+
+    private fun add(name: String): Clip {
+        clips.add(ClipSource(name, 3, byteArrayOf(1, 2, 3).inputStream())) {}
+        return clips.library.clips.last()
+    }
+
+    private fun plugIn() {
+        drives = Drives(listOf(Drive("KINGSTON", stick)))
+    }
+
+    private fun plugInForAndroid() {
+        val volume = StorageVolumeBuilder("a", stick, "A", Process.myUserHandle(), Environment.MEDIA_MOUNTED)
+            .setIsRemovable(true).setFsUuid(stick.name).build()
+        shadowOf(app.getSystemService(StorageManager::class.java)).addStorageVolume(volume)
+    }
+}

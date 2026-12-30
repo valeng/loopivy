@@ -80,13 +80,19 @@ function signOf(isNow, isChosen) {
   return isChosen ? texts.unscheduled : '';
 }
 
+/** Where the video is when it is not on the TV, or how much it takes there. */
+function spotOf(clip) {
+  if (clip.spot === 'drive') return texts.onDrive;
+  return clip.spot === 'away' ? texts.driveAway : `${(clip.bytes / 1e6).toFixed(1)} MB`;
+}
+
 function showOnTv(clips) {
   const now = JSON.stringify(clips);
   if (now === shownOnTv) return;
   shownOnTv = now;
   at('on-tv-empty').hidden = clips.length > 0;
   at('on-tv').replaceChildren(...clips.map((clip) => {
-    const row = textRow(clip.name, signOf(clip.wallpaper, clip.chosen) || `${(clip.bytes / 1e6).toFixed(1)} MB`);
+    const row = textRow(clip.name, signOf(clip.wallpaper, clip.chosen) || spotOf(clip));
     if (clip.wallpaper) row.className = 'added';
     row.prepend(pictureOf(clip.id));
     row.append(trimButton(clip, row));

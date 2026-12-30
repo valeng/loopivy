@@ -12,8 +12,8 @@ import tv.projectivy.plugin.wallpaperprovider.api.WallpaperType
 /** Relative to the app's files. `res/xml/clip_files.xml` lets Projectivy read from here and nowhere else. */
 const val CLIPS_PATH: String = "library/clips"
 
-/** The clip that should play now. [file] is in [CLIPS_PATH]. */
-class PlayingClip(val name: String, val file: File)
+/** The clip that should play now. [file] is in [CLIPS_PATH], or null when the video is not stored on the TV. */
+class PlayingClip(val id: String, val name: String, val file: File?)
 
 /** The app's `Application` class implements this, because Projectivy can start the service without any screen. */
 interface PlayingClipSource {
@@ -28,6 +28,9 @@ interface PlayingClipSource {
      * the wallpaper stays: what plays goes on, and a playlist does not move.
      */
     fun clipAfter(event: Launcher.() -> Launcher): PlayingClip?
+
+    /** Projectivy opens the video of a clip that is not stored on the TV. Null when it is away. May read its drive. */
+    fun videoElsewhere(clipId: String): File?
 }
 
 /** Call it after every change to the clips or the choice. Projectivy then asks again instead of using its cache. */
@@ -43,7 +46,7 @@ fun Context.announceClipChange() = sendBroadcast(
 
 /** Projectivy may read this one clip. Android forgets the permission at a restart, so each answer gives it again. */
 internal fun Context.wallpaperOf(clip: PlayingClip): Wallpaper {
-    val uri = FileProvider.getUriForFile(this, "$packageName.clips", clip.file)
+    val uri = clip.file?.let { FileProvider.getUriForFile(this, "$packageName.clips", it) } ?: elsewhereUri(clip.id)
     grantUriPermission(PROJECTIVY_PACKAGE, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
     return Wallpaper(uri.toString(), WallpaperType.VIDEO, title = clip.name)
 }

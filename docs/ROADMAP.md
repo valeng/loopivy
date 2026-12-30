@@ -344,11 +344,11 @@ A clip of the library whose video stays where it is: on a USB drive, on a comput
 2026-12-29). It can be the wallpaper and go into playlists and schedules like any other clip. What is away is left out, and
 when nothing else is left, a clip stored on the TV plays. In this order, because the phone also needs a second app.
 
-- [ ] The library knows where such a video is. Format 6, which the owner allowed for all of 0.8 on 2026-12-29
+- [x] The library knows where such a video is. Format 6, which the owner allowed for all of 0.8 on 2026-12-29
 - [ ] **Play from a USB drive**
-  - [ ] Choose on the drive: copy it, as before, or play it from the drive. Loopivy only reads the drive, so a video that has
+  - [x] Choose on the drive: copy it, as before, or play it from the drive. Loopivy only reads the drive, so a video that has
         to be changed before this TV plays it can only be copied
-  - [ ] Notice by itself when the drive comes and goes, also when no screen of Loopivy is open
+  - [x] Notice by itself when the drive comes and goes, also when no screen of Loopivy is open
   - [ ] TV check: play, pull the drive out during the video, plug it in again, and restart the TV
 - [ ] **Stream from a computer or a network drive**, with the sign-in that the TV remembers
   - [ ] Trial on the TV: whether Projectivy plays a `content://` address that Loopivy fills from the network while it plays

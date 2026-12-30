@@ -62,10 +62,12 @@ private fun ClipsToDelete(
     val leaveButton = remember { FocusRequester() }
     var ticked by remember { mutableStateOf(emptySet<String>()) }
     var asking by remember { mutableStateOf(false) }
-    val doomed = library.clips.filter { it.id in ticked }
+    // A clip that stays on a drive takes nothing here. It goes with "Delete" under the clips.
+    val stored = library.storedClips
+    val doomed = stored.filter { it.id in ticked }
     val storage = rememberStorage(clips)
 
-    StorageAndOrder(storage, byName, hasOrder = library.clips.size > 1)
+    StorageAndOrder(storage, byName, hasOrder = stored.size > 1)
     Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
         ClipsInOrder(clips, pictures, byName.value, ticked, Modifier.weight(1f)) { clip ->
             ticked = if (clip.id in ticked) ticked - clip.id else ticked + clip.id
@@ -74,7 +76,7 @@ private fun ClipsToDelete(
             if (changes.failed) {
                 Advice(null, stringResource(R.string.library_save_failed))
             } else {
-                AdviceOn(storage, roomFor, doomed, isEmpty = library.clips.isEmpty())
+                AdviceOn(storage, roomFor, doomed, isEmpty = stored.isEmpty())
             }
             val missing = roomFor?.let { storage.missingFor(it.neededBytes) }
             val smaller = rememberSmaller(clips, doomed.singleOrNull(), helps = (missing ?: 0) <= storage.clipsBytes)
@@ -148,9 +150,9 @@ private fun ClipsInOrder(
     val library = clips.library
     val inOrder = remember(library.clips, byName) {
         if (byName) {
-            library.clips.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, Clip::name))
+            library.storedClips.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER, Clip::name))
         } else {
-            library.clips.sortedByDescending(Clip::sizeBytes)
+            library.storedClips.sortedByDescending(Clip::sizeBytes)
         }
     }
     TvList(inOrder, Clip::id, modifier, order = byName) { clip, place ->

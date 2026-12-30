@@ -300,7 +300,7 @@ class ClipsTest {
         assertNull("Android cannot read it", clips.pictureOf(sea.id))
         assertNull(clips.pictureOf("gone"))
 
-        addPicture(DataSource.toDataSource(clips.fileOf(sea).path), Color.GREEN)
+        addPicture(DataSource.toDataSource(clips.fileOf(sea)!!.path), Color.GREEN)
         val picture = clips.pictureOf(sea.id)!!
         assertEquals("the start of a JPEG", listOf(0xFF, 0xD8), picture.take(2).map { it.toInt() and 0xFF })
     }
@@ -313,7 +313,7 @@ class ClipsTest {
         assertEquals(string(R.string.phone_without_dolby, "HLG"), clips.add(source("Sunset")) {})
 
         val (sea, sunset) = clips.library.clips
-        assertEquals(listOf(3L, 4L), listOf(sea, sunset).map { clips.fileOf(it).length() })
+        assertEquals(listOf(3L, 4L), listOf(sea, sunset).map { clips.fileOf(it)!!.length() })
         problem = ClipCannotPlayException(ClipProblem.Codec("HEVC"))
         assertThrows("checked afterwards", ClipCannotPlayException::class.java) { add("Dunes") }
     }
@@ -408,9 +408,9 @@ class ClipsTest {
         val part = clips.library.clips.last()
         assertEquals("Part", part.name)
         assertEquals(2_000_000L, clips.trimPointsOf(part.id).durationMicros)
-        assertEquals(part.sizeBytes, clips.fileOf(part).length())
+        assertEquals(part.sizeBytes, clips.fileOf(part)!!.length())
         assertEquals("Wave", clips.next()!!.name)
-        assertEquals(video.length(), clips.fileOf(whole).length())
+        assertEquals(video.length(), clips.fileOf(whole)!!.length())
         assertEquals(100, progress.last())
         assertEquals(2, changes)
     }
@@ -471,8 +471,8 @@ class ClipsTest {
 
         val playing = app.nextClip()!!
         assertEquals("Sea", playing.name)
-        assertEquals(File(app.filesDir, CLIPS_PATH), playing.file.parentFile)
-        assertTrue(playing.file.exists())
+        assertEquals(File(app.filesDir, CLIPS_PATH), playing.file!!.parentFile)
+        assertTrue(playing.file!!.exists())
 
         app.clips.delete(app.clips.library.clips)
         assertNull(app.nextClip())

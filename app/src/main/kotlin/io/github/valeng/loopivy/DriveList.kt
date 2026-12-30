@@ -1,5 +1,6 @@
 package io.github.valeng.loopivy
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -29,7 +30,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
-import io.github.valeng.loopivy.core.Clip
 import io.github.valeng.loopivy.core.DriveFolder
 import io.github.valeng.loopivy.core.DriveVideo
 import java.io.File
@@ -75,7 +75,7 @@ fun ColumnScope.DriveList(
                 val focus = if (isStart) Modifier.focusRequester(rememberFirstFocus()) else Modifier
                 EntryRow(
                     entry = entry,
-                    isHere = entry.video?.let(clips.library.clips::has) == true,
+                    sign = entry.video?.let(clips::signOf),
                     modifier = focus.onFocusChanged {
                         if (it.isFocused) {
                             opening = false
@@ -89,16 +89,23 @@ fun ColumnScope.DriveList(
     }
 }
 
-/** The name and the size together tell it well enough. */
-private fun List<Clip>.has(video: DriveVideo) = any { it.name == video.name && it.sizeBytes == video.sizeBytes }
+/** Whether the video is in the library, and how. The name and the size together tell it well enough. */
+private fun Clips.signOf(video: DriveVideo): Int? {
+    val same = library.clips.filter { it.name == video.name && it.sizeBytes == video.sizeBytes }
+    return when {
+        same.isEmpty() -> null
+        same.any { it.place == null } -> R.string.drive_already
+        else -> R.string.drive_plays
+    }
+}
 
 @Composable
-private fun EntryRow(entry: DriveEntry, isHere: Boolean, modifier: Modifier, onClick: () -> Unit) =
+private fun EntryRow(entry: DriveEntry, @StringRes sign: Int?, modifier: Modifier, onClick: () -> Unit) =
     TvRow(modifier, onClick) {
         RowIcon(if (entry.video == null) R.drawable.ic_folder else R.drawable.ic_video)
         Column(Modifier.weight(1f)) {
             Text(entry.name, style = Look.Item, maxLines = 1, overflow = TextOverflow.MiddleEllipsis)
-            if (isHere) ColorSign(Look.Mint, stringResource(R.string.drive_already), Look.Mint)
+            if (sign != null) ColorSign(Look.Mint, stringResource(sign), Look.Mint)
         }
         entry.video?.let { Text(shortSize(it.sizeBytes), style = Look.Item) }
     }

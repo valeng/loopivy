@@ -62,7 +62,7 @@ private fun ScheduleRow(
 fun List<Playable>.names(): String? = if (isEmpty()) null else joinToString { it.name }
 
 /** Whether this is the one schedule that decides now. */
-fun Clips.isOn(schedule: Schedule): Boolean = library.scheduleAt(moment)?.id == schedule.id
+fun Clips.isOn(schedule: Schedule): Boolean = available.scheduleAt(moment)?.id == schedule.id
 
 @Composable
 fun OnNowSign() = ColorSign(Look.Mint, stringResource(R.string.schedule_on), Look.Mint)

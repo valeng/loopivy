@@ -28,6 +28,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
+import io.github.valeng.loopivy.companion.ClipSpot
 import io.github.valeng.loopivy.core.AppVersion
 import io.github.valeng.loopivy.core.Clip
 
@@ -195,6 +196,7 @@ private fun ClipFacts(clip: Clip, clips: Clips, saveFailed: Boolean, modifier: M
             Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
                 SignOrHint(clip, clips)
                 HintText(shortSize(clip.sizeBytes))
+                if (clips.elsewhere.spotOf(clip) == ClipSpot.DRIVE) HintText(stringResource(R.string.library_on_drive))
             }
         }
     }
@@ -205,10 +207,15 @@ private fun ClipFacts(clip: Clip, clips: Clips, saveFailed: Boolean, modifier: M
 private fun SignOrHint(clip: Clip, clips: Clips) {
     val playing = clips.playing
     val isNow = clip.id in playing.wallpaperIds
-    val isChosen = clip.id in clips.library.wallpaperIds
+    val isChosen = clip.id in clips.available.wallpaperIds
     // Several clips of a schedule take turns too, but have no name.
     val playlist = clips.library.playlists.find { it.id == playing.playingPlaylist?.id }
     when {
+        clip.id in clips.elsewhere.away -> {
+            val isWaiting = clip.id in clips.library.wallpaperIds
+            val text = if (isWaiting) R.string.library_away_wallpaper else R.string.library_away
+            ColorSign(Look.Dim, stringResource(text))
+        }
         isNow && playlist != null ->
             ColorSign(Look.Mint, stringResource(R.string.library_takes_turns, playlist.name), Look.Mint)
         isNow || isChosen -> WallpaperSign(isNow, isChosen)

@@ -3,6 +3,7 @@ package io.github.valeng.loopivy
 import android.Manifest
 import android.graphics.Color
 import androidx.activity.compose.setContent
+import androidx.activity.ComponentDialog
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
@@ -13,6 +14,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.LibraryStore
+import io.github.valeng.loopivy.core.Place
 import io.github.valeng.loopivy.media.ClipCannotPlayException
 import io.github.valeng.loopivy.media.ClipProblem
 import io.github.valeng.loopivy.media.Shrink
@@ -33,6 +35,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.util.DataSource
 
 @RunWith(AndroidJUnit4::class)
@@ -50,8 +53,11 @@ class DriveScreenTest {
     private var verify: (File) -> Unit = {}
     private var versions = emptyList<Shrink>()
     private val store = LibraryStore.open(File(app.filesDir, "library"), freeBytes = { free })
-    private val clips = Clips(app, store, { verify(it) }, { null }, findPlayable = { versions }, onChange = {})
+    private var asIs: (File) -> Unit = {}
     private var drives = Drives(emptyList())
+    private val elsewhere = Elsewhere({ drives }) { asIs(it) }
+    private val clips =
+        Clips(app, store, { verify(it) }, { null }, findPlayable = { versions }, elsewhere = elsewhere, onChange = {})
     private lateinit var scenario: ActivityScenario<MainActivity>
 
     @Before
@@ -108,7 +114,7 @@ class DriveScreenTest {
         openTrips()
         press(Key.DirectionDown)
         waitForFocusOn("Sea")
-        ok()
+        copy()
 
         compose.waitForText(R.string.phone_added, "Sea")
         assertEquals(listOf("Sea"), clips.library.clips.map { it.name })
@@ -119,6 +125,49 @@ class DriveScreenTest {
         ok()
         waitForFocusOn("Sea")
         compose.text(R.string.drive_already).assertIsDisplayed()
+    }
+
+    @Test
+    fun `a video can play from the drive, without a copy`() {
+        plugIn()
+        open()
+        openTrips()
+        play()
+
+        compose.waitForText(R.string.drive_linked, "Alps")
+        val alps = clips.library.clips.single()
+        assertEquals(Place.OnDrive(stick.root.name, "Trips/Alps.mp4"), alps.place)
+        assertEquals(0L, clips.storage.clipsBytes)
+
+        compose.text(R.string.drive_another).assertIsFocused()
+        ok()
+        waitForFocusOn("Alps")
+        compose.text(R.string.drive_plays).assertIsDisplayed()
+    }
+
+    @Test
+    fun `Back out of the question adds nothing`() {
+        plugIn()
+        open()
+        openTrips()
+        ok()
+        compose.waitForText(R.string.drive_copy_or_play)
+        ShadowDialog.getLatestDialog().run { (this as ComponentDialog).onBackPressedDispatcher.onBackPressed() }
+
+        waitForFocusOn("Alps")
+        assertEquals(0, clips.library.clips.size)
+    }
+
+    @Test
+    fun `a video that cannot play as it is says to copy it`() {
+        asIs = { throw ClipCannotPlayException(ClipProblem.Codec("AV1")) }
+        plugIn()
+        open()
+        openTrips()
+        play()
+
+        waitForPart(string(R.string.drive_only_copy))
+        assertEquals(0, clips.library.clips.size)
     }
 
     @Test
@@ -147,7 +196,7 @@ class DriveScreenTest {
         waitForFocusOn("Trips")
         press(Key.DirectionDown)
         waitForFocusOn("Beach")
-        ok()
+        copy()
         compose.waitForText(R.string.phone_cancel)
 
         back()
@@ -166,7 +215,7 @@ class DriveScreenTest {
         plugIn()
         open()
         waitForFocusOn("Aaa")
-        ok()
+        copy()
 
         waitForPart("was not added")
         assertTrue(clips.library.clips.isEmpty())
@@ -179,7 +228,7 @@ class DriveScreenTest {
         plugIn()
         open { throw IOException("I/O error") }
         openTrips()
-        ok()
+        copy()
 
         waitForPart(string(R.string.drive_cut_off))
     }
@@ -191,7 +240,7 @@ class DriveScreenTest {
         open()
         openTrips()
         free = 0
-        ok()
+        copy()
         compose.waitForText(R.string.phone_make_room)
 
         compose.press(R.string.phone_make_room)
@@ -206,7 +255,7 @@ class DriveScreenTest {
         plugIn()
         open()
         openTrips()
-        ok()
+        copy()
 
         waitForPart("was not added")
         assertTrue(clips.library.clips.isEmpty())
@@ -222,7 +271,7 @@ class DriveScreenTest {
             file.inputStream()
         }
         openTrips()
-        ok()
+        copy()
         compose.waitForText(R.string.phone_cancel)
 
         scenario.moveToState(Lifecycle.State.CREATED)
@@ -240,7 +289,7 @@ class DriveScreenTest {
         plugIn()
         open()
         openTrips()
-        ok()
+        copy()
         compose.waitForText(R.string.rescue_open)
         verify = {}
 
@@ -260,7 +309,7 @@ class DriveScreenTest {
         plugIn()
         open()
         openTrips()
-        ok()
+        copy()
         compose.waitForText(R.string.rescue_open)
 
         compose.press(R.string.drive_another)
@@ -326,6 +375,20 @@ class DriveScreenTest {
     private fun video(path: String) = File(stick.root, path).run {
         parentFile!!.mkdirs()
         writeBytes(byteArrayOf(0, 0, 0, 24) + "ftypmp42".toByteArray() + ByteArray(200_000))
+    }
+
+    /** Of the video that the remote is on. */
+    private fun copy() {
+        ok()
+        compose.waitForText(R.string.drive_copy)
+        compose.pressInDialog(Key.DirectionCenter)
+    }
+
+    private fun play() {
+        ok()
+        compose.waitForText(R.string.drive_copy)
+        compose.pressInDialog(Key.DirectionRight)
+        compose.pressInDialog(Key.DirectionCenter)
     }
 
     private fun ok() = compose.press(Key.DirectionCenter)

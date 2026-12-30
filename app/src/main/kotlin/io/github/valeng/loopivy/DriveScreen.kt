@@ -9,9 +9,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.tv.material3.Text
 import io.github.valeng.loopivy.core.DriveVideo
 import io.github.valeng.loopivy.media.PictureSize
 import io.github.valeng.loopivy.media.pictureOf
@@ -36,8 +38,21 @@ fun DriveScreen(clips: Clips, drives: DriveSource, place: MutableState<DrivePlac
     val source = remember(drives) {
         FolderSource(DRIVE_WORDS, { video, _ -> pictureOf(video.file, PictureSize.SMALL) }, drives.open)
     }
-    CopyScreen(clips, source, ways) { onVideo -> Browser(clips, source, drives.find, place, onVideo, ways.toClips) }
+    CopyScreen(clips, source, ways) { copy ->
+        var chosen by remember { mutableStateOf<DriveVideo?>(null) }
+        Browser(clips, source, drives.find, place, onVideo = { chosen = it }, ways.toClips)
+        chosen?.let { video -> CopyOrPlay(video, { copy.start(video) }, { copy.link(video) }) { chosen = null } }
+    }
 }
+
+/** A copy is the normal way, so that button comes first. */
+@Composable
+private fun CopyOrPlay(video: DriveVideo, onCopy: () -> Unit, onPlay: () -> Unit, onBack: () -> Unit) =
+    PanelDialog(onBack) {
+        Text(video.name, style = Look.Question, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        HintText(stringResource(R.string.drive_copy_or_play))
+        Choices(R.string.drive_copy to onCopy, R.string.drive_play to onPlay)
+    }
 
 @Composable
 private fun Browser(

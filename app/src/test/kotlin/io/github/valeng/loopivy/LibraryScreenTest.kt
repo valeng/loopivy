@@ -28,6 +28,8 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.LibraryStore
+import io.github.valeng.loopivy.core.Place
+import io.github.valeng.loopivy.core.link
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -51,7 +53,14 @@ class LibraryScreenTest {
     private val app = ApplicationProvider.getApplicationContext<LoopivyApp>()
     private val folder = File(app.filesDir, "library")
     private var free = 300_000_000L
-    private val clips = Clips(app, LibraryStore.open(folder, freeBytes = { free }), verify = {}, onChange = {})
+    private var drives = Drives(emptyList())
+    private val clips = Clips(
+        app,
+        LibraryStore.open(folder, freeBytes = { free }),
+        verify = {},
+        elsewhere = Elsewhere({ drives }) {},
+        onChange = {},
+    )
     private lateinit var scenario: ActivityScenario<MainActivity>
 
     @After
@@ -65,6 +74,28 @@ class LibraryScreenTest {
         tile("Clip 25").assertIsDisplayed().assertIsFocused()
         compose.onNodeWithText("Clip 25").assertIsDisplayed()
         compose.text(R.string.library_wallpaper).assertIsDisplayed()
+    }
+
+    @Test
+    fun `a clip on a drive says so, and a clip on the TV steps in while the drive is away`() {
+        val stick = File(app.cacheDir, "1A2B-3C4D").apply { mkdirs() }
+        File(stick, "Lake.mp4").writeText("video")
+        drives = Drives(listOf(Drive("KINGSTON", stick)))
+        clips.change { link("Lake", 5, Place.OnDrive(stick.name, "Lake.mp4")) }
+        open(wallpaper = "Lake")
+        compose.text(R.string.library_on_drive).assertIsDisplayed()
+        compose.text(R.string.library_wallpaper).assertIsDisplayed()
+
+        drives = Drives(emptyList())
+        clips.look()
+        compose.waitForText(R.string.library_away_wallpaper)
+        compose.press(Key.DirectionRight)
+        tile("Sea").assertIsFocused()
+        compose.text(R.string.library_wallpaper).assertIsDisplayed()
+
+        clips.choose(clips.library.clips.last())
+        compose.press(Key.DirectionLeft)
+        compose.text(R.string.library_away).assertIsDisplayed()
     }
 
     @Test

@@ -12,6 +12,9 @@ import io.github.valeng.loopivy.core.DriveVideo
 import java.io.IOException
 import kotlin.concurrent.thread
 
+/** Per cent. */
+private const val ALL = 100
+
 /** Copies one video at a time from [source] into the library. The source is only read. */
 class DriveCopy(
     private val clips: Clips,
@@ -26,9 +29,24 @@ class DriveCopy(
         private set
 
     /** While Loopivy still checks the video before this one, that one shows instead. */
-    fun start(video: DriveVideo) {
+    fun start(video: DriveVideo) = begin { copy(video) }
+
+    /** Adds the video without a copy. */
+    fun link(video: DriveVideo) = begin {
+        running.begin(Transfer.Receiving(video.name, 0)) {}
+        // Nothing has to arrive, so what is left is the check.
+        running.show(Transfer.Receiving(video.name, ALL))
+        thread(name = "drive-link", isDaemon = true) {
+            running.end {
+                clips.link(video)
+                Transfer.Linked(video.name)
+            }
+        }
+    }
+
+    private fun begin(action: () -> Unit) {
         left = false
-        if (running.reserve()) copy(video) else show()
+        if (running.reserve()) action() else show()
     }
 
     private fun copy(video: DriveVideo) {

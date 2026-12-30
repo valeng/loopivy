@@ -44,7 +44,7 @@ class ClipPictures(private val clips: Clips) {
     }
 
     private suspend fun load(clip: Clip, size: PictureSize): ImageBitmap? = oneAtATime.withLock {
-        withContext(Dispatchers.IO) { pictureOf(clips.fileOf(clip), size) }?.asImageBitmap()
+        withContext(Dispatchers.IO) { clips.fileOf(clip)?.let { pictureOf(it, size) } }?.asImageBitmap()
     }
 }
 

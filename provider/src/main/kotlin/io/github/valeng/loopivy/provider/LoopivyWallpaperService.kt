@@ -36,10 +36,10 @@ class LoopivyWallpaperService : Service() {
             val source = application as PlayingClipSource
             val news = event?.news()
             val clip = if (news == null) source.nextClip() else source.clipAfter(news)
-            // For a report about clips that change too often or never. A clip's name is private, its file is not.
+            // For a report about clips that change too often or never. A clip's name is private, its id is not.
             // The remote can move to another card every second, and mostly changes nothing.
             if (clip != null || event !is Event.CardFocused) {
-                Log.i("Loopivy", "Projectivy asked (${event?.eventType}) and gets ${clip?.file?.name?.take(ID_START)}")
+                Log.i("Loopivy", "Projectivy asked (${event?.eventType}) and gets ${clip?.id?.take(ID_START)}")
             }
             listOfNotNull(clip?.let(application::wallpaperOf))
         }

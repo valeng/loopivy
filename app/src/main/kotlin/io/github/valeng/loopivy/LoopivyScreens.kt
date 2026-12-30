@@ -78,7 +78,12 @@ fun LoopivyScreens(
         route.screen = Screen.UPDATE
     }
 
-    LaunchedEffect(clips) { withContext(Dispatchers.IO) { clips?.repair() } }
+    LaunchedEffect(clips) {
+        withContext(Dispatchers.IO) {
+            clips?.look()
+            clips?.repair()
+        }
+    }
     FollowPress(daily) { if (!route.shows(updates)) toUpdate() }
     BackHandler(enabled = route.screen != Screen.LIBRARY && setupSeen) { route.goBack() }
     when {

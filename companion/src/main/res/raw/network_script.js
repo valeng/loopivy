@@ -93,7 +93,7 @@ function videoOf({ name, bytes }, path) {
   size.className = 'size';
   size.textContent = sizeOf(bytes);
   entry.firstChild.append(size);
-  if (JSON.parse(shownOnTv).some((clip) => clip.name === name && clip.bytes === bytes)) {
+  if (JSON.parse(shownOnTv).some((clip) => clip.spot === 'tv' && clip.name === name && clip.bytes === bytes)) {
     const status = document.createElement('div');
     status.className = 'status';
     status.textContent = texts.added;

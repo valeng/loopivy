@@ -21,6 +21,7 @@ import io.github.valeng.loopivy.core.at
 import io.github.valeng.loopivy.core.choose
 import io.github.valeng.loopivy.core.scheduleAt
 import io.github.valeng.loopivy.core.smallNameOf
+import io.github.valeng.loopivy.core.whileAway
 import io.github.valeng.loopivy.media.ClipCut
 import io.github.valeng.loopivy.media.ClipCutException
 import io.github.valeng.loopivy.media.Cut
@@ -57,6 +58,7 @@ class Clips(
     val findShrink: (File) -> Shrink? = ::shrinkOf,
     findPlayable: (File) -> List<Shrink> = ::playableVersionsOf,
     private val now: () -> Calendar = Calendar::getInstance,
+    val elsewhere: Elsewhere = Elsewhere(context),
     private val onChange: () -> Unit,
 ) : ClipTarget {
     var library: Library by mutableStateOf(store.library)
@@ -76,8 +78,11 @@ class Clips(
     /** Decides which schedule is on. */
     val moment: Moment get() = Moment(now(), launcher)
 
-    /** [library] with what plays now, which a schedule may decide. */
-    val playing: Library get() = library.at(moment)
+    /** [library] without the clips that cannot play now. */
+    val available: Library get() = library.whileAway(elsewhere.away)
+
+    /** The same with what plays now, which a schedule may decide. */
+    val playing: Library get() = available.at(moment)
 
     val turns = Turns(context)
 
@@ -91,9 +96,12 @@ class Clips(
     override val storage: Storage get() = store.storage()
 
     override val clips: List<TvClip>
-        get() = store.library.run {
-            val playingIds = at(moment).wallpaperIds
-            clips.map { TvClip(it.id, it.name, it.sizeBytes, it.id in playingIds, it.id in wallpaperIds) }
+        get() {
+            val playingIds = playing.wallpaperIds
+            val chosenIds = available.wallpaperIds
+            return library.clips.map {
+                TvClip(it.id, it.name, it.sizeBytes, it.id in playingIds, it.id in chosenIds, elsewhere.spotOf(it))
+            }
         }
 
     override val bestVideo: String get() = bestVideoHere(context.resources)
@@ -102,7 +110,8 @@ class Clips(
 
     override val roomBytes: Long get() = store.room.bytes
 
-    fun fileOf(clip: Clip): File = store.fileOf(clip)
+    /** Null while it is away. */
+    fun fileOf(clip: Clip): File? = if (clip.place == null) store.fileOf(clip) else elsewhere.fileOf(clip)
 
     override fun add(source: ClipSource, onProgress: (Long) -> Unit): String? {
         var hdr: String? = null
@@ -129,7 +138,7 @@ class Clips(
         }
     }
 
-    override fun fileOf(clipId: String): File? = store.library.clips.find { it.id == clipId }?.let(store::fileOf)
+    override fun fileOf(clipId: String): File? = library.clips.find { it.id == clipId }?.let(::fileOf)
 
     override fun pictureOf(clipId: String): ByteArray? {
         val picture = fileOf(clipId)?.let { pictureOf(it, PictureSize.SMALL) } ?: return null
@@ -159,9 +168,9 @@ class Clips(
         return change { create(name, draft, verify) }
     }
 
-    /** For clips that an earlier version let in. Opens every clip, so not from the main thread. */
+    /** For clips that an earlier version let in. Opens every clip on the TV, so not from the main thread. */
     fun repair() {
-        if (store.library.clips.count { repair(fileOf(it)) } == 0) return
+        if (library.storedClips.count { repair(store.fileOf(it)) } == 0) return
         isAnswered = false
         onChange()
     }
@@ -185,7 +194,9 @@ class Clips(
 /** The wallpaper at this time. When a playlist plays, each call moves on to the next clip. */
 fun Clips.next(): PlayingClip? {
     isAnswered = true
-    return turns.next(playing)?.let { PlayingClip(it.name, fileOf(it)) }
+    elsewhere.look(library)
+    lookForUnreadable()
+    return turns.next(playing)?.let { PlayingClip(it.id, it.name, if (it.place == null) fileOf(it) else null) }
 }
 
 /**
@@ -194,9 +205,9 @@ fun Clips.next(): PlayingClip? {
  * that moment, it only tells that.
  */
 fun Clips.clipAfter(event: Launcher.() -> Launcher): PlayingClip? = synchronized(this) {
-    val before = library.scheduleAt(moment)
+    val before = available.scheduleAt(moment)
     launcher = launcher.event()
-    if (isAnswered && library.scheduleAt(moment) == before) null else next()
+    if (isAnswered && available.scheduleAt(moment) == before) null else next()
 }
 
 /** Not from the main thread, like all the others below. */
@@ -209,7 +220,7 @@ fun Clips.delete(doomed: List<Clip>) = change { delete(*doomed.map(Clip::id).toT
 fun Clips.replace(large: Clip, small: Clip) = change { replace(large.id, small.id) }
 
 /** Null when making the clip smaller does not help. */
-fun Clips.shrinkOf(clip: Clip): Shrink? = findShrink(fileOf(clip))
+fun Clips.shrinkOf(clip: Clip): Shrink? = fileOf(clip)?.let(findShrink)
 
 /** Adds the smaller version as a clip of its own. [clip] stays until [replace]. */
 fun Clips.shrink(clip: Clip, shrink: Shrink, onProgress: (Int) -> Unit): Clip =

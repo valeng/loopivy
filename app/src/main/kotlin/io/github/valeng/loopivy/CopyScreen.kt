@@ -35,13 +35,13 @@ class FolderWords(
 /** Where the screens for drives and computers lead. */
 class FolderWays(val toClips: () -> Unit, val toStorage: (RoomFor) -> Unit)
 
-/** Shows [browser] until it calls its `onVideo`, and then the copy of that video into the library. */
+/** Shows [browser] until it adds a video, and then how that goes. */
 @Composable
 fun CopyScreen(
     clips: Clips,
     source: FolderSource,
     ways: FolderWays,
-    browser: @Composable (onVideo: (DriveVideo) -> Unit) -> Unit,
+    browser: @Composable (DriveCopy) -> Unit,
 ) {
     val context = LocalContext.current
     val copy = remember(clips, source) { DriveCopy(clips, source) { context.explain(it, source.words.cutOff) } }
@@ -54,7 +54,7 @@ fun CopyScreen(
     WithRescues(clips, ways.toClips, onBack = toList) { onRescue ->
         val transfer = copy.transfer
         if (transfer == null) {
-            browser(copy::start)
+            browser(copy)
         } else {
             CopyOnScreen(clips, source.words.title, transfer, copy::cancel, toList, ways, onRescue)
         }

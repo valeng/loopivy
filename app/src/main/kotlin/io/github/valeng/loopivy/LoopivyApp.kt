@@ -42,13 +42,20 @@ class LoopivyApp : Application(), PlayingClipSource {
         dailyLook.plan()
     }
 
-    override fun nextClip(): PlayingClip? = clipFrom { next() }
+    override fun nextClip(): PlayingClip? = fromClips { next() }
 
-    override fun clipAfter(event: Launcher.() -> Launcher): PlayingClip? = clipFrom { clipAfter(event) }
+    override fun clipAfter(event: Launcher.() -> Launcher): PlayingClip? = fromClips { clipAfter(event) }
+
+    override fun videoElsewhere(clipId: String): File? = fromClips { open(clipId) }
+
+    /** Not from the main thread. */
+    fun lookForDrives() {
+        fromClips { look() }
+    }
 
     /** Projectivy keeps its wallpaper when the library cannot be read. The screen says what is wrong. */
-    private inline fun clipFrom(choose: Clips.() -> PlayingClip?): PlayingClip? = try {
-        clips.choose()
+    private inline fun <T> fromClips(ask: Clips.() -> T): T? = try {
+        clips.ask()
     } catch (_: LibraryUnreadableException) {
         null
     }

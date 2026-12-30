@@ -22,6 +22,8 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.LibraryStore
+import io.github.valeng.loopivy.core.Place
+import io.github.valeng.loopivy.core.link
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -43,7 +45,7 @@ class StorageScreenTest {
 
     private val app = ApplicationProvider.getApplicationContext<LoopivyApp>()
     private val folder = File(app.filesDir, "library")
-    private val used get() = clips.library.clips.sumOf { it.sizeBytes }
+    private val used get() = clips.library.storedClips.sumOf { it.sizeBytes }
     private val store = LibraryStore.open(folder, freeBytes = { 1_000L * MB - used }, totalBytes = { 5_000L * MB })
     private val clips: Clips = Clips(app, store, verify = {}, onChange = {})
     private lateinit var scenario: ActivityScenario<MainActivity>
@@ -61,6 +63,16 @@ class StorageScreenTest {
         row("Forest").assertIsFocused().assertTextContains(size(3))
         assertEquals(listOf("Forest", "Sea", "Rain"), fromTheTop("Rain", "Sea", "Forest"))
         row("Sea").assertTextContains(string(R.string.library_wallpaper))
+    }
+
+    @Test
+    fun `a clip that plays from a drive takes nothing, so it is not in the list`() {
+        clips.change { link("Lake", 900L * MB, Place.OnDrive("1A2B-3C4D", "Lake.mp4")) }
+        open()
+
+        compose.text(R.string.storage_clips, size(6)).assertIsDisplayed()
+        row("Lake").assertDoesNotExist()
+        row("Forest").assertIsFocused()
     }
 
     @Test

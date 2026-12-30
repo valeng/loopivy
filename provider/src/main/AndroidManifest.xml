@@ -18,6 +18,13 @@
                 android:resource="@xml/clip_files" />
         </provider>
 
+        <!-- The same for a video that stays on a USB drive. -->
+        <provider
+            android:name=".ElsewhereProvider"
+            android:authorities="${applicationId}.elsewhere"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
         <!-- Exported because Projectivy binds to it; the service itself rejects every other caller. -->
         <service
             android:name=".LoopivyWallpaperService"

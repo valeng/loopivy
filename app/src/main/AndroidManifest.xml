@@ -64,6 +64,18 @@
         <receiver
             android:name=".InstallAnswer"
             android:exported="false" />
+        <!-- For the videos that stay on a USB drive. Only Android can send these. -->
+        <receiver
+            android:name=".DriveNews"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MEDIA_MOUNTED" />
+                <action android:name="android.intent.action.MEDIA_EJECT" />
+                <action android:name="android.intent.action.MEDIA_UNMOUNTED" />
+                <action android:name="android.intent.action.MEDIA_BAD_REMOVAL" />
+                <data android:scheme="file" />
+            </intent-filter>
+        </receiver>
         <!-- Only Android can start it. -->
         <service
             android:name=".DailyLookJob"

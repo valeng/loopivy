@@ -29,6 +29,9 @@ private const val TOO_LARGE = 413
 internal const val BAD_REQUEST = 400
 private const val MAX_TEXT_BYTES = 4_096
 
+/** Where the video of a clip is. [AWAY] on a drive that is not here. */
+enum class ClipSpot { TV, DRIVE, AWAY }
+
 /** A clip as the phone shows it. */
 data class TvClip(
     val id: String,
@@ -38,6 +41,7 @@ data class TvClip(
     val isWallpaper: Boolean = false,
     /** Whether it is the wallpaper when no schedule is on. */
     val isChosen: Boolean = false,
+    val spot: ClipSpot = ClipSpot.TV,
 )
 
 /** Where the clips go. */
