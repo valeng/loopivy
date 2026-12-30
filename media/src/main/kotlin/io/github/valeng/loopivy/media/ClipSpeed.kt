@@ -1,6 +1,7 @@
 package io.github.valeng.loopivy.media
 
 import android.media.MediaCodec
+import android.media.MediaDataSource
 import android.media.MediaFormat
 import androidx.annotation.OptIn
 import androidx.media3.common.util.UnstableApi
@@ -27,9 +28,16 @@ fun makePlayable(file: File, screenHdr: Set<Int>) {
 }
 
 /** The same for a video that Loopivy only reads. So one that [makePlayable] would change is refused too. */
-fun requirePlayableAsIs(file: File, screenHdr: Set<Int>) {
-    requirePlayable(file, screenHdr)
-    val playback = playbackOf(file) ?: return
+fun requirePlayableAsIs(file: File, screenHdr: Set<Int>) =
+    requirePlayableAsIs(videoTrackOf(file), placeOf(file), screenHdr)
+
+/** The same for a video that is not on this TV. Reads only the parts that this needs. */
+fun requirePlayableAsIs(video: MediaDataSource, screenHdr: Set<Int>) =
+    requirePlayableAsIs(videoTrackOf { setDataSource(video) }, placeOf(video), screenHdr)
+
+private fun requirePlayableAsIs(video: MediaFormat, place: VideoPlace, screenHdr: Set<Int>) {
+    requirePlayable(video, screenHdr)
+    val playback = playbackOf(place) ?: return
     if (playback.startsAt(playback.speed)) return
     val slower = listOf(floor(playback.speed), FILM_SPEED)
     if (slower.any(playback::startsAt)) throw ClipCannotPlayException(playback.tooFast)
@@ -58,7 +66,7 @@ fun repairSpeed(file: File): Boolean = try {
  * @throws ClipCannotPlayException when it is far too fast.
  */
 internal fun fitSpeed(file: File): Boolean {
-    val playback = playbackOf(file)
+    val playback = playbackOf(placeOf(file))
     if (playback == null || playback.startsAt(playback.speed)) return false
     val slower = floor(playback.speed)
     val justOver = playback.speed <= slower * JUST_OVER && playback.startsAt(slower)
@@ -72,9 +80,9 @@ internal fun fitSpeed(file: File): Boolean {
  * tell the decoder: only MP4 files give one.
  */
 @OptIn(UnstableApi::class)
-private fun playbackOf(file: File): Playback? {
+private fun playbackOf(place: VideoPlace): Playback? {
     val video = try {
-        readVideo(file) { _, format -> format }.takeIf { it.containsKey(MediaFormat.KEY_FRAME_RATE) }
+        readVideo(place) { _, format -> format }.takeIf { it.containsKey(MediaFormat.KEY_FRAME_RATE) }
     } catch (_: ClipCutException) {
         null
     }

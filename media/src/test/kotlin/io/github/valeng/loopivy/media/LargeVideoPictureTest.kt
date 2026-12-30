@@ -3,11 +3,9 @@ package io.github.valeng.loopivy.media
 import android.graphics.Bitmap
 import android.graphics.Color
 import android.media.MediaCodecInfo.CodecCapabilities
-import android.media.MediaDataSource
 import android.media.MediaFormat
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.io.File
-import java.io.IOException
 import kotlin.math.abs
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -151,26 +149,6 @@ class LargeVideoPictureTest {
         val all = FarVideo(clip).apply { pictureOf(this, PictureSize.SMALL)!! }.reads
 
         for (reads in 0 until all) assertNull("after $reads", pictureOf(FarVideo(clip, reads), PictureSize.SMALL))
-    }
-
-    /** Breaks off after [breaksAfter] reads. */
-    private class FarVideo(file: File, private val breaksAfter: Int = Int.MAX_VALUE) : MediaDataSource() {
-        private val bytes = file.readBytes()
-        var reads = 0
-        var bytesRead = 0L
-
-        override fun getSize() = bytes.size.toLong()
-
-        override fun readAt(position: Long, buffer: ByteArray, offset: Int, size: Int): Int {
-            if (reads++ >= breaksAfter) throw IOException("Gone")
-            if (position >= bytes.size) return -1
-            val count = minOf(size, bytes.size - position.toInt())
-            bytes.copyInto(buffer, offset, position.toInt(), position.toInt() + count)
-            bytesRead += count
-            return count
-        }
-
-        override fun close() = Unit
     }
 
     private fun addAndroidPicture(file: File) = addAndroidPicture(DataSource.toDataSource(file.path))

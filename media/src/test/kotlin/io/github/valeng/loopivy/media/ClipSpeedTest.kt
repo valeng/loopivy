@@ -73,17 +73,22 @@ class ClipSpeedTest {
     @Test
     fun `a video that is only read is refused when it would have to be slowed down`() {
         ShadowMediaExtractor.addTrack(DataSource.toDataSource(clip.path), video(H264, 64, 36, 10), ByteArray(1))
+        val far = FarVideo(clip)
+        ShadowMediaExtractor.addTrack(DataSource.toDataSource(far), video(H264, 64, 36, 10), ByteArray(1))
         val limits = listOf<(Float) -> Boolean>({ it <= 10f }, { it == 24f })
         for (limit in limits) {
             ShadowMediaCodec.clearCodecs()
             decoder(limit)
             val refusal = assertThrows(ClipCannotPlayException::class.java) { requirePlayableAsIs(clip, emptySet()) }
             assertEquals(ClipProblem.FrameRate(64, 36, 11), refusal.problem)
+            val farRefusal = assertThrows(ClipCannotPlayException::class.java) { requirePlayableAsIs(far, emptySet()) }
+            assertEquals(refusal.problem, farRefusal.problem)
         }
         for (limit in listOf<(Float) -> Boolean>({ true }, { false })) {
             ShadowMediaCodec.clearCodecs()
             decoder(limit)
             requirePlayableAsIs(clip, emptySet())
+            requirePlayableAsIs(far, emptySet())
         }
         assertUnchanged()
         val text = folder.newFile().apply { writeText("not a video") }

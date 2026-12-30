@@ -18,8 +18,10 @@ import kotlin.math.roundToInt
  *
  * @throws ClipCannotPlayException with the reason to show.
  */
-internal fun requirePlayable(file: File, screenHdr: Set<Int>) {
-    val problem = problemWith(videoTrackOf(file), screenHdr) ?: return
+internal fun requirePlayable(file: File, screenHdr: Set<Int>) = requirePlayable(videoTrackOf(file), screenHdr)
+
+internal fun requirePlayable(video: MediaFormat, screenHdr: Set<Int>) {
+    val problem = problemWith(video, screenHdr) ?: return
     throw ClipCannotPlayException(problem)
 }
 
@@ -45,10 +47,12 @@ internal fun videoTrackOrNull(file: File): MediaFormat? = try {
     null
 }
 
-internal fun videoTrackOf(file: File): MediaFormat {
+internal fun videoTrackOf(file: File): MediaFormat = videoTrackOf { setDataSource(file.path) }
+
+internal fun videoTrackOf(open: MediaExtractor.() -> Unit): MediaFormat {
     val extractor = MediaExtractor()
     try {
-        extractor.setDataSource(file.path)
+        extractor.open()
         return (0 until extractor.trackCount).map(extractor::getTrackFormat).firstOrNull(::isVideo)
             ?: throw ClipCannotPlayException(ClipProblem.NoVideo)
     } catch (e: IOException) {
