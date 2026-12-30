@@ -101,18 +101,22 @@ class Elsewhere(
 
     private fun openOnDrive(clip: Clip, onLost: () -> Unit): ParcelFileDescriptor? = try {
         val video = fileOf(clip) ?: throw FileNotFoundException("The drive or its video is gone")
-        correctedOnDrive(clip, video, onLost) ?: ParcelFileDescriptor.open(video, ParcelFileDescriptor.MODE_READ_ONLY)
+        throughLoopivy(clip, video, onLost) ?: ParcelFileDescriptor.open(video, ParcelFileDescriptor.MODE_READ_ONLY)
     } catch (_: IOException) {
         unreadable += clip.id
         null
     }
 
-    /** Through Loopivy, when something in the video has to change on its way. Null when it plays as it is. */
-    private fun correctedOnDrive(clip: Clip, video: File, onLost: () -> Unit): ParcelFileDescriptor? {
+    /**
+     * When something in the video has to change on its way, and for what Loopivy made: from Android 11 on, no other app
+     * can read a file in Loopivy's own folder on a drive, not even one that Loopivy has opened for it. Null when
+     * Projectivy can read the video itself, and on Android 6 and 7, which have no way through Loopivy.
+     */
+    private fun throughLoopivy(clip: Clip, video: File, onLost: () -> Unit): ParcelFileDescriptor? {
         val giver = handOver ?: return null
         val file = FileOnDrive(video)
         val needed = corrections.of(checkNotNull(clip.place), file)
-        return if (needed.isEmpty()) {
+        return if (needed.isEmpty() && clip.place !in own) {
             null.also { file.close() }
         } else {
             giver.give(ChangedFile(file, needed)) {

@@ -209,7 +209,19 @@ class ElsewhereTest {
         assertEquals("made", File(stick, place.path).readText())
         assertEquals("checked like a clip on the TV", 1, checked.size)
         assertEquals("video", File(stick, "Lake.mp4").readText())
-        assertEquals("made", read(clips.open(lake.id)))
+    }
+
+    @Test
+    fun `Projectivy gets such a version through Loopivy, because Android keeps other apps out of that folder`() {
+        val lake = clips.rescue(refuse("Lake.mp4").rescue, versions.single()) {}
+        assertNotNull(clips.open(lake.id))
+
+        val all = ByteArray(4)
+        assertEquals(4, given.single().onRead(0, 4, all))
+        assertEquals("made", all.decodeToString())
+
+        val withoutHandOver = Elsewhere({ drives }, ownFolders) {}
+        assertEquals("Android 6 and 7 cannot, and need not", "made", read(withoutHandOver.open(lake) {}))
     }
 
     @Test

@@ -179,6 +179,9 @@ developer verification. For anything else pick the sensible default, say which, 
   2026-12-30). It never changes or deletes a file there that it did not make. It goes into the folder that Android gives
   Loopivy on every drive (`getExternalFilesDirs`), which takes no permission. Another TV with Loopivy uses the same folder
   on that drive, so never tidy up finished videos there that this library does not know.
+  From Android 11 on, no other app can read a file in that folder, not even one that Loopivy has opened for it: Projectivy
+  got "No such file or directory" and showed black (the owner's TV, 2026-12-30). So a working copy goes through Loopivy
+  too, and an update of Loopivy ends it for a moment. Android 6 and 7 open it directly, which is not tried yet.
 - A clip whose video stays on a computer has the same kind of address. Projectivy reads it through Loopivy
   (`openProxyFileDescriptor`, Android 8 and newer), so an answer that is too short would be the end of the video, and an
   update of Loopivy ends it. The first round leaves a temporary copy in the cache (`TemporaryCopies`), which plays from
