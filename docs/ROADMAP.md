@@ -349,7 +349,12 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
   - [x] Choose on the drive: copy it, as before, or play it from the drive. Loopivy only reads the drive, so a video that has
         to be changed before this TV plays it can only be copied
   - [x] Notice by itself when the drive comes and goes, also when no screen of Loopivy is open
-  - [ ] TV check: play, pull the drive out during the video, plug it in again, and restart the TV
+  - [x] TV check on the owner's TV with a virtual drive (2026-12-30, `8240266`, debug app, over ADB): Projectivy played a
+        1080p video from the drive with the hardware decoder, all 30 frames per second and no errors. After an eject, and
+        after the drive was pulled out during the video, a clip on the TV played within seconds. The same drive back: its
+        clip played again within seconds. Neither Loopivy nor Projectivy stopped, and all clips and the playlist stayed
+  - [ ] Not tried yet: a real drive, 4K, a restart of the TV, and Loopivy not running when a drive comes. The owner looks at
+        the picture
 - [ ] **Stream from a computer or a network drive**, with the sign-in that the TV remembers
   - [ ] Trial on the TV: whether Projectivy plays a `content://` address that Loopivy fills from the network while it plays
         (`openProxyFileDescriptor`, Android 8 and newer). Older ones need the temporary copy

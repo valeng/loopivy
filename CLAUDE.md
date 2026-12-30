@@ -169,7 +169,11 @@ developer verification. For anything else pick the sensible default, say which, 
 - On its timer Projectivy caches the list for `itemsCacheDurationMillis` and picks at random. When order matters,
   return only the clip that should play now.
 - Each of those calls moves a playlist on. Measured on the owner's TV on 2026-12-29: once after a change, and then at the
-  end of a video, but not before the cache runs out.
+  end of a video, but not before the cache runs out. On 2026-12-30, with one clip of 6 or 10 seconds as the wallpaper, it asked
+  at the end of every video, also before that.
+- A clip whose video stays on a USB drive has its own address, `<applicationId>.elsewhere/<clip id>`, for reading only.
+  Android tells Loopivy when a drive comes or goes (`DriveNews`), and `getWallpapers()` never reads a drive. Loopivy never
+  changes such a video: no repair, no delete.
 - Event calls (idle, now playing, card focus) are not cached. Request only the update modes in use: card focus
   can fire about once a second.
 - An event gets a clip only when it changes which schedule is on. Measured on the owner's TV on 2026-12-29: an empty
