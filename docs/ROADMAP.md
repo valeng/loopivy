@@ -358,15 +358,16 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
         frames per second on a virtual drive: the hardware decoder played it at 59.99996, no errors, 3 to 5 of 480 frames
         dropped in a round. After an eject during the video a clip on the TV played within seconds, and after the drive came
         back so did its clip. Loopivy kept running all the time
-  - [ ] A working copy on the drive (owner, 2026-12-30). A video that needs a real change, because it is too large or in a
-        format that the TV does not play, can then get a version that plays on the drive itself, as a choice next to "Copy to
-        this TV". Only on a press. The video itself stays as it is, and on a drive Loopivy never changes or deletes a file
-        that it did not make. This is the one exception to only reading there.
-        First a trial on the TV: from Android 10 on, an app may add videos of its own to Android's media library without
-        another permission, and that library covers USB drives, but nobody has tried it here. Android 9 and older ask for
-        `WRITE_EXTERNAL_STORAGE`, which would be a new permission, so they keep "Copy to this TV".
-        To decide: whether deleting the clip also deletes its working copy, and the name and folder on the drive. To build:
-        room on the drive, the 4 GB limit of FAT32, and a drive that is pulled out while Loopivy writes
+  - [x] A working copy on the drive (owner, 2026-12-30). A video that needs a real change, because it is too large or in a
+        format that the TV does not play, can get a version that plays on the drive itself. Loopivy offers it when “Play from
+        the drive” does not work, next to “Copy to this TV”. The video itself stays as it is.
+        It goes into the folder that Android gives every app on a drive, `Android/data/<id>/files`. That takes no permission
+        on any Android, so Android 9 and older have it too, and the plan with Android's media library was not needed.
+        Deleting the clip deletes its working copy as well, and the question says so. While the drive is away the copy stays
+        there: the same folder can hold copies that another TV uses, so Loopivy never tidies up by itself.
+        At most 4 GB, the limit of FAT32, on every drive: that is over 40 minutes in 1080p at 60 frames per second
+  - [ ] TV check of the working copy
+  - [ ] Dolby Vision and other HDR that the screen does not show: “Play from the drive” still says to copy it
   - [ ] Not tried yet: a real drive, 4K, a restart of the TV, and Loopivy not running when a drive comes. The owner looks at
         the picture
 - [ ] **Stream from a computer or a network drive**, with the sign-in that the TV remembers
@@ -391,10 +392,9 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
         stand-in for the TV
   - [x] The owner tried it on his TV, also with the laptop asleep, and it works (2026-12-30, chosen on the TV)
   - [ ] TV check: a 4K loop for an hour, then the computer goes to sleep and comes back
-- [ ] Bug: right after an update, "Your clips" opens with a wallpaper in the third row half out of sight, and the first "down"
-      does nothing. `00405fb` was meant to fix this, but it happened again on the owner's TV with `2bb2845` (2026-12-30), with
-      the wallpaper as clip 12 of 12. After coming back from "Add from phone" it was in sight. Find out why before the
-      release: `CHANGELOG.md` already says that it is fixed
+- [x] Bug: "Your clips" could open with the wallpaper in the last row half out of sight, and the first "down" did nothing.
+      Android gives the focus to a row above first, and the list scrolled there. Fixed in `c42bb79`, and seen right on the
+      owner's TV with 14 clips (2026-12-30)
 - [ ] **Stream from the phone over Wi-Fi**, up to 4K, with a small optional phone app. Off until the user sets it up
   - [ ] Phone app: choose loops, share them in the background, show when sharing is on, stop with one press
   - [ ] Set up once: pair the phone and choose the loops to share. "Forget this phone" undoes it
