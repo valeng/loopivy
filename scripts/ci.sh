@@ -22,7 +22,7 @@ scripts/quality_gates.sh
 rm -rf app/build/outputs/apk source-youtube/build/outputs/apk
 
 echo "== unit and screen tests, Android lint, debug APKs"
-./gradlew --quiet :core:test :shares:test :media:testDebugUnitTest :companion:testDebugUnitTest :provider:testDebugUnitTest \
+./gradlew --quiet :core:test :phonelink:test :shares:test :media:testDebugUnitTest :companion:testDebugUnitTest :provider:testDebugUnitTest \
   :app:testDebugUnitTest :media:lintDebug :companion:lintDebug :provider:lintDebug :app:lintDebug :source-youtube:lintDebug \
   :app:assembleDebug :source-youtube:assembleDebug
 

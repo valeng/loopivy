@@ -33,6 +33,7 @@ android {
 
 dependencies {
     implementation(project(":core"))
+    implementation(project(":phonelink"))
     implementation(libs.zxing.core)
 
     testImplementation(libs.junit)

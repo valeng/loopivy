@@ -36,12 +36,12 @@ fi
 if files '*baseline*.xml' | grep .; then fail "baselines hide problems instead of fixing them"; fi
 if files '*.jks' '*.keystore' '*.p12' 'keystore.properties' | grep -vx 'app/debug.keystore'; then fail "signing material in the repo"; fi
 
-echo "== core and shares use nothing that Android 6 lacks"
+echo "== core, phonelink and shares use nothing that Android 6 lacks"
 # Android lint does not check plain Kotlin modules, so these would only crash on the device. Whole packages only:
 # for a single newer method on an old class, check its API level by hand.
 if found 'java\.(nio\.file|time|util\.(function|stream|Optional|Base64|concurrent\.(CompletableFuture|Flow)))\b|kotlin\.io\.path' \
-  'core/src/main/*.kt' 'shares/src/main/*.kt'; then
-  fail "core or shares uses an API newer than Android 6"
+  'core/src/main/*.kt' 'phonelink/src/main/*.kt' 'shares/src/main/*.kt'; then
+  fail "core, phonelink or shares uses an API newer than Android 6"
 fi
 
 echo "== every dependency version is pinned"
