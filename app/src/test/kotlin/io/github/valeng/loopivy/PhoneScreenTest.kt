@@ -17,6 +17,8 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.LibraryStore
+import io.github.valeng.loopivy.core.Place
+import io.github.valeng.loopivy.shares.TemporaryCopies
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -48,7 +50,6 @@ class PhoneScreenTest {
     private var free = Long.MAX_VALUE
     private var hdr: String? = null
     private val store = LibraryStore.open(File(app.filesDir, "library"), freeBytes = { free })
-    private val clips = Clips(app, store, verify = {}, withoutDolby = { hdr }, onChange = {})
     private val video = byteArrayOf(0, 0, 0, 24) + "ftypmp42".toByteArray() + ByteArray(200_000)
     private lateinit var scenario: ActivityScenario<MainActivity>
     private var address: InetAddress? = InetAddress.getLoopbackAddress()
@@ -58,6 +59,13 @@ class PhoneScreenTest {
     val disk = TemporaryFolder()
 
     private val network = FakeNetwork(disk)
+    private val far by lazy {
+        val copies = TemporaryCopies(File(app.cacheDir, "copies"))
+        FarVideos(network.computers, copies, {}, { _, _ -> error("Nobody plays it here") })
+    }
+    private val clips by lazy {
+        Clips(app, store, verify = {}, withoutDolby = { hdr }, elsewhere = Elsewhere(app, far), onChange = {})
+    }
 
     @Before
     fun setUp() {
@@ -132,6 +140,18 @@ class PhoneScreenTest {
         order(connect(), "$NAS/Films/Alps.mp4")
         compose.waitForText(R.string.phone_added, "Alps")
         assertEquals("Alps", clips.library.chosenClip?.name)
+    }
+
+    @Test
+    fun `the phone lets a video play from a computer, without a copy`() {
+        network.video("Films/Alps.mp4")
+        network.computers.remember(NAS, signIn = null)
+        open()
+
+        order(connect(), "$NAS/Films/Alps.mp4", "play")
+        compose.waitForText(R.string.computer_linked, "Alps")
+        assertEquals(Place.OnComputer(NAS, "Films/Alps.mp4"), clips.library.chosenClip?.place)
+        assertEquals(0L, clips.storage.clipsBytes)
     }
 
     @Test
@@ -329,8 +349,8 @@ class PhoneScreenTest {
         return compose.connectPhone()
     }
 
-    private fun order(session: String, place: String) {
-        val phone = URL(pageUrl + "copy").openConnection() as HttpURLConnection
+    private fun order(session: String, place: String, way: String = "copy") {
+        val phone = URL(pageUrl + way).openConnection() as HttpURLConnection
         phone.setRequestProperty("X-Loopivy-Session", session)
         phone.doOutput = true
         phone.outputStream.use { it.write(place.toByteArray()) }

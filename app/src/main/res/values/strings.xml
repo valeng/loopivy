@@ -303,12 +303,12 @@
     <string name="computer_empty">Loopivy finds no videos here. It takes MP4, MOV, MKV, WebM and TS.</string>
     <string name="computer_video_hint">Press OK to add the video: as a copy on this TV, or played from the computer.</string>
     <string name="computer_plays">In your clips, plays from the computer</string>
-    <string name="computer_copy_or_play">A copy always plays. Without one, the video plays only while the computer is on and awake. Until it is back, a clip on the TV plays.</string>
+    <string name="computer_copy_or_play">A copy always plays. Without one, the TV gets the video from the computer again when it needs it. If the computer is off or asleep then, a clip on the TV plays.</string>
     <string name="computer_play">Play from the computer</string>
     <string name="computer_linked">“%1$s” is in your clips and plays from the computer. Keep the computer on and awake.</string>
     <string name="computer_too_large">This TV has too little free storage to play a video of this size from a computer. Make room on the TV, or choose a smaller video.</string>
     <string name="computer_only_copy">This TV cannot play it as it is, and Loopivy changes nothing on your computer. Choose it again and copy it to this TV. Then Loopivy says what is wrong, and can often fix the copy.</string>
-    <string name="computer_cut_off">The copy stopped before it was finished. Check that the computer is still on and awake, then try again.</string>
+    <string name="computer_cut_off">Loopivy could not read the whole video. Check that the computer is still on and awake, then try again.</string>
     <string name="computer_why">Loopivy needs your permission to open shared folders on your home network.</string>
     <string name="computer_refused">Without the permission Loopivy cannot open shared folders. On your home network it talks only to your phone and, for “Add from network”, to the computers that share folders.</string>
     <string name="computer_blocked">Without the permission Loopivy cannot open shared folders. On the TV, open Settings → Apps → Loopivy → Permissions and allow it, then come back.</string>

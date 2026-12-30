@@ -139,6 +139,7 @@ internal class ClipReceiver(
         "POST /version" -> withText(request, youTubeDesk::get)
         "POST /trim" -> withText(request, ::trim)
         "POST /copy" -> withText(request, computerDesk::copy)
+        "POST /play" -> withText(request, computerDesk::play)
         else -> NOT_FOUND
     }
 

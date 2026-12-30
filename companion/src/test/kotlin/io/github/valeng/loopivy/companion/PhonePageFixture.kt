@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import io.github.valeng.loopivy.core.ClipDraft
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.DriveFolder
+import io.github.valeng.loopivy.core.DriveVideo
 import io.github.valeng.loopivy.core.Playlist
 import io.github.valeng.loopivy.core.Schedule
 import io.github.valeng.loopivy.core.Storage
@@ -270,6 +271,16 @@ internal abstract class PhonePageFixture {
         override fun open(computer: String, video: File): InputStream {
             beforeOpen()
             return videos.getValue(video).inputStream()
+        }
+
+        /** The computers and the paths there. */
+        val played = CopyOnWriteArrayList<String>()
+
+        @Volatile var refuse: IOException? = null
+
+        override fun play(computer: String, video: DriveVideo) {
+            refuse?.let { throw it }
+            played += "$computer/${video.file}"
         }
 
         override fun stop(computer: String) = onStop()

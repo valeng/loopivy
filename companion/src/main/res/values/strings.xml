@@ -129,7 +129,7 @@
     <string name="page_trim_exact_no">Not for this clip: your TV could not play it after making it again. It is too large or too fast for that.</string>
     <!-- The shared folders of a computer. The TV calls it the same. -->
     <string name="page_network">Add from network</string>
-    <string name="page_network_hint">Videos in the shared folders of a computer or a network drive. The TV copies them by itself.</string>
+    <string name="page_network_hint">Videos in the shared folders of a computer or a network drive. The TV copies them, or plays them from there.</string>
     <string name="page_network_choose">Choose a computer</string>
     <string name="page_network_looking">Your TV is looking for computers on your home network…</string>
     <string name="page_network_looking_more">Your TV is looking for others…</string>
@@ -149,10 +149,15 @@
     <!-- The page fills in the address of the computer. -->
     <string name="page_network_opening" formatted="false">Opening %s…</string>
     <string name="page_network_empty">Loopivy finds no videos here. It takes MP4, MOV, MKV, WebM and TS.</string>
+    <!-- After a press on a video. The TV asks the same, in `computer_copy_or_play`. -->
+    <string name="page_network_how">A copy always plays. Without one, your TV gets the video from the computer again when it needs it. If the computer is off or asleep then, a clip on the TV plays.</string>
+    <string name="page_network_copy">Copy to your TV</string>
+    <string name="page_network_play">Play from the computer</string>
+    <string name="page_network_plays">In your clips, plays from the computer</string>
     <string name="page_again">Try again</string>
     <!-- For “Add from network” on the TV and here. The TV names the title, in `computer_no_answer_hint`. -->
     <string name="page_folders_title">Help with shared folders</string>
-    <string name="page_folders_text">“Add from network” copies videos from a shared folder of a computer to the TV. If the computer does not answer, something on it usually keeps the TV out. On a Windows PC, check these:</string>
+    <string name="page_folders_text">“Add from network” gets videos from a shared folder of a computer, or plays them from there. If the computer does not answer, something on it usually keeps the TV out. On a Windows PC, check these:</string>
     <string name="page_folders_share">Share the folder: right-click it → Properties → Sharing → Share, and choose your own user.</string>
     <string name="page_folders_private">In Settings → Network &amp; internet, open the properties of your Wi-Fi or Ethernet and choose “Private network”. If the TV does not find the PC by itself, type the “IPv4 address” from there.</string>
     <string name="page_folders_sharing">In Settings → Network &amp; internet → Advanced network settings → Advanced sharing settings, turn on “Network discovery” and “File and printer sharing” for private networks. With the first one, the TV finds the PC by itself. Leave the password protection on.</string>

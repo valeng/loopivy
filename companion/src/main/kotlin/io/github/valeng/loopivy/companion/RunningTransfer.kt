@@ -6,7 +6,7 @@ import java.io.Closeable
 import java.io.IOException
 import java.util.concurrent.atomic.AtomicBoolean
 
-private const val ALL = 100
+internal const val ALL = 100
 private const val ACCEPTED = 202
 internal const val CONFLICT = 409
 

@@ -4,6 +4,7 @@ import io.github.valeng.loopivy.companion.ComputerException
 import io.github.valeng.loopivy.companion.ComputerFolder
 import io.github.valeng.loopivy.companion.ComputerProblem
 import io.github.valeng.loopivy.companion.HomeComputers
+import io.github.valeng.loopivy.core.DriveVideo
 import io.github.valeng.loopivy.shares.ShareException
 import io.github.valeng.loopivy.shares.ShareProblem
 import io.github.valeng.loopivy.shares.SignIn
@@ -12,8 +13,13 @@ import java.io.File
 import java.io.InputStream
 import java.util.concurrent.ConcurrentHashMap
 
-/** The computers at home, for the phone page. Each stays open between two looks. [close] it with the page. */
-class PhoneComputers(private val computers: Computers) : HomeComputers, Closeable {
+/**
+ * The computers at home, for the phone page. Each stays open between two looks. [close] it with the page. [link] adds a
+ * video that stays on the computer at an address.
+ */
+class PhoneComputers(private val computers: Computers, private val link: (DriveVideo, address: String) -> Unit) :
+    HomeComputers,
+    Closeable {
     private val opened = ConcurrentHashMap<String, OpenedComputer>()
 
     override val listed: Map<String, String> get() = computers.listed
@@ -45,6 +51,8 @@ class PhoneComputers(private val computers: Computers) : HomeComputers, Closeabl
     }
 
     override fun open(computer: String, video: File): InputStream = at(computer).open.source.open(video)
+
+    override fun play(computer: String, video: DriveVideo) = link(video, computer)
 
     override fun stop(computer: String) {
         opened[computer]?.open?.stop()

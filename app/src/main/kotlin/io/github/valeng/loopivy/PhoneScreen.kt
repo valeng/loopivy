@@ -74,7 +74,7 @@ private fun PageOnPhone(
         // The phone asks from its own thread.
         val offer = { ContextCompat.getMainExecutor(context).execute(updates::offerPart) }
         val youTube = TvYouTube(context, offer)
-        val shared = PhoneComputers(computers)
+        val shared = PhoneComputers(computers) { video, address -> clips.link(video, address) }
         session = openPhoneSession(context, findAddress(), clips, youTube, shared)
         if (session != null) youTube.prepare()
         onStopOrDispose {

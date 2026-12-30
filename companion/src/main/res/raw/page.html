@@ -43,6 +43,7 @@
   data-network-which="{{network_which}}"
   data-network-opening="{{network_opening}}"
   data-network-empty="{{network_empty}}"
+  data-network-plays="{{network_plays}}"
   data-trim="{{trim}}"
   data-trim-named="{{trim_named}}"
   data-trim-length="{{trim_length}}"
@@ -124,6 +125,11 @@
         <p class="hint">{{network_sign_in_hint}}</p>
       </form>
       <p id="sign-in-scan" class="hint" hidden>{{network_scan}}</p>
+      <div id="how" hidden>
+        <p>{{network_how}}</p>
+        <button id="how-copy" class="main" type="button">{{network_copy}}</button>
+        <button id="how-play" type="button">{{network_play}}</button>
+      </div>
       <ul id="entries"></ul>
       <button class="close" type="button">{{close}}</button>
     </div>

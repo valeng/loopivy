@@ -124,6 +124,31 @@ internal class ComputerTransferTest : PhonePageFixture() {
     }
 
     @Test
+    fun `a video can play from the computer, and the TV does not fetch it`() {
+        val session = connect()
+
+        assertEquals(ACCEPTED, play("$NAS/$alps", session).status)
+        waitFor { page.state.transfer == Transfer.Linked("Alps", ClipSpot.COMPUTER) }
+        assertEquals(listOf("$NAS/$alps"), computers.played)
+        assertNull(library.received)
+        assertTrue("the user sees that the TV looks at it", states.any { it.transfer is Transfer.Checking })
+        assertEquals("added", transferSeenBy(session).getString("status"))
+        assertEquals(FORBIDDEN, play("$NAS/$alps", session = "guess").status)
+    }
+
+    @Test
+    fun `a video that cannot play from the computer is explained`() {
+        computers.refuse = IOException("Only a copy plays")
+        val session = connect()
+
+        for ((place, reason) in listOf("$NAS/$alps" to "IOException", "$NAS/$trips/Gone.mp4" to "GONE")) {
+            play(place, session)
+            waitFor { (page.state.transfer as? Transfer.Failed)?.reason == reason }
+        }
+        assertEquals(emptyList<String>(), computers.played)
+    }
+
+    @Test
     fun `what is no address is left alone`() {
         val session = connect()
 
@@ -183,4 +208,6 @@ internal class ComputerTransferTest : PhonePageFixture() {
         request("GET", "address", session, mapOf("X-Loopivy-Address" to Uri.encode(typed)))
 
     private fun copy(place: String, session: String) = request("POST", "copy", session, body = place.toByteArray())
+
+    private fun play(place: String, session: String) = request("POST", "play", session, body = place.toByteArray())
 }

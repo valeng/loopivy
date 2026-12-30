@@ -4,6 +4,7 @@ import android.text.TextUtils
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.core.NotEnoughSpaceException
 import io.github.valeng.loopivy.core.Storage
+import java.io.File
 import java.io.IOException
 import java.net.ConnectException
 import java.net.HttpURLConnection
@@ -11,6 +12,7 @@ import java.net.InetAddress
 import java.net.Socket
 import java.net.SocketTimeoutException
 import java.net.URL
+import java.util.concurrent.TimeUnit
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertArrayEquals
@@ -44,6 +46,21 @@ internal class PhonePageTest : PhonePageFixture() {
             assertTrue(answer.text, answer.text.contains("src=\"$script\""))
             assertEquals("text/javascript; charset=utf-8", request("GET", script).header("Content-Type"))
         }
+    }
+
+    /** They share their names, so a second `let` with the same one stops a whole script. */
+    @Test
+    fun `the scripts of the page fit together`() {
+        val names = Regex("""src="(\w+\.js)"""").findAll(request("GET", "").text).map { it.groupValues[1] }.toList()
+        assertTrue("$names", "network.js" in names)
+        val all = File.createTempFile("page", ".js")
+        all.writeText(names.joinToString("\n") { request("GET", it).text })
+
+        val node = ProcessBuilder("node", "--check", all.path).redirectErrorStream(true).start()
+        val problem = node.inputStream.use { String(it.readBytes()) }
+        assertTrue("Node ended", node.waitFor(30, TimeUnit.SECONDS))
+        assertEquals("", problem)
+        all.delete()
     }
 
     @Test

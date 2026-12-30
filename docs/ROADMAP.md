@@ -370,7 +370,9 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
   - [ ] Phone videos. Many are slightly too fast for the decoder, such as 60.02 frames per second, and Loopivy corrects that
         in a clip on the TV. From a computer such a video is refused, seen with one of the owner's on 2026-12-30. It could be
         corrected on its way to Projectivy, because only a few numbers in the file change
-  - [ ] Choose it on the phone page too. "Add from network" there only copies
+  - [x] Choose it on the phone page too (owner, 2026-12-30). In the code since the same day, and tried in Chrome with a
+        stand-in for the TV
+  - [x] The owner tried it on his TV, also with the laptop asleep, and it works (2026-12-30, chosen on the TV)
   - [ ] TV check: a 4K loop for an hour, then the computer goes to sleep and comes back
 - [ ] **Stream from the phone over Wi-Fi**, up to 4K, with a small optional phone app. Off until the user sets it up
   - [ ] Phone app: choose loops, share them in the background, show when sharing is on, stop with one press

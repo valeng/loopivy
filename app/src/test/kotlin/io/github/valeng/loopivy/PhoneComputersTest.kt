@@ -21,7 +21,7 @@ class PhoneComputersTest {
     val disk = TemporaryFolder()
 
     private val network = FakeNetwork(disk)
-    private val phone = PhoneComputers(network.computers)
+    private val phone = PhoneComputers(network.computers) { _, _ -> error("Nobody plays it here") }
 
     @Before
     fun setUp() {
@@ -107,7 +107,7 @@ class PhoneComputersTest {
         assertEquals(listOf("$NAS anna secret", "$NAS anna typo"), network.visits)
         assertEquals("anna secret", remembered())
 
-        PhoneComputers(network.computers).run {
+        PhoneComputers(network.computers) { _, _ -> error("Nobody plays it here") }.run {
             signIn(NAS, "anna", "typo")
             assertThrows(ComputerException::class.java) { look(NAS, File("")) }
             assertEquals("also right after the page opened", File("Family"), look(NAS, File("Family")).folder)

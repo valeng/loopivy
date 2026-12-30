@@ -16,8 +16,9 @@ internal const val UNREADABLE = 422
 private const val SIGN_IN = 401
 
 /**
- * Lets the phone choose a video on a computer at home, and copies it. The phone names a place as the computer
- * and then the way there, such as `nas.local/Films/Alps.mp4`. [receive] adds a video to the library.
+ * Lets the phone choose a video on a computer at home, and copies it or lets it play from there. The phone names a
+ * place as the computer and then the way there, such as `nas.local/Films/Alps.mp4`. [receive] adds a copy to the
+ * library.
  */
 internal class ComputerDesk(
     private val computers: HomeComputers,
@@ -54,18 +55,26 @@ internal class ComputerDesk(
     }
 
     /** Answers at once with an HTTP status. */
-    fun copy(place: String): Int = running.start {
+    fun copy(place: String): Int = take(place) { computer, video ->
+        val change = computers.open(computer, video.file).use {
+            receive(ClipSource(video.name, video.sizeBytes, checkedVideo(it, ::NotAVideoException)))
+        }
+        Transfer.Added(video.name, change)
+    }
+
+    /** The same, without a copy. */
+    fun play(place: String): Int = take(place) { computer, video ->
+        // Nothing has to arrive, so what is left is the check.
+        running.show(Transfer.Receiving(video.name, ALL))
+        computers.play(computer, video)
+        Transfer.Linked(video.name, ClipSpot.COMPUTER)
+    }
+
+    private fun take(place: String, add: (computer: String, DriveVideo) -> Transfer): Int = running.start {
         val computer = computerIn(place)
         val file = fileIn(place)
         running.begin(Transfer.Receiving(clipNameOf(file.name), 0)) { computers.stop(computer) }
-        thread(name = "computer-copy", isDaemon = true) {
-            running.finish {
-                val video = find(computer, file)
-                computers.open(computer, file).use {
-                    receive(ClipSource(video.name, video.sizeBytes, checkedVideo(it, ::NotAVideoException)))
-                }
-            }
-        }
+        thread(name = "computer-video", isDaemon = true) { running.end { add(computer, find(computer, file)) } }
     }
 
     /** The phone only gets what it can see too, and the size comes from the computer. */

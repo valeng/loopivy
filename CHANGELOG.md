@@ -11,8 +11,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   schedules. When the drive is away, a clip on the TV plays, and nothing leaves your clips. Loopivy only reads the drive.
   When you delete such a clip, its video stays there.
 - Videos in a shared folder can play straight from the computer or network drive, without a copy in your clips. After you
-  choose a video under “Add from network”, Loopivy asks whether to copy it or to play it from the computer. While the
-  computer is off or asleep, a clip on the TV plays, and nothing leaves your clips. Loopivy only reads there.
+  choose a video under “Add from network”, on the TV or on your phone, Loopivy asks whether to copy it or to play it from
+  the computer. While the computer is off or asleep, a clip on the TV plays, and nothing leaves your clips. Loopivy only
+  reads there.
 - A video that plays from a computer is fetched only once. While it plays, Loopivy makes a temporary copy, and then the
   loop goes on without the network. All of them together take at most a quarter of the free storage, and never more than
   2 GB. They leave by themselves when a clip needs the room. On Android 6 and 7, the video plays once its copy is there.

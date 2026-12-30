@@ -165,6 +165,7 @@ progress::-webkit-progress-value { background: none; }
 #new-computer { margin-top: 1rem; }
 #network .tick { margin: -0.375rem 0 1rem; }
 /* The folders and videos of a computer. The whole row is the button. */
+#how button { margin-top: 0.75rem; }
 #entries { display: grid; gap: 0.625rem; margin: 1rem 0; }
 #entries:empty, #place-status:empty { display: none; }
 #entries button { display: grid; grid-template-columns: 1.75rem 1fr auto; align-items: center; column-gap: 0.875rem; text-align: start; }

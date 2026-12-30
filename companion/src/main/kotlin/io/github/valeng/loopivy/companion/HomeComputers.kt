@@ -1,6 +1,7 @@
 package io.github.valeng.loopivy.companion
 
 import io.github.valeng.loopivy.core.DriveFolder
+import io.github.valeng.loopivy.core.DriveVideo
 import java.io.File
 import java.io.InputStream
 
@@ -22,6 +23,13 @@ interface HomeComputers {
 
     /** @throws java.io.IOException also while reading, when the computer breaks off. */
     fun open(computer: String, video: File): InputStream
+
+    /**
+     * Adds a clip whose [video] stays on the [computer]. Slow.
+     *
+     * @throws java.io.IOException when this TV cannot play it as it is, or the computer went away.
+     */
+    fun play(computer: String, video: DriveVideo)
 
     /** For the next look. When the computer does not accept it, the one from before counts again. */
     fun signIn(computer: String, user: String, password: String)

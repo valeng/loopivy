@@ -4,6 +4,7 @@
 const SLOW_MILLIS = 500;
 
 let place = ''; // The open folder, such as 'nas.local/Films'. Empty for the list of computers.
+let askedFor = ''; // The way to the video that the page asks about: whether to copy it, or to play it from there.
 let looks = 0; // Only the last one counts: a computer can be slow, and the user goes on.
 
 /** Shows what the TV finds at [wanted]. [from] is the folder that the user comes back from. */
@@ -88,15 +89,17 @@ function folderOf({ path, folders, videos }) {
 
 /** The name and the size together tell well enough whether it is on the TV already. */
 function videoOf({ name, bytes }, path) {
-  const entry = entryOf('video', name, path, () => copyVideo(name, path));
+  const entry = entryOf('video', name, path, () => askHow(name, path));
   const size = document.createElement('div');
   size.className = 'size';
   size.textContent = sizeOf(bytes);
   entry.firstChild.append(size);
-  if (JSON.parse(shownOnTv).some((clip) => clip.spot === 'tv' && clip.name === name && clip.bytes === bytes)) {
+  const same = JSON.parse(shownOnTv).filter((clip) => clip.name === name && clip.bytes === bytes);
+  const isCopied = same.some(({ spot }) => spot === 'tv');
+  if (isCopied || same.some(({ spot }) => spot.startsWith('computer'))) {
     const status = document.createElement('div');
     status.className = 'status';
-    status.textContent = texts.added;
+    status.textContent = isCopied ? texts.added : texts.networkPlays;
     entry.className = 'added';
     entry.firstChild.append(status);
   }
@@ -126,7 +129,7 @@ function showPlace(path, status, entries = []) {
   at('place').textContent = path.replaceAll('/', ' › ') || texts.networkChoose;
   at('place-up').hidden = !path;
   at('place-status').textContent = status;
-  ['place-again', 'new-computer', 'sign-in', 'sign-in-scan'].forEach((id) => { at(id).hidden = true; });
+  ['place-again', 'new-computer', 'sign-in', 'sign-in-scan', 'how'].forEach((id) => { at(id).hidden = true; });
   at('entries').replaceChildren(...entries);
 }
 
@@ -170,9 +173,22 @@ async function signIn(address, user, password) {
 const ask = (path, { headers, ...options } = {}) =>
   fetch(path, { ...options, headers: { 'X-Loopivy-Session': session, ...headers } });
 
-async function copyVideo(name, path) {
+/** [place] stays the folder, for the way back and for the next time. */
+function askHow(name, path) {
+  looks += 1; // Nothing that is still on its way takes the question away.
+  showPlace(place, '');
+  askedFor = path;
+  at('place').textContent = name;
+  at('how').hidden = false;
+  at('how-copy').focus({ preventScroll: true });
+  at('network').scrollIntoView({ block: 'nearest' });
+}
+
+/** [way] is 'copy' or 'play'. */
+async function addVideo(way) {
+  const name = at('place').textContent;
   showCard('');
-  await sendAll([[name, (row) => askFor('copy', path, row, texts.getting)]], texts.linkStay);
+  await sendAll([[name, (row) => askFor(way, askedFor, row, texts.getting)]], texts.linkStay);
 }
 
 /** Where it was last time, because the next video is often in the same folder. */
@@ -180,7 +196,12 @@ at('network-open').addEventListener('click', () => {
   showCard('network');
   openPlace(place);
 });
-at('place-up').addEventListener('click', () => openPlace(place.split('/').slice(0, -1).join('/'), place));
+at('place-up').addEventListener('click', () => {
+  if (at('how').hidden) openPlace(place.split('/').slice(0, -1).join('/'), place);
+  else openPlace(place, askedFor);
+});
+at('how-copy').addEventListener('click', () => addVideo('copy'));
+at('how-play').addEventListener('click', () => addVideo('play'));
 at('place-again').addEventListener('click', () => openPlace(place));
 at('new-computer').addEventListener('submit', (event) => {
   event.preventDefault();
