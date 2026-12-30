@@ -481,6 +481,27 @@ Add new ones here first; they move up when they get a version.
 - Pause heavy clips on weak devices
 - Loopivy's own dimming or colour filter for text that is hard to read over a clip
 - More languages
+- **Loopivy as a launcher of its own**, after 1.0 (owner, 2026-12-30). A home screen with the TV's apps and Loopivy's
+  wallpapers behind them, for people without Projectivy or Monet. It would be 2.0, in the same app and off until the user
+  turns it on, and Loopivy stays a wallpaper source for both launchers. The rules in `CLAUDE.md` do not change until the
+  trial has passed and the owner has decided:
+  - [ ] Trial on the owner's TV first: a debug build with a bare home screen that plays one clip. Does the Home button
+        open it every time, also after sleep and after a restart? Does the clip stop when an app opens, and how much memory
+        does it take? If Home is not reliable, the idea ends here. An accessibility service for the Home button needs the
+        owner's yes before the trial
+  - [ ] The player, because today only the launcher plays the wallpaper, and the home screen: rows of apps, favourites,
+        order, hidden apps, clock and settings
+  - [ ] Loopivy's own signs for idle, "something plays" and the app that the remote is on, which now come from Projectivy
+  - [ ] A safe mode, because a crash would leave the TV without a home screen
+  - [ ] Maybe later: rows such as "continue watching", which probably need `READ_TV_LISTINGS`, and the TV's inputs
+
+  Others report this about the Home button, and nothing of it is measured here. On
+  [a TCL with Google TV](https://hwbusters.com/software/ai-tv-debloating-tcl-98c7k-benchmarks/5/) it opened Google's screen
+  even when another launcher was set as the home app. Projectivy uses an accessibility service instead, which
+  [stopped working for some](https://www.androidauthority.com/google-tv-update-blocks-projectivy-override-3649445) after an
+  update in March 2026. Android 13 and newer can hold that service back for an app from outside a store, as Loopivy is.
+  Amazon [blocks other launchers](https://www.aftvnews.com/amazon-blocks-custom-home-launchers-with-latest-fire-tv-software-update/)
+  on Fire TV since 2022, so Loopivy would stay a wallpaper source there
 
 ## Decided
 
