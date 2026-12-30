@@ -28,7 +28,7 @@ dependencyResolutionManagement {
 
 rootProject.name = "loopivy"
 
-include(":core", ":media", ":phonelink", ":companion", ":shares", ":provider", ":app")
+include(":core", ":media", ":phonelink", ":companion", ":shares", ":provider", ":app", ":phone")
 // Optional: Loopivy builds and works without it.
 include(":source-youtube")
 

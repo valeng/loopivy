@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Phones cut the icon into a shape of their own, so the three loops stay in the middle. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/background" />
+    <foreground>
+        <inset
+            android:drawable="@drawable/ic_launcher"
+            android:inset="19%" />
+    </foreground>
+    <monochrome>
+        <inset
+            android:drawable="@drawable/ic_notification"
+            android:inset="22%" />
+    </monochrome>
+</adaptive-icon>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Loopivy</string>
+
+    <!-- The notification, and the card about the TV -->
+    <string name="sharing_channel">Sharing</string>
+    <string name="sharing_on">Sharing is on</string>
+    <string name="sharing_text">Your TV can play the videos that you have chosen.</string>
+    <string name="sharing_stop">Stop sharing</string>
+    <string name="sharing_off">Sharing is off</string>
+    <string name="sharing_off_text">Your TV plays other clips until you share again.</string>
+    <string name="sharing_start">Start sharing</string>
+    <string name="tv_here">Your TV is connected.</string>
+    <string name="tv_away">Waiting for your TV. It finds this phone by itself while both are on your home network.</string>
+    <string name="tv_away_hint">Still waiting after some minutes with the TV on? Turn off a VPN on this phone. Some phones also put apps to sleep: allow Loopivy to run in the background, under “Battery” in its settings.</string>
+    <string name="open_settings">Open Loopivy’s settings</string>
+    <string name="network_refused">Your TV cannot reach this phone, because Loopivy may not use the home network. There it talks only to your TV.</string>
+    <string name="network_allow">Allow</string>
+
+    <!-- Before a TV is linked -->
+    <string name="link_title">Link your TV</string>
+    <string name="link_step_open">On the TV, open Loopivy and choose “Add from phone”.</string>
+    <string name="link_step_scan">Scan the code on the TV with this phone, and open the page.</string>
+    <string name="link_step_press">On the page, press “Play from this phone” and then “Link the app”.</string>
+
+    <!-- The page on the phone has opened the app -->
+    <string name="link_question">Link this phone with your TV?</string>
+    <string name="link_detail">Say yes only if you have just pressed “Link the app” on the page of your own TV. That TV can then play the videos that you choose here, and nothing else on this phone.</string>
+    <string name="link_replaces">The TV that is linked now loses its link.</string>
+    <string name="link_yes">Link</string>
+    <string name="link_no">Cancel</string>
+    <string name="link_broken">The link from the page is not complete. Press “Link the app” on the page again.</string>
+    <string name="ok">OK</string>
+
+    <!-- What is shared -->
+    <string name="choose_videos">Choose videos</string>
+    <string name="choose_folder">Choose a folder</string>
+    <string name="choose_hint">They appear by themselves on the TV, but stay on this phone. New videos in a folder follow by themselves too.</string>
+    <string name="shared_title">Shared with your TV</string>
+    <string name="shared_none">Nothing yet.</string>
+    <plurals name="folder_videos">
+        <item quantity="one">%1$d video</item>
+        <item quantity="other">%1$d videos</item>
+    </plurals>
+    <string name="folder_missing">This folder cannot be opened now. Is it still there?</string>
+    <string name="video_missing">This video cannot be opened now. Is it still there?</string>
+    <string name="video_on_tv">On your TV</string>
+    <string name="video_waiting">Waiting for your TV</string>
+    <string name="video_again">Share again</string>
+    <string name="video_again_named">Share %1$s again</string>
+    <string name="take_back">Take back</string>
+    <string name="take_back_named">Take back %1$s</string>
+    <string name="take_back_question">Take back “%1$s”?</string>
+    <string name="take_back_video">It leaves the clips, playlists and schedules on your TV. The video stays on this phone.</string>
+    <string name="take_back_folder">All its videos leave the clips, playlists and schedules on your TV. They stay on this phone.</string>
+    <string name="keep">Keep it</string>
+
+    <string name="forget">Forget this TV</string>
+    <string name="forget_question">Forget this TV?</string>
+    <string name="forget_detail">It cannot play videos from this phone any more, until you link it again. What you have chosen here stays chosen.</string>
+</resources>

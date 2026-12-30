@@ -1,0 +1,317 @@
+package io.github.valeng.loopivy.phone
+
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import android.os.Looper
+import android.os.SystemClock
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.core.net.toUri
+import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.valeng.loopivy.phonelink.Refusal
+import io.github.valeng.loopivy.phonelink.Report
+import io.github.valeng.loopivy.phonelink.SealKey
+import java.io.File
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.TemporaryFolder
+import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+
+@RunWith(AndroidJUnit4::class)
+@Config(qualifiers = "w411dp-h891dp-xxhdpi")
+class SharingScreenTest {
+    @get:Rule
+    val compose = createEmptyComposeRule()
+
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private val app = ApplicationProvider.getApplicationContext<PhoneApp>()
+    private val key = SealKey.random()
+    private lateinit var files: TestFiles
+    private var scenario: ActivityScenario<MainActivity>? = null
+
+    @Before
+    fun setUp() {
+        files = filesIn(folder.newFolder("phone"))
+        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_LOCAL_NETWORK)
+    }
+
+    @After
+    fun tearDown() {
+        scenario?.close()
+    }
+
+    private fun open(link: String? = null) {
+        val intent = Intent(app, MainActivity::class.java)
+        if (link != null) intent.setAction(Intent.ACTION_VIEW).setData(link.toUri())
+        scenario = ActivityScenario.launch(intent)
+    }
+
+    private fun put(path: String) = File(files.root, path).apply {
+        parentFile!!.mkdirs()
+        writeText(path)
+    }
+
+    private fun share(uri: Uri, name: String, isFolder: Boolean = false): String {
+        app.choices.add(uri.toString(), name, isFolder)
+        app.shelf.look()
+        return app.shelf.shown.last().videos!!.first().id
+    }
+
+    private fun text(id: Int, vararg values: Any) = app.getString(id, *values)
+
+    private fun see(text: String) {
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text))
+        compose.onNodeWithText(text).assertIsDisplayed()
+    }
+
+    private fun press(id: Int) = compose.onNodeWithText(text(id)).performClick()
+
+    private fun pressInQuestion(id: Int) =
+        compose.onNode(hasText(text(id)) and hasAnyAncestor(isDialog())).performClick()
+
+    /** Waits for what the app does away from the main thread. */
+    private fun until(condition: () -> Boolean) = compose.waitUntil(5_000) {
+        shadowOf(Looper.getMainLooper()).idle()
+        condition()
+    }
+
+    @Test
+    fun `before a TV is linked it shows the way, and shares nothing`() {
+        open()
+
+        see(text(R.string.link_title))
+        see(text(R.string.link_step_press))
+        see(text(R.string.shared_none))
+        assertNull(shadowOf(app).nextStartedService)
+    }
+
+    @Test
+    fun `the link from the page needs a yes`() {
+        open("loopivy://link/${key.letters}")
+        compose.onNodeWithText(text(R.string.link_question)).assertIsDisplayed()
+        assertNull(app.choices.memory.key)
+
+        press(R.string.link_yes)
+
+        see(text(R.string.sharing_on))
+        assertEquals(key.letters, app.choices.memory.key)
+        assertEquals(SharingService::class.java.name, shadowOf(app).nextStartedService.component!!.className)
+    }
+
+    @Test
+    fun `a no changes nothing, and a second TV replaces the first only after a warning`() {
+        app.choices.link(key)
+        open("loopivy://link/${SealKey.random().letters}")
+        compose.onNodeWithText(text(R.string.link_replaces), substring = true).assertIsDisplayed()
+
+        press(R.string.link_no)
+
+        compose.onNodeWithText(text(R.string.link_question)).assertDoesNotExist()
+        assertEquals(key.letters, app.choices.memory.key)
+    }
+
+    @Test
+    fun `the TV that is linked already needs no question`() {
+        app.choices.link(key)
+        app.choices.share(false)
+        open("loopivy://link/${key.letters}")
+
+        compose.onNodeWithText(text(R.string.link_question)).assertDoesNotExist()
+        see(text(R.string.sharing_on))
+    }
+
+    @Test
+    fun `a broken link says so`() {
+        open("loopivy://link/short")
+
+        compose.onNodeWithText(text(R.string.link_question)).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.link_broken)).assertIsDisplayed()
+        pressInQuestion(R.string.ok)
+        compose.onNodeWithText(text(R.string.link_broken)).assertDoesNotExist()
+    }
+
+    @Test
+    fun `sharing stops and starts with one press`() {
+        app.choices.link(key)
+        open()
+        shadowOf(app).nextStartedService
+
+        press(R.string.sharing_stop)
+        see(text(R.string.sharing_off))
+        assertFalse(app.choices.memory.isOn)
+        assertEquals(SharingService::class.java.name, shadowOf(app).nextStartedService.component!!.className)
+
+        press(R.string.sharing_start)
+        see(text(R.string.sharing_on))
+        assertTrue(app.choices.memory.isOn)
+    }
+
+    @Test
+    fun `it says whether the TV is there`() {
+        app.choices.link(key)
+        open()
+        see(text(R.string.tv_away))
+
+        app.askedAt = SystemClock.elapsedRealtime()
+
+        see(text(R.string.tv_here))
+        compose.onNodeWithText(text(R.string.tv_away_hint)).assertDoesNotExist()
+    }
+
+    @Test
+    fun `each video says what became of it on the TV`() {
+        listOf("Films/a.mp4", "Films/b.mp4", "Films/c.mp4").forEach(::put)
+        app.choices.link(key)
+        share(folderAt("Films"), "Films", isFolder = true)
+        val (a, b) = app.shelf.shown.single().videos!!.map(SharedVideo::id)
+        app.choices.heard(Report(taken = setOf(a), refused = mapOf(b to Refusal("Too large for this TV"))))
+        open()
+
+        see(app.resources.getQuantityString(R.plurals.folder_videos, 3, 3))
+        see(text(R.string.video_on_tv))
+        see("Too large for this TV")
+        see(text(R.string.video_waiting))
+    }
+
+    @Test
+    fun `a video that is gone from the TV can be shared again`() {
+        put("Beach.mp4")
+        app.choices.link(key)
+        val id = share(videoAt("Beach.mp4"), "Beach")
+        app.choices.heard(Report(refused = mapOf(id to Refusal("Deleted on the TV"))))
+        open()
+
+        val again = hasContentDescription(text(R.string.video_again_named, "Beach"))
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(again)
+        compose.onNode(again).performClick()
+
+        until { app.shelf.shown.single().videos!!.single().id != id }
+        see(text(R.string.video_waiting))
+        assertEquals(listOf(id), app.choices.memory.removed)
+    }
+
+    @Test
+    fun `taking back asks first`() {
+        put("Beach.mp4")
+        app.choices.link(key)
+        val id = share(videoAt("Beach.mp4"), "Beach")
+        app.choices.heard(Report(taken = setOf(id)))
+        open()
+        val takeBack = hasContentDescription(text(R.string.take_back_named, "Beach"))
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(takeBack)
+
+        compose.onNode(takeBack).performClick()
+        pressInQuestion(R.string.keep)
+        assertEquals(1, app.choices.memory.choices.size)
+
+        compose.onNode(takeBack).performClick()
+        pressInQuestion(R.string.take_back)
+
+        until { app.shelf.shown.isEmpty() }
+        see(text(R.string.shared_none))
+        assertEquals(listOf(id), app.choices.memory.removed)
+    }
+
+    @Test
+    fun `what cannot be opened is still in the list, and can be taken back`() {
+        app.choices.link(key)
+        app.choices.add(videoAt("gone.mp4").toString(), "Beach", isFolder = false)
+        app.choices.add(folderAt("gone").toString(), "Films", isFolder = true)
+        files.isLocked = true
+        open()
+
+        until { app.shelf.shown.size == 2 }
+        see(text(R.string.video_missing))
+        see(text(R.string.folder_missing))
+        compose.onNodeWithContentDescription(text(R.string.take_back_named, "Films")).assertExists()
+    }
+
+    @Test
+    fun `chosen videos keep the names that they have on the phone`() {
+        put("Beach.mp4")
+        put("Hill.mp4")
+        open()
+        press(R.string.choose_videos)
+
+        answer(Intent().apply { clipData = clipOf(videoAt("Beach.mp4"), videoAt("Hill.mp4")) })
+
+        until { app.shelf.shown.size == 2 }
+        assertEquals(listOf("Beach", "Hill"), app.choices.memory.choices.map(Choice::name))
+        assertEquals(2, app.contentResolver.persistedUriPermissions.size)
+    }
+
+    @Test
+    fun `a chosen folder keeps its whole name`() {
+        put("Trip 1.5/a.mp4")
+        open()
+        press(R.string.choose_folder)
+
+        answer(Intent().setData(folderAt("Trip 1.5")))
+
+        until { app.shelf.shown.size == 1 }
+        val choice = app.choices.memory.choices.single()
+        assertEquals("Trip 1.5" to true, choice.name to choice.isFolder)
+        assertEquals(1, app.contentResolver.persistedUriPermissions.size)
+    }
+
+    @Test
+    fun `the user can forget the TV`() {
+        put("Beach.mp4")
+        app.choices.link(key)
+        share(videoAt("Beach.mp4"), "Beach")
+        open()
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text(R.string.forget)))
+
+        press(R.string.forget)
+        compose.onNodeWithText(text(R.string.forget_question)).assertIsDisplayed()
+        pressInQuestion(R.string.forget)
+
+        see(text(R.string.link_title))
+        assertNull(app.choices.memory.key)
+        assertEquals(1, app.choices.memory.choices.size)
+    }
+
+    @Test
+    fun `without the home network it says why, and asks`() {
+        shadowOf(app).denyPermissions(Manifest.permission.ACCESS_LOCAL_NETWORK)
+        app.choices.link(key)
+        open()
+
+        see(text(R.string.network_refused))
+        press(R.string.network_allow)
+        scenario!!.onActivity {
+            val asked = shadowOf(it).lastRequestedPermission
+            assertEquals(listOf(Manifest.permission.ACCESS_LOCAL_NETWORK), asked.requestedPermissions.toList())
+        }
+    }
+
+    private fun answer(data: Intent) {
+        scenario!!.onActivity {
+            val asked = shadowOf(it).nextStartedActivityForResult
+            shadowOf(it).receiveResult(asked.intent, Activity.RESULT_OK, data)
+        }
+    }
+}
