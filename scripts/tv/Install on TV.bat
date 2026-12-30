@@ -45,13 +45,17 @@ set "PART="
 echo %APK%| findstr /i "debug" >nul && set "PART=youtube-part.apk"
 echo %APK%| findstr /i "rehearsal" >nul && set "PART=youtube-part-rehearsal.apk"
 if defined PART if not exist "%PART%" set "PART="
-if defined PART (
-  adb -s "%TV%" install-multiple -r "%APK%" "%PART%"
-) else (
-  adb -s "%TV%" install -r "%APK%"
-)
+if not defined PART goto :alone
+adb -s "%TV%" install-multiple -r "%APK%" "%PART%"
+if not errorlevel 1 goto :installed
+rem Android takes both or none, and refuses a part from another version.
+echo That did not work together with %PART%. Trying without it. YouTube links do not work then.
+
+:alone
+adb -s "%TV%" install -r "%APK%"
 if errorlevel 1 goto :failed
 
+:installed
 echo.
 echo Installed %APK%. Now open "What to try.txt".
 pause
