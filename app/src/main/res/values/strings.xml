@@ -301,6 +301,11 @@
     <string name="update_checking">Looking for a new version on GitHub…</string>
     <string name="update_up_to_date">You have the newest version, %1$s.</string>
     <string name="update_found">Loopivy %1$s is ready.</string>
+    <string name="update_news_point">•  %1$s</string>
+    <plurals name="update_news_more">
+        <item quantity="one">And %1$d more change.</item>
+        <item quantity="other">And %1$d more changes.</item>
+    </plurals>
     <string name="update_found_detail">This TV has %1$s. The download is %2$s. Your clips stay as they are. Loopivy closes while it is updated, so open it again afterwards.</string>
     <string name="update_install">Download and install</string>
     <string name="update_not_now">Not now</string>

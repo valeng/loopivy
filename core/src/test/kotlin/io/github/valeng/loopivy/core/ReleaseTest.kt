@@ -1,5 +1,6 @@
 package io.github.valeng.loopivy.core
 
+import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -35,6 +36,64 @@ class ReleaseTest {
     fun `an installed version has its own release`() {
         val address = "https://api.github.com/repos/valeng/loopivy/releases/tags/v0.4.0"
         assertEquals(address, releaseAddress(versionOf("0.4.0")!!))
+    }
+
+    @Test
+    fun `what is new is the first sentence of each point in the release notes`() {
+        val notes = """
+            |Loopivy 0.8.0
+            |- Not a point about what is new.
+            |
+            |## What is new
+            |
+            |### Added
+            |- Playlists: several clips take turns. Choose “Playlists” under
+            |  the clips.
+            |- “Your clips” shows two rows
+            |  of five, on 1.5 screens! “Storage” has them too.
+            |
+            |### Fixed
+            |- A point without an end
+            |
+            |  and a paragraph below it.
+            |- See [the **guide**](https://example.org/a_(b)) for `adb`. It is short.
+            |
+            |## Install
+            |- Not this. Never.
+        """.trimMargin()
+
+        val expected = listOf(
+            "Playlists: several clips take turns.",
+            "“Your clips” shows two rows of five, on 1.5 screens!",
+            "A point without an end",
+            "See the guide for adb.",
+        )
+        assertEquals(expected, newsOf(notes))
+        assertEquals(expected, newsOf(notes.replace("\n", "\r\n")))
+    }
+
+    @Test
+    fun `what is new ends with the notes, and other notes have none`() {
+        assertEquals(listOf("Only this."), newsOf("## What is new\n- Only this."))
+        assertEquals(listOf("Is it?"), newsOf("## What is new\n- Is it? Yes, it is."))
+        for (notes in listOf(
+            "", "- A point.", "## What is newer\n- A point.", "## What is new", "## What is new\nText.",
+        )) {
+            assertEquals(notes, emptyList<String>(), newsOf(notes))
+        }
+    }
+
+    @Test
+    fun `a release without notes can still be installed`() {
+        for (body in listOf("", ""","body":null""", ""","body":7""", ""","body":{}""")) {
+            val release = releaseIn("""{"tag_name":"v0.2.0","assets":[$APK]$body}""")
+            assertEquals(body, emptyList<String>(), release!!.news)
+        }
+    }
+
+    private fun newsOf(notes: String): List<String> {
+        val body = Json.encodeToString(notes)
+        return releaseIn("""{"tag_name":"v0.2.0","body":$body,"assets":[$APK]}""")!!.news
     }
 
     @Test

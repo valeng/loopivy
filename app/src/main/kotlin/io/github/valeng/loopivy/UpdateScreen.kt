@@ -9,12 +9,18 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.tv.material3.Text
 
 /** Text over the whole width of a TV is hard to follow. */
 private val TextWidth = 820.dp
+
+/** More would push the buttons off the screen when each takes two lines. */
+private const val MOST_POINTS = 3
 
 /** What the same steps say about an update, and about the part for YouTube links. Some name the version. */
 private enum class Words(
@@ -109,16 +115,37 @@ private fun OtherStep(state: UpdateState, updates: Updates, onLeave: () -> Unit)
 private fun Explanation(text: String) = BodyText(text, Modifier.width(TextWidth))
 
 @Composable
-private fun Found(install: Install, installedVersion: String) = Column {
+private fun Found(
+    install: Install,
+    installedVersion: String,
+) = Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
     val size = shortSize(install.sizeBytes)
     val detail = if (install.isPart) {
         Explanation(stringResource(R.string.part_found))
         stringResource(R.string.part_found_detail, size)
     } else {
         Explanation(stringResource(R.string.update_found, install.release.version.toString()))
+        News(install.release.news)
         stringResource(R.string.update_found_detail, installedVersion, size)
     }
     HintText(detail, Modifier.width(TextWidth))
+}
+
+/** What is new, in short. All of it is on GitHub. */
+@Composable
+private fun News(points: List<String>) {
+    for (point in points.take(MOST_POINTS)) {
+        Text(
+            text = stringResource(R.string.update_news_point, point),
+            modifier = Modifier.width(TextWidth),
+            style = Look.Hint,
+            color = Look.Text,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+    val others = points.size - MOST_POINTS
+    if (others > 0) HintText(pluralStringResource(R.plurals.update_news_more, others, others))
 }
 
 @Composable

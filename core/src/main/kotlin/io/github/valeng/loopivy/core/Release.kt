@@ -1,6 +1,8 @@
 package io.github.valeng.loopivy.core
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -47,8 +49,12 @@ public class ReleaseFile internal constructor(folder: String, private val name: 
     }
 }
 
-/** A release of Loopivy on GitHub, with the size of each of its files. */
-public class Release internal constructor(public val version: AppVersion, private val sizes: Map<String, Long>) {
+/** A release of Loopivy on GitHub, with the size of each of its files, and what is [news] in it, in short. */
+public class Release internal constructor(
+    public val version: AppVersion,
+    public val news: List<String>,
+    private val sizes: Map<String, Long>,
+) {
     public val app: ReleaseFile = checkNotNull(file(APK_NAME))
 
     /** The part for YouTube links for one kind of processor, by Android's name for it. Older releases have none. */
@@ -64,10 +70,14 @@ public fun releaseIn(answer: String): Release? = try {
     val sizes = root.getValue("assets").jsonArray.map { it.jsonObject }
         .associate { it.getValue("name").jsonPrimitive.content to it.getValue("size").jsonPrimitive.long }
     versionOf(tag.removePrefix("v")).takeIf { tag.startsWith("v") && sizes.getValue(APK_NAME) > 0 }
-        ?.let { Release(it, sizes) }
+        ?.let { Release(it, newsIn(root.textOf("body")), sizes) }
 } catch (_: IllegalArgumentException) {
     // Wrong JSON too: SerializationException is an IllegalArgumentException.
     null
 } catch (_: NoSuchElementException) {
     null
 }
+
+/** Empty when [name] is not there, or is not a text. */
+private fun JsonObject.textOf(name: String): String =
+    (get(name) as? JsonPrimitive)?.takeIf { it.isString }?.content.orEmpty()

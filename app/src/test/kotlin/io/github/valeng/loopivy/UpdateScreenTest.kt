@@ -5,9 +5,13 @@ import android.content.pm.PackageInstaller
 import androidx.activity.compose.setContent
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.isFocused
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import androidx.lifecycle.Lifecycle
@@ -73,6 +77,34 @@ class UpdateScreenTest {
         compose.text(R.string.update_install).assertIsFocused()
         compose.press(R.string.update_not_now)
         compose.text(R.string.library_title).assertIsDisplayed()
+    }
+
+    @Test
+    fun `it says in short what is new`() {
+        gitHub.publish("9.0.0", apk, notes = notesAbout("Playlists: clips take turns. Choose them.", "A fix."))
+        openUpdate()
+        compose.waitForText(R.string.update_found, "9.0.0")
+
+        compose.text(R.string.update_news_point, "Playlists: clips take turns.").assertIsDisplayed()
+        compose.text(R.string.update_news_point, "A fix.").assertIsDisplayed()
+        compose.onAllNodesWithText("more", substring = true).assertCountEquals(0)
+    }
+
+    @Test
+    fun `a long list of news leaves room for the buttons`() {
+        val long = "This point goes on and on ${"and on ".repeat(40)}until its end."
+        gitHub.publish("9.0.0", apk, notes = notesAbout(long, long, long, "The fourth.", "The fifth."))
+        openUpdate()
+        compose.waitForText(R.string.update_found, "9.0.0")
+
+        val points = compose.onAllNodesWithText(string(R.string.update_news_point, long)).assertCountEquals(3)
+        repeat(3) { points[it].assertIsDisplayed() }
+        val more = app.resources.getQuantityString(R.plurals.update_news_more, 2, 2)
+        compose.onNodeWithText(more).assertIsDisplayed()
+        compose.text(R.string.update_install).assertIsFocused().assertIsDisplayed()
+        val screen = compose.onNode(isRoot()).fetchSemanticsNode().boundsInRoot
+        val button = compose.text(R.string.update_install).fetchSemanticsNode().boundsInRoot
+        assertTrue("$button in $screen", button.bottom <= screen.bottom - 27 * 2)
     }
 
     @Test

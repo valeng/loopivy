@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- “Update” now says in short what is new in the version that it found.
+
 ## [0.7.1] - 2026-12-29
 
 ### Fixed
