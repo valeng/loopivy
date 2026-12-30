@@ -109,6 +109,18 @@ class PhoneServerTest {
     }
 
     @Test
+    fun `the TV hears at once when the user changes something`() = onLine {
+        val seen = shelf(Report()).version
+        thread {
+            soon { shelf.isFollowed }
+            shelf.version++
+        }
+        assertTrue(hasNews(seen))
+        assertTrue("it has missed one", hasNews(seen))
+        assertEquals(seen + 1, shelf(Report()).version)
+    }
+
+    @Test
     fun `every question of the TV keeps the phone awake`() {
         onLine { repeat(3) { shelf(Report()) } }
         assertEquals(3, questions)

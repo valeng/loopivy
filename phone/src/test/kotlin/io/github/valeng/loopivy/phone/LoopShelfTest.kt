@@ -6,8 +6,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.phonelink.Report
 import io.github.valeng.loopivy.phonelink.ShelfFile
 import java.io.File
+import kotlin.concurrent.thread
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -152,6 +154,23 @@ class LoopShelfTest {
         assertEquals(emptyList<String>(), videos.map { it.name })
         assertNull(shelf.open(ids.last()))
         assertEquals(emptyList<String>(), shelf.shelf(Report(taken = ids.toSet())).removed)
+    }
+
+    @Test
+    fun `the TV waits for what the user changes, and not for what it says itself`() {
+        put("Beach.mp4")
+        choices.add(videoAt("Beach.mp4").toString(), "Beach", isFolder = false)
+        val seen = shelf.shelf(Report()).version
+
+        choices.heard(Report(taken = setOf(videos.single().id)))
+        assertEquals("no news", seen, shelf.awaitNews(seen, 1))
+
+        thread {
+            Thread.sleep(50)
+            choices.remove(choices.memory.choices.single())
+        }
+        assertNotEquals(seen, shelf.awaitNews(seen, 10_000))
+        assertNotEquals(seen, shelf.shelf(Report()).version)
     }
 
     @Test

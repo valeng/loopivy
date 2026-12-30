@@ -10,6 +10,9 @@ import io.github.valeng.loopivy.companion.PhoneState
 import io.github.valeng.loopivy.core.Clip
 import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.Place
+import io.github.valeng.loopivy.core.Playlist
+import io.github.valeng.loopivy.core.edit
+import io.github.valeng.loopivy.core.play
 import io.github.valeng.loopivy.media.ClipCannotPlayException
 import io.github.valeng.loopivy.media.ClipProblem
 import io.github.valeng.loopivy.media.Target
@@ -23,6 +26,7 @@ import io.github.valeng.loopivy.shares.TemporaryCopies
 import java.io.File
 import java.io.IOException
 import java.net.InetSocketAddress
+import java.util.concurrent.CountDownLatch
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -252,14 +256,80 @@ class LoopPhoneTest {
     fun `the first round leaves a copy, and then the phone may leave`() {
         free = 10_000_000
         linked()
-        val waves = clips.library.clips.last()
+        val (fire, waves) = clips.library.clips
         clips.open(waves.id)
-        waitUntil { copies.sizeBytes == 1_200_000L }
+        waitUntil { clips.fileOf(waves) != null && clips.fileOf(fire) != null }
         given.single().onRelease()
         leave()
         clips.askNetwork()
-        assertEquals(setOf(clips.library.clips.first().id), clips.elsewhere.away)
+        assertEquals(emptySet<String>(), clips.elsewhere.away)
         assertNotNull(clips.open(waves.id))
+    }
+
+    /** Straight from the phone, a video in 4K froze up to 7 times a second (the owner's TV, 2026-12-31). */
+    @Test
+    fun `a clip on the TV plays until the copy of the new wallpaper is complete`() {
+        free = 10_000_000
+        add("Sea")
+        linked()
+        val slow = CountDownLatch(1)
+        shelf.beforePart = { slow.await() }
+        val waves = clips.library.clips.last()
+        clips.choose(waves)
+
+        repeat(3) { assertEquals("Sea", clips.next()?.name) }
+        assertEquals("the choice stays", waves, clips.library.chosenClip)
+        assertTrue(waves.id in clips.elsewhere.waiting)
+        waitUntil { clips.elsewhere.far?.fetched == waves.place }
+
+        slow.countDown()
+        waitUntil { clips.next()?.name == "Video waves" }
+        assertNotNull("from the copy", clips.fileOf(waves))
+        assertTrue("nothing came straight from the phone", given.isEmpty())
+    }
+
+    @Test
+    fun `all clips of a playlist get their copy`() {
+        free = 10_000_000
+        linked()
+        val ids = clips.library.clips.map(Clip::id)
+        clips.change {
+            edit(Playlist("evening", "Evening", emptyList())) { copy(clipIds = ids) }
+            play("evening")
+        }
+        clips.next()
+        waitUntil { ids.all { id -> clips.fileOf(id) != null } }
+        waitUntil { clips.elsewhere.waiting.isEmpty() }
+        assertEquals(setOf("Video f1/fire", "Video waves"), List(2) { clips.next()?.name }.toSet())
+    }
+
+    @Test
+    fun `what the user takes back leaves at once, also when nobody asks`() {
+        linked()
+        clips.next()
+        waitUntil { shelf.isFollowed }
+
+        shelf.removed += "waves"
+        shelf.videos.remove("waves")
+        shelf.version++
+
+        waitUntil { names() == listOf("Video f1/fire") }
+        waitUntil { shelf.isFollowed }
+        assertEquals(PhoneState.HERE, phone.state)
+    }
+
+    @Test
+    fun `when the user stops sharing, a clip on the TV plays at once`() {
+        add("Sea")
+        linked()
+        clips.choose(clips.library.clips.last())
+        assertEquals("Video waves", clips.next()?.name)
+        waitUntil { shelf.isFollowed }
+
+        leave()
+
+        waitUntil { phone.state == PhoneState.AWAY }
+        waitUntil { clips.next()?.name == "Sea" }
     }
 
     @Test

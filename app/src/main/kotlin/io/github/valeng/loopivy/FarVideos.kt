@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.valeng.loopivy.companion.ExplainedException
+import io.github.valeng.loopivy.core.Clip
 import io.github.valeng.loopivy.core.Place
 import io.github.valeng.loopivy.media.PictureSize
 import io.github.valeng.loopivy.media.pictureOf
@@ -36,7 +37,7 @@ private class NoRoomException : ExplainedException(R.string.computer_too_large, 
  */
 class FarVideos(
     val source: FarSource,
-    private val copies: TemporaryCopies,
+    internal val copies: TemporaryCopies,
     private val handOver: HandOver?,
     private val now: () -> Long = SystemClock::elapsedRealtime,
 ) {
@@ -47,6 +48,10 @@ class FarVideos(
     /** The videos that could be opened the last time. None until the first time. */
     @Volatile
     private var here: Set<Place.OnNetwork> = emptySet()
+
+    /** Those that find no room for a copy, so that they play as they come. */
+    @Volatile
+    private var uncopied: Set<Place.OnNetwork> = emptySet()
 
     /** Not on their device any more, or too large. Asking again and again would only keep its disk awake. */
     @Volatile
@@ -60,6 +65,24 @@ class FarVideos(
 
     /** Asks no computer, so it is quick. */
     fun isHere(video: Place.OnNetwork): Boolean = copies.has(video.name) || (handOver != null && video in here)
+
+    /**
+     * Whether its device gives it, and it should still have a copy on this TV before it plays. Straight from a phone,
+     * a video in 4K froze up to 7 times a second (the owner's TV, 2026-12-31). One that is too large plays as it comes.
+     */
+    fun waitsForCopy(clip: Clip): Boolean {
+        val video = clip.place as? Place.OnNetwork ?: return false
+        val isStreamed = video in uncopied || clip.sizeBytes > copies.limit
+        return handOver != null && video in here && !isStreamed && !copies.has(video.name)
+    }
+
+    /** Copies those of [clips] that wait for it, one after the other. The copies of the others stay. Very slow. */
+    fun fetchFor(clips: List<Clip>) {
+        val stay = clips.mapNotNull { it.place as? Place.OnNetwork }.names
+        for (video in clips.filter(::waitsForCopy).map { it.place as Place.OnNetwork }) {
+            fetch(video, stay) { uncopied += video }
+        }
+    }
 
     /** Whether one of [videos] is away, and it is time to [ask] again. */
     fun isDue(videos: List<Place.OnNetwork>): Boolean {
@@ -77,26 +100,29 @@ class FarVideos(
             gone = gone.filterNot(isAsked).toSet()
             val answering = videos.filter(isAsked).groupBy { it.host }.values.flatMap(::answering)
             here = here.filterNot(isAsked).toSet() + answering
-            if (handOver == null) here.filterNot(::isHere).forEach(::fetch)
+            if (handOver == null) here.filterNot(::isHere).forEach { fetch(it, videos.names) { gone += it } }
         } finally {
             askedAt = now()
             isAsking = false
         }
     }
 
-    private fun fetch(video: Place.OnNetwork) {
+    private fun fetch(video: Place.OnNetwork, stay: Set<String>, onNoRoom: () -> Unit) {
         fetched = video
+        val began = now()
         try {
-            if (!copies.fetch(video.name) { source.open(video) }) gone += video
+            if (copies.fetch(video.name, stay) { source.open(video) }) {
+                // For a report about a wallpaper that comes late. Which video it is stays private.
+                Log.i("Loopivy", "Copied ${fileOf(video)?.length()} bytes in ${now() - began} ms")
+            } else {
+                onNoRoom()
+            }
         } catch (e: IOException) {
-            Log.w("Loopivy", e)
+            lose(video, e)
         } finally {
             fetched = null
         }
     }
-
-    /** Only [videos] can still have a copy on the TV. */
-    fun tidy(videos: List<Place.OnNetwork>) = copies.keepOnly(videos.map { it.name }.toSet())
 
     /** The ones that can be opened, of [videos] on one device. After no answer, it is not asked for the others. */
     private fun answering(videos: List<Place.OnNetwork>): List<Place.OnNetwork> {
@@ -112,9 +138,6 @@ class FarVideos(
             }
         }
     }
-
-    /** The copy of it on this TV, or null. */
-    fun fileOf(video: Place.OnNetwork): File? = copies.fileOf(video.name)
 
     /**
      * From the TV when it has a copy, and otherwise from the computer, with a copy for the next time. Null when the
@@ -153,11 +176,19 @@ class FarVideos(
         source.check(video) { if (handOver == null && !copies.fits(it)) throw NoRoomException() }
         here += video
     }
-
-    /** Null for one that is away. Slow. */
-    fun pictureOf(video: Place.OnNetwork, size: PictureSize): Bitmap? =
-        if (isHere(video)) source.pictureOf(video, size) else null
 }
+
+/** Only [videos] can still have a copy on the TV. */
+fun FarVideos.tidy(videos: List<Place.OnNetwork>) = copies.keepOnly(videos.names)
+
+/** The copy of it on this TV, or null. */
+fun FarVideos.fileOf(video: Place.OnNetwork): File? = copies.fileOf(video.name)
+
+/** Null for one that is away. Slow. */
+fun FarVideos.pictureOf(video: Place.OnNetwork, size: PictureSize): Bitmap? =
+    if (isHere(video)) source.pictureOf(video, size) else null
+
+private val List<Place.OnNetwork>.names get() = map { it.name }.toSet()
 
 private val Place.OnNetwork.name
     get() = when (this) {

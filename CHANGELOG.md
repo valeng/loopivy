@@ -17,9 +17,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   choose a video under “Add from network”, on the TV or on your phone, Loopivy asks whether to copy it or to play it from
   the computer. While the computer is off or asleep, a clip on the TV plays, and nothing leaves your clips. Loopivy only
   reads there.
-- A video that plays from a computer is fetched only once. While it plays, Loopivy makes a temporary copy, and then the
-  loop goes on without the network. All of them together take at most a quarter of the free storage, and never more than
-  2 GB. They leave by themselves when a clip needs the room. On Android 6 and 7, the video plays once its copy is there.
+- A video from a computer or the phone plays as smoothly as one on the TV. Loopivy fetches a temporary copy first, and a
+  clip on the TV plays until the copy is there. All copies together take at most a quarter of the free storage, and never
+  more than 2 GB. They leave by themselves when a clip needs the room. A video that is too large plays as it comes, on
+  Android 8 and newer.
 - Videos from some phones, at 60.02 frames per second, are just too fast for some TVs. They can play straight from a
   computer or a USB drive too, because Loopivy slows them down by that tiny bit on their way. The video itself stays as it
   is. From a USB drive, this needs Android 8 or newer.
@@ -37,6 +38,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - The list of clips has a new format, 6. With the first change, Loopivy keeps the list as the old version left it.
 
 ### Fixed
+- When you delete your wallpaper, another clip takes its place. Until now nothing was chosen then, and Projectivy could
+  show black.
 - “Your clips” always opens with your wallpaper in sight. One further down, most of all in the last row, could be out of
   sight, and “down” on the remote then did nothing.
 - The list of times in a schedule opens with the chosen time in sight, also late in the day.

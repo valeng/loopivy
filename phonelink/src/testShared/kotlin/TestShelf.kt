@@ -17,6 +17,10 @@ internal class TestShelf(videos: Map<String, ByteArray> = emptyMap()) : VideoShe
     @Volatile
     var isGone = false
 
+    /** Such as to wait, as on a slow network. */
+    @Volatile
+    var beforePart: () -> Unit = {}
+
     /** When the videos were changed. */
     @Volatile
     var date = 42L
@@ -29,7 +33,23 @@ internal class TestShelf(videos: Map<String, ByteArray> = emptyMap()) : VideoShe
         reports += report
         onShelf()
         val onShelf = videos.toSortedMap().map { (id, bytes) -> ShelfVideo(id, "Video $id", bytes.size.toLong(), date) }
-        return Shelf("phone-1", "OnePlus 13", onShelf, removed.toList())
+        return Shelf("phone-1", "OnePlus 13", onShelf, removed.toList(), version)
+    }
+
+    /** What the user changes on the phone gets a new one. */
+    @Volatile
+    var version = 1
+
+    /** Whether the TV waits for news now. */
+    @Volatile
+    var isFollowed = false
+
+    override fun awaitNews(version: Int, millis: Long): Int {
+        isFollowed = true
+        val end = System.nanoTime() + millis * 1_000_000
+        while (this.version == version && System.nanoTime() < end) Thread.sleep(1)
+        isFollowed = false
+        return this.version
     }
 
     override fun open(id: String): ShelfFile? {
@@ -40,6 +60,7 @@ internal class TestShelf(videos: Map<String, ByteArray> = emptyMap()) : VideoShe
             override val changedAtMillis = date
 
             override fun read(position: Long, buffer: ByteArray, offset: Int, length: Int): Int {
+                beforePart()
                 if (isGone) return -1
                 val count = minOf(length, bytes.size - position.toInt())
                 bytes.copyInto(buffer, offset, position.toInt(), position.toInt() + count)

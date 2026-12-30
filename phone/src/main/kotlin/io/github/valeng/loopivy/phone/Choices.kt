@@ -11,6 +11,9 @@ import io.github.valeng.loopivy.phonelink.SealKey
 import java.io.File
 import java.io.IOException
 import java.util.UUID
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.locks.ReentrantLock
+import kotlin.concurrent.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -39,6 +42,9 @@ data class Memory(
     /** What became of the videos on the TV, when it asked the last time. */
     val report: Report = Report(),
 ) {
+    /** Another one when the user has changed something. */
+    val version: Int get() = listOf(choices, again).hashCode()
+
     /** The id that the TV knows for the video whose id was [first] in the beginning. */
     fun idOf(first: String): String = again[first]?.let { "$first$AGAIN$it" } ?: first
 }
@@ -51,6 +57,8 @@ private fun String.isIn(id: String) = this == id || substringBefore('/') == id
 /** Remembers what the user shares, with which TV. For any thread. */
 class Choices(file: File) {
     private val file = AtomicFile(file)
+    private val lock = ReentrantLock()
+    private val changed = lock.newCondition()
 
     var memory: Memory by mutableStateOf(read())
         private set
@@ -93,13 +101,20 @@ class Choices(file: File) {
         copy(report = report, removed = removed.filter { gone -> known.any { it.isIn(gone) } })
     }
 
-    @Synchronized
-    private fun change(edit: Memory.() -> Memory) {
+    private fun change(edit: Memory.() -> Memory) = lock.withLock {
         val new = memory.edit()
         if (new != memory) {
             write(new)
             memory = new
+            changed.signalAll()
         }
+    }
+
+    /** Waits until the user has changed something after this [version], but not longer than [millis]. */
+    fun awaitChange(version: Int, millis: Long): Int = lock.withLock {
+        var left = TimeUnit.MILLISECONDS.toNanos(millis)
+        while (memory.version == version && left > 0) left = changed.awaitNanos(left)
+        memory.version
     }
 
     private fun read(): Memory = try {

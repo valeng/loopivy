@@ -13,6 +13,8 @@ public data class Shelf(
     val videos: List<ShelfVideo>,
     /** Videos and folders that the user has taken back. What is only missing for a while is not among them. */
     val removed: List<String> = emptyList(),
+    /** Another one after each change by the user. */
+    val version: Int = 0,
 )
 
 /** One video of the phone. A video in a chosen folder has the id of the folder, a slash, and one of its own. */
@@ -42,6 +44,9 @@ public interface VideoShelf {
 
     /** Null when the user does not share it, or it cannot be read now. */
     public fun open(id: String): ShelfFile?
+
+    /** Waits until the [Shelf] has another [version], but not longer than [millis]. Returns the one that it has. */
+    public fun awaitNews(version: Int, millis: Long): Int
 }
 
 /** One video that is open on the phone. */
@@ -68,6 +73,11 @@ internal sealed interface Question {
     @Serializable
     @SerialName("read")
     data class ForPart(val id: String, val position: Long, val length: Int) : Question
+
+    /** The phone answers when its shelf does not have this [version] any more, or after [NEWS_MILLIS]. */
+    @Serializable
+    @SerialName("news")
+    data class ForNews(val version: Int) : Question
 }
 
 @Serializable

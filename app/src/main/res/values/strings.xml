@@ -125,7 +125,7 @@
     </string-array>
 
     <string name="delete_question">Delete “%1$s”?</string>
-    <string name="delete_wallpaper">It is your wallpaper, so choose another clip afterwards.</string>
+    <string name="delete_wallpaper">It is your wallpaper, so another clip takes its place, if there is one.</string>
     <string name="delete_detail">It is removed from this TV. This cannot be undone.</string>
     <string name="delete_detail_drive">It leaves your clips. Its video stays on the USB drive.</string>
     <string name="delete_detail_own">It leaves your clips, and Loopivy deletes the version that it made on the USB drive. This cannot be undone. The video that it was made from stays there.</string>
@@ -138,7 +138,7 @@
         <item quantity="other">Delete %1$d clips?</item>
     </plurals>
     <string name="delete_several_detail">This frees %1$s. They are removed from this TV. This cannot be undone.</string>
-    <string name="delete_several_detail_playing">Your wallpaper is one of them, so choose another clip afterwards. This frees %1$s. They are removed from this TV. This cannot be undone.</string>
+    <string name="delete_several_detail_playing">Your wallpaper is one of them, so another clip takes its place, if there is one. This frees %1$s. They are removed from this TV. This cannot be undone.</string>
     <string name="delete_several_keep">Keep them</string>
 
     <string name="storage_title">Storage</string>

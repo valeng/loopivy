@@ -207,11 +207,11 @@ private fun SignOrHint(clip: Clip, clips: Clips) {
     val playing = clips.playing
     val isNow = clip.id in playing.wallpaperIds
     val isChosen = clip.id in clips.available.wallpaperIds
+    val isFetched = clip.place != null && clip.place == clips.elsewhere.far?.fetched
     // Several clips of a schedule take turns too, but have no name.
     val playlist = clips.library.playlists.find { it.id == playing.playingPlaylist?.id }
     when {
-        clip.id in clips.elsewhere.away -> {
-            val isFetched = clip.place != null && clip.place == clips.elsewhere.far?.fetched
+        clip.id in clips.elsewhere.away || isFetched -> {
             ColorSign(Look.Dim, awayTextOf(clip, isWaiting = clip.id in clips.library.wallpaperIds, isFetched))
         }
         isNow && playlist != null ->

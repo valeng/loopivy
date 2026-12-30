@@ -52,6 +52,10 @@ class Elsewhere(
     var away: Set<String> by mutableStateOf(emptySet())
         private set
 
+    /** The clips whose video is on its way to a copy on this TV, or will be. Until then something else plays. */
+    var waiting: Set<String> by mutableStateOf(emptySet())
+        private set
+
     /** The clips whose drive is here, but not their video. Also right after Android has found a drive. */
     @Volatile
     var unreadable: Set<String> = emptySet()
@@ -66,9 +70,11 @@ class Elsewhere(
         if (linked.isEmpty()) return false
         val drives = findDrives()
         val now = linked.filterNot { isHere(it, drives) }.map(Clip::id).toSet()
-        val isNews = !hasLooked || now != away
+        val nowWaiting = linked.filter { far?.waitsForCopy(it) == true }.map(Clip::id).toSet()
+        val isNews = !hasLooked || now != away || nowWaiting != waiting
         hasLooked = true
         away = now
+        waiting = nowWaiting
         return isNews
     }
 
@@ -84,8 +90,10 @@ class Elsewhere(
         return look(library)
     }
 
-    /** Only one thread at a time asks the network. */
+    /** Only one thread at a time asks the network, one copies from there, and one waits for news from the phone. */
     internal val isAsking = AtomicBoolean()
+    internal val isFetching = AtomicBoolean()
+    internal val isFollowing = AtomicBoolean()
 
     /** The same for every video on a computer or the phone that [isAsked], and slower. */
     fun ask(library: Library, isAsked: (Place.OnNetwork) -> Boolean = { true }): Boolean {

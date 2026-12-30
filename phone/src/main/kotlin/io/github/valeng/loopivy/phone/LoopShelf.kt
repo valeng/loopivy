@@ -41,8 +41,12 @@ class LoopShelf(
     override fun shelf(report: Report): Shelf {
         choices.heard(report)
         look()
-        return Shelf(choices.memory.phone, name, all().map(SharedVideo::facts), choices.memory.removed)
+        // Of what is on the list. Something newer is news for the TV.
+        val version = lookedAt?.version ?: 0
+        return Shelf(choices.memory.phone, name, all().map(SharedVideo::facts), choices.memory.removed, version)
     }
+
+    override fun awaitNews(version: Int, millis: Long): Int = choices.awaitChange(version, millis)
 
     /** Looks at what is on the phone now. Slow. */
     @Synchronized

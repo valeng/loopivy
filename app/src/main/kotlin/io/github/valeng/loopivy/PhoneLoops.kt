@@ -61,7 +61,7 @@ private fun Clips.drop(shelf: Shelf) {
 /** Adds what is new. Returns whether there is still more. */
 private fun Clips.take(phone: LoopPhone, shelf: Shelf): Boolean {
     val known = from(shelf.phone).map { it.idOnPhone }.toSet() + phone.offered
-    val new = shelf.videos.filter { it.id !in known && !phone.hasRefused(it) }
+    val new = shelf.videos.filter { it.id !in known && !phone.refusals.has(it) }
     val ready = try {
         new.take(AT_ONCE).filter { plays(phone, shelf, it) }
     } catch (_: ShareException) {
@@ -84,11 +84,12 @@ private fun Clips.plays(phone: LoopPhone, shelf: Shelf, video: ShelfVideo): Bool
         return true
     } catch (e: ClipCannotPlayException) {
         val wish = far.source.insteadOf(place)?.run { Wish(width, height, pixelsPerBit, keepsOneIn) }
-        phone.refuse(video, Refusal(e.problem.what(resources), wish))
+        phone.refusals.add(video, Refusal(e.problem.what(resources), wish))
     } catch (e: IOException) {
         val isAway = e is ShareException && e.problem != ShareProblem.GONE
         if (isAway) throw e
-        phone.refuse(video, Refusal(if (e is ShareException) getString(R.string.phone_loop_unreadable) else explain(e)))
+        val reason = if (e is ShareException) getString(R.string.phone_loop_unreadable) else explain(e)
+        phone.refusals.add(video, Refusal(reason))
     }
     return false
 }
@@ -96,5 +97,5 @@ private fun Clips.plays(phone: LoopPhone, shelf: Shelf, video: ShelfVideo): Bool
 private fun Clips.reportFor(phone: LoopPhone, shelf: Shelf?): Report {
     val taken = library.clips.mapNotNull { (it.place as? Place.OnPhone)?.video }.toSet()
     val deleted = (phone.offered - taken).associateWith { Refusal(getString(R.string.phone_loop_deleted)) }
-    return Report(taken, deleted + phone.refusals(shelf))
+    return Report(taken, deleted + phone.refusals.of(shelf))
 }

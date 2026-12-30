@@ -31,6 +31,9 @@ internal val ABOUT_QUESTION: ByteArray = "question".toByteArray()
 private const val CONNECT_MILLIS = 5_000
 private const val ANSWER_MILLIS = 10_000
 
+/** How long the phone waits for news. Routers forget a connection that is quiet for much longer. */
+internal const val NEWS_MILLIS: Long = 4 * 60_000L
+
 /** What a later version adds is no reason to fail. */
 internal val json: Json = Json { ignoreUnknownKeys = true }
 
@@ -68,6 +71,12 @@ public class PhoneLine(address: InetSocketAddress, private val key: SealKey) : C
 
     /** What the phone shares now. Tells it what became of its videos on the TV. */
     public fun shelf(report: Report): Shelf = read(ask(Question.ForShelf(report)))
+
+    /** Waits some minutes for a change by the user after this [version] of the [Shelf]. False when there was none. */
+    public fun hasNews(version: Int): Boolean {
+        socket.soTimeout = NEWS_MILLIS.toInt() + ANSWER_MILLIS
+        return read<Int>(ask(Question.ForNews(version))) != version
+    }
 
     /** @throws GoneException when the phone does not have it. */
     public fun open(id: String): ShelfVideo {

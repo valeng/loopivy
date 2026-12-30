@@ -1,6 +1,9 @@
 package io.github.valeng.loopivy
 
+import io.github.valeng.loopivy.companion.PhoneState
 import io.github.valeng.loopivy.core.Place
+import io.github.valeng.loopivy.core.at
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.concurrent.thread
 
 /**
@@ -18,14 +21,46 @@ fun Clips.askPhone() = askOnce {
     if (elsewhere.ask(library) { it is Place.OnPhone }) change {}
 }
 
-private inline fun Clips.askOnce(ask: () -> Unit) {
-    if (!elsewhere.isAsking.compareAndSet(false, true)) return
+private inline fun Clips.askOnce(ask: () -> Unit) = once(elsewhere.isAsking, ask)
+
+/** Not while another thread does the same. */
+private inline fun once(isRunning: AtomicBoolean, action: () -> Unit) {
+    if (!isRunning.compareAndSet(false, true)) return
     try {
-        ask()
+        action()
     } finally {
-        elsewhere.isAsking.set(false)
+        isRunning.set(false)
     }
 }
+
+/** Gets what is the wallpaper now, or takes turns as it, from the network when it still waits for that. */
+internal fun Clips.fetchWallpaper() {
+    val far = elsewhere.far ?: return
+    val wanted = here.at(moment).run { clips.filter { it.id in wallpaperIds } }
+    if (elsewhere.isFetching.get() || wanted.none { it.id in elsewhere.waiting }) return
+    background("far-fetch") {
+        once(elsewhere.isFetching) { far.fetchFor(wanted) }
+        if (elsewhere.look(library)) change {}
+    }
+}
+
+/** What the user changes on the phone counts at once, also while Projectivy shows its home. */
+internal fun Clips.followPhone() {
+    val phone = elsewhere.far?.source?.phone ?: return
+    if (phone.state != PhoneState.HERE || elsewhere.isFollowing.get()) return
+    background("phone-news") {
+        once(elsewhere.isFollowing) {
+            do {
+                val isHere = phone.awaitNews()
+                askPhone()
+            } while (isHere)
+        }
+    }
+}
+
+/** It must not take anything away from the video that plays. */
+private fun background(name: String, action: () -> Unit) =
+    thread(name = name, isDaemon = true, priority = Thread.MIN_PRIORITY, block = action)
 
 /**
  * Right after a drive is plugged in, Android first has to find its videos. And nobody tells when a computer wakes

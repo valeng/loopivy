@@ -12,11 +12,9 @@ import io.github.valeng.loopivy.companion.StreamingPhone
 import io.github.valeng.loopivy.core.Place
 import io.github.valeng.loopivy.phonelink.PHONE_PORT
 import io.github.valeng.loopivy.phonelink.PhoneLine
-import io.github.valeng.loopivy.phonelink.Refusal
 import io.github.valeng.loopivy.phonelink.Report
 import io.github.valeng.loopivy.phonelink.SealKey
 import io.github.valeng.loopivy.phonelink.Shelf
-import io.github.valeng.loopivy.phonelink.ShelfVideo
 import io.github.valeng.loopivy.phonelink.VersionException
 import io.github.valeng.loopivy.shares.PhoneFile
 import io.github.valeng.loopivy.shares.ShareException
@@ -59,14 +57,11 @@ class LoopPhone(
     @Volatile
     private var askedAt: Long? = null
 
-    /** Those that this TV cannot play, by their id, with the size and the date that they had. */
-    private val refused = mutableMapOf<String, Pair<ShelfVideo, Refusal>>()
+    /** Those that this TV cannot play. */
+    val refusals = Refusals()
 
     /** The videos that were on this TV already, also when the user has deleted them here since then. */
     val offered: Set<String> get() = memory.getStringSet(OFFERED, null).orEmpty()
-
-    private val isMaking: Boolean
-        get() = synchronized(refused) { refused.values.any { (_, refusal) -> refusal.instead != null } }
 
     /** Whether it is time to [look] again. */
     val isDue: Boolean
@@ -74,7 +69,7 @@ class LoopPhone(
             val last = askedAt ?: return state != PhoneState.NONE
             val pause = when {
                 shelf == null -> AWAY_MILLIS
-                isMaking -> MAKING_MILLIS
+                refusals.isMaking -> MAKING_MILLIS
                 else -> HERE_MILLIS
             }
             return state != PhoneState.NONE && now() - last >= pause
@@ -95,7 +90,7 @@ class LoopPhone(
         memory.edit(commit = true) { clear() }
         shelf = null
         askedAt = null
-        synchronized(refused, refused::clear)
+        refusals.clear()
         state = PhoneState.NONE
     }
 
@@ -119,6 +114,20 @@ class LoopPhone(
             askedAt = now()
         }
         return answer.takeIf { counts }
+    }
+
+    /**
+     * Waits until the user changes something on the phone, after what [look] has seen the last time. False when it
+     * went away. Very slow.
+     */
+    fun awaitNews(): Boolean {
+        val seen = shelf?.version ?: return false
+        return try {
+            call().use { line -> generateSequence { line.hasNews(seen) }.first { it } }
+        } catch (e: IOException) {
+            Log.i("Loopivy", "The phone has gone: $e")
+            false
+        }
     }
 
     private val VersionException.state get() = if (isPhoneOlder) PhoneState.PHONE_TOO_OLD else PhoneState.TV_TOO_OLD
@@ -167,17 +176,6 @@ class LoopPhone(
         if (offered.any { it.isIn(ids) }) {
             memory.edit(commit = true) { putStringSet(OFFERED, offered.filterNot { it.isIn(ids) }.toSet()) }
         }
-    }
-
-    fun refuse(video: ShelfVideo, refusal: Refusal) = synchronized(refused) { refused[video.id] = video to refusal }
-
-    /** Whether this TV has refused [video] as it is now. The phone may have made another version meanwhile. */
-    fun hasRefused(video: ShelfVideo): Boolean = synchronized(refused) { refused[video.id]?.first == video }
-
-    /** Why the videos on the phone are not here, as far as this TV has refused them. */
-    fun refusals(on: Shelf?): Map<String, Refusal> = synchronized(refused) {
-        if (on != null) refused.values.retainAll { (video, _) -> video in on.videos }
-        refused.mapValues { (_, about) -> about.second }
     }
 }
 

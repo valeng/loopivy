@@ -29,7 +29,8 @@ public class TemporaryCopies(private val folder: File, private val freeBytes: ()
 
     override val sizeBytes: Long get() = folder.all().sumOf(File::length)
 
-    private val limit get() = minOf(MOST_BYTES, (freeBytes() + sizeBytes) / PART_OF_FREE)
+    /** How large all of them together can be now. */
+    public val limit: Long get() = minOf(MOST_BYTES, (freeBytes() + sizeBytes) / PART_OF_FREE)
 
     /** Whether a video of so many [bytes] can have a copy next to the ones that are there. */
     public fun fits(bytes: Long): Boolean = sizeBytes + bytes <= limit
@@ -54,14 +55,16 @@ public class TemporaryCopies(private val folder: File, private val freeBytes: ()
     }
 
     /**
-     * Waits for the whole copy. False without room for it next to the others, because they would only take turns in
-     * leaving. Very slow.
+     * Waits for the whole copy. False without room for it next to those that have to [stay], because they would only
+     * take turns in leaving, and when a player has started one already. Very slow.
      *
      * @throws ShareException when the video did not arrive.
      */
-    public fun fetch(name: String, openFar: () -> SharedFile): Boolean {
+    public fun fetch(name: String, stay: Set<String>, openFar: () -> SharedFile): Boolean {
         val far = openFar()
-        val copy = synchronized(growing) { if (fits(far.sizeBytes)) start(name, far) else null }
+        val copy = synchronized(growing) {
+            if (name !in growing && makeRoom(far.sizeBytes, stay)) start(name, far) else null
+        }
         if (copy == null) far.close() else if (!finish(name, copy, far)) throw ShareException(ShareProblem.NO_ANSWER)
         return copy != null
     }
@@ -81,11 +84,13 @@ public class TemporaryCopies(private val folder: File, private val freeBytes: ()
         }
     }
 
-    /** The ones that were not used for the longest time go. False when it does not help. */
-    private fun makeRoom(bytes: Long): Boolean {
+    /** The ones that were not used for the longest time go, but not those that [stay]. False when it does not help. */
+    private fun makeRoom(bytes: Long, stay: Set<String> = emptySet()): Boolean {
         val most = limit
-        if (bytes > most) return false
-        folder.dropWhile { sizeBytes + bytes > most }
+        val starts = stay.map(::startOf)
+        val staying = folder.all().filter { file -> starts.any(file.name::startsWith) }
+        if (staying.sumOf(File::length) + bytes > most) return false
+        folder.dropWhile(staying) { sizeBytes + bytes > most }
         return sizeBytes + bytes <= most
     }
 
@@ -114,8 +119,9 @@ private fun File.copyOf(name: String) =
     all().find { it.name.startsWith(startOf(name)) && !it.name.endsWith(UNFINISHED) }
 
 /** The complete ones, the oldest first. */
-private fun File.dropWhile(isNeeded: () -> Boolean) = all().filterNot { it.name.endsWith(UNFINISHED) }
-    .sortedBy(File::lastModified).forEach { if (isNeeded()) it.delete() }
+private fun File.dropWhile(staying: List<File> = emptyList(), isNeeded: () -> Boolean) =
+    (all() - staying.toSet()).filterNot { it.name.endsWith(UNFINISHED) }
+        .sortedBy(File::lastModified).forEach { if (isNeeded()) it.delete() }
 
 /** A path can have letters that no file name can have here. */
 private fun startOf(name: String) = MessageDigest.getInstance("SHA-256").digest(name.toByteArray())

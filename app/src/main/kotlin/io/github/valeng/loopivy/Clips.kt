@@ -84,7 +84,14 @@ class Clips(
     val moment: Moment get() = Moment(now(), launcher)
 
     /** [library] without the clips that cannot play now. */
-    val available: Library get() = library.whileAway(elsewhere.away)
+    internal val here: Library get() = library.whileAway(elsewhere.away)
+
+    /** The same without those that wait for their copy, as long as there is something else to play. */
+    val available: Library
+        get() {
+            val ready = here.whileAway(elsewhere.waiting)
+            return if (ready.clips.isEmpty()) here else ready
+        }
 
     /** The same with what plays now, which a schedule may decide. */
     val playing: Library get() = available.at(moment)
@@ -193,6 +200,7 @@ class Clips(
         library = store.library
         isAnswered = false
         onChange()
+        fetchWallpaper()
         return result
     }
 }
@@ -202,6 +210,8 @@ fun Clips.next(): PlayingClip? {
     isAnswered = true
     elsewhere.look(library)
     lookForUnreadable()
+    fetchWallpaper()
+    followPhone()
     return turns.next(playing)?.let { PlayingClip(it.id, it.name, if (it.place == null) fileOf(it) else null) }
 }
 

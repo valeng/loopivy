@@ -71,7 +71,7 @@ class TemporaryCopiesTest {
         assertFalse(copies.fits(lake.size.toLong()))
 
         copies.open("nas/Lake") { FarFile(lake) }.use { assertArrayEquals(lake, it.readAll()) }
-        assertFalse(copies.fetch("nas/Lake") { FarFile(lake) })
+        assertFalse(copies.fetch("nas/Lake", emptySet()) { FarFile(lake) })
         assertEquals(0, folder.list()!!.size)
     }
 
@@ -79,11 +79,12 @@ class TemporaryCopiesTest {
     fun `the copy that was not used for the longest time makes room for a new one`() {
         val copies = copies()
         for ((age, name) in listOf("a", "b", "c", "d", "e").withIndex()) {
-            assertTrue(copies.fetch(name) { FarFile(lake) })
+            assertTrue(copies.fetch(name, emptySet()) { FarFile(lake) })
             folder.listFiles()!!.maxBy { it.lastModified() }.setLastModified(1_000_000L * (age + 1))
         }
         copies.fileOf("a")
-        assertFalse("nobody waits for it", copies.fetch("f") { FarFile(lake) })
+        val others = setOf("a", "b", "c", "d", "e")
+        assertFalse("they take turns with it", copies.fetch("f", others) { FarFile(lake) })
         assertTrue(copies.has("b"))
         copies.open("f") { FarFile(lake) }.close()
 
@@ -94,7 +95,7 @@ class TemporaryCopiesTest {
     @Test
     fun `the copies leave when a clip needs their room`() {
         val copies = copies()
-        for (name in listOf("a", "b")) copies.fetch(name) { FarFile(lake) }
+        for (name in listOf("a", "b")) copies.fetch(name, emptySet()) { FarFile(lake) }
         copies.makeFree(36L * MB)
         assertEquals("they were not in the way", 2, folder.list()!!.size)
 
@@ -122,7 +123,7 @@ class TemporaryCopiesTest {
     @Test
     fun `another video with the same name gets another copy`() {
         val copies = copies()
-        copies.fetch("nas/Lake") { FarFile(lake) }
+        copies.fetch("nas/Lake", emptySet()) { FarFile(lake) }
         copies.dropUnless("nas/Lake", FarFile(lake))
         assertNotNull(copies.fileOf("nas/Lake"))
 
@@ -133,7 +134,7 @@ class TemporaryCopiesTest {
     @Test
     fun `only the copies of the clips that are left stay`() {
         val copies = copies()
-        for (name in listOf("a", "b")) copies.fetch(name) { FarFile(lake) }
+        for (name in listOf("a", "b")) copies.fetch(name, emptySet()) { FarFile(lake) }
         copies.keepOnly(setOf("b", "c"))
 
         assertFalse(copies.has("a"))
@@ -146,7 +147,7 @@ class TemporaryCopiesTest {
         val far = FarFile(lake)
         far.beforeRead = { if (far.asked.size == 2) throw ShareException(ShareProblem.GONE) }
 
-        assertThrows(ShareException::class.java) { copies.fetch("nas/Lake") { far } }
+        assertThrows(ShareException::class.java) { copies.fetch("nas/Lake", emptySet()) { far } }
         assertNull(copies.fileOf("nas/Lake"))
         assertEquals(0, folder.list()!!.size)
         File(folder, "left.part").writeText("half")

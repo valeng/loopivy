@@ -72,6 +72,7 @@ private class Visit(private val shelf: VideoShelf) : Closeable {
         is Question.ForShelf -> here(json.encodeToString(shelf.shelf(asked.report)))
         is Question.ForVideo -> open(asked.id)?.let { here(json.encodeToString(it.facts)) }
         is Question.ForPart -> open(asked.id)?.part(asked.position, asked.length)
+        is Question.ForNews -> here(json.encodeToString(shelf.awaitNews(asked.version, NEWS_MILLIS)))
     } ?: byteArrayOf(GONE)
 
     private fun questionIn(text: String): Question = try {
