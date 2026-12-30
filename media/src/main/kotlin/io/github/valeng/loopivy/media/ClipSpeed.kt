@@ -26,8 +26,18 @@ fun makePlayable(file: File, screenHdr: Set<Int>) {
     fitSpeed(file)
 }
 
+/** The same for a video that Loopivy only reads. So one that [makePlayable] would change is refused too. */
+fun requirePlayableAsIs(file: File, screenHdr: Set<Int>) {
+    requirePlayable(file, screenHdr)
+    val playback = playbackOf(file) ?: return
+    if (playback.startsAt(playback.speed)) return
+    val slower = listOf(floor(playback.speed), FILM_SPEED)
+    if (slower.any(playback::startsAt)) throw ClipCannotPlayException(playback.tooFast)
+}
+
 /**
- * The same for a clip that is in the library already. One that is far too fast stays: only the user deletes clips.
+ * The same as [makePlayable] for a clip that is in the library already. One that is far too fast stays: only the user
+ * deletes clips.
  *
  * @return true when the clip was changed.
  */
