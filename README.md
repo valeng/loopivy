@@ -8,6 +8,23 @@ Turns short videos into moving wallpapers for Projectivy Launcher on your TV.
 >
 > [Does it work on your TV?](#does-it-work-on-your-tv) Please tell us.
 
+## What it does
+
+**From your phone, with no app:** scan the code on the TV, then send videos, paste a link, trim and make playlists.
+
+![Three screens of the phone page: adding clips, trimming one by touch, and choosing the clips of a playlist](docs/images/phone.jpg)
+
+| | |
+|---|---|
+| ![Your clips on the TV, ten in view, with Northern lights as the wallpaper](docs/images/clips.jpg) | ![A playlist on the TV, with two clips chosen in their order](docs/images/playlist.jpg) |
+| **Your clips.** Press OK on one, and it is your wallpaper. | **Playlists.** Several clips take turns, in order or at random. |
+| ![Schedules on the TV: while idle, while something plays, at the weekend, and by time and month](docs/images/schedules.jpg) | ![A shared folder on the home network, with a preview of a video](docs/images/network.jpg) |
+| **Schedules.** By time, day and month, or by what happens on the TV. | **Shared folders.** Copy videos from a computer or NAS at home. |
+| ![Storage on the TV, with the largest clips first and a button to make one smaller](docs/images/storage.jpg) | ![The question before a clip is deleted, with Keep it selected](docs/images/delete.jpg) |
+| **Storage.** See what takes space, and make a clip smaller. | **Nothing is deleted without asking.** |
+
+The pictures show version 0.7.1 with example clips.
+
 ## What you need
 
 - [Projectivy Launcher](https://projectivylauncher.com) **with Premium**. Projectivy needs Premium to use
@@ -105,6 +122,8 @@ encrypts them with a key from the QR code, which is never sent, so nobody who li
   (Apache-2.0).
 - The idea was inspired by [projectivy-video-wallpaper](https://github.com/VideoWallpaperPL/projectivy-video-wallpaper).
   Loopivy shares no code with it.
+- The example clips in the pictures are from [Mixkit](https://mixkit.co) and
+  [Hugues Hoppe](https://github.com/hhoppe/data). They are not part of the app.
 
 ## Licence
 

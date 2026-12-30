@@ -55,6 +55,15 @@ Separate programs in `source-youtube`, unchanged. `loopivy.apk` does not hold th
 | Robolectric | MIT |
 | AndroidX Test | Apache-2.0 |
 
+## Only in the pictures of the README
+
+The pictures in `docs/images` show example clips. They are not in the app, and the GPL of Loopivy does not cover them.
+
+| Clips | Source | Licence |
+|---|---|---|
+| Beach at dusk, Northern lights, Misty forest, Fireplace, Swiss Alps, Sunset at sea, City at night, Waterfall, Sunflowers, Starry sky, Rainy window | [Mixkit](https://mixkit.co/free-stock-video/), videos 1087, 4038, 28342, 1242, 4283, 4119, 3223, 2213, 4881, 1610 and 2846 | [Mixkit Stock Video Free License](https://mixkit.co/license/#videoFree) |
+| River | [hhoppe/data](https://github.com/hhoppe/data), by Hugues Hoppe | CC0 1.0 |
+
 ## Only read by Claude while developing
 
 Skills copied unchanged into `.claude/skills`, each with its licence file. They are not in the app.
