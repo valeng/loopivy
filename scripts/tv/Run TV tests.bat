@@ -114,4 +114,9 @@ if "%STEP%"=="disk" (
 )
 rem Why Android ended Loopivy, the newest end first, and how much memory the TV has.
 if "%STEP%"=="ends" adb -s "%TV%" shell "dumpsys activity exit-info %APP%; cat /proc/meminfo" > "%OUT%\%ARG%.txt"
+rem The look for a new version of Loopivy, which Android otherwise starts once a day.
+if "%STEP%"=="look" adb -s "%TV%" shell cmd jobscheduler run -f %APP% 1
+rem Only what Loopivy itself shows as a notification, whether it may, and when Android plans its look.
+if "%STEP%"=="notices" adb -s "%TV%" shell "dumpsys notification --noredact | awk '/NotificationRecord[(]/{p=/pkg=%APP% /} /^ *$/{p=0} p'; dumpsys package %APP% | grep POST_NOTIFICATIONS; dumpsys jobscheduler %APP% | grep -E 'JOB #|PERIODIC|Minimum latency|Run time|Ready' | head -n 20" > "%OUT%\%ARG%.txt"
+if "%STEP%"=="panel" adb -s "%TV%" shell cmd statusbar expand-notifications
 exit /b 0
