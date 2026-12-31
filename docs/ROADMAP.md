@@ -428,7 +428,8 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
         17 in software: the question, sharing after the yes, and going on after the app was killed in the background
   - [ ] Its notification "Sharing is on" needs `POST_NOTIFICATIONS` on Android 13 and newer. The owner allowed it on
         2026-12-31, for this and nothing else. The app asks when sharing is on and the home network is allowed, and after a
-        no it shares all the same and does not ask again. In the code since the same day, check on the owner's phone pending
+        no it shares all the same and does not ask again. In the code since the same day. The owner says that this app
+        (`203c23d`) works on his phone (2026-12-31), but not yet whether he saw the notification
   - [x] First try with the owner's phone and TV: link, choose, play, take back, screen off (2026-12-31, `1695d1a` on the TV
         and `a609ddd` on the phone). All worked, but for two things, both corrected the same day. TV check pending:
     - A 4K video at 60 pictures per second stopped every second or two. Projectivy's own numbers: straight from the phone
@@ -455,7 +456,10 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
       Projectivy and not from the phone
   - [ ] TV check, still open: a video of a minute. None was among the phone's videos on 2026-12-31
   - [ ] A video that the TV refuses gets a version that plays, made by the phone, if that is possible (owner, 2026-12-30).
-        The TV says already which one it would play, and `versionFor` in `media` makes it
+        In the code since 2026-12-31, check with the owner's phone and TV pending. The finished APK ran on Android 6 in
+        software the same day, with a program in the TV's place: 3 seconds in 720p at 120 pictures per second became 360p
+        at 60 in 77 seconds, with the right picture (SSIM 0.98). The version was still there after a restart of the app,
+        "Take back" deleted it, and the video itself stayed the same, byte for byte
   - [ ] Offer 4K only where the TV decodes it in hardware and the measured Wi-Fi speed is enough for the clip
   - [ ] `scripts/ci.sh`, `release.sh` and `release.yml` build, sign and check the phone's APK too
   - [ ] TV check: a 4K loop for an hour, then the phone leaves and comes back. Also with the phone's screen off, because
@@ -692,6 +696,16 @@ How it works, decided on 2026-12-30:
   does nothing on Android 14 and newer when the screen is off or the app is not in front. A version with a lower bitrate
   only makes sense when the Wi-Fi turns out to be too slow.
 - After 5 seconds without a part, the phone counts as away and another clip plays.
+- A version that plays (2026-12-31): with its reason, the TV says which H.264 it would play instead (`Wish`), and the phone
+  makes that one, one video after the other. Until it is ready the phone offers the video as it is, which the TV refuses,
+  and then the version under the same id, with a size and a date of its own. So the TV looks again by itself.
+  - Only the first wish for a video counts, so that versions do not go in a circle.
+  - The versions are in the app's own folder. One goes with its video, when the user deletes the clip on the TV or links
+    another TV, and when the video changes. While a folder cannot be read for a moment, they stay.
+  - At least 500 MB stay free on the phone. After three tries it gives up, until the user presses "Share again". A try
+    counts from its start, so that a video which brings the app down does not do so at every start.
+  - The phone does not stay awake for this on its own, only for the questions of the TV. While it makes one, the TV asks
+    every 20 seconds at most, and otherwise leaves it in peace.
 - On Android 17 the phone needs `ACCESS_LOCAL_NETWORK` to be reached at all, also when the TV starts it.
 
 ## Android developer verification

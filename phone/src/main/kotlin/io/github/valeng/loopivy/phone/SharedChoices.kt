@@ -32,7 +32,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.valeng.loopivy.Look
-import io.github.valeng.loopivy.phonelink.Report
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -56,7 +55,7 @@ private fun ChoiceRow(app: PhoneApp, choice: Choice, videos: List<SharedVideo>?)
             videos == null && choice.isFolder -> HintText(stringResource(R.string.folder_missing))
             videos == null -> HintText(stringResource(R.string.video_missing))
             video == null -> HintText(pluralStringResource(R.plurals.folder_videos, videos.size, videos.size))
-            else -> Fate(video, app.choices.memory.report)
+            else -> Fate(app, video)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (video != null) AgainButton(app, video)
@@ -84,28 +83,8 @@ private fun TakeBackQuestion(name: String, @StringRes detail: Int, onYes: () -> 
 
 @Composable
 private fun VideoInFolder(app: PhoneApp, video: SharedVideo) = Entry(video.name, video) {
-    Fate(video, app.choices.memory.report)
+    Fate(app, video)
     AgainButton(app, video)
-}
-
-/** What became of it on the TV. */
-@Composable
-private fun Fate(video: SharedVideo, report: Report) {
-    val refusal = report.refused[video.id]
-    when {
-        video.id in report.taken -> DoneSign(stringResource(R.string.video_on_tv))
-        refusal != null -> HintText(refusal.reason)
-        else -> HintText(stringResource(R.string.video_waiting))
-    }
-}
-
-/** For one that the user has deleted on the TV, or that the TV did not take. */
-@Composable
-private fun AgainButton(app: PhoneApp, video: SharedVideo) {
-    if (video.id !in app.choices.memory.report.refused) return
-    SmallButton(R.string.video_again, stringResource(R.string.video_again_named, video.name)) {
-        app.choices.shareAgain(video.id)
-    }
 }
 
 @Composable

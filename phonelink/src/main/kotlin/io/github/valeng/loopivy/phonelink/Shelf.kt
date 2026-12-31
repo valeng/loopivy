@@ -13,8 +13,10 @@ public data class Shelf(
     val videos: List<ShelfVideo>,
     /** Videos and folders that the user has taken back. What is only missing for a while is not among them. */
     val removed: List<String> = emptyList(),
-    /** Another one after each change by the user. */
+    /** Another one after each change by the user, and once a video has a version that plays. */
     val version: Int = 0,
+    /** Whether the phone makes a version that plays, so that it soon has something new for the TV. */
+    val isMaking: Boolean = false,
 )
 
 /** One video of the phone. A video in a chosen folder has the id of the folder, a slash, and one of its own. */

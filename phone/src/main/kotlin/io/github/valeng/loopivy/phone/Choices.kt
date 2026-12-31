@@ -41,9 +41,11 @@ data class Memory(
     val again: Map<String, Int> = emptyMap(),
     /** What became of the videos on the TV, when it asked the last time. */
     val report: Report = Report(),
+    /** By the id of the video. */
+    val versions: Map<String, PlayableVersion> = emptyMap(),
 ) {
-    /** Another one when the user has changed something. */
-    val version: Int get() = listOf(choices, again).hashCode()
+    /** Another one when the user has changed something, or a version for the TV has come or gone. */
+    val version: Int get() = listOf(choices, again, versions.mapValues { it.value.file.orEmpty() }).hashCode()
 
     /** The id that the TV knows for the video whose id was [first] in the beginning. */
     fun idOf(first: String): String = again[first]?.let { "$first$AGAIN$it" } ?: first
@@ -53,6 +55,9 @@ private fun newId() = UUID.randomUUID().toString()
 
 /** Whether it, or the folder that it is in, is [id]. */
 private fun String.isIn(id: String) = this == id || substringBefore('/') == id
+
+/** The same, also for a video that the user has shared again. */
+internal fun String.isFrom(choice: String) = substringBefore(AGAIN).isIn(choice)
 
 /** Remembers what the user shares, with which TV. For any thread. */
 class Choices(file: File) {
@@ -68,9 +73,13 @@ class Choices(file: File) {
         write(memory)
     }
 
-    fun link(key: SealKey) = change { copy(key = key.letters, isOn = true, report = Report()) }
+    /** Another TV may play other videos as they are. */
+    fun link(key: SealKey) = change {
+        val kept = if (key.letters == this.key) versions else emptyMap()
+        copy(key = key.letters, isOn = true, report = Report(), versions = kept)
+    }
 
-    fun forgetTv() = change { copy(key = null, isOn = false, report = Report()) }
+    fun forgetTv() = change { copy(key = null, isOn = false, report = Report(), versions = emptyMap()) }
 
     fun share(isOn: Boolean) = change { copy(isOn = isOn) }
 
@@ -79,7 +88,7 @@ class Choices(file: File) {
         val known = choices.find { it.uri == uri }
             ?: return@change copy(choices = choices + Choice(newId(), uri, name, isFolder))
         val lost = report.refused.filter { (id, refusal) ->
-            refusal.instead == null && id.substringBefore(AGAIN).isIn(known.id)
+            refusal.instead == null && id.isFrom(known.id)
         }
         lost.keys.fold(this, Memory::shareAgain)
     }
@@ -89,6 +98,7 @@ class Choices(file: File) {
             choices = choices - choice,
             removed = removed + idOf(choice.id),
             again = again.filterKeys { !it.isIn(choice.id) },
+            versions = versions.filterKeys { !it.isFrom(choice.id) },
         )
     }
 
@@ -98,10 +108,15 @@ class Choices(file: File) {
     /** The TV has told what became of the videos. */
     fun heard(report: Report) = change {
         val known = report.taken + report.refused.keys
-        copy(report = report, removed = removed.filter { gone -> known.any { it.isIn(gone) } })
+        copy(
+            report = report,
+            removed = removed.filter { gone -> known.any { it.isIn(gone) } },
+            versions = versionsAfter(report),
+        )
     }
 
-    private fun change(edit: Memory.() -> Memory) = lock.withLock {
+    /** [edit] gets what the app remembers now. */
+    internal fun change(edit: Memory.() -> Memory) = lock.withLock {
         val new = memory.edit()
         if (new != memory) {
             write(new)
@@ -138,5 +153,13 @@ class Choices(file: File) {
 private fun Memory.shareAgain(id: String): Memory {
     val first = id.substringBefore(AGAIN)
     if (id != idOf(first)) return this
-    return copy(removed = removed + id, again = again + (first to (again[first] ?: 0) + 1))
+    return copy(
+        removed = removed + id,
+        again = again + (first to (again[first] ?: 0) + 1),
+        versions = versions - id,
+    )
 }
+
+/** Whether the TV knows a shared video by this [id]. */
+internal fun Memory.isShared(id: String) =
+    choices.any { id.isFrom(it.id) } && id == idOf(id.substringBefore(AGAIN))

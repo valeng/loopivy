@@ -67,10 +67,10 @@ class LoopPhone(
     val isDue: Boolean
         get() {
             val last = askedAt ?: return state != PhoneState.NONE
-            val pause = when {
-                shelf == null -> AWAY_MILLIS
-                refusals.isMaking -> MAKING_MILLIS
-                else -> HERE_MILLIS
+            val pause = when (shelf?.isMaking) {
+                null -> AWAY_MILLIS
+                true -> MAKING_MILLIS
+                false -> HERE_MILLIS
             }
             return state != PhoneState.NONE && now() - last >= pause
         }

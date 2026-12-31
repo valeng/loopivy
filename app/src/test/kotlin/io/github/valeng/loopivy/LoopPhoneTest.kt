@@ -198,10 +198,6 @@ class LoopPhoneTest {
         clips.askNetwork()
         assertEquals("not looked at again", opened, shelf.opened.count { it == "f1/fire" })
 
-        time += 19_999
-        assertFalse(phone.isDue)
-        time += 1
-        assertTrue("the phone may be ready soon", phone.isDue)
         shelf.videos["f1/fire"] = ByteArray(10)
         clips.askNetwork()
         assertEquals(listOf("Video waves", "Video f1/fire"), names())
@@ -344,6 +340,21 @@ class LoopPhoneTest {
         assertFalse("none is linked", phone.isDue)
         linked()
         time += 5 * MINUTE - 1
+        assertFalse(phone.isDue)
+        time += 1
+        assertTrue(phone.isDue)
+    }
+
+    @Test
+    fun `a phone that makes a version is asked again soon, but one that cannot is left in peace`() {
+        problems[9] = ClipCannotPlayException(ClipProblem.Size(7680, 4320))
+        linked()
+        time += 20_000
+        assertFalse("it makes nothing", phone.isDue)
+
+        shelf.isMaking = true
+        clips.askNetwork()
+        time += 19_999
         assertFalse(phone.isDue)
         time += 1
         assertTrue(phone.isDue)

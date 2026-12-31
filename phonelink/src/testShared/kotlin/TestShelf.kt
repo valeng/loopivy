@@ -33,8 +33,12 @@ internal class TestShelf(videos: Map<String, ByteArray> = emptyMap()) : VideoShe
         reports += report
         onShelf()
         val onShelf = videos.toSortedMap().map { (id, bytes) -> ShelfVideo(id, "Video $id", bytes.size.toLong(), date) }
-        return Shelf("phone-1", "OnePlus 13", onShelf, removed.toList(), version)
+        return Shelf("phone-1", "OnePlus 13", onShelf, removed.toList(), version, isMaking)
     }
+
+    /** Whether it makes a version that the TV plays. */
+    @Volatile
+    var isMaking = false
 
     /** What the user changes on the phone gets a new one. */
     @Volatile

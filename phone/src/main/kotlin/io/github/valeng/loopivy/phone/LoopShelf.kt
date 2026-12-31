@@ -11,6 +11,7 @@ import io.github.valeng.loopivy.phonelink.Shelf
 import io.github.valeng.loopivy.phonelink.ShelfFile
 import io.github.valeng.loopivy.phonelink.ShelfVideo
 import io.github.valeng.loopivy.phonelink.VideoShelf
+import java.io.File
 import java.io.FileInputStream
 import java.nio.ByteBuffer
 import java.security.MessageDigest
@@ -24,11 +25,16 @@ data class SharedVideo(val id: String, val uri: Uri, val name: String, val sizeB
 /** What the user has chosen, and the videos of it that are there now. Null when it cannot be read. */
 data class SharedChoice(val choice: Choice, val videos: List<SharedVideo>?)
 
-/** The videos that the user shares, for the TV and for the screen. [name] is that of this phone. */
+/**
+ * The videos that the user shares, for the TV and for the screen. [name] is that of this phone. [onWanted] hears when
+ * the TV waits for one of the [versions].
+ */
 class LoopShelf(
     private val choices: Choices,
     private val videos: PhoneVideos,
     private val name: String,
+    private val versions: Versions,
+    private val onWanted: () -> Unit = {},
 ) : VideoShelf {
     /** What [look] has seen the last time. */
     var shown: List<SharedChoice> by mutableStateOf(emptyList())
@@ -43,7 +49,28 @@ class LoopShelf(
         look()
         // Of what is on the list. Something newer is news for the TV.
         val version = lookedAt?.version ?: 0
-        return Shelf(choices.memory.phone, name, all().map(SharedVideo::facts), choices.memory.removed, version)
+        val wanted = wanted().map(SharedVideo::id)
+        if (wanted.isNotEmpty()) onWanted()
+        // The last try is not wanted any more while it runs.
+        val inWork = wanted + listOfNotNull(versions.progress?.id)
+        return Shelf(
+            phone = choices.memory.phone,
+            name = name,
+            videos = all().filterNot(versions::isMissing).map(::asTheTvGetsIt),
+            removed = choices.memory.removed,
+            version = version,
+            isMaking = inWork.any { it !in versions.missingBytes },
+        )
+    }
+
+    private fun asTheTvGetsIt(video: SharedVideo): ShelfVideo {
+        val file = versions.fileOf(video) ?: return video.run { ShelfVideo(id, name, sizeBytes, changedAtMillis) }
+        return ShelfVideo(video.id, video.name, file.length(), file.lastModified())
+    }
+
+    /** Those that the TV refuses, and that this phone can still make a version of. */
+    fun wanted(): List<SharedVideo> = choices.memory.run {
+        if (isOn) all().filter { versions[it.id]?.isWanted == true } else emptyList()
     }
 
     override fun awaitNews(version: Int, millis: Long): Int = choices.awaitChange(version, millis)
@@ -53,6 +80,7 @@ class LoopShelf(
     fun look() {
         val memory = choices.memory
         shown = memory.choices.map { SharedChoice(it, memory.videosOf(it)) }
+        versions.tidy(shown)
         lookedAt = memory
     }
 
@@ -68,19 +96,28 @@ class LoopShelf(
         // What the user has taken back since then must not open any more.
         if (seen == null || seen.choices != now.choices || seen.again != now.again) look()
         // The TV has to hear when it is not the same video any more.
-        val latest = all().find { it.id == id }?.let { videos.at(it.uri) } ?: return null
-        return videos.open(latest.uri)?.let { OpenVideo(it, latest.sizeBytes, latest.changedAtMillis) }
+        val latest = all().find { it.id == id }?.let { videos.at(it.uri) }?.sharedAs(id) ?: return null
+        val version = versions.fileOf(latest)
+        return when {
+            version != null -> OpenVideo(version.openToRead(), version.length(), version.lastModified())
+            versions.isMissing(latest) -> null
+            else -> openOriginal(latest)
+        }
     }
+
+    /** Null when it cannot be read now. */
+    internal fun openOriginal(video: SharedVideo): ShelfFile? =
+        videos.open(video.uri)?.let { OpenVideo(it, video.sizeBytes, video.changedAtMillis) }
 
     private fun all() = shown.flatMap { it.videos.orEmpty() }
 }
 
-private val SharedVideo.facts get() = ShelfVideo(id, name, sizeBytes, changedAtMillis)
+private fun File.openToRead() = ParcelFileDescriptor.open(this, ParcelFileDescriptor.MODE_READ_ONLY)
 
 private fun PhoneVideo.sharedAs(id: String) = SharedVideo(id, uri, name, sizeBytes, changedAtMillis)
 
 /** The way to a file can be long, and is nobody's business. */
-private fun hashOf(document: String): String =
+internal fun hashOf(document: String): String =
     MessageDigest.getInstance("SHA-256").digest(document.toByteArray()).take(HASH_BYTES)
         .joinToString("") { "%02x".format(it) }
 

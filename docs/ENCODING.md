@@ -62,6 +62,7 @@ in Projectivy** on that kind of device, not only appear in the decoder list.
 | Nowhere (copy the stream) | Perfect | Default for cut, trim and import |
 | TV's own encoder chip | Lowest, and not reliable: see below | Nowhere |
 | TV's processor, with x264 | Good, at 2 to 3 times the length of a 1080p clip | Only when the user picks something that needs it |
+| Phone's processor, with x264 in the phone app | As on the TV. Its speed is not measured yet | Only for a video that the TV refuses, with the settings of "Make it play here" |
 | Phone's browser | Possibly better | Not on the home network page: browsers allow their encoder (WebCodecs) only on secure (HTTPS) pages |
 | A PC, by the user | Best | Commands below, for people who want the smallest files |
 

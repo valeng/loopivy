@@ -8,10 +8,6 @@ import io.github.valeng.loopivy.phonelink.ShelfVideo
 class Refusals {
     private val refused = mutableMapOf<String, Pair<ShelfVideo, Refusal>>()
 
-    /** Whether the phone can make a version of one that plays. */
-    val isMaking: Boolean
-        get() = synchronized(refused) { refused.values.any { (_, refusal) -> refusal.instead != null } }
-
     fun add(video: ShelfVideo, refusal: Refusal) = synchronized(refused) { refused[video.id] = video to refusal }
 
     /** Whether this TV has refused [video] as it is now. The phone may have made another version meanwhile. */

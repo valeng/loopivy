@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Looper
 import android.os.SystemClock
+import android.text.format.Formatter
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
@@ -27,6 +28,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.valeng.loopivy.phonelink.Refusal
 import io.github.valeng.loopivy.phonelink.Report
 import io.github.valeng.loopivy.phonelink.SealKey
+import io.github.valeng.loopivy.phonelink.Wish
 import java.io.File
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -225,6 +227,88 @@ class SharingScreenTest {
         until { app.shelf.shown.single().videos!!.single().id != id }
         see(text(R.string.video_waiting))
         assertEquals(listOf(id), app.choices.memory.removed)
+    }
+
+    private fun refuse(id: String) =
+        app.choices.heard(Report(refused = mapOf(id to Refusal("Too fast for this TV", Wish(1920, 1080, 10)))))
+
+    private fun makeVersion() {
+        app.versions.unfinished.writeBytes(ByteArray(45_000))
+        app.versions.keep(app.shelf.shown.single().videos!!.single())
+    }
+
+    /** Whether the user can share it again. */
+    private fun canShareAgain(): Boolean {
+        val again = hasContentDescription(text(R.string.video_again_named, "Beach"))
+        return compose.onAllNodes(again).fetchSemanticsNodes().isNotEmpty()
+    }
+
+    @Test
+    fun `a video that the TV refuses says what this phone does about it`() {
+        put("Beach.mp4")
+        app.choices.link(key)
+        val id = share(videoAt("Beach.mp4"), "Beach")
+        refuse(id)
+        open()
+        see("Too fast for this TV")
+        see(text(R.string.version_next))
+        assertFalse(canShareAgain())
+
+        app.versions.progress = Progress(id, 42)
+        see(text(R.string.version_making, 42))
+        assertFalse(canShareAgain())
+
+        app.versions.progress = null
+        makeVersion()
+        see(text(R.string.video_waiting))
+        see(text(R.string.version_made, "45 kB"))
+
+        app.choices.heard(Report(taken = setOf(id)))
+        see(text(R.string.video_on_tv))
+        see(text(R.string.version_made, "45 kB"))
+    }
+
+    @Test
+    fun `a full phone says how much room a version needs`() {
+        put("Beach.mp4")
+        app.choices.link(key)
+        val id = share(videoAt("Beach.mp4"), "Beach")
+        refuse(id)
+        app.versions.hasRoomFor(app.shelf.shown.single().videos!!.single(), Long.MAX_VALUE / 2)
+        open()
+
+        val missing = Formatter.formatShortFileSize(app, app.versions.missingBytes.getValue(id))
+        see(text(R.string.version_no_space, missing))
+        assertFalse(canShareAgain())
+    }
+
+    @Test
+    fun `a version that this phone cannot make can be tried again`() {
+        put("Beach.mp4")
+        app.choices.link(key)
+        val id = share(videoAt("Beach.mp4"), "Beach")
+        refuse(id)
+        app.versions.countTry(app.shelf.shown.single().videos!!.single(), 3)
+        open()
+
+        see("Too fast for this TV")
+        see(text(R.string.version_failed))
+        assertTrue(canShareAgain())
+    }
+
+    @Test
+    fun `a clip that the user deleted on the TV says nothing about its version`() {
+        put("Beach.mp4")
+        app.choices.link(key)
+        val id = share(videoAt("Beach.mp4"), "Beach")
+        refuse(id)
+        makeVersion()
+        app.choices.heard(Report(refused = mapOf(id to Refusal("Deleted on the TV"))))
+        open()
+
+        see("Deleted on the TV")
+        compose.onNodeWithText(text(R.string.version_failed)).assertDoesNotExist()
+        assertTrue(canShareAgain())
     }
 
     @Test

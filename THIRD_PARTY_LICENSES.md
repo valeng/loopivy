@@ -10,7 +10,7 @@ Update this file in the same commit that adds or removes a dependency.
 | AndroidX: Activity, Annotation, Core, Compose, TV Material and the AndroidX libraries they bring in | Apache-2.0 |
 | Kotlin standard library, kotlinx.coroutines, kotlinx.serialization, JetBrains annotations | Apache-2.0 |
 | AndroidX Media3, cuts clips | Apache-2.0 |
-| [x264](https://code.videolan.org/videolan/x264), the H.264 encoder for an exact start, from commit `31e19f92f00c7003fa115047ce50978bc98c3a0d`, vendored unchanged in `vendor/x264` | [GPL-2.0-or-later](vendor/x264/COPYING), used here as GPL-3.0 |
+| [x264](https://code.videolan.org/videolan/x264), the H.264 encoder for an exact start and for versions that play, also in the phone app, from commit `31e19f92f00c7003fa115047ce50978bc98c3a0d`, vendored unchanged in `vendor/x264` | [GPL-2.0-or-later](vendor/x264/COPYING), used here as GPL-3.0 |
 | Guava, which Media3 brings in | Apache-2.0 |
 | [desugar_jdk_libs](https://github.com/google/desugar_jdk_libs) 2.1.5, newer parts of Java for old versions of Android | GPL-2.0 with the Classpath Exception |
 | JSpecify | Apache-2.0 |

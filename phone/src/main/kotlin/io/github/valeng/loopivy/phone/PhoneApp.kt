@@ -14,7 +14,11 @@ class PhoneApp : Application() {
 
     val videos: PhoneVideos by lazy { PhoneVideos(contentResolver) }
 
-    val shelf: LoopShelf by lazy { LoopShelf(choices, videos, nameOfPhone()) }
+    val versions: Versions by lazy { Versions(File(filesDir, "versions"), choices) }
+
+    val shelf: LoopShelf by lazy { LoopShelf(choices, videos, nameOfPhone(), versions) { maker.wake() } }
+
+    private val maker by lazy { VersionMaker(choices, videos, shelf, versions) }
 
     /** When the TV asked for something the last time, in milliseconds since the phone started. Null before. */
     var askedAt: Long? by mutableStateOf(null)

@@ -79,6 +79,8 @@ android {
 dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(project(":core"))
+    // Makes a version that plays of a video that the TV refuses.
+    implementation(project(":media"))
     implementation(project(":phonelink"))
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.foundation)

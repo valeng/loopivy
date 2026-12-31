@@ -100,7 +100,7 @@ Kotlin, Compose for TV, Media3. Ship 32-bit and 64-bit ARM and x86 whenever nati
 | `shares` | Shared folders on the home network (SMB), read with smbj, and finding who has some (mDNS and WS-Discovery), and the phone. Also reading a video steadily for a player, from a computer or the phone, and its temporary copies. Without Android classes, so its tests use a real Samba | `core`, `phonelink` |
 | `provider` | The service Projectivy calls | `core`, `projectivy-api` |
 | `app` | TV screens and wiring | all of ours |
-| `phone` | The optional app for Android phones, a separate APK: what the user shares (`Choices`), reading it for the TV (`LoopShelf`), sharing in the background (`SharingService`) and its one screen. The TV app builds and is useful without it | `core`, `phonelink`, and what both apps share in `app/src/both` |
+| `phone` | The optional app for Android phones, a separate APK: what the user shares (`Choices`), reading it for the TV (`LoopShelf`), making a version of what the TV refuses (`VersionMaker`), sharing in the background (`SharingService`) and its one screen. The TV app builds and is useful without it | `core`, `media`, `phonelink`, and what both apps share in `app/src/both` |
 | `source-youtube` | Programs only, no code: yt-dlp with Python and QuickJS, as an optional split APK of Loopivy, one per kind of processor. The app builds and is useful without it | nothing |
 | `vendor/projectivy-api` | Third-party API, commit `60ec7b4306ab16dac83ea10ed9b81f5670b51ee3` | — |
 | `vendor/x264` | H.264 encoder in C, commit `31e19f92f00c7003fa115047ce50978bc98c3a0d`. `scripts/build_x264.sh` builds it with the bridge in `media/src/main/cpp` | — |
@@ -207,6 +207,8 @@ developer verification. For anything else pick the sensible default, say which, 
   leaves, and what is only missing stays (owner, 2026-12-30). One that he deletes on the TV does not come back until he
   chooses it again. While such a clip is the wallpaper, one question stays open at the phone (`PhoneLine.hasNews`), so
   that a change there or "Stop sharing" counts at once.
+  A video that the TV refuses goes to the phone with what the TV would play instead. The phone offers its version under the
+  same id. Never offer the video itself for a clip that has a version: the TV does not look again, and shows black.
 - When the wallpaper leaves the clips, another one takes over, rather one stored on the TV (`Library.without`). With none
   chosen, Projectivy got an empty list and showed black after its screen opened again (the owner's TV, 2026-12-31).
 - Event calls (idle, now playing, card focus) are not cached. Request only the update modes in use: card focus

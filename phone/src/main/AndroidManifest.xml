@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <!-- The TV on the home network reads the videos. Android 17 and newer also ask the user. -->
     <uses-permission android:name="android.permission.INTERNET" />
@@ -16,6 +17,9 @@
 
     <!-- Only for the notification “Sharing is on”. Everything works without it. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <!-- Media3 asks for it to play videos from the internet. The app only reads and writes files with it. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
 
     <application
         android:name=".PhoneApp"

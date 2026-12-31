@@ -27,13 +27,14 @@ class LoopShelfTest {
     private lateinit var files: TestFiles
     private lateinit var choices: Choices
     private lateinit var shelf: LoopShelf
+    private val versions by lazy { Versions(File(folder.root, "versions"), choices) }
 
     @Before
     fun open() {
         files = filesIn(folder.newFolder("phone"))
         choices = Choices(File(folder.root, "sharing.json"))
         val resolver = ApplicationProvider.getApplicationContext<Application>().contentResolver
-        shelf = LoopShelf(choices, PhoneVideos(resolver), "OnePlus 13")
+        shelf = LoopShelf(choices, PhoneVideos(resolver), "OnePlus 13", versions)
     }
 
     private fun put(path: String, text: String = path) = File(files.root, path).apply {
@@ -107,7 +108,7 @@ class LoopShelfTest {
         val id = videos.single().id
         val resolver = ApplicationProvider.getApplicationContext<Application>().contentResolver
 
-        val restarted = LoopShelf(choices, PhoneVideos(resolver), "OnePlus 13")
+        val restarted = LoopShelf(choices, PhoneVideos(resolver), "OnePlus 13", versions)
 
         restarted.open(id)!!.use { assertEquals("Films/a.mp4", it.text()) }
     }
