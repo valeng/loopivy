@@ -11,7 +11,6 @@ import io.github.valeng.loopivy.core.NotEnoughSpaceException
 import io.github.valeng.loopivy.media.ClipCannotPlayException
 import io.github.valeng.loopivy.media.ClipCutException
 import io.github.valeng.loopivy.media.ClipProblem
-import io.github.valeng.loopivy.media.R as MediaText
 import io.github.valeng.loopivy.media.RemakeException
 import io.github.valeng.loopivy.media.describe
 import io.github.valeng.loopivy.media.what
@@ -37,8 +36,8 @@ private fun Context.refusal(problem: IOException): String? = when (problem) {
 }
 
 private fun Context.textFor(problem: IOException, @StringRes cutOff: Int): String = refusal(problem) ?: when (problem) {
-    is ClipCutException -> getString(MediaText.string.clip_cannot_cut)
-    is RemakeException -> getString(MediaText.string.clip_cannot_cut_exactly, problem.code)
+    is ClipCutException -> getString(R.string.clip_cannot_cut)
+    is RemakeException -> getString(R.string.clip_cannot_cut_exactly, problem.code)
     is ExplainedException -> getString(problem.text)
     is NotEnoughSpaceException -> noSpace(R.string.transfer_no_space, problem.neededBytes, problem.freeBytes)
     is DriveFullException -> noSpace(R.string.drive_no_space, problem.neededBytes, problem.freeBytes)

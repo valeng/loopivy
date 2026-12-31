@@ -425,7 +425,7 @@ class ClipsTest {
         // The JVM has no video chip.
         val problem = assertThrows(RemakeException::class.java) { clips.trim(part) {} }
 
-        val text = app.getString(io.github.valeng.loopivy.media.R.string.clip_cannot_cut_exactly, problem.code)
+        val text = app.getString(R.string.clip_cannot_cut_exactly, problem.code)
         assertEquals(text, clips.explain(problem))
         assertTrue(text, problem.code in text)
         assertEquals(before, clips.library)
@@ -438,7 +438,7 @@ class ClipsTest {
     fun `a part that cannot be made leaves the library as it was`() {
         add("Sea")
         val sea = clips.library.clips.single()
-        val cannotCut = app.getString(io.github.valeng.loopivy.media.R.string.clip_cannot_cut)
+        val cannotCut = app.getString(R.string.clip_cannot_cut)
 
         for (clip in listOf(sea.id, "gone")) {
             val points = assertThrows(IOException::class.java) { clips.trimPointsOf(clip) }

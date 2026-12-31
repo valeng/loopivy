@@ -261,6 +261,9 @@
     <string name="phone_stop_keep">Keep going</string>
     <string name="phone_stop_confirm">Stop and leave</string>
 
+    <string name="clip_cannot_cut">Loopivy cannot cut this clip. It is still on the TV as it was. Trim the video on your phone instead, and send it again.</string>
+    <!-- %1$s is a technical code for a bug report. -->
+    <string name="clip_cannot_cut_exactly">This TV could not make a clip with an exact start. The whole clip is still on the TV. Trim it again with “Exact start” off. (%1$s)</string>
     <string name="transfer_no_space">It needs %1$s of storage and this TV has %2$s free. Delete a clip on the TV or choose a smaller video.</string>
     <string name="transfer_cut_off">The transfer stopped before it was finished. Check that the phone is awake and on your home network, then send the video again.</string>
 
