@@ -29,7 +29,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - A small, optional app for Android phones lets your TV play videos straight from the phone, in full quality and without a
   copy in your clips. Choose single videos or whole folders in it, and they appear on the TV by themselves. Take one back,
   and it leaves the TV too. The app shows what became of each, shares in the background until you stop it, and goes on after
-  a restart of the phone. Adding clips from the phone still needs no app.
+  a restart of the phone. If you allow it, a notification says that sharing is on, with a button to stop it. Adding clips
+  from the phone still needs no app.
 - “Play from this phone” on the phone page gets that app and links it with the TV. “Forget the phone app” under “Add from
   phone” on the TV, and “Forget this TV” in the app, end the link. Your clips stay then, and wait.
 

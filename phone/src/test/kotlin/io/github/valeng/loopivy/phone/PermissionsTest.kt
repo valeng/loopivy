@@ -20,6 +20,7 @@ class PermissionsTest {
                 "android.permission.CHANGE_WIFI_MULTICAST_STATE",
                 "android.permission.WAKE_LOCK",
                 "android.permission.RECEIVE_BOOT_COMPLETED",
+                "android.permission.POST_NOTIFICATIONS",
             ),
             askedPermissions(),
         )

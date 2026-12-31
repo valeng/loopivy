@@ -155,7 +155,8 @@ Copied into `.claude/skills`, so every session that opens this repo has them. Us
 - Never bypass YouTube's sign-in, age, region or access limits, and never ask for YouTube credentials.
   A download starts only on the user's press, after a one-time notice about rights.
 - Never use `POST_NOTIFICATIONS` for anything but a new version of Loopivy (owner, 2026-12-30), and never look for one by
-  itself before the user has said yes.
+  itself before the user has said yes. In the phone app, never for anything but “Sharing is on” (owner, 2026-12-31), and
+  it shares without it too.
 - Never use `REQUEST_INSTALL_PACKAGES` for anything but Loopivy's own updates and, since 2026-12-27, its YouTube split.
 - Never say it "works on the TV" from JVM tests. Say "passes the tests, TV check pending".
 
@@ -246,7 +247,7 @@ developer verification. For anything else pick the sensible default, say which, 
   network. `getWallpapers()` never waits for the phone: it reads a stored "phone is here" state, and without the phone it
   returns a clip stored on the TV. Home network only, paired phone only, read-only, and only the loops the user chose.
   The phone app may use, besides what the owner approved on 2026-12-24, `WAKE_LOCK`, `CHANGE_WIFI_MULTICAST_STATE` and
-  `RECEIVE_BOOT_COMPLETED` (owner, 2026-12-30).
+  `RECEIVE_BOOT_COMPLETED` (owner, 2026-12-30), and `POST_NOTIFICATIONS` for “Sharing is on” (owner, 2026-12-31).
   The temporary copy has a size limit and never pushes out a library clip.
 - A fix for one TV must not change playback on others: make it conditional on what the device reports. List tested
   devices, and who tested them, in `docs/DEVICES.md`. Before 1.0, get at least one report each from an Android TV or

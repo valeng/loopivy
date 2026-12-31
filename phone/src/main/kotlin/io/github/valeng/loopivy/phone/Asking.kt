@@ -18,6 +18,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -27,6 +28,7 @@ import kotlinx.coroutines.launch
 /** The first Android that asks the user before an app may talk to the home network. */
 private const val ASKS_FOR_LOCAL_NETWORK = 37
 private const val HOME_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
+private const val NOTICE = "android.permission.POST_NOTIFICATIONS"
 
 /** Lets the user choose. What he chooses is shared at once. */
 class Picks(val videos: () -> Unit, val folder: () -> Unit)
@@ -83,6 +85,22 @@ internal fun rememberNetworkAccess(onAllowed: () -> Unit): NetworkAccess {
     return NetworkAccess(isAllowed) {
         val canAsk = !isRefused || activity?.shouldShowRequestPermissionRationale(HOME_NETWORK) == true
         if (canAsk) request.launch(HOME_NETWORK) else context.openAppSettings()
+    }
+}
+
+/** Asks once whether the app may show that it shares, from Android 13 on. It shares after a no too. */
+@Composable
+internal fun AskForNotice(onAllowed: () -> Unit) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+    val activity = LocalActivity.current ?: return
+    var isAsked by rememberSaveable { mutableStateOf(false) }
+    val request = rememberLauncherForActivityResult(RequestPermission()) { if (it) onAllowed() }
+    LaunchedEffect(Unit) {
+        // Android wants to see a reason once the user has said no. That no counts.
+        val isAnswered = activity.shouldShowRequestPermissionRationale(NOTICE) ||
+            activity.checkSelfPermission(NOTICE) == PackageManager.PERMISSION_GRANTED
+        if (!isAsked && !isAnswered) request.launch(NOTICE)
+        isAsked = true
     }
 }
 

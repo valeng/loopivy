@@ -100,6 +100,8 @@ private fun SharingPanel(app: PhoneApp) = Panel {
     }
     Header(R.string.sharing_on)
     if (access.isAllowed) {
+        // Android asks one thing at a time, and without the network there is nothing to show.
+        AskForNotice(context::updateSharing)
         TvState(app.askedAt, context::openAppSettings)
     } else {
         BodyText(stringResource(R.string.network_refused))

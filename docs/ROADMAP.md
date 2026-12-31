@@ -426,8 +426,9 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
         an update of the app, and "Stop sharing". On the owner's phone, with Android 17, it crashed at the link and then at every
         start: it announced itself before Android had asked for the home network. Fixed the same day, and tried on Android
         17 in software: the question, sharing after the yes, and going on after the app was killed in the background
-  - [ ] Its notification "Sharing is on" needs `POST_NOTIFICATIONS` on Android 13 and newer. Asked the owner on 2026-12-30.
-        Without it Android shows the app only in its list of active apps
+  - [ ] Its notification "Sharing is on" needs `POST_NOTIFICATIONS` on Android 13 and newer. The owner allowed it on
+        2026-12-31, for this and nothing else. The app asks when sharing is on and the home network is allowed, and after a
+        no it shares all the same and does not ask again. In the code since the same day, check on the owner's phone pending
   - [x] First try with the owner's phone and TV: link, choose, play, take back, screen off (2026-12-31, `1695d1a` on the TV
         and `a609ddd` on the phone). All worked, but for two things, both corrected the same day. TV check pending:
     - A 4K video at 60 pictures per second stopped every second or two. Projectivy's own numbers: straight from the phone
@@ -571,7 +572,8 @@ Add new ones here first; they move up when they get a version.
   makes it, without a press for each, and the original stays as it is.
 - 2026-12-30: three more permissions for the phone app: `WAKE_LOCK` to stay awake while it sends,
   `CHANGE_WIFI_MULTICAST_STATE`, one of those that Android demands for such a service, and `RECEIVE_BOOT_COMPLETED` to
-  share again after a restart when sharing was on.
+  share again after a restart when sharing was on. On 2026-12-31 one more: `POST_NOTIFICATIONS`, only for its notification
+  "Sharing is on".
 - 2026-12-30: Loopivy tells about new versions with a notification (owner), and may use `POST_NOTIFICATIONS` for that and
   for nothing else. Until now it asked GitHub only when the user pressed "Update", and said so. So it asks the user once
   before it looks by itself. Android's own job plans the look, which needs no other permission: it is forgotten when the TV

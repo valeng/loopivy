@@ -3,9 +3,11 @@ package io.github.valeng.loopivy.phone
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Looper
 import android.os.SystemClock
+import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
@@ -314,10 +316,93 @@ class SharingScreenTest {
 
         see(text(R.string.network_refused))
         press(R.string.network_allow)
+        assertEquals(listOf(Manifest.permission.ACCESS_LOCAL_NETWORK), askedPermissions())
+    }
+
+    @Test
+    fun `while sharing is on it asks to say so, and shows it after a yes`() {
+        app.choices.link(key)
+        open()
+        assertEquals(listOf(Manifest.permission.POST_NOTIFICATIONS), askedPermissions())
+        shadowOf(app).clearStartedServices()
+
+        answerPermission(PackageManager.PERMISSION_GRANTED)
+
+        assertEquals(SharingService::class.java.name, shadowOf(app).nextStartedService.component!!.className)
+        assertTrue(app.choices.memory.isOn)
+    }
+
+    @Test
+    fun `after a no it shares all the same, and does not ask again`() {
+        app.choices.link(key)
+        open()
+        answerPermission(PackageManager.PERMISSION_DENIED)
+        see(text(R.string.sharing_on))
+        assertTrue(app.choices.memory.isOn)
+
+        // So Android marks an app that got a no.
+        shadowOf(app.packageManager)
+            .setShouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS, true)
+        scenario!!.close()
+        open()
+        see(text(R.string.sharing_on))
+        assertNull(askedPermissions())
+    }
+
+    @Test
+    fun `it does not ask for a notification that it would not show`() {
+        open()
+        assertNull(askedPermissions())
+        scenario!!.close()
+
+        app.choices.link(key)
+        app.choices.share(false)
+        open()
+        see(text(R.string.sharing_off))
+        assertNull(askedPermissions())
+    }
+
+    @Test
+    fun `the home network comes first, because Android asks one thing at a time`() {
+        shadowOf(app).denyPermissions(Manifest.permission.ACCESS_LOCAL_NETWORK)
+        app.choices.link(key)
+        open()
+        assertEquals(listOf(Manifest.permission.ACCESS_LOCAL_NETWORK), askedPermissions())
+
+        shadowOf(app).grantPermissions(Manifest.permission.ACCESS_LOCAL_NETWORK)
+        answerPermission(PackageManager.PERMISSION_GRANTED)
+        compose.waitForIdle()
+
+        assertEquals(listOf(Manifest.permission.POST_NOTIFICATIONS), askedPermissions())
+    }
+
+    @Test
+    @Config(sdk = [32])
+    fun `before Android 13 there is nothing to ask`() {
+        app.choices.link(key)
+        open()
+        see(text(R.string.sharing_on))
+        assertNull(askedPermissions())
+    }
+
+    /** What the screen has asked Android for the last time. */
+    private fun askedPermissions(): List<String>? {
+        compose.waitForIdle()
+        var asked: List<String>? = null
+        scenario!!.onActivity { asked = shadowOf(it).lastRequestedPermission?.requestedPermissions?.toList() }
+        return asked
+    }
+
+    private fun answerPermission(answer: Int) {
+        compose.waitForIdle()
         scenario!!.onActivity {
             val asked = shadowOf(it).lastRequestedPermission
-            assertEquals(listOf(Manifest.permission.ACCESS_LOCAL_NETWORK), asked.requestedPermissions.toList())
+            val result = Intent()
+                .putExtra(RequestMultiplePermissions.EXTRA_PERMISSIONS, asked.requestedPermissions)
+                .putExtra(RequestMultiplePermissions.EXTRA_PERMISSION_GRANT_RESULTS, intArrayOf(answer))
+            it.activityResultRegistry.dispatchResult(asked.requestCode, Activity.RESULT_OK, result)
         }
+        compose.waitForIdle()
     }
 
     private fun answer(data: Intent) {
