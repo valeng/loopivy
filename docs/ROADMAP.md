@@ -404,6 +404,8 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
 - [ ] “Manage” instead of “Storage” and “Delete” (owner, 2026-12-31): all clips in one list with their place and size, to
       delete one, several or all, or to make a big one smaller. “Delete” could only be reached from the last row of clips.
       In the code since the same day, TV check pending
+- [x] “Your clips” makes the pictures in sight first (`551e8c2`). On the owner's TV on 2026-12-31, with 34 clips and the
+      wallpaper far down, 7 of the 10 in sight were there 10 seconds after a fresh start. Before, all 10 were still black
 - [ ] **Stream from the phone over Wi-Fi**, up to 4K, with a small optional phone app. Off until the user sets it up.
       How it works is under "Streaming from the phone" below
   - [x] The line between the two: the module `phonelink`, encrypted, with a clear answer when one of the apps is too old
@@ -434,9 +436,14 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
     - A wallpaper that he took back on the phone went on, and the next visit to Loopivy left a black screen. The TV asked
       the phone only every 5 minutes, and then nothing was chosen. Now a question stays open at the phone, and another clip
       takes over
-  - [ ] TV check: a 4K60 video of the phone, once with room for a copy and once too large for one. The first round as
-        steady as from the copy, 10 minutes with the phone's screen off, and a clip on the TV within seconds when the phone
-        leaves. How fast the Wi-Fi really is, and whether the TV keeps up, is not known yet
+  - [x] TV check of a video that is too large for a copy (2026-12-31, `76648ea`, debug app, over ADB): 28 seconds in 4K HEVC
+        at 60 pictures per second, 239 MB, 69 Mbit/s. The TV had room for 177 MB. It played for 49 minutes, in 105 rounds.
+        498 of 171,440 pictures were dropped, and in 98 rounds at most 8. Once it stopped for 1.6 seconds, and nobody knows
+        why: the TV had dropped the log of that moment. Otherwise it stopped for 0.2 seconds at most. A trial build that logs
+        each read had the start in memory after 1.3 seconds, and while the video played, Projectivy never waited longer than
+        18 ms
+  - [ ] TV check, still open: a video of a minute, one with room for a copy, 10 minutes with the phone's screen off, and a
+        clip on the TV within seconds when the phone leaves. The owner looks at the picture
   - [ ] A video that the TV refuses gets a version that plays, made by the phone, if that is possible (owner, 2026-12-30).
         The TV says already which one it would play, and `versionFor` in `media` makes it
   - [ ] Offer 4K only where the TV decodes it in hardware and the measured Wi-Fi speed is enough for the clip
@@ -663,9 +670,13 @@ How it works, decided on 2026-12-30:
 - While the TV reads a video in order, four parts of 1 MB are on their way at a time. The phone answers them one after the
   other, so it needed no change (2026-12-31).
 - What the sources of Media3 and Android say, and a simulation of 40 seconds at 100 Mbit/s over an uneven link of 130
-  Mbit/s (2026-12-31, not measured on a TV yet). Before, the player stopped 8 times, for 11.5 seconds in all. With four
+  Mbit/s (2026-12-31). Before, the player stopped 8 times, for 11.5 seconds in all. With four
   questions at a time alone it stopped 10 times, with 16 MB in memory alone once, and with both not at all. Parts of 256
   KB instead of 1 MB were worse: 5 times.
+- Measured between the owner's phone and TV (2026-12-31, both on 5 GHz, 15 seconds each): one part at a time 93 Mbit/s,
+  four parts of 1 MB at a time 198, eight or sixteen of 256 KB 194, and two connections with four parts each 212. Four
+  parts for 90 seconds came to 195 Mbit/s, never under 175 in a second, and without a silence of over 0.1 seconds. So
+  four parts on one connection stay.
 - Not taken: a rolling window on the disk writes some 45 GB an hour, which wears out the storage of a TV. A Wi-Fi lock
   does nothing on Android 14 and newer when the screen is off or the app is not in front. A version with a lower bitrate
   only makes sense when the Wi-Fi turns out to be too slow.
