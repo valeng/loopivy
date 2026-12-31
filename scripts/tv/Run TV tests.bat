@@ -112,6 +112,8 @@ if "%STEP%"=="disk" (
   if "%ARG%"=="on" adb -s "%TV%" push test-drive /data/local/tmp/
   adb -s "%TV%" shell sh /data/local/tmp/disk.sh %ARG%
 )
+rem The band and the speeds of the TV's Wi-Fi. No name or address of the network.
+if "%STEP%"=="wifi" adb -s "%TV%" shell "cmd wifi status | grep -oE 'Wi-Fi standard: [^,]+|RSSI: [-0-9]+|[A-Za-z ]*ink speed: [0-9]+Mbps|Frequency: [0-9]+MHz'" > "%OUT%\%ARG%.txt"
 rem Why Android ended Loopivy, the newest end first, and how much memory the TV has.
 if "%STEP%"=="ends" adb -s "%TV%" shell "dumpsys activity exit-info %APP%; cat /proc/meminfo" > "%OUT%\%ARG%.txt"
 rem The look for a new version of Loopivy, which Android otherwise starts once a day.
