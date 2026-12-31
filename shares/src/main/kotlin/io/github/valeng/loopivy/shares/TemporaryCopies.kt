@@ -17,9 +17,13 @@ private const val UNFINISHED = ".part"
  * Copies of videos on computers, so that a loop is read from the network once and then repeated from the TV. They are
  * only on loan: a clip that needs the room gets it, and the system may delete everything in [folder]. The name of a
  * video says where it is.
+ * Without room for a copy, a video is one of the [uncopied].
  */
-public class TemporaryCopies(private val folder: File, private val freeBytes: () -> Long = folder::getUsableSpace) :
-    SpaceOnLoan {
+public class TemporaryCopies(
+    private val folder: File,
+    public val uncopied: Uncopied = Uncopied(),
+    private val freeBytes: () -> Long = folder::getUsableSpace,
+) : SpaceOnLoan {
     private val growing = mutableMapOf<String, GrowingCopy>()
 
     init {
@@ -48,8 +52,9 @@ public class TemporaryCopies(private val folder: File, private val freeBytes: ()
      */
     public fun open(name: String, openFar: () -> SharedFile): SharedFile = synchronized(growing) {
         growing[name]?.reader()?.let { return it }
+        uncopied.reader(name)?.let { return it }
         val far = openFar()
-        if (!makeRoom(far.sizeBytes)) return far
+        if (!makeRoom(far.sizeBytes)) return uncopied.open(name, far)
         val copy = start(name, far)
         copy.reader()?.also { thread(name = "far-copy", isDaemon = true) { finish(name, copy, far) } } ?: far
     }

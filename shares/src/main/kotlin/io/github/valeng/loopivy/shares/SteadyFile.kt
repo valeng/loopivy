@@ -40,17 +40,19 @@ public class SteadyFile(private val open: () -> SharedFile) : SharedFile {
         blockNumber = number
     }
 
-    private fun fill(start: Long) {
-        val wanted = minOf(block.size.toLong(), sizeBytes - start).toInt()
-        var done = 0
-        while (done < wanted) {
-            val count = file.read(start + done, block, done, wanted - done)
-            if (count <= 0) throw ShareException(ShareProblem.GONE)
-            done += count
-        }
-    }
+    private fun fill(start: Long) = file.readAll(start, block, minOf(block.size.toLong(), sizeBytes - start).toInt())
 
     override fun close(): Unit = file.close()
+}
+
+/** @throws ShareException also when the video ends before [wanted] bytes of it are in [buffer]. */
+internal fun SharedFile.readAll(start: Long, buffer: ByteArray, wanted: Int) {
+    var done = 0
+    while (done < wanted) {
+        val count = read(start + done, buffer, done, wanted - done)
+        if (count <= 0) throw ShareException(ShareProblem.GONE)
+        done += count
+    }
 }
 
 /**

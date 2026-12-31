@@ -75,11 +75,6 @@ class PhoneFileTest {
         assertArrayEquals(bytes.copyOfRange(number * PART, (number + 1) * PART), part)
     }
 
-    private fun waitUntil(isTrue: () -> Boolean) {
-        repeat(200) { if (isTrue()) return else Thread.sleep(25) }
-        throw AssertionError("It did not happen")
-    }
-
     private inner class OneVideo : VideoShelf {
         override fun shelf(report: Report) = Shelf("phone", "OnePlus 13", emptyList())
         override fun awaitNews(version: Int, millis: Long) = version

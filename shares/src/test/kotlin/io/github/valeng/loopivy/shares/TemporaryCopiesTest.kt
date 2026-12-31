@@ -27,7 +27,7 @@ class TemporaryCopiesTest {
     private var others = 0L
     private fun free() = 40L * MB - others - folder.listFiles().orEmpty().sumOf { it.length() }
 
-    private fun copies() = TemporaryCopies(folder, ::free)
+    private fun copies() = TemporaryCopies(folder, freeBytes = ::free)
 
     @Test
     fun `the first round comes from the computer, and the next one from the TV`() {
@@ -72,6 +72,21 @@ class TemporaryCopiesTest {
 
         copies.open("nas/Lake") { FarFile(lake) }.use { assertArrayEquals(lake, it.readAll()) }
         assertFalse(copies.fetch("nas/Lake", emptySet()) { FarFile(lake) })
+        assertEquals(0, folder.list()!!.size)
+    }
+
+    @Test
+    fun `a player that opens a video without a copy again gets what is in memory already`() {
+        others = 33L * MB
+        val copies = copies()
+        val far = FarFile(lake)
+        var opened = 0
+        val open = { far.also { opened++ } }
+        assertTrue(copies.uncopied.fill("nas/Lake", millis = 5_000, open))
+
+        far.beforeRead = { throw AssertionError("It is in memory") }
+        repeat(3) { copies.open("nas/Lake", open).use { assertArrayEquals(lake, it.readAll()) } }
+        assertEquals(1, opened)
         assertEquals(0, folder.list()!!.size)
     }
 
@@ -157,9 +172,4 @@ class TemporaryCopiesTest {
 
     private fun SharedFile.readAll() =
         ByteArray(sizeBytes.toInt()).also { assertEquals(it.size, read(0, it, 0, it.size)) }
-
-    private fun waitUntil(isTrue: () -> Boolean) {
-        repeat(200) { if (isTrue()) return else Thread.sleep(25) }
-        throw AssertionError("It did not happen")
-    }
 }

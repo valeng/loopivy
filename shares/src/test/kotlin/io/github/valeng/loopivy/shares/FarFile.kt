@@ -31,3 +31,8 @@ internal class FarFile(
         closed++
     }
 }
+
+internal fun waitUntil(isTrue: () -> Boolean) {
+    repeat(200) { if (isTrue()) return else Thread.sleep(25) }
+    throw AssertionError("It did not happen")
+}

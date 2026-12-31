@@ -19,8 +19,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   reads there.
 - A video from a computer or the phone plays as smoothly as one on the TV. Loopivy fetches a temporary copy first, and a
   clip on the TV plays until the copy is there. All copies together take at most a quarter of the free storage, and never
-  more than 2 GB. They leave by themselves when a clip needs the room. A video that is too large plays as it comes, on
-  Android 8 and newer.
+  more than 2 GB. They leave by themselves when a clip needs the room. A video that is too large plays straight from the
+  network, on Android 8 and newer. Loopivy keeps its next seconds in memory, so that a short pause of the Wi-Fi does not
+  stop the picture.
 - Videos from some phones, at 60.02 frames per second, are just too fast for some TVs. They can play straight from a
   computer or a USB drive too, because Loopivy slows them down by that tiny bit on their way. The video itself stays as it
   is. From a USB drive, this needs Android 8 or newer.
