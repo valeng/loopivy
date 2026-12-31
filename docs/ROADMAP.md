@@ -455,9 +455,10 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
     - Each round starts after a pause of 1.1 to 1.8 seconds. Clips on the TV have it too (1.2 seconds), so it comes from
       Projectivy and not from the phone
   - [ ] TV check, still open: a video of a minute. None was among the phone's videos on 2026-12-31
-  - [ ] A video that the TV refuses gets a version that plays, made by the phone, if that is possible (owner, 2026-12-30).
-        In the code since 2026-12-31, check with the owner's phone and TV pending. The finished APK ran on Android 6 in
-        software the same day, with a program in the TV's place: 3 seconds in 720p at 120 pictures per second became 360p
+  - [x] A video that the TV refuses gets a version that plays, made by the phone, if that is possible (owner, 2026-12-30).
+        The owner tried it with his phone and TV and says that all is good (2026-12-31, `e1bbd8b` on both). How long his
+        phone takes is not measured, and the TV had dropped its log of that moment. Before, the finished APK ran on
+        Android 6 in software, with a program in the TV's place: 3 seconds in 720p at 120 pictures per second became 360p
         at 60 in 77 seconds, with the right picture (SSIM 0.98). The version was still there after a restart of the app,
         "Take back" deleted it, and the video itself stayed the same, byte for byte
   - [ ] Offer 4K only where the TV decodes it in hardware and the measured Wi-Fi speed is enough for the clip
