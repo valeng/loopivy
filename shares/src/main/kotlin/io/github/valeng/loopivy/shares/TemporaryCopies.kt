@@ -108,6 +108,7 @@ public class TemporaryCopies(
     /** Drops the copy of a video that is not the same any more as on the computer, where it is [far] now. */
     public fun dropUnless(name: String, far: SharedFile) {
         folder.copyOf(name)?.let { if (it.name != startOf(name) + stampOf(far)) it.delete() }
+        uncopied.dropUnless(name, far)
     }
 
     /** The copies of all other videos go. */

@@ -22,7 +22,7 @@ private const val ONE_BEHIND_IN = 4
  * wallpaper is a loop. Closes [video] when nobody uses it any more.
  */
 public class Lookahead(
-    private val video: SharedFile,
+    internal val video: SharedFile,
     private val most: Int,
     private val idleMillis: Long = IDLE_MILLIS,
     private val patienceMillis: Long = PATIENCE_MILLIS,

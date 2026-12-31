@@ -32,9 +32,7 @@ public class SteadyFile(private val open: () -> SharedFile) : SharedFile {
         } catch (e: ShareException) {
             if (e.problem != ShareProblem.NO_ANSWER) throw e
             file = open()
-            if (file.sizeBytes != sizeBytes || file.changedAtMillis != changedAtMillis) {
-                throw ShareException(ShareProblem.GONE, e)
-            }
+            if (!file.isSameAs(this)) throw ShareException(ShareProblem.GONE, e)
             fill(number * BLOCK_BYTES)
         }
         blockNumber = number
@@ -44,6 +42,10 @@ public class SteadyFile(private val open: () -> SharedFile) : SharedFile {
 
     override fun close(): Unit = file.close()
 }
+
+/** False when somebody has changed the video, or put another one in its place. */
+internal fun SharedFile.isSameAs(other: SharedFile) =
+    sizeBytes == other.sizeBytes && changedAtMillis == other.changedAtMillis
 
 /** @throws ShareException also when the video ends before [wanted] bytes of it are in [buffer]. */
 internal fun SharedFile.readAll(start: Long, buffer: ByteArray, wanted: Int) {

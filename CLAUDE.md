@@ -194,8 +194,12 @@ developer verification. For anything else pick the sensible default, say which, 
   update of Loopivy ends it. `getWallpapers()` never asks a computer. A sign-in that was refused is not tried again by
   itself. The temporary copy (`TemporaryCopies`) comes first, and a clip stored on the TV plays until it is there
   (`FarVideos.waitsForCopy`): a 4K60 video straight from the phone stopped up to 71 times in 10 seconds on the owner's TV,
-  and from the copy at most 4 times for a single picture (2026-12-31). Only a video that is too large for a copy, or with
-  nothing else to play, still comes as it is read.
+  and from the copy at most 4 times for a single picture (2026-12-31). A video that is too large for a copy plays from
+  memory (`Lookahead`, 8 to 32 MB by the memory of the TV), once its start is there. With nothing else to play, a video
+  comes at once.
+  To the player such a video is a file on the TV: Media3 keeps only about a second of a `content://` address, and in a
+  4K60 video from a phone it opens the address again at each jump between picture and sound (every 0.5 to 2 seconds on
+  the owner's TV, 2026-12-31). So everything that is slow to set up has to outlive one opening.
   A video that is just too fast gets other clock numbers here too, also in the copy.
 - A clip whose video stays on the phone works like one on a computer. The TV asks the phone for its list (`LoopPhone`), and
   `takeFromPhone` keeps the clips in step with it: what the user chooses there comes by itself, what he takes back there

@@ -1,9 +1,11 @@
 package io.github.valeng.loopivy
 
+import android.app.ActivityManager
 import android.app.Application
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.util.Log
+import androidx.core.content.getSystemService
 import io.github.valeng.loopivy.companion.homeNetworkAddress
 import io.github.valeng.loopivy.companion.openWebsite
 import io.github.valeng.loopivy.core.Launcher
@@ -17,14 +19,20 @@ import io.github.valeng.loopivy.provider.announceClipChange
 import io.github.valeng.loopivy.shares.ComputerFinder
 import io.github.valeng.loopivy.shares.FileServer
 import io.github.valeng.loopivy.shares.TemporaryCopies
+import io.github.valeng.loopivy.shares.Uncopied
 import java.io.File
 import java.net.HttpURLConnection
+
+/** How much of a video from the network is in memory while it plays. */
+private const val MEMORY_SHARE = 8
+private const val FEWEST_PARTS = 8
+private const val MOST_PARTS = 32
 
 /** Holds the one open library, for the screens and for the service that Projectivy starts, and the running update. */
 class LoopivyApp : Application(), PlayingClipSource {
     /** @throws LibraryUnreadableException each time, until the library can be read. */
     val clips: Clips by lazy {
-        val copies = TemporaryCopies(File(cacheDir, "computers"))
+        val copies = TemporaryCopies(File(cacheDir, "computers"), Uncopied(partsInMemory()))
         val handOver = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) HandOver(::asFile) else null
         val source = FarSource(computers, { requirePlayableFromAfar(it, hdrOfScreen(this)) }, phone = loopPhone)
         val far = FarVideos(source, copies, handOver)
@@ -58,6 +66,12 @@ class LoopivyApp : Application(), PlayingClipSource {
     override fun onCreate() {
         super.onCreate()
         dailyLook.plan()
+    }
+
+    /** Of 1 MB each. An eighth of what this TV gives an app: some 12 on one with 1 GB of memory. */
+    private fun partsInMemory(): Int {
+        val memory = checkNotNull(getSystemService<ActivityManager>()).memoryClass
+        return (memory / MEMORY_SHARE).coerceIn(FEWEST_PARTS, MOST_PARTS)
     }
 
     override fun nextClip(): PlayingClip? = fromClips { next() }

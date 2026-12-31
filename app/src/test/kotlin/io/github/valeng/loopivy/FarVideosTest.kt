@@ -160,7 +160,8 @@ class FarVideosTest {
         assertEquals("Sea", again.next()?.name)
         assertEquals("Sea", again.next()?.name)
         answer.countDown()
-        waitUntil { changes == 1 }
+        // Once for the answer, and once when the start of the video is in memory.
+        waitUntil { changes == 2 }
         assertEquals("Lake", again.next()?.name)
     }
 
@@ -278,6 +279,44 @@ class FarVideosTest {
     }
 
     @Test
+    fun `a clip on the TV plays until the start of a video that is too large for a copy is in memory`() {
+        val lake = link("Films/Lake.mp4")
+        add("Sea")
+        val go = CountDownLatch(1)
+        network.beforePart = { go.await() }
+
+        assertEquals("Sea", clips.next()?.name)
+        assertEquals("the choice stays", lake, clips.library.chosenClip)
+        assertEquals("nothing is away", emptySet<String>(), clips.elsewhere.away)
+        go.countDown()
+        waitUntil { clips.next()?.name == "Lake" }
+
+        // It is in memory now, so the computer has nothing to do when Projectivy opens the video.
+        network.beforePart = { throw ShareException(ShareProblem.NO_ANSWER) }
+        repeat(2) { clips.open(lake.id) }
+        assertEquals(1000, given.last().onRead(5, 1000, ByteArray(1000)))
+        assertEquals(0L, copies.sizeBytes)
+    }
+
+    @Test
+    fun `after a computer was away, its video waits again until its start is in memory`() {
+        val lake = link("Films/Lake.mp4")
+        add("Sea")
+        waitUntil { clips.next()?.name == "Lake" }
+
+        network.trouble = { _, _ -> ShareProblem.NO_ANSWER }
+        clips.askNetwork()
+        assertEquals(setOf(lake.id), clips.elsewhere.away)
+        network.trouble = { _, _ -> null }
+        val go = CountDownLatch(1)
+        network.beforePart = { go.await() }
+        clips.askNetwork()
+        assertEquals("Sea", clips.next()?.name)
+        go.countDown()
+        waitUntil { clips.next()?.name == "Lake" }
+    }
+
+    @Test
     fun `a video that was changed on the computer is read again`() {
         free = 10_000_000
         val lake = link("Films/Lake.mp4")
@@ -368,6 +407,7 @@ class FarVideosTest {
 
         video.appendText("longer")
         video.setLastModified(video.lastModified() + MINUTE)
+        clips.askNetwork()
         repeat(3) { clips.open(lake.id) }
         assertEquals(sizes + video.length(), lookedAt)
     }

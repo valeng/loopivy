@@ -194,9 +194,9 @@ class LoopPhoneTest {
         val refusal = shelf.reports.last().refused.getValue("f1/fire")
         assertTrue(refusal.reason, "7680" in refusal.reason)
         assertEquals(Wish(1920, 1080, pixelsPerBit = 10), refusal.instead)
-        val opened = shelf.opened.size
+        val opened = shelf.opened.count { it == "f1/fire" }
         clips.askNetwork()
-        assertEquals("not looked at again", opened, shelf.opened.size)
+        assertEquals("not looked at again", opened, shelf.opened.count { it == "f1/fire" })
 
         time += 19_999
         assertFalse(phone.isDue)
@@ -224,7 +224,7 @@ class LoopPhoneTest {
     fun `without the phone a clip on the TV plays, and when it is back so do its videos`() {
         linked()
         add("Sea")
-        assertEquals("Video f1/fire", clips.next()?.name)
+        waitUntil { clips.next()?.name == "Video f1/fire" }
         leave()
         clips.askNetwork()
         assertEquals(PhoneState.AWAY, phone.state)
@@ -236,8 +236,8 @@ class LoopPhoneTest {
         assertEquals("not asked again so soon", "Sea", clips.next()?.name)
         time += 1
         clips.next()
-        waitUntil { clips.elsewhere.away.isEmpty() }
-        assertEquals("Video f1/fire", clips.next()?.name)
+        waitUntil { clips.next()?.name == "Video f1/fire" }
+        assertEquals(emptySet<String>(), clips.elsewhere.away)
     }
 
     @Test
@@ -323,7 +323,7 @@ class LoopPhoneTest {
         add("Sea")
         linked()
         clips.choose(clips.library.clips.last())
-        assertEquals("Video waves", clips.next()?.name)
+        waitUntil { clips.next()?.name == "Video waves" }
         waitUntil { shelf.isFollowed }
 
         leave()

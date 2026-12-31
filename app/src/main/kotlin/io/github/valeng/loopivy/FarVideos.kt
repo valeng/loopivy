@@ -22,6 +22,9 @@ import java.io.IOException
 /** Before a computer that was away is asked again. Each time can take seconds, and wake up a disk that sleeps. */
 private const val ASK_AGAIN_MILLIS = 60_000L
 
+/** For the start of a video. On a network that needs longer, the video would stop all the time. It plays then too. */
+private const val FILL_MILLIS = 10_000L
+
 /** Hands a video to Projectivy, which then reads it through Loopivy. */
 fun interface HandOver {
     /** Closes [video] at the end. [onLost] when it cannot be read any more. */
@@ -48,8 +51,12 @@ class FarVideos(
     /** The videos that could be opened the last time. None until the first time. */
     @Volatile
     private var here: Set<Place.OnNetwork> = emptySet()
+        set(value) {
+            field = value
+            uncopied = uncopied intersect value
+        }
 
-    /** Those that find no room for a copy, so that they play as they come. */
+    /** Those that find no room for a copy, and play as they come. Their start is in memory first. */
     @Volatile
     private var uncopied: Set<Place.OnNetwork> = emptySet()
 
@@ -67,21 +74,28 @@ class FarVideos(
     fun isHere(video: Place.OnNetwork): Boolean = copies.has(video.name) || (handOver != null && video in here)
 
     /**
-     * Whether its device gives it, and it should still have a copy on this TV before it plays. Straight from a phone,
-     * a video in 4K froze up to 7 times a second (the owner's TV, 2026-12-31). One that is too large plays as it comes.
+     * Whether its device gives it, and it should still have a copy on this TV before it plays, or at least its start in
+     * memory. Straight from a phone, a video in 4K froze up to 7 times a second (the owner's TV, 2026-12-31).
      */
     fun waitsForCopy(clip: Clip): Boolean {
         val video = clip.place as? Place.OnNetwork ?: return false
-        val isStreamed = video in uncopied || clip.sizeBytes > copies.limit
-        return handOver != null && video in here && !isStreamed && !copies.has(video.name)
+        return handOver != null && video in here && video !in uncopied && !copies.has(video.name)
     }
 
     /** Copies those of [clips] that wait for it, one after the other. The copies of the others stay. Very slow. */
     fun fetchFor(clips: List<Clip>) {
         val stay = clips.mapNotNull { it.place as? Place.OnNetwork }.names
         for (video in clips.filter(::waitsForCopy).map { it.place as Place.OnNetwork }) {
-            fetch(video, stay) { uncopied += video }
+            fetch(video, stay) { fill(video) }
         }
+    }
+
+    /** Then it plays from the first picture on, although it is too large for a copy. */
+    private fun fill(video: Place.OnNetwork) {
+        val began = now()
+        val isFull = copies.uncopied.fill(video.name, FILL_MILLIS) { source.open(video) }
+        Log.i("Loopivy", "Read the start of a video in ${now() - began} ms, all of it: $isFull")
+        uncopied += video
     }
 
     /** Whether one of [videos] is away, and it is time to [ask] again. */

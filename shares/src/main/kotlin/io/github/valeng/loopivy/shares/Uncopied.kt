@@ -23,6 +23,11 @@ public class Uncopied(private val parts: Int = FEW_PARTS) {
     public fun fill(name: String, millis: Long, openFar: () -> SharedFile): Boolean =
         start(name, openFar()).fill(millis)
 
+    /** Players that have it open go on. The next one opens the video anew when it is not the same as [far] any more. */
+    internal fun dropUnless(name: String, far: SharedFile): Unit = synchronized(videos) {
+        if (videos[name]?.video?.isSameAs(far) == false) videos -= name
+    }
+
     private fun start(name: String, far: SharedFile) =
         Lookahead(far, parts).also { synchronized(videos) { videos[name] = it } }
 }

@@ -434,6 +434,9 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
     - A wallpaper that he took back on the phone went on, and the next visit to Loopivy left a black screen. The TV asked
       the phone only every 5 minutes, and then nothing was chosen. Now a question stays open at the phone, and another clip
       takes over
+  - [ ] TV check: a 4K60 video of the phone, once with room for a copy and once too large for one. The first round as
+        steady as from the copy, 10 minutes with the phone's screen off, and a clip on the TV within seconds when the phone
+        leaves. How fast the Wi-Fi really is, and whether the TV keeps up, is not known yet
   - [ ] A video that the TV refuses gets a version that plays, made by the phone, if that is possible (owner, 2026-12-30).
         The TV says already which one it would play, and `versionFor` in `media` makes it
   - [ ] Offer 4K only where the TV decodes it in hardware and the measured Wi-Fi speed is enough for the clip
@@ -657,6 +660,16 @@ How it works, decided on 2026-12-30:
   and HDR (`media_capabilities`).
 - Its service is of the type `connectedDevice`. That has no time limit, and may start after a restart of the phone.
   `dataSync` may not.
+- While the TV reads a video in order, four parts of 1 MB are on their way at a time. The phone answers them one after the
+  other, so it needed no change (2026-12-31).
+- What the sources of Media3 and Android say, and a simulation of 40 seconds at 100 Mbit/s over an uneven link of 130
+  Mbit/s (2026-12-31, not measured on a TV yet). Before, the player stopped 8 times, for 11.5 seconds in all. With four
+  questions at a time alone it stopped 10 times, with 16 MB in memory alone once, and with both not at all. Parts of 256
+  KB instead of 1 MB were worse: 5 times.
+- Not taken: a rolling window on the disk writes some 45 GB an hour, which wears out the storage of a TV. A Wi-Fi lock
+  does nothing on Android 14 and newer when the screen is off or the app is not in front. A version with a lower bitrate
+  only makes sense when the Wi-Fi turns out to be too slow.
+- After 5 seconds without a part, the phone counts as away and another clip plays.
 - On Android 17 the phone needs `ACCESS_LOCAL_NETWORK` to be reached at all, also when the TV starts it.
 
 ## Android developer verification
