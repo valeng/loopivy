@@ -442,8 +442,17 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
         why: the TV had dropped the log of that moment. Otherwise it stopped for 0.2 seconds at most. A trial build that logs
         each read had the start in memory after 1.3 seconds, and while the video played, Projectivy never waited longer than
         18 ms
-  - [ ] TV check, still open: a video of a minute, one with room for a copy, 10 minutes with the phone's screen off, and a
-        clip on the TV within seconds when the phone leaves. The owner looks at the picture
+  - [x] TV check of the copy, the phone's screen and the phone's Wi-Fi (2026-12-31, `551e8c2`, debug app, over ADB):
+    - A video with room for a copy, 104 MB in 4K HEVC at 60 pictures per second: the copy was there after 8.8 seconds. In
+      15 rounds from it, 65 of 13,048 pictures were dropped, and it stopped twice for 0.2 seconds
+    - The one of 239 MB straight from the phone, for 11 minutes with the phone locked by the owner: in 23 rounds, 97 of
+      37,715 pictures were dropped, and it stopped for 0.15 seconds at most
+    - The owner turned the phone's Wi-Fi off during the video. After 5 seconds without data a clip on the TV took over,
+      and between the two the picture stood for about 0.2 seconds. When the phone was back, the start of its video was in
+      memory after 1.7 seconds, and it played again as soon as the round of that clip was over, 8 seconds later
+    - Each round starts after a pause of 1.1 to 1.8 seconds. Clips on the TV have it too (1.2 seconds), so it comes from
+      Projectivy and not from the phone
+  - [ ] TV check, still open: a video of a minute. None was among the phone's videos on 2026-12-31
   - [ ] A video that the TV refuses gets a version that plays, made by the phone, if that is possible (owner, 2026-12-30).
         The TV says already which one it would play, and `versionFor` in `media` makes it
   - [ ] Offer 4K only where the TV decodes it in hardware and the measured Wi-Fi speed is enough for the clip
