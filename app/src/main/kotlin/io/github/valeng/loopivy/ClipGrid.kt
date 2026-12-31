@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -73,6 +74,7 @@ fun ClipGrid(
     val playingIds = clips.playing.wallpaperIds
     // Not saveable: after Android has ended Loopivy, the focus is on the wallpaper again. The old place could hide it.
     val state = remember { LazyGridState(firstVisibleItemIndex = all.indexOf(shown)) }
+    LaunchedEffect(state, pictures) { snapshotFlow { state.inSight() }.collect { pictures.inSight = it } }
     val density = LocalDensity.current
     var opening by remember { mutableStateOf(true) }
     val last = remember { FocusRequester() }
@@ -108,6 +110,11 @@ fun ClipGrid(
             }
         }
     }
+}
+
+/** The ids of the clips in sight. The grid also keeps the row right above them, which is hidden. */
+private fun LazyGridState.inSight(): List<String> = layoutInfo.run {
+    visibleItemsInfo.filter { it.offset.y + it.size.height > viewportStartOffset }.map { it.key as String }
 }
 
 /** How many rows are in sight with that many clips. */

@@ -1,5 +1,6 @@
 package io.github.valeng.loopivy
 
+import android.graphics.Bitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -12,7 +13,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import io.github.valeng.loopivy.core.Clip
 import io.github.valeng.loopivy.media.PictureSize
-import io.github.valeng.loopivy.media.pictureOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
@@ -22,13 +22,16 @@ import kotlinx.coroutines.withContext
 /** The remote moves on faster than a weak TV can make large pictures. */
 internal const val STAYS_MILLIS = 300L
 
-/** Small pictures of all clips, and one large picture. A weak TV has no memory for more. */
-class ClipPictures(private val clips: Clips) {
+/** Small pictures of all clips, and one large picture. A weak TV has no memory for more. [pictureOf] is slow. */
+class ClipPictures(private val pictureOf: (Clip, PictureSize) -> Bitmap?) {
     private val small = mutableStateMapOf<String, ImageBitmap>()
     private var large by mutableStateOf<Pair<String, ImageBitmap>?>(null)
 
     /** One picture at a time, because a weak TV has few decoders and the wallpaper uses one. */
     private val oneAtATime = Mutex()
+
+    /** The ids of the clips on the screen. Their pictures are made before the others. */
+    var inSight: List<String> = emptyList()
 
     fun small(clip: Clip): ImageBitmap? = small[clip.id]
 
@@ -38,7 +41,12 @@ class ClipPictures(private val clips: Clips) {
     /** Those that are there stay, and those of clips that are gone leave. */
     suspend fun loadSmall(all: List<Clip>) {
         small.keys.retainAll(all.map { it.id }.toSet())
-        for (clip in all.filterNot { it.id in small }) load(clip, PictureSize.SMALL)?.let { small[clip.id] = it }
+        val missing = all.filterNot { it.id in small }.toMutableList()
+        while (missing.isNotEmpty()) {
+            val next = missing.find { it.id in inSight } ?: missing.first()
+            missing -= next
+            load(next, PictureSize.SMALL)?.let { small[next.id] = it }
+        }
     }
 
     suspend fun loadLarge(clip: Clip) {
@@ -47,7 +55,7 @@ class ClipPictures(private val clips: Clips) {
     }
 
     private suspend fun load(clip: Clip, size: PictureSize): ImageBitmap? = oneAtATime.withLock {
-        withContext(Dispatchers.IO) { clips.pictureOf(clip, size) }?.asImageBitmap()
+        withContext(Dispatchers.IO) { pictureOf(clip, size) }?.asImageBitmap()
     }
 }
 
@@ -60,7 +68,7 @@ val LocalClipPictures = staticCompositionLocalOf<ClipPictures?> { null }
 /** The large picture is of [shown]. Without it there are only small ones. */
 @Composable
 fun rememberClipPictures(clips: Clips, shown: Clip? = null): ClipPictures {
-    val pictures = LocalClipPictures.current ?: remember(clips) { ClipPictures(clips) }
+    val pictures = LocalClipPictures.current ?: remember(clips) { ClipPictures(clips::pictureOf) }
     val all = clips.library.clips
     // One that was away can have none yet.
     LaunchedEffect(pictures, all, clips.elsewhere.away) { pictures.loadSmall(all) }

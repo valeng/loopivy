@@ -39,6 +39,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   smaller. It opens on the clip that you were on.
 - The pictures of your clips are there at once when you come back from another screen. Until now the TV made all of them
   again each time.
+- “Your clips” makes the pictures that you see first, and then the others. Until now it started with the first clip, so
+  further down they stayed black for a while after Loopivy started.
 - The list of clips has a new format, 6. With the first change, Loopivy keeps the list as the old version left it.
 
 ### Fixed

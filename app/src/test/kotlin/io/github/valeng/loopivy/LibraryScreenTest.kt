@@ -5,6 +5,7 @@ import android.view.ViewGroup.LayoutParams
 import androidx.activity.ComponentDialog
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,7 +36,10 @@ import io.github.valeng.loopivy.core.ClipSource
 import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.Place
 import io.github.valeng.loopivy.core.link
+import io.github.valeng.loopivy.media.PictureSize
 import java.io.File
+import java.util.Collections
+import java.util.concurrent.CountDownLatch
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -66,6 +70,7 @@ class LibraryScreenTest {
         elsewhere = Elsewhere({ drives }, OwnFolders(app)) {},
         onChange = {},
     )
+    private var pictures = ClipPictures(clips::pictureOf)
     private lateinit var scenario: ActivityScenario<MainActivity>
 
     @After
@@ -79,6 +84,25 @@ class LibraryScreenTest {
         tile("Clip 25").assertIsDisplayed().assertIsFocused()
         compose.onNodeWithText("Clip 25").assertIsDisplayed()
         compose.text(R.string.library_wallpaper).assertIsDisplayed()
+    }
+
+    /** One can take a TV a second, and those on a phone come over the Wi-Fi. */
+    @Test
+    fun `the pictures in sight are made before the others`() {
+        val made = Collections.synchronizedList(mutableListOf<String>())
+        val screenIsThere = CountDownLatch(1)
+        pictures = ClipPictures { clip, size ->
+            if (size == PictureSize.SMALL) made += clip.name
+            screenIsThere.await()
+            null
+        }
+        open((1..30).map { "Clip $it" }, wallpaper = "Clip 25")
+        screenIsThere.countDown()
+
+        compose.waitUntil(5_000) { made.size == 30 }
+        val inSight = (21..30).map { "Clip $it" }
+        // One picture can be on its way before the clips are on the screen.
+        assertEquals("$made", emptyList<String>(), inSight - made.take(inSight.size + 1).toSet())
     }
 
     /** Android ends Loopivy in the background when it needs the memory, and an update ends it too. */
@@ -440,7 +464,9 @@ class LibraryScreenTest {
     }
 
     private fun show() {
-        scenario.onActivity { it.setContent { LibraryAndManage() } }
+        scenario.onActivity {
+            it.setContent { CompositionLocalProvider(LocalClipPictures provides pictures) { LibraryAndManage() } }
+        }
         compose.waitForIdle()
     }
 

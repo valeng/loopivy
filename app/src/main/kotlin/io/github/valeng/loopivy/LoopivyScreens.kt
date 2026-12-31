@@ -177,7 +177,7 @@ private fun ClipsScreens(
 }
 
 private class Opened(val clips: Clips?, val reason: Reason?) {
-    val pictures = clips?.let(::ClipPictures)
+    val pictures = clips?.let { ClipPictures(it::pictureOf) }
 }
 
 private fun openOrReason(openClips: () -> Clips): Opened = try {

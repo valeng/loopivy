@@ -26,7 +26,7 @@ class ClipPicturesTest {
         for (clip in listOf(sea, forest)) {
             addPicture(DataSource.toDataSource(clips.fileOf(clip)!!.path), Color.GREEN)
         }
-        val pictures = ClipPictures(clips)
+        val pictures = ClipPictures(clips::pictureOf)
         pictures.loadSmall(clips.library.clips)
         assertNotNull(pictures.small(sea))
         assertNotNull(pictures.small(forest))
