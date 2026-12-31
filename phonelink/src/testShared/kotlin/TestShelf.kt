@@ -17,9 +17,9 @@ internal class TestShelf(videos: Map<String, ByteArray> = emptyMap()) : VideoShe
     @Volatile
     var isGone = false
 
-    /** Such as to wait, as on a slow network. */
+    /** Such as to wait, as on a slow network. Gets the place in the video. */
     @Volatile
-    var beforePart: () -> Unit = {}
+    var beforePart: (position: Long) -> Unit = {}
 
     /** When the videos were changed. */
     @Volatile
@@ -60,7 +60,7 @@ internal class TestShelf(videos: Map<String, ByteArray> = emptyMap()) : VideoShe
             override val changedAtMillis = date
 
             override fun read(position: Long, buffer: ByteArray, offset: Int, length: Int): Int {
-                beforePart()
+                beforePart(position)
                 if (isGone) return -1
                 val count = minOf(length, bytes.size - position.toInt())
                 bytes.copyInto(buffer, offset, position.toInt(), position.toInt() + count)

@@ -226,9 +226,12 @@ class LoopPhoneTest {
         add("Sea")
         waitUntil { clips.next()?.name == "Video f1/fire" }
         leave()
-        clips.askNetwork()
+        // Another thread may be asking already, and have found the phone just before it left.
+        waitUntil {
+            clips.askNetwork()
+            clips.next()?.name == "Sea" && !clips.elsewhere.isFollowing.get()
+        }
         assertEquals(PhoneState.AWAY, phone.state)
-        assertEquals("Sea", clips.next()?.name)
         assertEquals("nothing is lost", 3, names().size)
 
         share()
@@ -245,11 +248,15 @@ class LoopPhoneTest {
         linked()
         add("Sea")
         clips.choose(clips.library.clips[1])
+        // What the TV has in memory already plays on without the phone, so the second part must still be missing.
+        val left = CountDownLatch(1)
+        shelf.beforePart = { position -> if (position > 0) left.await() }
         clips.open(clips.library.clips[1].id)
         given.single().onRead(0, 10, ByteArray(10))
         leave()
         assertThrows(ErrnoException::class.java) { given.single().onRead(1_150_000, 10, ByteArray(10)) }
         assertEquals("Sea", clips.next()?.name)
+        left.countDown()
     }
 
     @Test
