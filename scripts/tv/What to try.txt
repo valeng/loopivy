@@ -26,6 +26,10 @@ P12. Delete one on the TV. Does the app offer "Share again", and does that bring
 P13. Press "Stop sharing". Does a clip that is stored on the TV play instead?
 P14. On the TV: Your clips, go to a clip in a middle row, and then down to "Manage". Does it open on that clip?
      Choose two or three clips that you do not need. Is the question before deleting clear?
+P15. Film anything for a minute in 4K at 60 frames per second, and choose it in the app. It is too large for a copy.
+     Make it the wallpaper. A clip on the TV plays a few seconds longer. Is yours then as smooth as the short one, also
+     after 10 minutes with the phone's screen off?
+P16. While it plays, turn off the phone's Wi-Fi. Does a clip that is stored on the TV play within about 10 seconds?
 
 The steps below are for a first install, with the debug app.
 
