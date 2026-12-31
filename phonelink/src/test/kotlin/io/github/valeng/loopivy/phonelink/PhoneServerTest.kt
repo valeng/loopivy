@@ -87,6 +87,30 @@ class PhoneServerTest {
     }
 
     @Test
+    fun `parts that the TV asks for ahead come without another question`() = onLine {
+        repeat(3) { askAhead("waves", it * 100L, 100) }
+        soon { questions == 3 }
+
+        askAhead("waves", 100, 100)
+        repeat(3) { assertArrayEquals(waves.copyOfRange(it * 100, it * 100 + 100), part(it * 100L)) }
+        assertEquals(3, questions)
+    }
+
+    @Test
+    fun `parts that the TV does not want any more are not taken for other ones`() = onLine {
+        repeat(3) { askAhead("waves", it * 100L, 100) }
+        assertArrayEquals(waves.copyOfRange(5000, 5100), part(5000))
+
+        askAhead("waves", 0, 100)
+        assertEquals(2, shelf(Report()).videos.size)
+        askAhead("secret", 0, 100)
+        assertArrayEquals(waves.copyOfRange(0, 100), part(0))
+    }
+
+    private fun PhoneLine.part(position: Long) =
+        ByteArray(100).also { assertEquals(100, read("waves", position, it, 0, 100)) }
+
+    @Test
     fun `a video that the user does not share is gone`() = onLine<Unit> {
         assertThrows(GoneException::class.java) { open("secret") }
         assertThrows(GoneException::class.java) { read("secret", 0, ByteArray(1), 0, 1) }

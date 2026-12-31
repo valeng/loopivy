@@ -55,6 +55,9 @@ public class PhoneLine(address: InetSocketAddress, private val key: SealKey) : C
     private val socket = Socket()
     private val input by lazy { DataInputStream(socket.getInputStream().buffered()) }
 
+    /** The phone answers one question after the other, so the first of these comes next. */
+    private val onTheirWay = ArrayDeque<Asked>()
+
     init {
         try {
             socket.connect(address, CONNECT_MILLIS)
@@ -84,13 +87,21 @@ public class PhoneLine(address: InetSocketAddress, private val key: SealKey) : C
         return ShelfVideo(id, name = "", opened.sizeBytes, opened.changedAtMillis)
     }
 
+    /** Asks for what [read] will want soon with the same numbers, so that it is on its way meanwhile. */
+    public fun askAhead(id: String, position: Long, length: Int) {
+        val wanted = Question.ForPart(id, position, minOf(length, MOST_BYTES))
+        if (onTheirWay.none { it.question == wanted }) onTheirWay += send(wanted)
+    }
+
     /**
      * At most [MOST_BYTES] of a video. Returns how many bytes, or -1 at its end.
      *
      * @throws GoneException when the phone does not have it.
      */
     public fun read(id: String, position: Long, buffer: ByteArray, offset: Int, length: Int): Int {
-        val answer = ask(Question.ForPart(id, position, minOf(length, MOST_BYTES)))
+        val wanted = Question.ForPart(id, position, minOf(length, MOST_BYTES))
+        passOver { it != wanted }
+        val answer = onTheirWay.removeFirstOrNull()?.let(::answerTo) ?: ask(wanted)
         val count = answer.size - 1
         if (count > length) throw IOException("More than the TV asked for")
         answer.copyInto(buffer, offset, 1)
@@ -104,9 +115,26 @@ public class PhoneLine(address: InetSocketAddress, private val key: SealKey) : C
     }
 
     private fun ask(question: Question): ByteArray {
+        passOver { true }
+        return answerTo(send(question))
+    }
+
+    /** Whatever nobody wants any more comes all the same. */
+    private inline fun passOver(isUnwanted: (Question) -> Boolean) {
+        while (onTheirWay.firstOrNull()?.let { isUnwanted(it.question) } == true) {
+            onTheirWay.removeFirst()
+            input.readFrame()
+        }
+    }
+
+    private fun send(question: Question): Asked {
         val sealed = key.seal(json.encodeToString(question).toByteArray(), ABOUT_QUESTION)
         socket.getOutputStream().write(frameOf(sealed))
-        val answer = key.open(input.readFrame(), about = sealed.copyOf(START_BYTES))
+        return Asked(question, sealed.copyOf(START_BYTES))
+    }
+
+    private fun answerTo(asked: Asked): ByteArray {
+        val answer = key.open(input.readFrame(), asked.start)
             ?: throw IOException("The answer is not for this question")
         if (answer[0] != HERE) throw GoneException()
         return answer
@@ -114,6 +142,9 @@ public class PhoneLine(address: InetSocketAddress, private val key: SealKey) : C
 
     override fun close(): Unit = socket.close()
 }
+
+/** A [question] that is with the phone, and how it started: its answer is about that. */
+private class Asked(val question: Question, val start: ByteArray)
 
 private const val INT_BYTES = 4
 
