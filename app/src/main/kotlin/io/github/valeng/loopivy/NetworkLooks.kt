@@ -40,7 +40,8 @@ internal fun Clips.fetchWallpaper() {
     if (elsewhere.isFetching.get() || wanted.none { it.id in elsewhere.waiting }) return
     background("far-fetch") {
         once(elsewhere.isFetching) { far.fetchFor(wanted) }
-        if (elsewhere.look(library)) change {}
+        // Also for what was chosen meanwhile, because it found this one busy.
+        if (elsewhere.look(library)) change {} else fetchWallpaper()
     }
 }
 
