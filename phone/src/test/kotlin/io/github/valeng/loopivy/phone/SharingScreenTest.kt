@@ -2,11 +2,14 @@ package io.github.valeng.loopivy.phone
 
 import android.Manifest
 import android.app.Activity
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Looper
 import android.os.SystemClock
+import android.provider.Settings
 import android.text.format.Formatter
 import androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions
 import androidx.compose.ui.test.assertIsDisplayed
@@ -22,6 +25,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
 import androidx.core.net.toUri
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.Lifecycle
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -467,6 +471,79 @@ class SharingScreenTest {
         open()
         see(text(R.string.sharing_on))
         assertNull(askedPermissions())
+    }
+
+    private val notices get() = app.getSystemService(NotificationManager::class.java)
+
+    /** What Android opens after a press on the button with this text. */
+    private fun opened(button: Int): Intent {
+        see(text(button))
+        // Without what Android asked before.
+        shadowOf(app).clearNextStartedActivities()
+        press(button)
+        return shadowOf(app).nextStartedActivity
+    }
+
+    @Test
+    fun `the user can hide the notification, on the page that Android has for it`() {
+        app.choices.link(key)
+        open()
+        see(text(R.string.notice_hide_hint))
+
+        val page = opened(R.string.notice_hide)
+
+        assertEquals(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS, page.action)
+        assertEquals(app.packageName, page.getStringExtra(Settings.EXTRA_APP_PACKAGE))
+        assertEquals("sharing", page.getStringExtra(Settings.EXTRA_CHANNEL_ID))
+        assertTrue("sharing goes on", app.choices.memory.isOn)
+    }
+
+    @Test
+    fun `when the user comes back from there, it says that the notification is hidden, and can show it again`() {
+        app.choices.link(key)
+        open()
+        see(text(R.string.notice_hide))
+        scenario!!.moveToState(Lifecycle.State.CREATED)
+        notices.createNotificationChannel(
+            NotificationChannel("sharing", "Sharing", NotificationManager.IMPORTANCE_NONE),
+        )
+
+        scenario!!.moveToState(Lifecycle.State.RESUMED)
+
+        see(text(R.string.notice_show_hint))
+        compose.onNodeWithText(text(R.string.notice_hide)).assertDoesNotExist()
+        assertEquals(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS, opened(R.string.notice_show).action)
+    }
+
+    /** Its own page has nothing to turn on then. */
+    @Test
+    fun `after a no to all notifications, the page of the app shows it again`() {
+        shadowOf(notices).setNotificationsEnabled(false)
+        app.choices.link(key)
+        open()
+
+        val page = opened(R.string.notice_show)
+
+        assertEquals(Settings.ACTION_APP_NOTIFICATION_SETTINGS, page.action)
+        assertEquals(app.packageName, page.getStringExtra(Settings.EXTRA_APP_PACKAGE))
+    }
+
+    @Test
+    @Config(sdk = [25])
+    fun `before Android 8 the settings of the app have to do`() {
+        app.choices.link(key)
+        open()
+        assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, opened(R.string.notice_hide).action)
+    }
+
+    @Test
+    fun `while sharing is off there is no notification to hide`() {
+        app.choices.link(key)
+        app.choices.share(false)
+        open()
+        see(text(R.string.sharing_off))
+        compose.onNodeWithText(text(R.string.notice_hide)).assertDoesNotExist()
+        compose.onNodeWithText(text(R.string.notice_show)).assertDoesNotExist()
     }
 
     /** What the screen has asked Android for the last time. */

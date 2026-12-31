@@ -426,10 +426,12 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
         an update of the app, and "Stop sharing". On the owner's phone, with Android 17, it crashed at the link and then at every
         start: it announced itself before Android had asked for the home network. Fixed the same day, and tried on Android
         17 in software: the question, sharing after the yes, and going on after the app was killed in the background
-  - [ ] Its notification "Sharing is on" needs `POST_NOTIFICATIONS` on Android 13 and newer. The owner allowed it on
+  - [x] Its notification "Sharing is on" needs `POST_NOTIFICATIONS` on Android 13 and newer. The owner allowed it on
         2026-12-31, for this and nothing else. The app asks when sharing is on and the home network is allowed, and after a
-        no it shares all the same and does not ask again. In the code since the same day. The owner says that this app
-        (`203c23d`) works on his phone (2026-12-31), but not yet whether he saw the notification
+        no it shares all the same and does not ask again. It shows on the owner's phone (2026-12-31)
+  - [ ] The user can hide that notification (owner, 2026-12-31). Android lets no app hide it while it shares, so a button
+        opens Android's page for this one notification, and the app says whether it is hidden. In the code since the same
+        day, check on the owner's phone pending
   - [x] First try with the owner's phone and TV: link, choose, play, take back, screen off (2026-12-31, `1695d1a` on the TV
         and `a609ddd` on the phone). All worked, but for two things, both corrected the same day. TV check pending:
     - A 4K video at 60 pictures per second stopped every second or two. Projectivy's own numbers: straight from the phone

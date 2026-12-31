@@ -7,6 +7,10 @@
     <string name="sharing_on">Sharing is on</string>
     <string name="sharing_text">Your TV can play the videos that you have chosen.</string>
     <string name="sharing_stop">Stop sharing</string>
+    <string name="notice_hide">Hide the notification</string>
+    <string name="notice_hide_hint">Android opens its page for “Sharing is on”. Turn it off there. Your TV can play your videos all the same.</string>
+    <string name="notice_show">Show the notification</string>
+    <string name="notice_show_hint">“Sharing is on” is hidden from your notifications. Your TV can play your videos all the same.</string>
     <string name="sharing_off">Sharing is off</string>
     <string name="sharing_off_text">Your TV plays other clips until you share again.</string>
     <string name="sharing_start">Start sharing</string>

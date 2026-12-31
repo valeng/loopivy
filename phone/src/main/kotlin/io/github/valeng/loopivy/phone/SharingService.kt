@@ -25,7 +25,7 @@ import java.io.IOException
 private const val NOTICE_ID = 1
 
 /** Android keeps the user's choices about it under this name. */
-private const val CHANNEL = "sharing"
+internal const val SHARING_CHANNEL = "sharing"
 private const val STOP = "io.github.valeng.loopivy.phone.STOP"
 
 /** Older versions of Android know no kinds. */
@@ -103,7 +103,7 @@ class SharingService : Service() {
 fun Context.updateSharing() = ContextCompat.startForegroundService(this, Intent(this, SharingService::class.java))
 
 private fun Context.sharingNotice(): Notification {
-    val channel = NotificationChannelCompat.Builder(CHANNEL, NotificationManagerCompat.IMPORTANCE_LOW)
+    val channel = NotificationChannelCompat.Builder(SHARING_CHANNEL, NotificationManagerCompat.IMPORTANCE_LOW)
         .setName(getString(R.string.sharing_channel))
     NotificationManagerCompat.from(this).createNotificationChannel(channel.build())
 
@@ -111,7 +111,7 @@ private fun Context.sharingNotice(): Notification {
     val onStop = PendingIntent.getService(this, 0, stop, PendingIntent.FLAG_IMMUTABLE)
     val open = Intent(this, MainActivity::class.java)
     val onPress = PendingIntent.getActivity(this, 0, open, PendingIntent.FLAG_IMMUTABLE)
-    return NotificationCompat.Builder(this, CHANNEL)
+    return NotificationCompat.Builder(this, SHARING_CHANNEL)
         .setSmallIcon(R.drawable.ic_notification)
         .setContentTitle(getString(R.string.sharing_on))
         .setContentText(getString(R.string.sharing_text))

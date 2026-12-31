@@ -108,6 +108,7 @@ private fun SharingPanel(app: PhoneApp) = Panel {
         WideButton(R.string.network_allow, isMain = true, onClick = access.ask)
     }
     WideButton(R.string.sharing_stop) { share(false) }
+    if (access.isAllowed) NoticeChoice()
 }
 
 /** The TV asks now and then, so it is there as long as its last question is not old. */
