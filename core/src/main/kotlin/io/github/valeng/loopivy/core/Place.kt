@@ -40,9 +40,11 @@ public sealed interface Place {
  */
 public fun LibraryStore.link(name: String, sizeBytes: Long, place: Place): Clip {
     val new = Clip(UUID.randomUUID().toString(), name, sizeBytes, now(), place)
-    update { if (clips.any { it.place == place }) this else with(new) }
-    return library.clips.find { it.place == place } ?: new
+    update { if (clipAt(place) == null) with(new) else this }
+    return library.clipAt(place) ?: new
 }
+
+private fun Library.clipAt(place: Place) = clips.find { it.place == place }
 
 /**
  * What is left to play while the videos of these clips are away. They leave the playlists and the schedules, but only

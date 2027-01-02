@@ -168,7 +168,7 @@ private fun copy(source: ClipSource, output: OutputStream, onProgress: (Long) ->
  * Writes and verifies [part], and only then it becomes [video], which [add] tells the library. Whatever goes wrong,
  * neither is left.
  */
-internal inline fun ClipDraft.finish(part: File, video: File, verify: (File) -> Unit, add: () -> Clip): Clip {
+internal fun ClipDraft.finish(part: File, video: File, verify: (File) -> Unit, add: () -> Clip): Clip {
     try {
         part.writeSynced(writer::write)
         verify(part)

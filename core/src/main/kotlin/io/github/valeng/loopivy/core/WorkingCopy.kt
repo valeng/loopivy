@@ -6,8 +6,15 @@ import java.util.UUID
 private const val UNFINISHED = "part"
 
 /** The folder at [path] on the USB drive at [root]. Only Loopivy uses it, but maybe on more than one TV. */
-public class OwnFolder(internal val root: File, internal val path: String) {
+public class OwnFolder(
+    internal val root: File,
+    internal val path: String,
+    private val usable: (File) -> Long = File::getUsableSpace,
+) {
     public val folder: File = File(root, path)
+
+    /** Measured each time, because others write to the drive too. */
+    internal val freeBytes get() = usable(folder)
 }
 
 /**
@@ -17,7 +24,7 @@ public class OwnFolder(internal val root: File, internal val path: String) {
 public fun LibraryStore.createOnDrive(own: OwnFolder, name: String, draft: ClipDraft, verify: (File) -> Unit): Clip {
     // From when a drive was pulled out. A finished one can belong to another TV.
     own.folder.listFiles().orEmpty().filter { it.extension == UNFINISHED }.forEach(File::delete)
-    val freeBytes = own.folder.usableSpace
+    val freeBytes = own.freeBytes
     if (draft.sizeBytes > freeBytes) throw DriveFullException(draft.sizeBytes, freeBytes)
 
     val id = UUID.randomUUID().toString()

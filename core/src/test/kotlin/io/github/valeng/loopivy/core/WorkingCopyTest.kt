@@ -92,6 +92,15 @@ class WorkingCopyTest {
     }
 
     @Test
+    fun `a video may take the last byte of a drive`() {
+        fun makeWith(freeBytes: Long) =
+            store.createOnDrive(OwnFolder(stick, own.path) { freeBytes }, "Lake", draft(), verify = {})
+
+        assertEquals(4, assertThrows(DriveFullException::class.java) { makeWith(freeBytes = 4) }.freeBytes)
+        assertEquals("video", fileOf(makeWith(freeBytes = 5)).readText())
+    }
+
+    @Test
     fun `what was left when the drive was pulled out goes with the next one, and nothing else`() {
         val lake = make()
         val left = File(own.folder, "old.part").apply { writeText("half") }

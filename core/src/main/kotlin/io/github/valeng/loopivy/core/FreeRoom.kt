@@ -12,7 +12,7 @@ public interface SpaceOnLoan {
 
     public companion object {
         public val NONE: SpaceOnLoan = object : SpaceOnLoan {
-            override val sizeBytes = 0L
+            override val sizeBytes get() = 0L
 
             override fun makeFree(bytes: Long) = Unit
         }

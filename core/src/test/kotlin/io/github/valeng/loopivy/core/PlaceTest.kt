@@ -56,6 +56,19 @@ class PlaceTest {
     }
 
     @Test
+    fun `a clip on the network remembers which device has its video`() {
+        store.link("Lake", 700, Place.OnComputer("192.168.1.20", "Videos/Lake.mp4"))
+        store.link("Forest", 800, Place.OnPhone("my phone", "holiday/7"))
+
+        val (computer, phone) = open().library.clips.map { it.place as Place.OnNetwork }
+        assertEquals(listOf("192.168.1.20", "my phone"), listOf(computer.host, phone.host))
+        computer as Place.OnComputer
+        assertEquals("192.168.1.20" to "Videos/Lake.mp4", computer.address to computer.path)
+        phone as Place.OnPhone
+        assertEquals("my phone" to "holiday/7", phone.phone to phone.video)
+    }
+
+    @Test
     fun `it takes no storage on the TV`() {
         add("Sea")
         store.link("Lake", 700, LAKE)
