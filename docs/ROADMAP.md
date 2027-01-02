@@ -470,6 +470,9 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
         at 60 in 77 seconds, with the right picture (SSIM 0.98). The version was still there after a restart of the app,
         "Take back" deleted it, and the video itself stayed the same, byte for byte
   - [ ] Offer 4K only where the TV decodes it in hardware and the measured Wi-Fi speed is enough for the clip
+        (2027-01-02, `908e471`). The TV took only what its hardware decodes before, also from the phone. Now it measures the
+        Wi-Fi too. Passes the tests. TV check pending: a video without room for a copy on a fast Wi-Fi, and a trial build
+        that takes the Wi-Fi for too slow
   - [x] `scripts/ci.sh`, `release.sh` and `release.yml` build, sign and check the phone's APK too (2027-01-02). Every
         release gets it as `loopivy-phone.apk`, the name that the phone page links to. It has to have the release key, its
         own id and the same version as the TV app. A rehearsal on GitHub made both the same day (`606cfc1`). Nobody has
@@ -705,6 +708,16 @@ How it works, decided on 2026-12-30:
   four parts of 1 MB at a time 198, eight or sixteen of 256 KB 194, and two connections with four parts each 212. Four
   parts for 90 seconds came to 195 Mbit/s, never under 175 in a second, and without a silence of over 0.1 seconds. So
   four parts on one connection stay.
+- Whether the Wi-Fi is fast enough (2027-01-02): only a video without room for a copy needs that. Another clip plays until a
+  copy is there, however long that takes. The TV reads up to 33 MB of the video in order, for 3 seconds at most, and leaves
+  out the first part, because the connection opens for it. One measurement counts for 30 seconds. The Wi-Fi has to bring 1.5
+  times the average of the video: in the simulation above, 1.3 times was not quite enough. A video in 4K HEVC at 60 pictures
+  per second, as the owner's phone films it, needs some 70 Mbit/s, so 105 on the Wi-Fi.
+  - When a new video is too much for it, the phone hears both numbers and what to make: the best H.264 version that has
+    room for a copy or is slow enough for the Wi-Fi. The first wish counts, so a bad moment of the Wi-Fi can cost quality.
+    "Take back" in the phone app and choosing the video again measures anew.
+  - When the Wi-Fi gets too slow for the wallpaper later, the phone makes nothing. Another clip plays, the list on the TV
+    says why, and the next try comes after 5 minutes.
 - Not taken: a rolling window on the disk writes some 45 GB an hour, which wears out the storage of a TV. A Wi-Fi lock
   does nothing on Android 14 and newer when the screen is off or the app is not in front. A version with a lower bitrate
   only makes sense when the Wi-Fi turns out to be too slow.

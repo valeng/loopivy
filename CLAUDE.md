@@ -207,6 +207,10 @@ developer verification. For anything else pick the sensible default, say which, 
   leaves, and what is only missing stays (owner, 2026-12-30). One that he deletes on the TV does not come back until he
   chooses it again. While such a clip is the wallpaper, one question stays open at the phone (`PhoneLine.hasNews`), so
   that a change there or "Stop sharing" counts at once.
+  One that is too large for a copy has to come straight over the Wi-Fi, so the TV takes it only when the measured Wi-Fi
+  brings 1.5 times what it needs on average (`PhoneRoad`). The same goes for what the phone should make instead. When the
+  Wi-Fi is too slow for the wallpaper later, a clip on the TV plays, and it is measured again every 5 minutes. This is only
+  for the phone: a computer cannot make a smaller version.
   A video that the TV refuses goes to the phone with what the TV would play instead. The phone offers its version under the
   same id. Never offer the video itself for a clip that has a version: the TV does not look again, and shows black.
 - When the wallpaper leaves the clips, another one takes over, rather one stored on the TV (`Library.without`). With none
