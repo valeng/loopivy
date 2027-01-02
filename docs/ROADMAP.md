@@ -464,7 +464,9 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
         at 60 in 77 seconds, with the right picture (SSIM 0.98). The version was still there after a restart of the app,
         "Take back" deleted it, and the video itself stayed the same, byte for byte
   - [ ] Offer 4K only where the TV decodes it in hardware and the measured Wi-Fi speed is enough for the clip
-  - [ ] `scripts/ci.sh`, `release.sh` and `release.yml` build, sign and check the phone's APK too
+  - [x] `scripts/ci.sh`, `release.sh` and `release.yml` build, sign and check the phone's APK too (2027-01-02). Every
+        release gets it as `loopivy-phone.apk`, the name that the phone page links to. It has to have the release key, its
+        own id and the same version as the TV app
   - [ ] TV check: a 4K loop for an hour, then the phone leaves and comes back. Also with the phone's screen off, because
         phones like to put apps to sleep
 

@@ -1,6 +1,6 @@
 # Builds, signs and publishes a release.
 # - A pushed "release: X.Y.Z" commit on main publishes it. Such a commit always dates its CHANGELOG.md section.
-# - Run by hand, it is a rehearsal: it gives the signed APK to try on the TV, and publishes nothing.
+# - Run by hand, it is a rehearsal: it gives the signed APKs to try on the TV and the phone, and publishes nothing.
 # Tests do not run here: scripts/ci.sh --full passes before a release commit is pushed.
 name: release
 
@@ -46,9 +46,10 @@ jobs:
         run: |
           export JAVA_HOME="$JAVA_HOME_21_X64"
           env -u ANDROID_HOME scripts/setup_env.sh --accept-android-sdk-licence
-          ./gradlew --quiet :app:assembleRelease :source-youtube:assembleRelease
+          ./gradlew --quiet :app:assembleRelease :source-youtube:assembleRelease :phone:assembleRelease
           mkdir unsigned
           mv app/build/outputs/apk/release/app-release-unsigned.apk unsigned/loopivy.apk
+          mv phone/build/outputs/apk/release/phone-release-unsigned.apk unsigned/loopivy-phone.apk
           for part in source-youtube/build/outputs/apk/release/*-release-unsigned.apk; do
             name="$(basename "$part" -release-unsigned.apk)"
             mv "$part" "unsigned/loopivy-youtube-${name#source-youtube-}.apk"
@@ -86,6 +87,7 @@ jobs:
           VERSION: ${{ needs.build.outputs.version }}
         run: |
           scripts/release.sh sign unsigned/loopivy.apk loopivy.apk "$VERSION"
+          scripts/release.sh sign-phone unsigned/loopivy-phone.apk loopivy-phone.apk loopivy.apk
           for processor in armeabi-v7a arm64-v8a x86 x86_64; do
             part="loopivy-youtube-$processor.apk"
             scripts/release.sh sign-part "unsigned/$part" "$part" loopivy.apk
@@ -96,6 +98,14 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           path: loopivy.apk
+          archive: false
+          if-no-files-found: error
+          retention-days: 7
+      - name: Hand over the phone app of the rehearsal
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: loopivy-phone.apk
           archive: false
           if-no-files-found: error
           retention-days: 7
@@ -113,8 +123,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ needs.build.outputs.version }}
-        # The asset names are permanent: the Downloader code points at loopivy.apk of the latest release, and the
-        # updater in every installed Loopivy looks for the parts by name.
+        # The asset names are permanent: the Downloader code points at loopivy.apk of the latest release, the phone page
+        # at loopivy-phone.apk, and the updater in every installed Loopivy looks for the parts by name.
         run: |
           scripts/release.sh notes "$VERSION" > notes.md
           gh release create "v$VERSION" loopivy*.apk loopivy*.apk.sha256 \

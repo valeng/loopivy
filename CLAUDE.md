@@ -282,6 +282,8 @@ developer verification. For anything else pick the sensible default, say which, 
   rehearsal: it gives the signed APK for the TV check and publishes nothing.
 - Every release uploads its APK as `loopivy.apk`. Never change that name or the address
   `github.com/valeng/loopivy/releases/latest/download/loopivy.apk`: the Downloader code, 1838996, points there.
+- Every release also uploads the phone app as `loopivy-phone.apk`, with its `.sha256`. Never change that name: the phone
+  page links to it in the latest release. It has the same version as the TV app, and `scripts/release.sh` refuses another.
 - The updater in every installed Loopivy reads the tag `vX.Y.Z`, `loopivy.apk` and `loopivy.apk.sha256` as `sha256sum`
   writes it, and the parts for YouTube links, `loopivy-youtube-<processor>.apk`, each with its own `.sha256`. Keep all of
   them as they are, and the version in the APK the same as in the tag, or old versions cannot update.

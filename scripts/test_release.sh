@@ -6,9 +6,10 @@ cd "$(dirname "$0")/.."
 unsigned="$PWD/app/build/outputs/apk/release/app-release-unsigned.apk"
 release="$PWD/scripts/release.sh"
 version="$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)"
+phone="$PWD/phone/build/outputs/apk/release/phone-release-unsigned.apk"
 parts="$PWD/source-youtube/build/outputs/apk/release"
-for file in "$unsigned" "$parts"/source-youtube-{armeabi-v7a,arm64-v8a,x86,x86_64}-release-unsigned.apk; do
-  [ -f "$file" ] || { echo "Build :app:assembleRelease and :source-youtube:assembleRelease first." >&2; exit 1; }
+for file in "$unsigned" "$phone" "$parts"/source-youtube-{armeabi-v7a,arm64-v8a,x86,x86_64}-release-unsigned.apk; do
+  [ -f "$file" ] || { echo "Build assembleRelease of :app, :phone and :source-youtube first." >&2; exit 1; }
 done
 
 tmp="$(mktemp -d)"
@@ -53,15 +54,35 @@ refuses "a part with a key that is not the release key" "not signed with the rel
 refuses "Loopivy itself as its part" "not the part for YouTube links" \
   bash "$tmp/release.sh" sign-part "$unsigned" "$tmp/part.apk" "$tmp/out.apk"
 sdk="$(sed -n 's/^sdk\.dir=//p' local.properties)"
-echo "<manifest xmlns:android='http://schemas.android.com/apk/res/android' package='io.github.valeng.loopivy'
-  android:versionCode='9999'/>" >"$tmp/AndroidManifest.xml"
-"$(find "$sdk/build-tools" -name aapt2 | sort -V | tail -n 1)" link --manifest "$tmp/AndroidManifest.xml" \
-  -I "$(find "$sdk/platforms" -name android.jar | sort -V | tail -n 1)" -o "$tmp/other.apk"
+# Writes an empty Loopivy to $1, with the version code $2 and the version $3.
+other_app() {
+  echo "<manifest xmlns:android='http://schemas.android.com/apk/res/android' package='io.github.valeng.loopivy'
+    android:versionCode='$2' android:versionName='$3'/>" >"$tmp/AndroidManifest.xml"
+  "$(find "$sdk/build-tools" -name aapt2 | sort -V | tail -n 1)" link --manifest "$tmp/AndroidManifest.xml" \
+    -I "$(find "$sdk/platforms" -name android.jar | sort -V | tail -n 1)" -o "$1"
+}
+code="$(sed -n 's/^loopivy\.versionCode=//p' gradle.properties)"
+other_app "$tmp/other.apk" 9999 "$version"
 refuses "a part that Android would not join with the app" "another version code" \
   bash "$tmp/release.sh" sign-part "$part" "$tmp/part.apk" "$tmp/other.apk"
 [ ! -e "$tmp/part.apk" ] || fail "left a wrong part behind"
 accepts "the part" bash "$tmp/release.sh" sign-part "$part" "$tmp/part.apk" "$tmp/out.apk"
 [ -s "$tmp/part.apk" ] || fail "no signed part"
+
+refuses "the phone app with a key that is not the release key" "not signed with the release key" \
+  bash "$release" sign-phone "$phone" "$tmp/phone.apk" "$tmp/out.apk"
+refuses "Loopivy itself as its phone app" "wrong application id" \
+  bash "$tmp/release.sh" sign-phone "$unsigned" "$tmp/phone.apk" "$tmp/out.apk"
+refuses "the phone app as Loopivy" "wrong application id" \
+  bash "$tmp/release.sh" sign "$phone" "$tmp/phone.apk" "$version"
+refuses "a phone app with another version code" "another version than the app" \
+  bash "$tmp/release.sh" sign-phone "$phone" "$tmp/phone.apk" "$tmp/other.apk"
+other_app "$tmp/other.apk" "$code" 99.0.0
+refuses "a phone app of another version" "another version than the app" \
+  bash "$tmp/release.sh" sign-phone "$phone" "$tmp/phone.apk" "$tmp/other.apk"
+[ ! -e "$tmp/phone.apk" ] || fail "left a wrong phone app behind"
+accepts "the phone app" bash "$tmp/release.sh" sign-phone "$phone" "$tmp/phone.apk" "$tmp/out.apk"
+[ -s "$tmp/phone.apk" ] || fail "no signed phone app"
 if grep -qF "$LOOPIVY_KEYSTORE_PASSWORD" "$tmp/log"; then echo "FAILED: printed the password" >&2; exit 1; fi
 
 # Notes are read from the current folder.

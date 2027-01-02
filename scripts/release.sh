@@ -3,6 +3,7 @@
 #   scripts/release.sh notes X.Y.Z                         prints the release notes
 #   scripts/release.sh sign UNSIGNED.apk OUT.apk [X.Y.Z]   signs, and writes OUT.apk only if every check passes
 #   scripts/release.sh sign-part UNSIGNED.apk OUT.apk APP.apk   the same, for a part for YouTube links that fits APP.apk
+#   scripts/release.sh sign-phone UNSIGNED.apk OUT.apk APP.apk  the same, for the phone app of the same version as APP.apk
 # Signing reads LOOPIVY_KEYSTORE_BASE64 and LOOPIVY_KEYSTORE_PASSWORD, and never prints them.
 set -euo pipefail
 
@@ -36,9 +37,9 @@ find_tools() {
   find "$(sed -n 's/^sdk\.dir=//p' local.properties)/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -n 1
 }
 
-# Leaves the signed file in $signed, and what it says about itself in $about.
+# Signs $1, which must have the application id $2. Leaves it in $signed, and what it says about itself in $about.
 sign_checked() {
-  local unsigned="$1" tools expected actual
+  local unsigned="$1" id="$2" tools expected actual
   [ -n "${LOOPIVY_KEYSTORE_BASE64:-}" ] && [ -n "${LOOPIVY_KEYSTORE_PASSWORD:-}" ] || fail "the signing secrets are missing"
   tools="$(find_tools)"
 
@@ -56,37 +57,51 @@ sign_checked() {
   [ "$actual" = "$expected" ] || fail "not signed with the release key, but with: $actual"
 
   about="$(about "$signed")"
-  [[ "$about" == *" name='$APPLICATION_ID' "* ]] || fail "wrong application id: $about"
+  [[ "$about" == *" name='$id' "* ]] || fail "wrong application id: $about"
 }
 
 about() { "$(find_tools)/aapt2" dump badging "$1" | grep '^package: '; }
 version_code() { sed -n "s/.* versionCode='\([0-9]*\)'.*/\1/p" <<<"$1"; }
+version_name() { sed -n "s/.* versionName='\([^']*\)'.*/\1/p" <<<"$1"; }
+
+# Gives the signed file its name, once every check has passed.
+hand_over() {
+  mv "$signed" "$1"
+  echo "Signed with the release key. $about"
+}
 
 sign() {
   local out="$2" version="${3:-}"
-  sign_checked "$1"
+  sign_checked "$1" "$APPLICATION_ID"
   [ -z "$version" ] || [[ "$about" == *" versionName='$version' "* ]] || fail "expected $version, but built: $about"
-
-  mv "$signed" "$out"
-  echo "Signed with the release key. $about"
+  hand_over "$out"
 }
 
 sign_part() {
   local out="$2" app
   app="$(about "$3")"
-  sign_checked "$1"
+  sign_checked "$1" "$APPLICATION_ID"
   [[ "$about" == *" split='youtube' "* ]] || fail "not the part for YouTube links: $about"
   [ "$(version_code "$about")" = "$(version_code "$app")" ] ||
     fail "another version code than the app, so Android would not join them: $about"
+  hand_over "$out"
+}
 
-  mv "$signed" "$out"
-  echo "Signed with the release key. $about"
+sign_phone() {
+  local out="$2" app
+  app="$(about "$3")"
+  sign_checked "$1" "$APPLICATION_ID.phone"
+  [ "$(version_code "$about") $(version_name "$about")" = "$(version_code "$app") $(version_name "$app")" ] ||
+    fail "another version than the app: $about"
+  hand_over "$out"
 }
 
 case "${1:-}:$#" in
   notes:2) notes "$2" ;;
   sign:3 | sign:4) sign "${@:2}" ;;
   sign-part:4) sign_part "${@:2}" ;;
-  *) echo "Usage: release.sh notes X.Y.Z | sign UNSIGNED.apk OUT.apk [X.Y.Z] | sign-part UNSIGNED.apk OUT.apk APP.apk" >&2
+  sign-phone:4) sign_phone "${@:2}" ;;
+  *) echo "Usage: release.sh notes X.Y.Z | sign UNSIGNED.apk OUT.apk [X.Y.Z] | sign-part UNSIGNED.apk OUT.apk APP.apk" \
+    "| sign-phone UNSIGNED.apk OUT.apk APP.apk" >&2
     exit 2 ;;
 esac
