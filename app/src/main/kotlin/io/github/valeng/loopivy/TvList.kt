@@ -58,7 +58,7 @@ fun <T : Any> TvList(
         LazyColumn(
             // In a new window, Android itself focuses a row further up for a moment, and the list then scrolls there.
             modifier = modifier.fillMaxHeight().focusRestorer(start),
-            state = rememberLazyListState(things.indexOf(first).coerceAtLeast(0)),
+            state = rememberLazyListState(if (opening) things.indexOf(first).coerceAtLeast(0) else 0),
             // Room for the white line around the first and the last row.
             contentPadding = PaddingValues(vertical = 4.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),

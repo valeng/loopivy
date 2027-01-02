@@ -179,6 +179,18 @@ class ManageScreenTest {
         row("Zebra").assertIsDisplayed().assertIsOn()
     }
 
+    /** From the clips screen it always opens on a clip (the owner's TV, 2027-01-02). */
+    @Test
+    fun `another order shows from its start, also when the screen opened on a clip further down`() {
+        open((10..30).map { "Clip $it" to 1 } + ("Zebra" to 2), start = "Clip 30")
+        row("Clip 30").assertIsFocused()
+
+        compose.press(R.string.manage_by_name)
+        row("Clip 10").assertIsDisplayed()
+        compose.press(R.string.manage_by_size)
+        row("Zebra").assertIsDisplayed()
+    }
+
     @Test
     fun `the chosen clips go together, only after a yes, and the focus stays on the screen`() {
         open()
