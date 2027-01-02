@@ -144,8 +144,9 @@ class FarVideosTest {
         assertEquals("not asked again so soon", "Sea", clips.next()?.name)
         time += 1
         clips.next()
-        waitUntil { clips.elsewhere.away.isEmpty() }
-        assertEquals("Lake", clips.next()?.name)
+        // Its start has to be in memory first.
+        waitUntil { clips.next()?.name == "Lake" }
+        assertEquals(emptySet<String>(), clips.elsewhere.away)
     }
 
     @Test
