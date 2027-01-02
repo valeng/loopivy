@@ -7,7 +7,7 @@ when its tests pass **and** the TV check is confirmed.
 
 | Decision | Needed before | Recommendation |
 |---|---|---|
-| Android developer verification (on hold since 2026-12-24) | The first public APK | Full account, $25. See below |
+| Android developer verification (on hold since 2026-12-24, and skipped for 0.8 on 2027-01-02) | 1.0 | Full account, $25. See below |
 
 ## 0.0 Skeleton (now)
 
@@ -664,7 +664,8 @@ stored on the TV stay the normal way to use Loopivy.
 - Adding clips to the TV still goes through the web page and needs no app.
 - A web page cannot share in the background, and other people's file-sharing apps are too much to set up.
 - It is a separate APK with its own version check against the TV app, so an old phone app gets a clear message.
-- Google's developer verification applies to phones first (see below). Settle it before the phone app is published.
+- Google's developer verification applies to phones first (see below). The phone app is published without it for now
+  (owner, 2027-01-02). Settle it before 1.0.
 
 How it works, decided on 2026-12-30:
 
