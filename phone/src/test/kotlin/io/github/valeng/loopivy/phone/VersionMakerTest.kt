@@ -179,6 +179,7 @@ class VersionMakerTest {
 
         start()
 
+        assertEquals("the user can still see why", "Too fast", version(id)?.reason)
         assertEquals(result.size.toLong(), ask(Report(taken = setOf(id))).videos.single().sizeBytes)
         assertArrayEquals(result, shelf.open(id)!!.bytes())
         Thread.sleep(50)

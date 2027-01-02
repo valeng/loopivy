@@ -716,6 +716,8 @@ How it works, decided on 2026-12-30:
   - When a new video is too much for it, the phone hears both numbers and what to make: the best H.264 version that has
     room for a copy or is slow enough for the Wi-Fi. The first wish counts, so a bad moment of the Wi-Fi can cost quality.
     "Take back" in the phone app and choosing the video again measures anew.
+  - The owner allowed the version without a press for this too (2027-01-02), if the user can see why. So the phone keeps the
+    reason with the version, and shows it as long as there is one. The list on the TV does not say it.
   - When the Wi-Fi gets too slow for the wallpaper later, the phone makes nothing. Another clip plays, the list on the TV
     says why, and the next try comes after 5 minutes.
 - Not taken: a rolling window on the disk writes some 45 GB an hour, which wears out the storage of a TV. A Wi-Fi lock

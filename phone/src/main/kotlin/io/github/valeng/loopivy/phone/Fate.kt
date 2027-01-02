@@ -16,6 +16,9 @@ internal fun Fate(app: PhoneApp, video: SharedVideo) {
         else -> HintText(stringResource(R.string.video_waiting))
     }
     VersionState(app, video, isRefused = refusal?.instead != null)
+    // The TV has forgotten it by now, but the user still wants to know why there is another version on his TV.
+    val reason = app.choices.memory.versions[video.id]?.reason
+    if (refusal == null && reason != null) HintText(stringResource(R.string.version_reason, reason))
 }
 
 @Composable

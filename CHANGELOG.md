@@ -34,12 +34,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
   needs no app.
 - A video on your phone that your TV cannot play as it is gets a version that plays, without another press. The phone app
   makes it in the background and keeps it, and your video stays as it is. The app shows how far it is, and how much room
-  the version takes on the phone. It goes when you take the video back or delete its clip on the TV. A video in HDR gets
-  none, because its colours would come out wrong.
+  the version takes on the phone, and why there is one. It goes when you take the video back or delete its clip on the TV.
+  A video in HDR gets none, because its colours would come out wrong.
 - A video from your phone plays straight over the Wi-Fi only when the Wi-Fi is fast enough for it. That matters for long
   videos in 4K that are too large for a temporary copy. Loopivy measures the Wi-Fi between the phone and the TV, and the
-  phone makes a version that fits when it is too slow. When it gets too slow later, another clip plays, and Loopivy tries
-  again every few minutes.
+  phone makes a smaller version when it is too slow. The phone app says why, with what the Wi-Fi brings and what the video
+  needs. When the Wi-Fi gets too slow later, another clip plays, and Loopivy tries again every few minutes.
 - “Play from this phone” on the phone page gets that app and links it with the TV. “Forget the phone app” under “Add from
   phone” on the TV, and “Forget this TV” in the app, end the link. Your clips stay then, and wait.
 

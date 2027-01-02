@@ -50,11 +50,13 @@
     <string name="video_missing">This video cannot be opened now. Is it still there?</string>
     <string name="video_on_tv">On your TV</string>
     <string name="video_waiting">Waiting for your TV</string>
-    <string name="version_next">This phone will make a version that your TV can play.</string>
-    <string name="version_making">Making a version that your TV can play: %1$d%%</string>
+    <string name="version_next">This phone will make a version that plays well on your TV.</string>
+    <string name="version_making">Making a version that plays well on your TV: %1$d%%</string>
     <string name="version_made">This phone has made a version for your TV. It takes %1$s here, and your video stays as it is.</string>
-    <string name="version_no_space">This phone can make a version that your TV can play, but needs %1$s more free storage for it.</string>
-    <string name="version_failed">This phone could not make a version that your TV can play.</string>
+    <!-- What the TV said about the video, in whole sentences. -->
+    <string name="version_reason">Why: %1$s</string>
+    <string name="version_no_space">This phone can make a version that plays well on your TV, but needs %1$s more free storage for it.</string>
+    <string name="version_failed">This phone could not make a version that plays well on your TV.</string>
     <string name="video_again">Share again</string>
     <string name="video_again_named">Share %1$s again</string>
     <string name="take_back">Take back</string>

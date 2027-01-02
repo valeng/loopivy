@@ -19,7 +19,17 @@ private const val MOST_TRIES = 3
 
 /** What the TV would play instead of a video that it refuses. Once this phone has made it, it is in [file]. */
 @Serializable
-data class PlayableVersion(val wish: Wish, val file: String? = null, val sizeBytes: Long = 0, val tries: Int = 0) {
+data class PlayableVersion(
+    val wish: Wish,
+    val file: String? = null,
+    val sizeBytes: Long = 0,
+    val tries: Int = 0,
+    /** Why the TV wants it, in words for the user. Null when an older app has made it. */
+    val reason: String? = null,
+) {
+    /** The same, as if this phone had never tried to make it. */
+    internal fun unmade() = copy(file = null, sizeBytes = 0, tries = 0)
+
     /** Whether this phone has not made it yet, and can still try. */
     val isWanted: Boolean get() = file == null && tries < MOST_TRIES
 }
@@ -67,7 +77,9 @@ class Versions(
         val file = File(folder, video.versionName)
         if (!unfinished.renameTo(file)) throw IOException("Could not move $unfinished to $file")
         val sizeBytes = file.length()
-        choices.change { with(video.id) { PlayableVersion(it.wish, file.name, sizeBytes) }.withoutRefusal(video.id) }
+        choices.change {
+            with(video.id) { it.copy(file = file.name, sizeBytes = sizeBytes, tries = 0) }.withoutRefusal(video.id)
+        }
     }
 
     /** Counts [more] tries to make the version of the [video]. */
@@ -82,7 +94,7 @@ class Versions(
         val lost = choices.memory.versions.filter { (id, version) ->
             version.file != null && now[id]?.let(::fileOf) == null && unreadable.none(id::isFrom)
         }
-        choices.change { lost.keys.fold(this) { memory, id -> memory.with(id) { PlayableVersion(it.wish) } } }
+        choices.change { lost.keys.fold(this) { memory, id -> memory.with(id) { it.unmade() } } }
         val kept = choices.memory.versions.values.mapNotNull(PlayableVersion::file)
         val isIdle = progress == null
         folder.listFiles().orEmpty().filter { if (it.name == UNFINISHED) isIdle else it.name !in kept }
@@ -108,10 +120,10 @@ private fun Memory.withoutRefusal(id: String) = copy(report = report.copy(refuse
  */
 internal fun Memory.versionsAfter(report: Report): Map<String, PlayableVersion> {
     val new = report.refused.filterKeys(::isShared).mapNotNull { (id, refusal) ->
-        refusal.instead?.let { id to PlayableVersion(it) }
+        refusal.instead?.let { id to PlayableVersion(it, reason = refusal.reason) }
     }
     return new.toMap() + versions.mapValues { (id, version) ->
         val isUseless = version.file != null && report.refused[id]?.let { it.instead == null } == true
-        if (isUseless) PlayableVersion(version.wish, tries = MOST_TRIES) else version
+        if (isUseless) version.unmade().copy(tries = MOST_TRIES) else version
     }
 }

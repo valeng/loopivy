@@ -42,7 +42,7 @@
     <string name="library_phone_away_wallpaper">Your wallpaper again when your phone is back</string>
     <!-- The phone app shows it next to the video. -->
     <string name="phone_loop_deleted">You deleted it on the TV. “Share again” brings it back.</string>
-    <string name="phone_loop_too_slow">Your Wi-Fi is too slow for this video. It brings %1$s Mbit/s from the phone to the TV, and the video needs %2$s.</string>
+    <string name="phone_loop_too_slow">Your Wi-Fi is too slow for this video. It brings %1$s Mbit/s from the phone to the TV, and the video needs %2$s. A smaller version can still play.</string>
     <string name="phone_loop_too_slow_advice">Your Wi-Fi is too slow for this video. It brings %1$s Mbit/s from the phone to the TV, and the video needs %2$s. Bring the phone or the TV closer to the router, then press “Share again”.</string>
     <string name="phone_loop_unreadable">The phone could not open it. Is it still there?</string>
     <string name="library_takes_turns">Takes turns in “%1$s”</string>

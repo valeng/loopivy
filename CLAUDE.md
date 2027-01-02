@@ -243,6 +243,8 @@ developer verification. For anything else pick the sensible default, say which, 
 - Copy streams by default. Re-encode only when the user picks something that needs it.
   One exception (owner, 2026-12-30): a video that he shares from the phone and that the TV cannot play gets a version that
   plays without another press, if that is possible. The phone makes it and keeps it, and the original stays as it is.
+  Since 2027-01-02 (owner) also one that only the Wi-Fi is too slow for. The phone app says why there is a version, for as
+  long as there is one.
 - The phone page runs only while its screen is open, on the local network, with a one-time code in
   the QR link. The code links the phone for good: the TV remembers one phone (as a hash) until another takes over, so it
   comes back without a code. Validate every upload's type and size.

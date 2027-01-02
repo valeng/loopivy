@@ -267,9 +267,17 @@ class SharingScreenTest {
         see(text(R.string.video_waiting))
         see(text(R.string.version_made, "45 kB"))
 
+        see(text(R.string.version_reason, "Too fast for this TV"))
+
         app.choices.heard(Report(taken = setOf(id)))
         see(text(R.string.video_on_tv))
         see(text(R.string.version_made, "45 kB"))
+        see(text(R.string.version_reason, "Too fast for this TV"))
+
+        // One that the TV does not take either has a newer reason.
+        app.choices.heard(Report(refused = mapOf(id to Refusal("Too slow a Wi-Fi", Wish(1280, 720, 10)))))
+        see("Too slow a Wi-Fi")
+        compose.onNodeWithText(text(R.string.version_reason, "Too fast for this TV")).assertDoesNotExist()
     }
 
     @Test
