@@ -5,13 +5,16 @@ import android.media.MediaDataSource
 import android.util.Log
 import io.github.valeng.loopivy.core.Place
 import io.github.valeng.loopivy.media.PictureSize
+import io.github.valeng.loopivy.media.Stream
 import io.github.valeng.loopivy.media.Target
 import io.github.valeng.loopivy.media.pictureOf
+import io.github.valeng.loopivy.media.streamOf
 import io.github.valeng.loopivy.media.targetFor
 import io.github.valeng.loopivy.shares.ShareException
 import io.github.valeng.loopivy.shares.ShareProblem
 import io.github.valeng.loopivy.shares.SharedFile
 import io.github.valeng.loopivy.shares.SteadyFile
+import io.github.valeng.loopivy.shares.measureSpeed
 import java.io.File
 import java.io.IOException
 
@@ -21,7 +24,9 @@ class FarSource(
     private val verify: (MediaDataSource) -> Unit,
     private val corrections: Corrections = Corrections(),
     val phone: LoopPhone? = null,
-    private val findInstead: (MediaDataSource) -> Target? = ::targetFor,
+    private val findInstead: (MediaDataSource, (Stream) -> Boolean) -> Target? = ::targetFor,
+    private val findStream: (MediaDataSource) -> Stream? = ::streamOf,
+    private val measure: (SharedFile) -> Long = SharedFile::measureSpeed,
 ) {
     private val opened = mutableMapOf<String, OpenedAs>()
 
@@ -51,8 +56,15 @@ class FarSource(
         it.watched(verify)
     }
 
-    /** What the phone could make of [video], for this TV to play. Null when nothing helps. */
-    fun insteadOf(video: Place.OnPhone): Target? = asItIs(video).use { it.watched(findInstead) }
+    /** What the phone could make of [video], for this TV to play, and that [arrives]. Null when nothing helps. */
+    fun insteadOf(video: Place.OnPhone, arrives: (Stream) -> Boolean): Target? =
+        asItIs(video).use { file -> file.watched { findInstead(it, arrives) } }
+
+    /** What [video] asks of the network. Null when it does not say how long it lasts. */
+    fun streamOf(video: Place.OnNetwork): Stream? = asItIs(video).use { it.watched(findStream) }
+
+    /** How many bits of [video] arrive per second. */
+    fun speedOf(video: Place.OnNetwork): Long = asItIs(video).use(measure)
 
     /** Null when there is none to get. */
     fun pictureOf(video: Place.OnNetwork, size: PictureSize): Bitmap? = try {

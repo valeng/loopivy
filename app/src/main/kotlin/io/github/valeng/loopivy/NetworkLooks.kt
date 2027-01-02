@@ -37,7 +37,7 @@ private inline fun once(isRunning: AtomicBoolean, action: () -> Unit) {
 internal fun Clips.fetchWallpaper() {
     val far = elsewhere.far ?: return
     val wanted = here.at(moment).run { clips.filter { it.id in wallpaperIds } }
-    if (elsewhere.isFetching.get() || wanted.none { it.id in elsewhere.waiting }) return
+    if (elsewhere.isFetching.get() || wanted.none { it.id in elsewhere.waiting && far.isFetchDue(it) }) return
     background("far-fetch") {
         once(elsewhere.isFetching) { far.fetchFor(wanted) }
         // Also for what was chosen meanwhile, because it found this one busy.

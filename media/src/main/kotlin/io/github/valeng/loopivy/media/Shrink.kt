@@ -56,14 +56,16 @@ private fun evenSteps(speed: Float): List<Int> {
 }
 
 /**
- * What another device can make of a [video] there that this TV refuses: the largest H.264 version that the TV plays.
- * Null for HDR, whose colours would come out wrong. Slow.
+ * What another device can make of a [video] there that this TV refuses: the largest H.264 version that the TV plays
+ * and that [arrives] in time. Null for HDR, whose colours would come out wrong. Slow.
  */
 @OptIn(UnstableApi::class)
-fun targetFor(video: MediaDataSource): Target? {
+fun targetFor(video: MediaDataSource, arrives: (Stream) -> Boolean): Target? {
     val place = placeOf(video)
-    val (format) = videoIn(place) ?: return null
-    return format.bestTarget(videoTrackOrNull(place) { setDataSource(video) }, FULL_PICTURE + PICTURES, ::evenSteps)
+    val (format, duration) = videoIn(place) ?: return null
+    val track = videoTrackOrNull(place) { setDataSource(video) }
+    return format.targets(FULL_PICTURE + PICTURES, ::evenSteps)
+        .find { track != null && playsAsH264(track, it) && arrives(it.streamFor(format.frameRate, duration)) }
 }
 
 /**
@@ -81,19 +83,19 @@ fun versionFor(video: MediaDataSource, target: Target): Cut {
 @OptIn(UnstableApi::class)
 private fun versionOf(file: File, pictures: List<Pair<Int, Int>>, steps: (Float) -> List<Int>): Shrink? {
     val (video, duration) = videoIn(placeOf(file)) ?: return null
-    val best = video.bestTarget(videoTrackOrNull(file), pictures, steps)
+    val track = videoTrackOrNull(file)
+    val best = video.targets(pictures, steps).find { track != null && playsAsH264(track, it) }
     return best?.run { Shrink(width, height, Remake(placeOf(file), 0, duration) { this }, keepsOneIn) }
 }
 
-/** The best one that this TV plays: rather a smaller picture than fewer of them. [track] is what Android says. */
+/** The best one first: rather a smaller picture than fewer of them. */
 @OptIn(UnstableApi::class)
-private fun Format.bestTarget(track: MediaFormat?, pictures: List<Pair<Int, Int>>, steps: (Float) -> List<Int>) =
+private fun Format.targets(pictures: List<Pair<Int, Int>>, steps: (Float) -> List<Int>): List<Target> =
     steps(frameRate).flatMap { step -> pictures.map { (long, short) -> within(long, short, step) } }
-        .find { track != null && playsAsH264(track, it) }
 
 /** The video and how long it lasts, or null when the file does not say. */
 @OptIn(UnstableApi::class)
-private fun videoIn(place: VideoPlace): Pair<Format, Long>? = try {
+internal fun videoIn(place: VideoPlace): Pair<Format, Long>? = try {
     readVideo(place) { extractor, format ->
         if (format.containsKey(MediaFormat.KEY_DURATION)) {
             videoOf(extractor, format) to format.getLong(MediaFormat.KEY_DURATION)

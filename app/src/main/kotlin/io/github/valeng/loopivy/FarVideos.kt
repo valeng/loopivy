@@ -48,12 +48,16 @@ class FarVideos(
     var fetched: Place.OnNetwork? by mutableStateOf(null)
         private set
 
+    /** For the videos of the phone. Without [handOver] they need a copy. */
+    val road = PhoneRoad(source, copies, canStream = handOver != null, now)
+
     /** The videos that could be opened the last time. None until the first time. */
     @Volatile
     private var here: Set<Place.OnNetwork> = emptySet()
         set(value) {
             field = value
             uncopied = uncopied intersect value
+            road.forgetAllBut(value)
         }
 
     /** Those that find no room for a copy, and play as they come. Their start is in memory first. */
@@ -85,8 +89,8 @@ class FarVideos(
     /** Copies those of [clips] that wait for it, one after the other. The copies of the others stay. Very slow. */
     fun fetchFor(clips: List<Clip>) {
         val stay = clips.mapNotNull { it.place as? Place.OnNetwork }.names
-        for (video in clips.filter(::waitsForCopy).map { it.place as Place.OnNetwork }) {
-            fetch(video, stay) { fill(video) }
+        for (video in clips.filter(::isFetchDue).map { it.place as Place.OnNetwork }) {
+            fetch(video, stay) { if (video !is Place.OnPhone || road.isFastFor(video)) fill(video) }
         }
     }
 
@@ -185,12 +189,19 @@ class FarVideos(
         }
     }
 
-    /** @throws IOException when this TV cannot play it as it is, or the computer went away. Slow. */
+    /**
+     * @throws TooSlowException when the Wi-Fi is too slow for a video of the phone.
+     * @throws IOException when this TV cannot play it as it is, or the computer went away. Slow.
+     */
     fun check(video: Place.OnNetwork) {
         source.check(video) { if (handOver == null && !copies.fits(it)) throw NoRoomException() }
+        if (video is Place.OnPhone) road.check(video)
         here += video
     }
 }
+
+/** Whether [FarVideos.fetchFor] can help [clip] now. */
+fun FarVideos.isFetchDue(clip: Clip): Boolean = waitsForCopy(clip) && !road.wasTooSlowFor(clip.place)
 
 /** Only [videos] can still have a copy on the TV. */
 fun FarVideos.tidy(videos: List<Place.OnNetwork>) = copies.keepOnly(videos.names)

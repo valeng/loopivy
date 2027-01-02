@@ -38,9 +38,12 @@
     <string name="library_on_phone">Plays from your phone</string>
     <string name="library_phone_away">Your phone does not give its video. Is it at home, with sharing on in the Loopivy app?</string>
     <string name="library_phone_fetching">Loopivy is getting it from your phone. That can take some minutes</string>
+    <string name="library_phone_slow">Your Wi-Fi is too slow for this video right now. Loopivy tries it again every few minutes</string>
     <string name="library_phone_away_wallpaper">Your wallpaper again when your phone is back</string>
     <!-- The phone app shows it next to the video. -->
     <string name="phone_loop_deleted">You deleted it on the TV. “Share again” brings it back.</string>
+    <string name="phone_loop_too_slow">Your Wi-Fi is too slow for this video. It brings %1$s Mbit/s from the phone to the TV, and the video needs %2$s.</string>
+    <string name="phone_loop_too_slow_advice">Your Wi-Fi is too slow for this video. It brings %1$s Mbit/s from the phone to the TV, and the video needs %2$s. Bring the phone or the TV closer to the router, then press “Share again”.</string>
     <string name="phone_loop_unreadable">The phone could not open it. Is it still there?</string>
     <string name="library_takes_turns">Takes turns in “%1$s”</string>
     <string name="library_scheduled">Your wallpaper now, by schedule</string>

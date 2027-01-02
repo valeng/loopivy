@@ -83,8 +83,11 @@ private fun Clips.plays(phone: LoopPhone, shelf: Shelf, video: ShelfVideo): Bool
         far.check(place)
         return true
     } catch (e: ClipCannotPlayException) {
-        val wish = far.source.insteadOf(place)?.run { Wish(width, height, pixelsPerBit, keepsOneIn) }
-        phone.refusals.add(video, Refusal(e.problem.what(resources), wish))
+        phone.refusals.add(video, Refusal(e.problem.what(resources), far.wishFor(place)))
+    } catch (e: TooSlowException) {
+        val wish = far.wishFor(place)
+        val text = if (wish == null) R.string.phone_loop_too_slow_advice else R.string.phone_loop_too_slow
+        phone.refusals.add(video, Refusal(resources.getString(text, e.brings, e.needs), wish))
     } catch (e: IOException) {
         val isAway = e is ShareException && e.problem != ShareProblem.GONE
         if (isAway) throw e
@@ -93,6 +96,9 @@ private fun Clips.plays(phone: LoopPhone, shelf: Shelf, video: ShelfVideo): Bool
     }
     return false
 }
+
+private fun FarVideos.wishFor(video: Place.OnPhone) =
+    road.insteadOf(video)?.run { Wish(width, height, pixelsPerBit, keepsOneIn) }
 
 private fun Clips.reportFor(phone: LoopPhone, shelf: Shelf?): Report {
     val taken = library.clips.mapNotNull { (it.place as? Place.OnPhone)?.video }.toSet()

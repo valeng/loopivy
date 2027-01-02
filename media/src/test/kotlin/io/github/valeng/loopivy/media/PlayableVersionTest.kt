@@ -156,7 +156,7 @@ class PlayableVersionTest {
         addDecoder(H264, profile = CodecProfileLevel.AVCProfileHigh)
         val large = FarVideo(resource(LARGE))
         ShadowMediaExtractor.addTrack(DataSource.toDataSource(large), video(H264, 3840, 2160, 10), ByteArray(1))
-        val target = checkNotNull(targetFor(large))
+        val target = checkNotNull(targetFor(large) { true })
         assertEquals(listOf(1920, 1080, 1), target.run { listOf(width, height, keepsOneIn) })
 
         // The phone, which reads what the TV does not.
@@ -169,13 +169,40 @@ class PlayableVersionTest {
     }
 
     @Test
+    fun `another device hears about 4K only when that arrives in time`() {
+        addDecoder(H264, maxWidth = 3840, maxHeight = 2160, profile = CodecProfileLevel.AVCProfileHigh)
+        val large = FarVideo(resource(LARGE))
+        ShadowMediaExtractor.addTrack(DataSource.toDataSource(large), video(H264, 3840, 2160, 10), ByteArray(1))
+        val asked = mutableListOf<Stream>()
+        val target = checkNotNull(targetFor(large) { asked.add(it) })
+        assertEquals(3840, target.width)
+        val full = asked.single()
+        assertEquals("as the phone makes it", versionFor(large, target).sizeBytes, full.sizeBytes)
+        assertEquals("a tenth of a bit for each pixel", 3840L * 2160 * 10 / 10, full.bitsPerSecond)
+
+        assertEquals(1920, targetFor(large) { it.bitsPerSecond < full.bitsPerSecond }?.width)
+        assertEquals(1280, targetFor(large) { it.sizeBytes < full.sizeBytes / 5 }?.width)
+        assertNull(targetFor(large) { false })
+    }
+
+    @Test
+    fun `what a video asks of the network is its size over its length`() {
+        val bytes = resource(LARGE).readBytes()
+        val seconds = framesOf(resource(LARGE)).size / 10.0
+        val stream = checkNotNull(streamOf(FarVideo(resource(LARGE))))
+        assertEquals(bytes.size.toLong(), stream.sizeBytes)
+        assertEquals(bytes.size * 8 / seconds, stream.bitsPerSecond.toDouble(), 1.0)
+        assertNull(streamOf(FarVideo(folder.newFile().apply { writeText("not a video") })))
+    }
+
+    @Test
     fun `another device hears nothing about HDR, because the colours would be wrong`() {
         addPictureDecoder()
         val hdr = video(H264, 3840, 2160, 10)
         hdr.setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_ST2084)
         val far = FarVideo(resource(LARGE))
         ShadowMediaExtractor.addTrack(DataSource.toDataSource(far), hdr, ByteArray(1))
-        assertNull(targetFor(far))
+        assertNull(targetFor(far) { true })
     }
 
     private fun assertNone(versions: List<Shrink>) = assertEquals(emptyList<Shrink>(), versions)

@@ -11,7 +11,6 @@ import java.io.FileOutputStream
 import java.io.IOException
 
 private const val LOG_TAG = "Loopivy"
-private const val MICROS_PER_BYTE = 8_000_000L
 private const val MICROS_PER_SECOND = 1_000_000L
 
 private const val USUAL_SPEED = 30f
@@ -43,10 +42,10 @@ internal class Remake(
     private val aim = target(source)
     private val made = source.buildUpon().setWidth(aim.width).setHeight(aim.height)
         .setFrameRate(source.frameRate / aim.keepsOneIn).build()
-    private val maxBitsPerSecond = (aim.width.toLong() * aim.height * made.frameRate).toLong() / aim.pixelsPerBit
+    private val most = aim.streamFor(source.frameRate, endMicros - startMicros)
 
-    /** At most. The encoder may use up one second's worth more at the start. */
-    override val sizeBytes: Long = maxBitsPerSecond * (endMicros - startMicros + MICROS_PER_SECOND) / MICROS_PER_BYTE
+    /** At most. */
+    override val sizeBytes: Long = most.sizeBytes
 
     override fun writeTo(output: FileOutputStream, onProgress: (Long) -> Unit) = try {
         readVideo(video) { extractor, format -> make(extractor, format, output, onProgress) }
@@ -69,7 +68,7 @@ internal class Remake(
         FrameReader(extractor, format).use { reader ->
             Mp4File(output).use { mp4 ->
                 var track = 0
-                H264Encoder(source, made, maxBitsPerSecond.toInt()) { bytes, info ->
+                H264Encoder(source, made, most.bitsPerSecond.toInt()) { bytes, info ->
                     mp4.writeSampleData(track, bytes, info)
                 }.use { encoder ->
                     track = mp4.addTrack(encoder.format())

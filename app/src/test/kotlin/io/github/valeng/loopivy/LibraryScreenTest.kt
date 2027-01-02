@@ -1,5 +1,6 @@
 package io.github.valeng.loopivy
 
+import android.media.MediaDataSource
 import android.view.View.MeasureSpec
 import android.view.ViewGroup.LayoutParams
 import androidx.activity.ComponentDialog
@@ -37,7 +38,13 @@ import io.github.valeng.loopivy.core.LibraryStore
 import io.github.valeng.loopivy.core.Place
 import io.github.valeng.loopivy.core.link
 import io.github.valeng.loopivy.media.PictureSize
+import io.github.valeng.loopivy.media.Stream
+import io.github.valeng.loopivy.phonelink.PhoneServer
+import io.github.valeng.loopivy.phonelink.SealKey
+import io.github.valeng.loopivy.phonelink.TestShelf
+import io.github.valeng.loopivy.shares.TemporaryCopies
 import java.io.File
+import java.net.InetSocketAddress
 import java.util.Collections
 import java.util.concurrent.CountDownLatch
 import org.junit.After
@@ -63,14 +70,17 @@ class LibraryScreenTest {
     private val folder = File(app.filesDir, "library")
     private var free = 300_000_000L
     private var drives = Drives(emptyList())
-    private val clips = Clips(
-        app,
-        LibraryStore.open(folder, freeBytes = { free }),
-        verify = {},
-        elsewhere = Elsewhere({ drives }, OwnFolders(app)) {},
-        onChange = {},
-    )
-    private var pictures = ClipPictures(clips::pictureOf)
+    private var far: FarVideos? = null
+    private val clips by lazy {
+        Clips(
+            app,
+            LibraryStore.open(folder, freeBytes = { free }),
+            verify = {},
+            elsewhere = Elsewhere({ drives }, OwnFolders(app), far) {},
+            onChange = {},
+        )
+    }
+    private var pictures = ClipPictures { clip, size -> clips.pictureOf(clip, size) }
     private lateinit var scenario: ActivityScenario<MainActivity>
 
     @After
@@ -188,6 +198,28 @@ class LibraryScreenTest {
         compose.waitForText(R.string.library_computer_away, NAS)
         askToDelete("Lake")
         compose.text(R.string.delete_detail_computer).assertIsDisplayed()
+    }
+
+    @Test
+    fun `a wallpaper that the Wi-Fi is too slow for says so`() {
+        val key = SealKey.random()
+        PhoneServer(key, TestShelf(mapOf("waves" to ByteArray(9)))) {}.use { server ->
+            val at = InetSocketAddress("127.0.0.1", server.port)
+            val phone = LoopPhone("the.phone.app", app.getSharedPreferences("loop-phone", 0), { at })
+            phone.link(key, at.hostString)
+            val needed = { video: MediaDataSource -> Stream(video.size, 70_000_000) }
+            val source = FarSource(app.computers, {}, phone = phone, findStream = needed, measure = { 50_000_000 })
+            val copies = TemporaryCopies(File(app.cacheDir, "copies")) { 0 }
+            far = FarVideos(source, copies, { _, _ -> error("Nobody plays it here") })
+            clips.change { link("Waves", 9, Place.OnPhone("phone-1", "waves")) }
+            open(wallpaper = "Waves")
+            clips.askNetwork()
+            compose.waitForText(R.string.library_phone_slow)
+
+            clips.choose(clips.library.clips.last())
+            tile("Waves").requestFocus()
+            compose.waitForText(R.string.library_hint)
+        }
     }
 
     @Test

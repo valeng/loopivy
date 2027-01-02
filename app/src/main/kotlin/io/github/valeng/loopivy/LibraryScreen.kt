@@ -196,16 +196,27 @@ private fun SignOrHint(clip: Clip, clips: Clips) {
     val playing = clips.playing
     val isNow = clip.id in playing.wallpaperIds
     val isChosen = clip.id in clips.available.wallpaperIds
-    val isFetched = clip.place != null && clip.place == clips.elsewhere.far?.fetched
+    val trouble = troubleWith(clip, clips, isNow)
     // Several clips of a schedule take turns too, but have no name.
     val playlist = clips.library.playlists.find { it.id == playing.playingPlaylist?.id }
     when {
-        clip.id in clips.elsewhere.away || isFetched -> {
-            ColorSign(Look.Dim, awayTextOf(clip, isWaiting = clip.id in clips.library.wallpaperIds, isFetched))
-        }
+        trouble != null -> ColorSign(Look.Dim, trouble)
         isNow && playlist != null ->
             ColorSign(Look.Mint, stringResource(R.string.library_takes_turns, playlist.name), Look.Mint)
         isNow || isChosen -> WallpaperSign(isNow, isChosen)
         else -> HintText(stringResource(R.string.library_hint))
+    }
+}
+
+/** Why it does not play. Null when nothing keeps it from that. */
+@Composable
+private fun troubleWith(clip: Clip, clips: Clips, isNow: Boolean): String? {
+    val far = clips.elsewhere.far
+    val isFetched = clip.place != null && clip.place == far?.fetched
+    val isWaiting = clip.id in clips.library.wallpaperIds
+    return when {
+        clip.id in clips.elsewhere.away || isFetched -> awayTextOf(clip, isWaiting, isFetched)
+        isWaiting && !isNow && far?.road?.slow?.get(clip.place) != null -> stringResource(R.string.library_phone_slow)
+        else -> null
     }
 }
