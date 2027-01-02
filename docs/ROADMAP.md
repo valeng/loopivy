@@ -401,9 +401,15 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
 - [x] Bug: "Your clips" could open with the wallpaper in the last row half out of sight, and the first "down" did nothing.
       Android gives the focus to a row above first, and the list scrolled there. Fixed in `c42bb79`, and seen right on the
       owner's TV with 14 clips (2026-12-30)
-- [ ] “Manage” instead of “Storage” and “Delete” (owner, 2026-12-31): all clips in one list with their place and size, to
+- [x] “Manage” instead of “Storage” and “Delete” (owner, 2026-12-31): all clips in one list with their place and size, to
       delete one, several or all, or to make a big one smaller. “Delete” could only be reached from the last row of clips.
-      In the code since the same day, TV check pending
+      On the owner's TV on 2027-01-02 (`606cfc1` and `94830b9`, debug app, over ADB) it opened on the clip that the remote
+      was on, and “Choose all” and “Choose none” worked. A copied test clip and one on a virtual drive were deleted
+      together: the question told them apart, the videos on the drive stayed the same byte for byte, and the owner's 14
+      clips stayed. Another order began at the clip that the screen had opened on, and not at its top. Fixed in `03b713a`,
+      and seen right on the TV.
+      Once, in `606cfc1`, Back did nothing on this screen until it was pressed again. The next twelve presses worked, also
+      after the same question and after four and a half minutes, so the cause is not known
 - [x] “Your clips” makes the pictures in sight first (`551e8c2`). On the owner's TV on 2026-12-31, with 34 clips and the
       wallpaper far down, 7 of the 10 in sight were there 10 seconds after a fresh start. Before, all 10 were still black
 - [ ] **Stream from the phone over Wi-Fi**, up to 4K, with a small optional phone app. Off until the user sets it up.
