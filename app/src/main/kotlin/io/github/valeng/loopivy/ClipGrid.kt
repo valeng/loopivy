@@ -156,7 +156,7 @@ private fun ClipTile(
     onFocus: () -> Unit,
     onClick: () -> Unit,
 ) {
-    // Also without the focus, so that "Delete" is clear about which clip it means.
+    // Also without the focus, so that it is clear on which clip "Manage" opens.
     val quietBorder = if (isShown) Border(BorderStroke(2.dp, Look.Quiet), shape = Look.PictureShape) else Border.None
     Surface(
         onClick = onClick,

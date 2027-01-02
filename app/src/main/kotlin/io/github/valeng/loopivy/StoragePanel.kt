@@ -70,7 +70,7 @@ private fun AdviceAbout(doomed: List<Clip>, isEmpty: Boolean) = when {
     else -> Advice(
         title = pluralStringResource(R.plurals.storage_chosen, doomed.size, doomed.size),
         detail = when (val freed = doomed.freedBytes) {
-            0L -> stringResource(R.string.manage_frees_nothing)
+            0L -> pluralStringResource(R.plurals.manage_frees_nothing, doomed.size)
             else -> stringResource(R.string.storage_frees, shortSize(freed))
         },
     )

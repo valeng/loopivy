@@ -158,7 +158,10 @@
     <string name="manage_on_phone">Your phone</string>
     <string name="manage_choose_all">Choose all</string>
     <string name="manage_choose_none">Choose none</string>
-    <string name="manage_frees_nothing">Their videos stay where they are. Press OK on a clip to choose it or leave it.</string>
+    <plurals name="manage_frees_nothing">
+        <item quantity="one">Its video stays where it is. Press OK on a clip to choose it or leave it.</item>
+        <item quantity="other">Their videos stay where they are. Press OK on a clip to choose it or leave it.</item>
+    </plurals>
     <string name="storage_choose">Choose what to delete</string>
     <string name="storage_choose_hint">Press OK on a clip to choose it or leave it. A big clip can often be made smaller instead. You are asked before anything is deleted.</string>
     <plurals name="storage_chosen">

@@ -84,7 +84,10 @@ class ManageScreenTest {
         row("Lake").assertTextContains(string(R.string.manage_on_drive))
         row("Trip").assertTextContains(string(R.string.manage_on_phone))
         tick("Lake")
-        compose.text(R.string.manage_frees_nothing).assertIsDisplayed()
+        compose.onNodeWithText(plural(R.plurals.manage_frees_nothing, 1)).assertIsDisplayed()
+        tick("Trip")
+        compose.onNodeWithText(plural(R.plurals.manage_frees_nothing, 2)).assertIsDisplayed()
+        tick("Trip")
 
         tick("Forest")
         compose.text(R.string.storage_frees, size(3)).assertIsDisplayed()
