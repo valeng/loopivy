@@ -466,7 +466,8 @@ when nothing else is left, a clip stored on the TV plays. In this order, because
   - [ ] Offer 4K only where the TV decodes it in hardware and the measured Wi-Fi speed is enough for the clip
   - [x] `scripts/ci.sh`, `release.sh` and `release.yml` build, sign and check the phone's APK too (2027-01-02). Every
         release gets it as `loopivy-phone.apk`, the name that the phone page links to. It has to have the release key, its
-        own id and the same version as the TV app
+        own id and the same version as the TV app. A rehearsal on GitHub made both the same day (`606cfc1`). Nobody has
+        installed that phone app yet
   - [ ] TV check: a 4K loop for an hour, then the phone leaves and comes back. Also with the phone's screen off, because
         phones like to put apps to sleep
 
@@ -716,6 +717,7 @@ How it works, decided on 2026-12-30:
 ## Android developer verification
 
 Checked 2026-12-23 at <https://developer.android.com/developer-verification>. Check again before the first public APK.
+Checked again 2027-01-02: for the rest of the world the page now says 2027, without a month. It does not mention TVs.
 
 - The worldwide rollout starts in January 2027 and reaches all install sources on Google-certified devices over the
   following months.
